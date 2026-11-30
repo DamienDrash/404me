@@ -23,7 +23,7 @@ say() { echo "release-macos: $*"; }
 mode=build; tag=
 case "${1:-}" in
   --check) mode=check ;;
-  --upload) mode=upload; tag=${2:-}; [ -n "$tag" ] || die "--upload needs a tag, e.g. v0.1.0" ;;
+  --upload) mode=upload; tag=${2:-}; [ -n "$tag" ] || die "--upload needs a tag, e.g. v1.0.0-alpha.1" ;;
   "") ;;
   *) die "unknown option $1 (use --check, --upload <tag> or nothing)" ;;
 esac

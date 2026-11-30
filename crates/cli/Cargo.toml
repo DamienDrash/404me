@@ -18,7 +18,7 @@ chrono = "0.4.45"
 clap = { version = "4.6.10", features = ["derive"] }
 comfy-table = "8.0.1"
 dialoguer = "0.12.0"
-four04me-core = { version = "0.1.0", path = "../core" }
+four04me-core = { version = "1.0.0-alpha.1", path = "../core" }
 serde_json = "1.0.154"
 serde_yaml = "0.9.34"
 

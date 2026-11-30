@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/DamienDrash/404me/actions/workflows/ci.yml"><img src="https://github.com/DamienDrash/404me/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/stage-pre--alpha-orange" alt="Stage: pre-alpha">
+  <img src="https://img.shields.io/badge/stage-alpha-yellow" alt="Stage: alpha">
   <img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License: MIT OR Apache-2.0">
   <a href="https://github.com/sponsors/DamienDrash"><img src="https://img.shields.io/github/sponsors/DamienDrash?label=Sponsor&logo=GitHub" alt="Sponsor"></a>
 </p>
@@ -26,7 +26,7 @@
   <a href="#support">Support</a>
 </p>
 
-> Status: **pre-alpha** · version 0.1.0 · not yet released. Features and data format may still change; the translated letter templates have not been legally reviewed. What is needed for alpha, beta and stable (1.0.0) is listed in [docs/VERSIONING.md](docs/VERSIONING.md), progress with evidence in [ROADMAP.md](ROADMAP.md).
+> Status: **alpha** · version 1.0.0-alpha.1. All features for 1.0 work end to end; meant for testers with real cases – bugs are expected. The translated letter templates have not been legally reviewed. What is needed for beta and stable (1.0.0) is listed in [docs/VERSIONING.md](docs/VERSIONING.md), progress with evidence in [ROADMAP.md](ROADMAP.md).
 
 ---
 

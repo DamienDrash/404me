@@ -3,8 +3,8 @@
 **Phase:** 2 (Umsetzung)
 **Fortschritt:** 76 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
-**Version:** 0.1.0 (unveröffentlicht, kein Tag)
-**Reifegrad:** pre-alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
+**Version:** 1.0.0-alpha.1 (Release 2026-11-30, Tag v1.0.0-alpha.1)
+**Reifegrad:** alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
 **Vertrieb:** in Entwicklung
 **Plattformen:** macOS, Windows, Linux (Desktop + CLI)
 
@@ -19,6 +19,7 @@
 - 2026-11-30: README komplett englisch; Lizenzhinweis „© 2026 Damien Frigewski and the 404ME contributors“; Sponsoring über GitHub Sponsors (DamienDrash); Software in 8 Sprachen: DE, EN, FR, ES, IT, RU, BG, TR.
 
 - 2026-11-30 (Antwort auf Offene Frage 3 und Restpunkte): macOS-Download wird mit dem vorhandenen Developer-ID-Zertifikat signiert und notarisiert (lokal, wie bei Ferris IDEA); **Windows bleibt unsigniert** (kein kostenpflichtiges Zertifikat), SmartScreen-Hinweis wird dokumentiert. Windows-Tests in der vorhandenen UTM-VM. Sicherheits-Review (M3.5) zuerst intern durch Damien und ein Kollektiv agentischer Expert:innen, extern als Aufgabe im Repo (Issue). Testabend B2/B6 heute Abend. S2 statt ≥ 4 Wochen durch interne Testläufe verkürzen. **GO-1, wenn alle Kriterien erfüllt sind.**
+- 2026-11-30: **GO-1** – Damien: „Alpha-Release jetzt“. Alle alpha-Kriterien A1–A6 belegt; Release `v1.0.0-alpha.1` (Reifegrad alpha) wird getaggt, vor dem Veröffentlichen Installer aus dem Tag-Entwurf auf allen drei Systemen erneut gestartet.
 
 ## Offene Fragen
 
