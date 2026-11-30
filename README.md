@@ -1,9 +1,6 @@
 <p align="center">
-  <img src="assets/logo-black.png#gh-light-mode-only" width="140" alt="404ME">
-  <img src="assets/logo-white.png#gh-dark-mode-only" width="140" alt="404ME">
+  <img src="assets/banner.svg" width="100%" alt="404ME – Person not found. Get your data deleted by data brokers – for free. 48 brokers, 28 authorities, 8 languages, your own mailbox, no subscription.">
 </p>
-
-<h1 align="center">404ME – Person not found</h1>
 
 <p align="center">
   Free software that lets anyone have their personal data deleted by data brokers, address traders and people-search sites –<br>
