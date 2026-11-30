@@ -86,12 +86,14 @@ rustup toolchain install <version>       # rustc version from "rustc -Vv" in bui
 rustup target add <target>
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
 export RUSTFLAGS="--remap-path-prefix=$PWD=/build --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+export CARGO_TARGET_DIR=/tmp/404me-target  # value from "CARGO_TARGET_DIR:" in buildinfo; start empty
 cargo +<version> build --release --locked -p four04me-cli --target <target>
-sha256sum target/<target>/release/404me   # compare with the binary inside the release tarball
+sha256sum $CARGO_TARGET_DIR/<target>/release/404me   # compare with the binary inside the release tarball
 ```
 
 Compare the binary itself (unpack the release tarball), not the tarball. Known limits:
 
 - Same toolchain version and target are required; a different host OS or linker version (e.g. Xcode on macOS, MSVC on Windows) can still change the output. The Linux target is the most practical to reproduce.
 - Vendored C code (OpenSSL for SQLCipher, SQLCipher itself) is compiled by the system C compiler – use the same runner image (`runner:` line) for a bit-for-bit match.
+- The build directory must be the same path (`CARGO_TARGET_DIR`): OpenSSL stores its absolute build path in the binary, which `--remap-path-prefix` does not reach. The checkout itself may live anywhere. Checked on 2026-11-30: two builds from checkouts in different directories differed only in these OpenSSL paths; with the same `CARGO_TARGET_DIR` they were identical.
 - Desktop installers (dmg, msi/nsis, AppImage/deb) are **not** bit-for-bit reproducible: they contain bundler timestamps and, when configured, code signatures. Verify them with `SHA256SUMS` and the attestation.

@@ -28,6 +28,8 @@
 6. **„Broker“ auf Deutsch?** Die deutsche Oberfläche sagt „Datenhändler“. *Default:* so lassen.
 7. **`imap` 3 ist eine Vorabversion – für stable akzeptieren?** Der Ersatz für `imap` 2.4 (M2.5) nutzt `imap` 3.0.0-alpha.15, die einzige gepflegte Linie (rustls, keine Future-Incompat-Warnung). Für 1.0 bleibt ein Restrisiko bei API-Änderungen. *Default:* akzeptieren, Version in `Cargo.lock` festhalten, vor 1.0 erneut prüfen.
 
+8. **Suchseiten freigeben (M1.11)?** Vorprüfung der robots.txt am 2026-11-30 für die Personensuch-/Verzeichnis-Broker im Katalog: *erlaubt* Such-/Eintragsseiten bei Das Örtliche (`dasoertliche.de`, robots.txt sperrt nichts), 11880 (`11880.com`, sperrt nur Formulare/PDF/AJAX) und Radaris (`radaris.de`); *gesperrt* bei Spokeo (`/search`) und BeenVerified (`/reports/`), also ausgeschlossen; Pipl sucht nur mit Konto. robots.txt allein reicht nicht – die Nutzungsbedingungen (automatisierte Abfragen) muss ein Maintainer prüfen und `robots_ok: true` setzen. *Default:* zuerst Das Örtliche und 11880 nach AGB-Prüfung, US-Anbieter nicht.
+
 ## ESKALIERT-Flags
 
 - *(keine)*
@@ -87,6 +89,8 @@
   - **Ende-zu-Ende-Mailtest** gegen lokale SMTP-/IMAP-Server mit eigenem Zertifikat: Versand mit STARTTLS und Anmeldung, Antwortabruf, Zuordnung zum Fall, Newsletter verworfen, Übergroßes nur als Kopf. Fand eine eigene Regression (IMAP versuchte nur die erste Adresse, z. B. nur IPv6) – behoben. Der Lauf mit echtem Konto (A2/M1.8/M1.12) bleibt bei Damien.
   - `sha2 0.11.2` wurde zurückgezogen (yanked) und hätte das CI-Audit rot gemacht → 0.11.3.
   - **Release-Probelauf** vorbereitet: `release.yml` lässt sich von Hand starten, baut alles wie beim Tag, veröffentlicht nichts (Artefakte am Lauf). Intel-macOS-CLI wird jetzt auf dem Apple-Silicon-Runner gebaut (macos-13 eingestellt).
+  - **Reproduzierbarkeit (S4) geprüft:** zwei CLI-Builds aus verschiedenen Verzeichnissen waren *nicht* gleich – das mitgebaute OpenSSL (SQLCipher) speichert seinen absoluten Build-Pfad. Behoben durch festen `CARGO_TARGET_DIR` in `release.yml` und in der Nachbau-Anleitung; danach bitgleich.
+  - Suchseiten (M1.11): robots.txt-Vorprüfung, Freigabe als offene Frage 8.
   - Stand: `cargo test --workspace` 51/51 grün, Clippy `-D warnings` sauber, svelte-check 0/0, `check:i18n` ok, `cargo audit` ohne Fehler.
 
 ## WORKER-ENDE

@@ -31,7 +31,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [ ] 👤 S1 Vorlagen aller angebotenen Briefsprachen juristisch geprüft (sonst Sprache für Schreiben abschalten) — M5.5
 - [ ] S2 ≥ 4 Wochen beta/rc ohne kritischen Fehler
 - [ ] 👤 S3 Markenprüfung „404ME“ — M5.4
-- [~] **S4 Release reproduzierbar, signiert, Prüfsummen veröffentlicht** — umgesetzt in `.github/workflows/release.yml`: `--locked`, `SOURCE_DATE_EPOCH`, Pfad-Remapping, deterministische Tarballs, buildinfo, `SHA256SUMS`, Build-Provenance; Prüfanleitung in docs/RELEASING.md. Offen: erster echter Tag-Lauf, Code-Signing (👤 M5.2)
+- [~] **S4 Release reproduzierbar, signiert, Prüfsummen veröffentlicht** — umgesetzt in `.github/workflows/release.yml`: `--locked`, `SOURCE_DATE_EPOCH`, Pfad-Remapping, deterministische Tarballs, buildinfo, `SHA256SUMS`, Build-Provenance; Prüfanleitung in docs/RELEASING.md. Lokal belegt 2026-11-30: zwei CLI-Builds (aarch64-apple-darwin) aus Klonen in verschiedenen Verzeichnissen bitgleich (SHA-256 `cb55836…a6ab1913`), nachdem der Build-Pfad festgelegt wurde (`CARGO_TARGET_DIR`; vorher wichen sie in eingebetteten OpenSSL-Pfaden ab). Offen: erster echter Tag-Lauf, Code-Signing (👤 M5.2)
 - [x] **S5 Nutzerdokumentation vollständig** — Beleg: [docs/USER-GUIDE.md](docs/USER-GUIDE.md) (Einrichtung, Anträge, Versand, Antworten, Fristen, Dashboard, Wiederfund, Dossier, Vollmacht, Sprachen, Daten, Barrierefreiheit, Fehlerbehebung), Befehle gegen `404me --help` geprüft; im README verlinkt
 
 ## M1 · Kernfunktionen · Gewicht 30 · erfüllt: 24
@@ -55,7 +55,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
   - [x] D5 App-Bildschirm Dashboard als Startbildschirm (Kennzahlen, SVG-Verlauf mit Tabelle und Tastaturbedienung, Broker-Tabelle, Verlauf) — Funktionslauf App 2026-11-30
   - [x] D6 Nachprüf-Erinnerung nach Löschung, Intervall 1–24 Monate (Standard 6) — `tick` meldet fällige Nachprüfungen; Einstellungen und `404me recheck`
   - [x] D7 Zustandszeile im Dossier, Doku, Funktionslauf (HTML-Export bewusst gestrichen, siehe docs/DASHBOARD.md)
-- [ ] ⚙ **M1.11 Freigegebene Suchseiten im Katalog eintragen** — derzeit hat kein Broker `search`, `404me search` findet daher nichts (Meldung vorhanden)
+- [ ] 👤 **M1.11 Freigegebene Suchseiten im Katalog eintragen** — derzeit hat kein Broker `search`, `404me search` findet daher nichts (Meldung vorhanden); robots.txt-Vorprüfung erledigt (PO-STATUS Offene Frage 8), Freigabe nach AGB-Prüfung durch Maintainer
 - [ ] 👤 **M1.12 Echter SMTP-Versand an eigenes Postfach** — Protokollablauf belegt durch Test `e2e_tests::send_and_fetch_reply_end_to_end` (STARTTLS, AUTH erst nach TLS, Message-ID) und `smtp_refuses_a_certificate_for_another_host`; echter Versand braucht ein Konto von Damien
 
 ## M2 · Stabilität und Qualität · Gewicht 15 · erfüllt: 15

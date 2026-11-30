@@ -95,12 +95,16 @@ jobs:
           echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
           cargo_home="${CARGO_HOME:-$HOME/.cargo}"
           echo "RUSTFLAGS=--remap-path-prefix=${GITHUB_WORKSPACE}=/build --remap-path-prefix=${cargo_home}=/cargo" >> "$GITHUB_ENV"
+          # Fixed build directory: the vendored OpenSSL (for SQLCipher) stores its
+          # absolute build path in the binary, which RUSTFLAGS cannot remap.
+          if [ "$RUNNER_OS" = "Windows" ]; then target_dir='C:\404me-target'; else target_dir=/tmp/404me-target; fi
+          echo "CARGO_TARGET_DIR=$target_dir" >> "$GITHUB_ENV"
       - run: cargo build --release --locked -p four04me-cli --target ${{ matrix.target }}
       - name: Package
         shell: bash
         run: |
           mkdir -p dist
-          bin=target/${{ matrix.target }}/release/404me
+          bin="$CARGO_TARGET_DIR/${{ matrix.target }}/release/404me"
           [ -f "$bin.exe" ] && bin="$bin.exe"
           cp "$bin" dist/
           name=404me-${LABEL}-${{ matrix.target }}
@@ -126,6 +130,7 @@ jobs:
             echo "runner: ${{ matrix.os }} ($ImageOS $ImageVersion)"
             echo "SOURCE_DATE_EPOCH: $SOURCE_DATE_EPOCH"
             echo "RUSTFLAGS: $RUSTFLAGS"
+            echo "CARGO_TARGET_DIR: $CARGO_TARGET_DIR"
             echo "command: cargo build --release --locked -p four04me-cli --target ${{ matrix.target }}"
             rustc -Vv
             cargo -V
