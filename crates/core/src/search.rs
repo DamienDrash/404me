@@ -1,6 +1,6 @@
 //! Optional search for the user's own entry on public people-search pages.
 //!
-//! Legal guard rails (docs/recht/Rechtsrahmen.md): only the user's own name, robots.txt
+//! Legal guard rails (docs/legal/LEGAL-FRAMEWORK.md): only the user's own name, robots.txt
 //! respected, slow rate, no login/CAPTCHA/IP-block circumvention, and only URL,
 //! time and a hash of the matching snippet are stored — never third-party data.
 

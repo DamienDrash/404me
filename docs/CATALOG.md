@@ -34,7 +34,7 @@ identity:
   known_id_demand: false           # true only with evidence
 search: null                       # maintainers only: {url_template, robots_ok}
 behaviour:
-  known_tactics: []                # e.g. [nur-formular, ausweis-forderung, keine-antwort]
+  known_tactics: []                # e.g. [form-only, id-demand, no-reply]
 notes: "One neutral sentence."
 last_verified: 2026-11-30
 ```

@@ -20,7 +20,7 @@
 <p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="docs/recht/Rechtsrahmen.md">Legal framework</a> ·
+  <a href="docs/legal/LEGAL-FRAMEWORK.md">Legal framework</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="#support">Support</a>
 </p>
@@ -52,7 +52,7 @@
 | Claim damages | Tying requests to money claims can make them abusive (CJEU C-526/24) |
 | Repeat requests en masse | One request per broker; a new one only after a documented re-finding |
 
-The reasoning is documented (in German) in [docs/recht/Rechtsrahmen.md](docs/recht/Rechtsrahmen.md). **404ME is not legal advice.**
+The reasoning is documented in [docs/legal/LEGAL-FRAMEWORK.md](docs/legal/LEGAL-FRAMEWORK.md). **404ME is not legal advice.**
 
 ## Installation
 

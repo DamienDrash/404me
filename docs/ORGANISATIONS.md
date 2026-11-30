@@ -18,4 +18,4 @@
 | Hosted operation | 404ME is built to run locally. Running it centrally for many people needs its own security and role concept, and a check whether the Data Governance Act applies (in Germany: Bundesnetzagentur) | Art. 10 ff. DGA |
 | Representative complaints | Non-profit data protection associations can represent data subjects in complaints and lawsuits | Art. 80 GDPR |
 
-In detail (German): [recht/Rechtsrahmen.md](recht/Rechtsrahmen.md).
+In detail: [legal/LEGAL-FRAMEWORK.md](legal/LEGAL-FRAMEWORK.md).

@@ -784,7 +784,7 @@
     "flowRejected": "Complaint or handover for advice",
     "flowNewRequest": "new request",
     "moreTitle": "Read more",
-    "legalDocs": "Legal framework (detailed, in German)",
+    "legalDocs": "Legal framework (detailed)",
     "repo": "Project on GitHub",
     "license": "404ME is free software (MIT or Apache-2.0). The broker catalog is CC0. To contribute, report bugs or add brokers: use the project on GitHub.",
     "copyright": "© 2026 Damien Frigewski and the 404ME contributors"

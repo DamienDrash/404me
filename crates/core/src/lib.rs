@@ -1,7 +1,7 @@
 //! 404ME – Person not found.
 //!
 //! Core library: catalog, templates, encrypted local store, mail, deadlines and
-//! the rules derived from EU/German law (see `docs/recht/`).
+//! the rules derived from EU/German law (see `docs/legal/`).
 
 pub mod catalog;
 pub mod classify;

@@ -794,7 +794,7 @@
     "flowRejected": "Réclamation ou transmission à un conseil",
     "flowNewRequest": "nouvelle demande",
     "moreTitle": "En savoir plus",
-    "legalDocs": "Cadre juridique (détaillé)",
+    "legalDocs": "Cadre juridique (détaillé, en anglais)",
     "repo": "Le projet sur GitHub",
     "license": "404ME est un logiciel libre (MIT ou Apache-2.0). Le catalogue des courtiers est sous licence CC0. Pour contribuer, signaler un bug ou ajouter des courtiers : rendez-vous sur le projet GitHub.",
     "copyright": "© 2026 Damien Frigewski et les contributeurs de 404ME"

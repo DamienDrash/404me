@@ -1,6 +1,6 @@
 //! High-level operations used by the CLI and the desktop app.
 //!
-//! Every rule derived from the legal analysis (docs/recht/Rechtsrahmen.md) is
+//! Every rule derived from the legal analysis (docs/legal/LEGAL-FRAMEWORK.md) is
 //! enforced here, so that no front end can bypass it.
 
 use std::collections::HashSet;
