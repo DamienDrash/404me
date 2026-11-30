@@ -182,7 +182,7 @@
   "cli.recheck_current": "Erneut suchen: {months} Mon. nach einer Löschung oder der Antwort „keine Daten“.",
   "cli.tick_recheck": "Erneut suchen: {list}",
   "dossier.state": "Aktueller Stand",
-  "cli.unreviewed": "Hinweis: Die Briefvorlage auf {language} ist noch nicht juristisch geprüft. Lies das Schreiben, bevor du es sendest.",
+  "cli.unreviewed": "Hinweis: Die Briefvorlage für diese Sprache ({language}) ist noch nicht juristisch geprüft. Lies das Schreiben, bevor du es sendest.",
   "reply.confirmed": "klingt nach Bestätigung",
   "reply.identity_query": "klingt nach Rückfrage zur Identität",
   "reply.extension": "klingt nach Fristverlängerung",

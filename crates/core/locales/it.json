@@ -182,7 +182,7 @@
   "cli.recheck_current": "Cercare di nuovo: {months} mesi dopo una cancellazione o la risposta «nessun dato».",
   "cli.tick_recheck": "Da ricontrollare: {list}",
   "dossier.state": "Stato attuale",
-  "cli.unreviewed": "Nota: il modello di lettera in {language} non è ancora stato verificato da un giurista. Leggi la lettera prima di inviarla.",
+  "cli.unreviewed": "Nota: il modello di lettera per questa lingua ({language}) non è ancora stato verificato da un giurista. Leggi la lettera prima di inviarla.",
   "reply.confirmed": "sembra una conferma",
   "reply.identity_query": "sembra una richiesta di verifica dell’identità",
   "reply.extension": "sembra una proroga del termine",

@@ -1541,7 +1541,11 @@ impl Engine {
                 contacted: snap.contacted,
             });
         }
-        rows.sort_by(|a, b| a.state.cmp(&b.state).then_with(|| a.broker_name.cmp(&b.broker_name)));
+        rows.sort_by(|a, b| {
+            a.state
+                .cmp(&b.state)
+                .then_with(|| a.broker_name.to_lowercase().cmp(&b.broker_name.to_lowercase()))
+        });
         Ok(rows)
     }
 

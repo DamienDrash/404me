@@ -16,7 +16,9 @@
 
 <p align="center">
   <a href="#installation">Installation</a> ·
-  <a href="#how-it-works">How it works</a> ·
+  <a href="#desktop-app">Desktop app</a> ·
+  <a href="#command-line">Command line</a> ·
+  <a href="#with-your-ai-assistant-mcp">AI assistant</a> ·
   <a href="docs/USER-GUIDE.md">User guide</a> ·
   <a href="docs/legal/LEGAL-FRAMEWORK.md">Legal framework</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
@@ -26,7 +28,7 @@
 > [!TIP]
 > **404ME is free and stays free – no subscription, no ads, no tracking.** Commercial removal services charge a yearly subscription for the same job. If 404ME saves you that, consider [sponsoring the project](https://github.com/sponsors/DamienDrash): it pays for keeping the broker catalog correct, for signed installers and for a legal review of the letters. [What your support pays for ↓](#support-404me)
 
-> Status: **alpha** · version 1.0.0-alpha.1. All features for 1.0 work end to end; meant for testers with real cases – bugs are expected. The translated letter templates have not been legally reviewed. What is needed for beta and stable (1.0.0) is listed in [docs/VERSIONING.md](docs/VERSIONING.md), progress with evidence in [ROADMAP.md](ROADMAP.md).
+> Status: **alpha** · version 1.0.0-alpha.1. All features for 1.0 work end to end; meant for testers with real cases – bugs are expected. The letter templates have not been legally reviewed yet. What is needed for beta and stable (1.0.0) is listed in [docs/VERSIONING.md](docs/VERSIONING.md), progress with evidence in [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -42,6 +44,53 @@
 6. **Evidence:** sent and received mails, screenshots and a timeline, encrypted locally; export as a complaint dossier (ZIP).
 7. **Dashboard:** where you are listed, progress over time and what needs attention – only states backed by evidence (a finding or the broker's reply).
 8. **Re-finding:** a reminder to search again after a deletion (default 6 months); if an entry reappears, a new request becomes possible.
+
+## Desktop app
+
+<p align="center">
+  <img src="assets/demo/desktop.webp" width="100%" alt="404ME desktop app: the dashboard with progress and the 'Needs you' queue, insight charts (flow per phase, status heatmap per broker and week, a turnable 3D response chart), a case with its letter and history, and the broker catalog where brokers are selected for new requests.">
+</p>
+
+The app does everything the command line does, with a guided setup and no commands to remember:
+
+- **Dashboard** – progress backed by evidence, a *Needs you* queue with the next step per case, and insight charts: brokers per phase over time, a status heatmap (one row per broker, one column per week) and a turnable 3D view of how long brokers take to reply against the one-month deadline. Every chart has a table view.
+- **Cases** – each request with its letter, deadline bar, replies and a step-by-step history; reminders, identity replies and complaints are drafted from here.
+- **Broker catalog** – search, filter by category or channel (email, web form, letter), pick brokers and create the requests in one go.
+- **Form assistant** – for brokers that only take web forms: opens the broker's form in a private window and keeps you on its site; you fill it in yourself.
+- **Profiles** – yourself, family members or clients with a written mandate.
+- Eight languages, light and dark, full keyboard control (`⌘K` / `Ctrl+K` search, `⌘1–6` / `Ctrl+1–6` screens), prepared for screen readers.
+
+Download for macOS, Windows and Linux: [Installation](#installation). *The recording uses invented sample data.*
+
+## Command line
+
+<p align="center">
+  <img src="assets/demo/cli.svg" width="100%" alt="Terminal session: 404me init, profile import, request for four brokers, draft as .eml, mark-sent with a deadline one month later, status and dashboard tables.">
+</p>
+
+```bash
+404me init                                   # create the encrypted database
+404me profile add                            # your details (stay local)
+404me mail setup                             # your mail account (app password recommended)
+404me request --category address-broker      # drafts for all address brokers
+404me send --all-drafts                      # send through your mailbox
+404me status                                 # cases, deadlines, next steps
+404me dashboard                              # where you are listed, progress, re-checks
+404me tick                                   # check deadlines, prepare reminders/complaints
+404me mcp                                    # local MCP server for your AI assistant
+```
+
+Step by step: [docs/USER-GUIDE.md](docs/USER-GUIDE.md). More commands: `404me --help`. Without a mail account: `404me draft <ref>` writes an `.eml` file, then `404me mark-sent <ref> --channel draft`.
+
+## With your AI assistant (MCP)
+
+<p align="center">
+  <img src="assets/demo/mcp.svg" width="100%" alt="An AI assistant calls get_dashboard and create_requests on the 404me MCP server; asked to send, it explains that 404ME offers no send tool.">
+</p>
+
+`404me mcp` lets an AI assistant you already use (Claude Desktop, Claude Code or any MCP client) read your cases and prepare drafts. It cannot send, delete or give legal assessments; sending stays with you. Setup and privacy notes: [docs/MCP.md](docs/MCP.md).
+
+*Tool calls and results in the recording are real output of `404me mcp` on a test database; the assistant's wording is an example.*
 
 ## What 404ME deliberately does not do
 
@@ -71,26 +120,6 @@ The reasoning is documented in [docs/legal/LEGAL-FRAMEWORK.md](docs/legal/LEGAL-
 ```bash
 cargo install --git https://github.com/DamienDrash/404me four04me-cli
 ```
-
-## How it works
-
-```bash
-404me init                                   # create the encrypted database
-404me profile add                            # your details (stay local)
-404me mail setup                             # your mail account (app password recommended)
-404me request --category address-broker      # drafts for all address brokers
-404me send --all-drafts                      # send through your mailbox
-404me status                                 # cases, deadlines, next steps
-404me dashboard                              # where you are listed, progress, re-checks
-404me tick                                   # check deadlines, prepare reminders/complaints
-404me mcp                                    # local MCP server for your AI assistant
-```
-
-Step by step: [docs/USER-GUIDE.md](docs/USER-GUIDE.md). More commands: `404me --help`. Without a mail account: `404me draft <ref>` writes an `.eml` file, then `404me mark-sent <ref> --channel draft`.
-
-## With your AI assistant (MCP)
-
-`404me mcp` lets an AI assistant you already use (Claude Desktop, Claude Code or any MCP client) read your cases and prepare drafts. It cannot send, delete or give legal assessments; sending stays with you. Setup and privacy notes: [docs/MCP.md](docs/MCP.md).
 
 ## For organisations
 

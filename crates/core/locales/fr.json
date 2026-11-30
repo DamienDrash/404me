@@ -182,7 +182,7 @@
   "cli.recheck_current": "Rechercher à nouveau : {months} mois après une suppression ou une réponse « aucune donnée ».",
   "cli.tick_recheck": "À vérifier de nouveau : {list}",
   "dossier.state": "État actuel",
-  "cli.unreviewed": "Remarque : le modèle de lettre en {language} n'a pas encore été vérifié par un juriste. Relisez la lettre avant de l'envoyer.",
+  "cli.unreviewed": "Remarque : le modèle de lettre pour cette langue ({language}) n'a pas encore été vérifié par un juriste. Relisez la lettre avant de l'envoyer.",
   "reply.confirmed": "ressemble à une confirmation",
   "reply.identity_query": "ressemble à une demande de justification d'identité",
   "reply.extension": "ressemble à une prolongation du délai",

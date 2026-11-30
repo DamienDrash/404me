@@ -34,7 +34,7 @@ export const status: AppStatus = {
   mail_configured: true,
   catalog_version: "2026.11.30",
   version: "1.0.0-alpha.1",
-  stage: "pre-alpha",
+  stage: "alpha",
 };
 
 export const profiles: Profile[] = [

@@ -182,7 +182,7 @@
   "cli.recheck_current": "Search again: {months} mo. after a deletion or a \"no data\" answer.",
   "cli.tick_recheck": "Search again: {list}",
   "dossier.state": "Current state",
-  "cli.unreviewed": "Note: the {language} letter template has not been legally reviewed yet. Read the letter before you send it.",
+  "cli.unreviewed": "Note: the letter template for this language ({language}) has not been legally reviewed yet. Read the letter before you send it.",
   "reply.confirmed": "looks like a confirmation",
   "reply.identity_query": "looks like an identity query",
   "reply.extension": "looks like a deadline extension",

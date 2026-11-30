@@ -18,6 +18,15 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 ### Changed (sponsoring)
 - README section "Support 404ME" (what sponsoring pays for, that it unlocks nothing); the app's support text says where the money goes, in all eight languages.
 
+### Changed (README and CLI output)
+- README has sections for the **desktop app**, the **command line** and the **AI assistant (MCP)**, each with an animation (`assets/demo/`): the app in mock mode with invented sample data, and real `404me` / `404me mcp` output from a throwaway database. `scripts/demo/record.sh` re-creates them from the current code.
+- CLI tables are compact (rounded frame, no lines between rows).
+- The note about unreviewed letter templates names the language in parentheses instead of inside the sentence.
+
+### Fixed
+- Dashboard rows are sorted by broker name without regard to case.
+- The app's mock data showed the stage "pre-alpha" instead of "alpha".
+
 
 ### Changed (dashboard)
 - The weekly chart is replaced by three **insight instruments** on dark cards (docs/DESIGN-LANGUAGE.md §6.8):

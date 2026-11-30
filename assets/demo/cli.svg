@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1102" height="460" viewBox="0 0 1102 460" role="img" aria-labelledby="tt">
+<title id="tt">404me — Terminal</title>
+<style>
+text{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;font-size:14px;white-space:pre}
+@keyframes v0{0%,1.873%{opacity:0}1.876%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v0{animation:v0 32.03s linear infinite}
+@keyframes t0{0%,1.873%{transform:scaleX(0)}3.185%,100%{transform:scaleX(1)}}
+#c0 rect{transform-box:fill-box;transform-origin:left;animation:t0 32.03s steps(10,end) infinite}
+@keyframes v1{0%,4.589%{opacity:0}4.593%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v1{animation:v1 32.03s linear infinite}
+@keyframes v2{0%,4.667%{opacity:0}4.671%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v2{animation:v2 32.03s linear infinite}
+@keyframes v3{0%,4.746%{opacity:0}4.749%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v3{animation:v3 32.03s linear infinite}
+@keyframes v4{0%,9.616%{opacity:0}9.619%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v4{animation:v4 32.03s linear infinite}
+@keyframes t4{0%,9.616%{transform:scaleX(0)}13.681%,100%{transform:scaleX(1)}}
+#c4 rect{transform-box:fill-box;transform-origin:left;animation:t4 32.03s steps(31,end) infinite}
+@keyframes v5{0%,15.086%{opacity:0}15.089%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v5{animation:v5 32.03s linear infinite}
+@keyframes v6{0%,19.363%{opacity:0}19.366%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v6{animation:v6 32.03s linear infinite}
+@keyframes t6{0%,19.363%{transform:scaleX(0)}30.640%,100%{transform:scaleX(1)}}
+#c6 rect{transform-box:fill-box;transform-origin:left;animation:t6 32.03s steps(86,end) infinite}
+@keyframes v7{0%,32.045%{opacity:0}32.048%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v7{animation:v7 32.03s linear infinite}
+@keyframes v8{0%,32.123%{opacity:0}32.126%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v8{animation:v8 32.03s linear infinite}
+@keyframes v9{0%,32.201%{opacity:0}32.204%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v9{animation:v9 32.03s linear infinite}
+@keyframes v10{0%,32.279%{opacity:0}32.282%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v10{animation:v10 32.03s linear infinite}
+@keyframes v11{0%,32.357%{opacity:0}32.360%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v11{animation:v11 32.03s linear infinite}
+@keyframes v12{0%,32.435%{opacity:0}32.438%,43.191%{opacity:1}43.194%,100%{opacity:0}}
+.v12{animation:v12 32.03s linear infinite}
+@keyframes v13{0%,44.283%{opacity:0}44.287%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v13{animation:v13 32.03s linear infinite}
+@keyframes t13{0%,44.283%{transform:scaleX(0)}47.431%,100%{transform:scaleX(1)}}
+#c13 rect{transform-box:fill-box;transform-origin:left;animation:t13 32.03s steps(24,end) infinite}
+@keyframes v14{0%,48.835%{opacity:0}48.839%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v14{animation:v14 32.03s linear infinite}
+@keyframes v15{0%,48.914%{opacity:0}48.917%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v15{animation:v15 32.03s linear infinite}
+@keyframes v16{0%,48.992%{opacity:0}48.995%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v16{animation:v16 32.03s linear infinite}
+@keyframes v17{0%,53.862%{opacity:0}53.865%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v17{animation:v17 32.03s linear infinite}
+@keyframes t17{0%,53.862%{transform:scaleX(0)}59.632%,100%{transform:scaleX(1)}}
+#c17 rect{transform-box:fill-box;transform-origin:left;animation:t17 32.03s steps(44,end) infinite}
+@keyframes v18{0%,61.037%{opacity:0}61.040%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v18{animation:v18 32.03s linear infinite}
+@keyframes v19{0%,65.314%{opacity:0}65.317%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v19{animation:v19 32.03s linear infinite}
+@keyframes t19{0%,65.314%{transform:scaleX(0)}66.887%,100%{transform:scaleX(1)}}
+#c19 rect{transform-box:fill-box;transform-origin:left;animation:t19 32.03s steps(12,end) infinite}
+@keyframes v20{0%,68.292%{opacity:0}68.295%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v20{animation:v20 32.03s linear infinite}
+@keyframes v21{0%,68.370%{opacity:0}68.373%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v21{animation:v21 32.03s linear infinite}
+@keyframes v22{0%,68.448%{opacity:0}68.451%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v22{animation:v22 32.03s linear infinite}
+@keyframes v23{0%,68.526%{opacity:0}68.530%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v23{animation:v23 32.03s linear infinite}
+@keyframes v24{0%,68.604%{opacity:0}68.608%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v24{animation:v24 32.03s linear infinite}
+@keyframes v25{0%,68.682%{opacity:0}68.686%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v25{animation:v25 32.03s linear infinite}
+@keyframes v26{0%,68.761%{opacity:0}68.764%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v26{animation:v26 32.03s linear infinite}
+@keyframes v27{0%,68.839%{opacity:0}68.842%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v27{animation:v27 32.03s linear infinite}
+@keyframes v28{0%,68.917%{opacity:0}68.920%,80.562%{opacity:1}80.565%,100%{opacity:0}}
+.v28{animation:v28 32.03s linear infinite}
+@keyframes v29{0%,81.655%{opacity:0}81.658%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v29{animation:v29 32.03s linear infinite}
+@keyframes t29{0%,81.655%{transform:scaleX(0)}83.622%,100%{transform:scaleX(1)}}
+#c29 rect{transform-box:fill-box;transform-origin:left;animation:t29 32.03s steps(15,end) infinite}
+@keyframes v30{0%,85.027%{opacity:0}85.030%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v30{animation:v30 32.03s linear infinite}
+@keyframes v31{0%,85.105%{opacity:0}85.108%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v31{animation:v31 32.03s linear infinite}
+@keyframes v32{0%,85.183%{opacity:0}85.186%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v32{animation:v32 32.03s linear infinite}
+@keyframes v33{0%,85.261%{opacity:0}85.264%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v33{animation:v33 32.03s linear infinite}
+@keyframes v34{0%,85.339%{opacity:0}85.342%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v34{animation:v34 32.03s linear infinite}
+@keyframes v35{0%,85.417%{opacity:0}85.420%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v35{animation:v35 32.03s linear infinite}
+@keyframes v36{0%,85.495%{opacity:0}85.498%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v36{animation:v36 32.03s linear infinite}
+@keyframes v37{0%,85.573%{opacity:0}85.576%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v37{animation:v37 32.03s linear infinite}
+@keyframes v38{0%,85.651%{opacity:0}85.654%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v38{animation:v38 32.03s linear infinite}
+@keyframes v39{0%,85.729%{opacity:0}85.732%,97.671%{opacity:1}97.674%,100%{opacity:0}}
+.v39{animation:v39 32.03s linear infinite}
+@media (prefers-reduced-motion: reduce){ [class^=v]{animation:none} [id^=c] rect{animation:none} }
+</style>
+<defs><linearGradient id="bgt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111821"/><stop offset="1" stop-color="#0b0f16"/></linearGradient></defs>
+<rect width="1102" height="460" rx="14" fill="url(#bgt)" stroke="#ffffff" stroke-opacity="0.12"/>
+<rect x="1" y="1" width="1100" height="36" rx="13" fill="#ffffff" fill-opacity="0.035"/>
+<circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
+<text x="551.0" y="24" text-anchor="middle" fill="#8a989f" style="font-size:12.5px">404me — Terminal</text>
+<clipPath id="c0"><rect x="38.8" y="47" width="84.0" height="21"/></clipPath>
+<g class="v0"><text x="22" y="62" fill="#66d9bc" font-weight="700">$</text><text x="38.8" y="62" fill="#f2f6f7" textLength="84.0" lengthAdjust="spacingAndGlyphs" clip-path="url(#c0)">404me init</text></g>
+<text class="v1" x="22" y="81" fill="#b7c3c9" textLength="226.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve">404ME is set up. Data: data</text>
+<text class="v2" x="22" y="100" fill="#b7c3c9" textLength="369.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">The database key comes from FOUR04ME_DB_KEY.</text>
+<text class="v3" x="22" y="119" fill="#b7c3c9" textLength="252.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Next step: `404me profile add`</text>
+<clipPath id="c4"><rect x="38.8" y="142" width="260.4" height="21"/></clipPath>
+<g class="v4"><text x="22" y="157" fill="#66d9bc" font-weight="700">$</text><text x="38.8" y="157" fill="#f2f6f7" textLength="260.4" lengthAdjust="spacingAndGlyphs" clip-path="url(#c4)">404me profile import erika.json</text></g>
+<text class="v5" x="22" y="176" fill="#b7c3c9" textLength="378.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Profile imported: Erika Mustermann (13f821ab)</text>
+<clipPath id="c6"><rect x="38.8" y="199" width="722.4" height="21"/></clipPath>
+<g class="v6"><text x="22" y="214" fill="#66d9bc" font-weight="700">$</text><text x="38.8" y="214" fill="#f2f6f7" textLength="722.4" lengthAdjust="spacingAndGlyphs" clip-path="url(#c6)">404me request --broker acxiom-de --broker az-direct --broker regis24 --broker yourdata</text></g>
+<text class="v7" x="22" y="233" fill="#b7c3c9" textLength="310.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Draft 404ME-RPJSQY  acxiom-de  (smtp)</text>
+<text class="v8" x="22" y="252" fill="#b7c3c9" textLength="310.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Draft 404ME-L8X2DY  az-direct  (smtp)</text>
+<text class="v9" x="22" y="271" fill="#b7c3c9" textLength="294.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Draft 404ME-BMJ8RM  regis24  (smtp)</text>
+<text class="v10" x="22" y="290" fill="#b7c3c9" textLength="302.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Draft 404ME-F3TR8J  yourdata  (smtp)</text>
+<text class="v11" x="22" y="309" fill="#b7c3c9" textLength="655.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve">4 drafts. Review with `404me show &lt;ref&gt;`, send with `404me send --all-drafts`.</text>
+<text class="v12" x="22" y="328" fill="#e8b86a" textLength="1041.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Note: the letter template for this language (Deutsch) has not been legally reviewed yet. Read the letter before you send it.</text>
+<clipPath id="c13"><rect x="38.8" y="47" width="201.6" height="21"/></clipPath>
+<g class="v13"><text x="22" y="62" fill="#66d9bc" font-weight="700">$</text><text x="38.8" y="62" fill="#f2f6f7" textLength="201.6" lengthAdjust="spacingAndGlyphs" clip-path="url(#c13)">404me draft 404ME-RPJSQY</text></g>
+<text class="v14" x="22" y="81" fill="#b7c3c9" textLength="344.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Draft saved: data/outbox/404ME-RPJSQY.eml</text>
+<text class="v15" x="22" y="100" fill="#b7c3c9" textLength="537.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">After sending it: `404me mark-sent 404ME-RPJSQY --channel draft`</text>
+<text class="v16" x="22" y="119" fill="#e8b86a" textLength="1041.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Note: the letter template for this language (Deutsch) has not been legally reviewed yet. Read the letter before you send it.</text>
+<clipPath id="c17"><rect x="38.8" y="142" width="369.6" height="21"/></clipPath>
+<g class="v17"><text x="22" y="157" fill="#66d9bc" font-weight="700">$</text><text x="38.8" y="157" fill="#f2f6f7" textLength="369.6" lengthAdjust="spacingAndGlyphs" clip-path="url(#c17)">404me mark-sent 404ME-RPJSQY --channel draft</text></g>
+<text class="v18" x="22" y="176" fill="#b7c3c9" textLength="411.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">404ME-RPJSQY marked as sent. Deadline: 2026-12-30</text>
+<clipPath id="c19"><rect x="38.8" y="199" width="100.8" height="21"/></clipPath>
+<g class="v19"><text x="22" y="214" fill="#66d9bc" font-weight="700">$</text><text x="38.8" y="214" fill="#f2f6f7" textLength="100.8" lengthAdjust="spacingAndGlyphs" clip-path="url(#c19)">404me status</text></g>
+<g class="v20"><path d="M26.2 228.0H715.0" stroke="#5b6a72" fill="none"/><path d="M26.2 228.0V238.0" stroke="#5b6a72"/><path d="M152.2 228.0V238.0" stroke="#5b6a72"/><path d="M370.6 228.0V238.0" stroke="#5b6a72"/><path d="M446.2 228.0V238.0" stroke="#5b6a72"/><path d="M605.8 228.0V238.0" stroke="#5b6a72"/><path d="M715.0 228.0V238.0" stroke="#5b6a72"/></g>
+<g class="v21"><path d="M26.2 237.0V257.0" stroke="#5b6a72"/><path d="M152.2 237.0V257.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M370.6 237.0V257.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M446.2 237.0V257.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M605.8 237.0V257.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M715.0 237.0V257.0" stroke="#5b6a72"/><text x="22" y="252" fill="#c9d4d8" textLength="697.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Ref            Broker                    Status   Next step          Due         </text></g>
+<g class="v22"><path d="M26.2 264.5H715.0M26.2 267.5H715.0" stroke="#5b6a72" fill="none"/><path d="M26.2 266.0V276.0" stroke="#5b6a72"/><path d="M26.2 256.0V266.0" stroke="#5b6a72"/><path d="M152.2 266.0V276.0" stroke="#5b6a72"/><path d="M152.2 256.0V266.0" stroke="#5b6a72"/><path d="M370.6 266.0V276.0" stroke="#5b6a72"/><path d="M370.6 256.0V266.0" stroke="#5b6a72"/><path d="M446.2 266.0V276.0" stroke="#5b6a72"/><path d="M446.2 256.0V266.0" stroke="#5b6a72"/><path d="M605.8 266.0V276.0" stroke="#5b6a72"/><path d="M605.8 256.0V266.0" stroke="#5b6a72"/><path d="M715.0 266.0V276.0" stroke="#5b6a72"/><path d="M715.0 256.0V266.0" stroke="#5b6a72"/></g>
+<g class="v23"><path d="M26.2 275.0V295.0" stroke="#5b6a72"/><path d="M152.2 275.0V295.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M370.6 275.0V295.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M446.2 275.0V295.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M605.8 275.0V295.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M715.0 275.0V295.0" stroke="#5b6a72"/><text x="22" y="290" fill="#c9d4d8" textLength="697.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  404ME-RPJSQY   Acxiom Deutschland GmbH   Sent     Wait for a reply   2026-12-30  </text></g>
+<g class="v24"><path d="M26.2 294.0V314.0" stroke="#5b6a72"/><path d="M152.2 294.0V314.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M370.6 294.0V314.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M446.2 294.0V314.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M605.8 294.0V314.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M715.0 294.0V314.0" stroke="#5b6a72"/><text x="22" y="309" fill="#c9d4d8" textLength="697.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  404ME-L8X2DY   AZ Direct GmbH            Draft    Send                           </text></g>
+<g class="v25"><path d="M26.2 313.0V333.0" stroke="#5b6a72"/><path d="M152.2 313.0V333.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M370.6 313.0V333.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M446.2 313.0V333.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M605.8 313.0V333.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M715.0 313.0V333.0" stroke="#5b6a72"/><text x="22" y="328" fill="#c9d4d8" textLength="697.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  404ME-BMJ8RM   Regis24 GmbH              Draft    Send                           </text></g>
+<g class="v26"><path d="M26.2 332.0V352.0" stroke="#5b6a72"/><path d="M152.2 332.0V352.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M370.6 332.0V352.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M446.2 332.0V352.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M605.8 332.0V352.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M715.0 332.0V352.0" stroke="#5b6a72"/><text x="22" y="347" fill="#c9d4d8" textLength="697.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  404ME-F3TR8J   yourdata GmbH             Draft    Send                           </text></g>
+<g class="v27"><path d="M26.2 361.0H715.0" stroke="#5b6a72" fill="none"/><path d="M26.2 351.0V361.0" stroke="#5b6a72"/><path d="M152.2 351.0V361.0" stroke="#5b6a72"/><path d="M370.6 351.0V361.0" stroke="#5b6a72"/><path d="M446.2 351.0V361.0" stroke="#5b6a72"/><path d="M605.8 351.0V361.0" stroke="#5b6a72"/><path d="M715.0 351.0V361.0" stroke="#5b6a72"/></g>
+<text class="v28" x="22" y="385" fill="#b7c3c9" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve">4 cases</text>
+<clipPath id="c29"><rect x="38.8" y="47" width="126.0" height="21"/></clipPath>
+<g class="v29"><text x="22" y="62" fill="#66d9bc" font-weight="700">$</text><text x="38.8" y="62" fill="#f2f6f7" textLength="126.0" lengthAdjust="spacingAndGlyphs" clip-path="url(#c29)">404me dashboard</text></g>
+<text class="v30" x="22" y="81" fill="#b7c3c9" textLength="520.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Progress: 0 of 1 contacted brokers removed or not listed (0 %)</text>
+<text class="v31" x="22" y="100" fill="#b7c3c9" textLength="75.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Unknown 4</text>
+<g class="v32"><path d="M26.2 114.0H807.4" stroke="#5b6a72" fill="none"/><path d="M26.2 114.0V124.0" stroke="#5b6a72"/><path d="M244.6 114.0V124.0" stroke="#5b6a72"/><path d="M328.6 114.0V124.0" stroke="#5b6a72"/><path d="M412.6 114.0V124.0" stroke="#5b6a72"/><path d="M521.8 114.0V124.0" stroke="#5b6a72"/><path d="M647.8 114.0V124.0" stroke="#5b6a72"/><path d="M807.4 114.0V124.0" stroke="#5b6a72"/></g>
+<g class="v33"><path d="M26.2 123.0V143.0" stroke="#5b6a72"/><path d="M244.6 123.0V143.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M328.6 123.0V143.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M412.6 123.0V143.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M521.8 123.0V143.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M647.8 123.0V143.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M807.4 123.0V143.0" stroke="#5b6a72"/><text x="22" y="138" fill="#c9d4d8" textLength="789.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Broker                    Country   State     Since        According to   Next step         </text></g>
+<g class="v34"><path d="M26.2 150.5H807.4M26.2 153.5H807.4" stroke="#5b6a72" fill="none"/><path d="M26.2 152.0V162.0" stroke="#5b6a72"/><path d="M26.2 142.0V152.0" stroke="#5b6a72"/><path d="M244.6 152.0V162.0" stroke="#5b6a72"/><path d="M244.6 142.0V152.0" stroke="#5b6a72"/><path d="M328.6 152.0V162.0" stroke="#5b6a72"/><path d="M328.6 142.0V152.0" stroke="#5b6a72"/><path d="M412.6 152.0V162.0" stroke="#5b6a72"/><path d="M412.6 142.0V152.0" stroke="#5b6a72"/><path d="M521.8 152.0V162.0" stroke="#5b6a72"/><path d="M521.8 142.0V152.0" stroke="#5b6a72"/><path d="M647.8 152.0V162.0" stroke="#5b6a72"/><path d="M647.8 142.0V152.0" stroke="#5b6a72"/><path d="M807.4 152.0V162.0" stroke="#5b6a72"/><path d="M807.4 142.0V152.0" stroke="#5b6a72"/></g>
+<g class="v35"><path d="M26.2 161.0V181.0" stroke="#5b6a72"/><path d="M244.6 161.0V181.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M328.6 161.0V181.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M412.6 161.0V181.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M521.8 161.0V181.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M647.8 161.0V181.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M807.4 161.0V181.0" stroke="#5b6a72"/><text x="22" y="176" fill="#c9d4d8" textLength="789.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Acxiom Deutschland GmbH   DE        Unknown   2026-11-30                  Wait for a reply  </text></g>
+<g class="v36"><path d="M26.2 180.0V200.0" stroke="#5b6a72"/><path d="M244.6 180.0V200.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M328.6 180.0V200.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M412.6 180.0V200.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M521.8 180.0V200.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M647.8 180.0V200.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M807.4 180.0V200.0" stroke="#5b6a72"/><text x="22" y="195" fill="#c9d4d8" textLength="789.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  AZ Direct GmbH            DE        Unknown   2026-11-30                  Send              </text></g>
+<g class="v37"><path d="M26.2 199.0V219.0" stroke="#5b6a72"/><path d="M244.6 199.0V219.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M328.6 199.0V219.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M412.6 199.0V219.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M521.8 199.0V219.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M647.8 199.0V219.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M807.4 199.0V219.0" stroke="#5b6a72"/><text x="22" y="214" fill="#c9d4d8" textLength="789.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Regis24 GmbH              DE        Unknown   2026-11-30                  Send              </text></g>
+<g class="v38"><path d="M26.2 218.0V238.0" stroke="#5b6a72"/><path d="M244.6 218.0V238.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M328.6 218.0V238.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M412.6 218.0V238.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M521.8 218.0V238.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M647.8 218.0V238.0" stroke="#5b6a72" stroke-dasharray="2 3"/><path d="M807.4 218.0V238.0" stroke="#5b6a72"/><text x="22" y="233" fill="#c9d4d8" textLength="789.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  yourdata GmbH             DE        Unknown   2026-11-30                  Send              </text></g>
+<g class="v39"><path d="M26.2 247.0H807.4" stroke="#5b6a72" fill="none"/><path d="M26.2 237.0V247.0" stroke="#5b6a72"/><path d="M244.6 237.0V247.0" stroke="#5b6a72"/><path d="M328.6 237.0V247.0" stroke="#5b6a72"/><path d="M412.6 237.0V247.0" stroke="#5b6a72"/><path d="M521.8 237.0V247.0" stroke="#5b6a72"/><path d="M647.8 237.0V247.0" stroke="#5b6a72"/><path d="M807.4 237.0V247.0" stroke="#5b6a72"/></g>
+</svg>

@@ -340,6 +340,15 @@ fn engine() -> Result<Engine> {
     Engine::open_default(false).with_context(|| t("cli.open_db"))
 }
 
+/// Compact table for terminal output: rounded frame, header rule, no lines between rows.
+fn new_table() -> Table {
+    let mut table = Table::new();
+    table
+        .load_style(comfy_table::presets::UTF8_FULL_CONDENSED.with_rounded_corners())
+        .set_content_arrangement(comfy_table::ContentArrangement::Dynamic);
+    table
+}
+
 /// Release criterion A5: say when a letter's template has not been legally reviewed.
 fn unreviewed_note(e: &Engine, r: &four04me_core::model::Request) -> Result<()> {
     // Only before sending: a sent letter is evidence and can no longer change.
@@ -507,16 +516,14 @@ fn run() -> Result<()> {
         }
         Cmd::Profile(ProfileCmd::List) => {
             let e = engine()?;
-            let mut table = Table::new();
-            table
-                .set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
-                .set_header([
-                    t("cli.col_id"),
-                    t("cli.col_name"),
-                    t("cli.col_address"),
-                    t("cli.col_country"),
-                    t("cli.col_agent"),
-                ]);
+            let mut table = new_table();
+            table.set_header([
+                t("cli.col_id"),
+                t("cli.col_name"),
+                t("cli.col_address"),
+                t("cli.col_country"),
+                t("cli.col_agent"),
+            ]);
             for p in e.store.profiles()? {
                 table.add_row([
                     p.id[..8].to_string(),
@@ -547,16 +554,14 @@ fn run() -> Result<()> {
         }
         Cmd::Brokers { category, search } => {
             let cat = Catalog::embedded()?;
-            let mut table = Table::new();
-            table
-                .set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
-                .set_header([
-                    t("cli.col_id"),
-                    t("cli.col_name"),
-                    t("cli.col_category"),
-                    t("cli.col_channel"),
-                    t("cli.col_seat"),
-                ]);
+            let mut table = new_table();
+            table.set_header([
+                t("cli.col_id"),
+                t("cli.col_name"),
+                t("cli.col_category"),
+                t("cli.col_channel"),
+                t("cli.col_seat"),
+            ]);
             for b in &cat.brokers {
                 if category.is_some_and(|c| !b.categories.contains(&c.into())) {
                     continue;
@@ -847,16 +852,14 @@ fn run() -> Result<()> {
         }
         Cmd::Status { profile } => {
             let e = engine()?;
-            let mut table = Table::new();
-            table
-                .set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
-                .set_header([
-                    t("cli.col_ref"),
-                    t("cli.col_broker"),
-                    t("cli.col_status"),
-                    t("cli.col_next"),
-                    t("cli.col_due"),
-                ]);
+            let mut table = new_table();
+            table.set_header([
+                t("cli.col_ref"),
+                t("cli.col_broker"),
+                t("cli.col_status"),
+                t("cli.col_next"),
+                t("cli.col_due"),
+            ]);
             let list = e.summaries(profile.as_deref(), lang())?;
             for s in &list {
                 table.add_row([
@@ -910,17 +913,15 @@ fn run() -> Result<()> {
             if d.totals.attention > 0 {
                 println!("{}", tf("cli.attention", &[("count", &d.totals.attention.to_string())]));
             }
-            let mut table = Table::new();
-            table
-                .set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
-                .set_header([
-                    t("cli.col_broker"),
-                    t("cli.col_country"),
-                    t("cli.col_state"),
-                    t("cli.col_since"),
-                    t("cli.col_source"),
-                    t("cli.col_next"),
-                ]);
+            let mut table = new_table();
+            table.set_header([
+                t("cli.col_broker"),
+                t("cli.col_country"),
+                t("cli.col_state"),
+                t("cli.col_since"),
+                t("cli.col_source"),
+                t("cli.col_next"),
+            ]);
             for r in &d.brokers {
                 let source = match (r.source.kind.as_str(), r.source.at) {
                     ("none", _) | (_, None) => String::new(),

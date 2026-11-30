@@ -182,7 +182,7 @@
   "cli.recheck_current": "Yeniden ara: silme veya \"veri yok\" yanıtından {months} ay sonra.",
   "cli.tick_recheck": "Yeniden kontrol edin: {list}",
   "dossier.state": "Güncel durum",
-  "cli.unreviewed": "Not: {language} mektup şablonu henüz hukuki olarak incelenmedi. Göndermeden önce mektubu okuyun.",
+  "cli.unreviewed": "Not: bu dil ({language}) için mektup şablonu henüz hukuki olarak incelenmedi. Göndermeden önce mektubu okuyun.",
   "reply.confirmed": "onay gibi görünüyor",
   "reply.identity_query": "kimlikle ilgili ek soru gibi görünüyor",
   "reply.extension": "süre uzatımı gibi görünüyor",
