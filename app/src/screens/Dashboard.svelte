@@ -265,6 +265,7 @@
       </details>
     </section>
 
+    <div class="insights-wrap">
     <div class="grid-insights">
       <section class="instrument" aria-labelledby="db-matrix">
         <div class="i-head">
@@ -323,6 +324,7 @@
           </table>
         </details>
       </section>
+    </div>
     </div>
   {/if}
 
@@ -473,10 +475,19 @@
     font-size: 13px;
     color: var(--inst-muted);
   }
+  /* Side by side only when each card gets ≥ 420 px; the sidebar makes the viewport a bad guide. */
+  .insights-wrap {
+    container-type: inline-size;
+  }
   .grid-insights {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: 16px;
+  }
+  @container (max-width: 880px) {
+    .grid-insights {
+      grid-template-columns: 1fr;
+    }
   }
   .stats {
     display: grid;
@@ -742,133 +753,8 @@
     background: var(--ink);
   }
   @media (max-width: 980px) {
-    /* Insight instruments (R5, docs/DESIGN-LANGUAGE.md §6.8): dark cards in both themes. */
-  .instrument {
-    position: relative;
-    background:
-      radial-gradient(120% 80% at 85% -10%, rgba(156, 252, 222, 0.08), transparent 60%),
-      var(--inst);
-    color: var(--inst-ink);
-    border-radius: var(--r-card);
-    border: 1px solid var(--inst-line);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 18px 40px rgba(6, 9, 18, 0.28);
-    padding: 22px 24px 18px;
-    margin-bottom: 16px;
-    overflow: hidden;
-  }
-  .instrument h2 {
-    color: var(--inst-ink);
-    margin: 0;
-  }
-  .instrument :global(:focus-visible) {
-    outline: 2px solid var(--glow);
-    outline-offset: 3px;
-  }
-  .i-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .eyebrow {
-    margin: 0 0 4px;
-    font: 500 11px var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--glow);
-  }
-  .i-desc {
-    margin: 2px 0 0;
-    font-size: 13px;
-    color: var(--inst-muted);
-  }
-  .grid-insights {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 16px;
-  }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid var(--inst-line);
-  }
-  .s-label {
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: var(--inst-muted);
-  }
-  .mk {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    box-shadow: 0 0 8px currentColor;
-  }
-  .s-num {
-    margin: 4px 0 0;
-    font: 400 34px/1.1 var(--mono);
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .up {
-    font: 600 11px var(--mono);
-    color: var(--ph-done);
-  }
-  .s-sub {
-    margin: 2px 0 0;
-    font: 400 11px var(--mono);
-    color: var(--inst-muted);
-  }
-  .i-kv {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    margin: 14px 0 0;
-  }
-  .i-kv dt,
-  .i-kv dd {
-    margin: 0;
-    padding: 9px 0;
-    border-top: 1px solid var(--inst-line);
-    font-size: 13px;
-  }
-  .i-kv dt {
-    color: var(--inst-muted);
-  }
-  .i-kv dd {
-    text-align: right;
-    font-family: var(--mono);
-  }
-  .i-kv dd.late {
-    color: var(--ph-stuck);
-  }
-  .instrument details {
-    margin-top: 12px;
-  }
-  .instrument summary {
-    font-size: 12px;
-    color: var(--inst-muted);
-  }
-  .instrument table {
-    color: var(--inst-ink);
-  }
-  .instrument :global(th),
-  .instrument :global(td) {
-    border-color: var(--inst-line);
-  }
-  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    .instrument {
-      background: var(--inst);
-    }
-  }
-  .grid-top {
+    .grid-top,
+    .grid-insights {
       grid-template-columns: 1fr;
     }
   }

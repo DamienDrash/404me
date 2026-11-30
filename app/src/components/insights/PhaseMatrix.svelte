@@ -19,8 +19,13 @@
   let all = $state(false);
   let width = $state(460);
   let hover = $state<{ r: number; c: number } | null>(null);
-  const LABEL = 128;
   const ROW = 22;
+  /** Name column shrinks on narrow cards; at least 10 px per week stay for the dots. */
+  const LABEL = $derived(width < 340 ? 92 : width < 460 ? 112 : 128);
+  const cols = $derived(Math.max(1, Math.min(weeks.length, Math.floor((width - LABEL) / 10))));
+  /** Weeks that fit: the most recent ones (the table below has all of them). */
+  const shift = $derived(weeks.length - cols);
+  const vis = $derived(weeks.slice(shift));
 
   const RANK: Record<Phase, number> = { stuck: 0, refound: 1, found: 2, requested: 3, answered: 4, done: 5 };
   const sorted = $derived(
@@ -31,12 +36,12 @@
     }),
   );
   const rows = $derived(all ? sorted : sorted.slice(0, LIMIT));
-  const cw = $derived(Math.max(6, Math.min(24, (width - LABEL) / Math.max(1, weeks.length))));
+  const cw = $derived(Math.max(6, Math.min(24, (width - LABEL) / Math.max(1, vis.length))));
   const cx = (c: number) => LABEL + cw * c + cw / 2;
   const cy = (r: number) => ROW * r + ROW / 2;
   const rad = (p: Phase) => Math.max(1.6, (Math.min(cw, ROW) / 2 - 1.5) * PHASE_SIZE[p]);
-  const phaseAt = (tr: BrokerTrack, c: number) => tr.phases[from + c] ?? null;
-  const last = $derived(weeks.length - 1);
+  const phaseAt = (tr: BrokerTrack, c: number) => tr.phases[from + shift + c] ?? null;
+  const last = $derived(vis.length - 1);
 
   function onMove(e: PointerEvent) {
     const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
@@ -44,7 +49,7 @@
     const py = e.clientY - r.top;
     const c = Math.floor((px - LABEL) / cw);
     const row = Math.floor(py / ROW);
-    hover = c >= 0 && c < weeks.length && row >= 0 && row < rows.length ? { r: row, c } : null;
+    hover = c >= 0 && c < vis.length && row >= 0 && row < rows.length ? { r: row, c } : null;
   }
 </script>
 
@@ -59,7 +64,7 @@
     <rect class="nowcol" x={LABEL + cw * last} y="0" width={cw} height={rows.length * ROW} rx={cw / 2} />
     {#each rows as tr, r (tr.profile_id + tr.broker_id)}
       {#if hover?.r === r}<rect class="rowhi" x="0" y={r * ROW} width={width} height={ROW} rx="8" />{/if}
-      {#each weeks as _, c (c)}
+      {#each vis as _, c (c)}
         {@const p = phaseAt(tr, c)}
         {#if p}
           <circle
@@ -76,12 +81,14 @@
         {/if}
       {/each}
     {/each}
-    <text class="axis" x={LABEL} y={rows.length * ROW + 16}>{fmtDate(weeks[0])}</text>
+    {#if width - LABEL >= 150}
+      <text class="axis" x={LABEL} y={rows.length * ROW + 16}>{fmtDate(vis[0])}</text>
+    {/if}
     <text class="axis" x={width} y={rows.length * ROW + 16} text-anchor="end">{t("dashboard.today")}</text>
   </svg>
   <ul class="names">
     {#each rows as tr, r (tr.profile_id + tr.broker_id)}
-      <li style:top={`${r * ROW}px`}>
+      <li style:top={`${r * ROW}px`} style:width={`${LABEL - 8}px`}>
         {#if tr.case_id}
           <button type="button" class="name" onclick={() => onopen(tr)} title={tr.broker_name}>{tr.broker_name}</button>
         {:else}
@@ -93,9 +100,9 @@
   {#if hover}
     {@const tr = rows[hover.r]}
     {@const p = phaseAt(tr, hover.c)}
-    <div class="tip small" style:left={`${Math.min(cx(hover.c) + 12, width - 200)}px`} style:top={`${cy(hover.r) + 10}px`}>
+    <div class="tip small" style:left={`${Math.max(0, Math.min(cx(hover.c) + 12, width - 190))}px`} style:top={`${cy(hover.r) + 10}px`}>
       <strong>{tr.broker_name}</strong>
-      <div class="mono muted-i">{t("dashboard.weekOf", { date: fmtDate(weeks[hover.c]) })}</div>
+      <div class="mono muted-i">{t("dashboard.weekOf", { date: fmtDate(vis[hover.c]) })}</div>
       <div>
         {#if p}<span class="sw" style:background={phaseVar(p)} aria-hidden="true"></span>{t(`phase.${p}`)}{:else}{t("insights.nothingYet")}{/if}
       </div>
@@ -152,7 +159,6 @@
   .names {
     position: absolute;
     inset: 0 auto 0 0;
-    width: 120px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -162,7 +168,6 @@
     position: absolute;
     left: 0;
     height: 22px;
-    width: 120px;
     display: flex;
     align-items: center;
   }

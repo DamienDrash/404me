@@ -12,7 +12,8 @@
   let { tracks, now }: { tracks: BrokerTrack[]; now: number } = $props();
 
   let width = $state(420);
-  const H = 330;
+  /** Below this width the side labels give way to the chart (the table has them). */
+  const narrow = $derived(width < 400);
   let yaw = $state(-0.62);
   const PITCH = 0.5;
   let drag = $state<{ x: number; yaw: number } | null>(null);
@@ -52,9 +53,10 @@
   const ny = (d: number) => d / yMax;
   const nz = (cat: string) => (cats.length < 2 ? 0 : -1 + (2 * cats.indexOf(cat)) / (cats.length - 1));
 
-  const scale = $derived(Math.min(width * 0.27, 124));
-  const cx = $derived(width / 2 + 28);
-  const cy = H * 0.6;
+  const scale = $derived(narrow ? width * 0.32 : Math.min(width * 0.27, 124));
+  const H = $derived(Math.round(Math.max(220, Math.min(330, scale * 2.5 + 40))));
+  const cx = $derived(narrow ? width / 2 : width / 2 + 28);
+  const cy = $derived(H * 0.6);
   function project(x: number, y: number, z: number) {
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
@@ -71,7 +73,7 @@
   // The two walls that face away from the viewer.
   const wallZ = $derived(project(0, 0, 1).depth < project(0, 0, -1).depth ? 1 : -1);
   const wallX = $derived(project(1, 0, 0).depth < project(-1, 0, 0).depth ? 1 : -1);
-  const YT = $derived([0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * yMax)));
+  const YT = $derived((narrow ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((f) => Math.round(f * yMax)));
   const grid = $derived.by(() => {
     const d: string[] = [];
     for (let i = -1; i <= 1; i += 0.5) {
@@ -104,9 +106,9 @@
       .sort((a, b) => a.top.depth - b.top.depth),
   );
   const yLabel = $derived(project(wallX, ny(yMax) + 0.12, wallZ));
-  const catLabels = $derived(cats.map((c) => ({ c, at: project(-wallX * 1.08, 0, nz(c)) })));
+  const catLabels = $derived(narrow ? [] : cats.map((c) => ({ c, at: project(-wallX * 1.08, 0, nz(c)) })));
   const xLabels = $derived([
-    { text: fmtDate(new Date(t0).toISOString()), at: project(-0.85, 0, -wallZ * 1.2) },
+    ...(narrow ? [] : [{ text: fmtDate(new Date(t0).toISOString()), at: project(-0.85, 0, -wallZ * 1.2) }]),
     { text: t("dashboard.today"), at: project(1, 0, -wallZ * 1.2) },
   ]);
 
@@ -200,7 +202,7 @@
       {#if deadline}
         <polygon class="deadline" points={deadline} />
         {@const lab = project(wallX, ny(DEADLINE), -wallZ)}
-        <text class="dl-label" x={lab.x} y={lab.y - 6} text-anchor="middle">{t("insights.deadline30")}</text>
+        {#if !narrow}<text class="dl-label" x={lab.x} y={lab.y - 6} text-anchor="middle">{t("insights.deadline30")}</text>{/if}
       {/if}
       {#each YT as v (v)}
         {@const at = project(wallX, ny(v), wallZ)}
@@ -236,6 +238,7 @@
         </div>
       {/if}
     {/if}
+    {#if narrow}<p class="hint dl"><span class="dash" aria-hidden="true"></span>{t("insights.deadline30")}</p>{/if}
     <p class="hint">{t("insights.spaceHint")}</p>
   {/if}
 </div>
@@ -335,6 +338,17 @@
     text-transform: uppercase;
     color: var(--inst-muted);
     text-align: center;
+  }
+  .hint.dl {
+    color: var(--ph-stuck);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .dash {
+    width: 18px;
+    border-top: 1px dashed var(--ph-stuck);
   }
   .empty {
     color: var(--inst-muted);
