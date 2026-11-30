@@ -32,7 +32,7 @@
   },
   "nav": {
     "label": "Ana gezinme",
-    "overview": "Genel bakış",
+    "overview": "Dosyalar",
     "catalog": "Simsar kataloğu",
     "profiles": "Profiller",
     "settings": "Ayarlar",
@@ -42,7 +42,8 @@
       "other": "{count} yeni bildirim"
     },
     "localOnly": "Tüm veriler bu cihazda kalır.",
-    "catalogVersion": "Katalog {version}"
+    "catalogVersion": "Katalog {version}",
+    "dashboard": "Pano"
   },
   "toast": {
     "errorPrefix": "Hata:",
@@ -115,7 +116,8 @@
     "extension": "süre uzatımı gibi görünüyor",
     "rejected": "ret gibi görünüyor",
     "auto_reply": "otomatik alındı bildirimi",
-    "unknown": "belirsiz"
+    "unknown": "belirsiz",
+    "no_data": "\"veri yok\" gibi görünüyor"
   },
   "reason": {
     "no_response": "Süre içinde yanıt yok",
@@ -152,7 +154,10 @@
     "reply": "Yanıt, gönderen {from}: “{subject}” – {suggestion}",
     "replyUnclassified": "sınıflandırılmadı",
     "found": "Yeniden bulundu: {url}",
-    "authoritySilent": "Denetim makamından 3 aydır yanıt yok (bkz. GDPR md. 78/2)"
+    "authoritySilent": "Denetim makamından 3 aydır yanıt yok (bkz. GDPR md. 78/2)",
+    "outcomeDeleted": "Sonuç: veriler silindi",
+    "outcomeNoData": "Sonuç: veri aracısında veri yok",
+    "recheckDue": "Verilerin geri gelip gelmediğini kontrol etme zamanı"
   },
   "errors": {
     "prefix": {
@@ -317,7 +322,7 @@
     "submit": "Profili kaydet"
   },
   "overview": {
-    "title": "Genel bakış",
+    "title": "Dosyalar",
     "caseCount": {
       "one": "{count} işlem",
       "other": "{count} işlem"
@@ -343,7 +348,8 @@
       "complaint": "Denetim makamına şikâyet hazırlandı ({ref}) – lütfen kontrol edip sunun.",
       "authoritySilent": "Makamdan 3 aydır yanıt yok:",
       "authoritySilentHint": "– bkz. GDPR md. 78/2; lütfen danışmanlık alın.",
-      "ack": "Görüldü"
+      "ack": "Görüldü",
+      "recheck": "Yeniden kontrol edin:"
     },
     "searchPlaceholder": "Simsar veya referans",
     "filterAll": "Tümü ({count})",
@@ -614,7 +620,19 @@
       "title": "Veriler yeniden bulundu",
       "hint": "Verilerinizin nerede yeniden ortaya çıktığını girin. Bu, zaman damgasıyla kaydedilir ve yeni bir başvuruya olanak tanır. Ardından kanıt olarak bir ekran görüntüsü eklemeniz en iyisidir.",
       "url": "Sayfanın adresi"
-    }
+    },
+    "outcome": {
+      "label": "Sonuç",
+      "deleted": "veriler silindi",
+      "noData": "veri aracısında veri yok",
+      "hint": "yanıttan alındı; yanlışsa düzeltin.",
+      "toDeleted": "Şuna değiştir: veriler silindi",
+      "toNoData": "Şuna değiştir: veri aracısında veri yok",
+      "saved": "Sonuç değiştirildi.",
+      "hintUser": "sizin tarafınızdan belirlendi.",
+      "hintStatus": "kapanışta varsayıldı (eşleşen yanıt kaydedilmedi); yanlışsa düzeltin."
+    },
+    "unreviewed": "Bu mektup şablonu ({language}) henüz hukuki olarak incelenmedi. Göndermeden önce mektubu okuyun."
   },
   "form": {
     "windowTitle": "Form – {name}",
@@ -721,6 +739,13 @@
       "deleteAll": "Her şeyi sil",
       "deleteBefore": "Tek tek kişileri",
       "deleteAfter": " bölümünden silebilirsiniz. Her şeyi kaldırmak için: Uygulamayı kapatın, yukarıdaki veri klasörünü silin ve işletim sisteminizin anahtar zincirinden “404ME” hizmetine ait kayıtları (veritabanı anahtarı ve e-posta parolaları) kaldırın. Anahtar olmadan veritabanı artık okunamaz."
+    },
+    "recheck": {
+      "title": "Silme sonrası yeniden kontrol",
+      "text": "Veri aracıları silinmiş verileri bazen yeniden toplar. 404ME bu kadar ay sonra verilerinizin geri gelip gelmediğini kontrol etmenizi hatırlatır (1–24).",
+      "label": "Ay",
+      "saved": "Kaydedildi.",
+      "invalid": "Lütfen 1 ile 24 ay arasında girin."
     }
   },
   "support": {
@@ -788,5 +813,62 @@
     "repo": "GitHub'daki proje",
     "license": "404ME özgür yazılımdır (MIT veya Apache-2.0). Simsar kataloğu CC0 lisanslıdır. Katkıda bulunmak, hata bildirmek ve simsar eklemek için: GitHub'daki proje.",
     "copyright": "© 2026 Damien Frigewski ve 404ME katkıcıları"
+  },
+  "dashboard": {
+    "title": "Durumunuz",
+    "subtitle": "Yalnızca kanıtlanan sayılır: kendi bulgunuz veya veri aracısının yanıtı. Gönderilmiş bir talep tek başına hiçbir şey kanıtlamaz.",
+    "profile": "Profil",
+    "profileAll": "Tüm profiller",
+    "notices": "Yeni bildirimler: {count}",
+    "noticesLink": "Dosyaları göster",
+    "progressTitle": "İlerleme",
+    "progressValue": "%{percent}",
+    "progressText": "İletişime geçilen {contacted} veri aracısından {done} tanesi verilerinizi sildi veya hiç tutmuyordu.",
+    "noProgress": "Henüz bir şey gönderilmedi. İlerleme ilk talebinizle başlar.",
+    "attention": "İlgilenmeniz gereken: {count}",
+    "chartTitle": "Zaman içinde ilerleme",
+    "chartDesc": "Her haftanın sonunda duruma göre veri aracısı sayısı.",
+    "chartTooFew": "Grafik ikinci haftadan itibaren görünür.",
+    "weekOf": "{date} haftası",
+    "tableToggle": "Tablo olarak göster",
+    "colWeek": "Hafta",
+    "group": {
+      "done": "Silindi veya kayıt yok",
+      "progress": "Silme sürüyor",
+      "listed": "Kayıtlı",
+      "stuck": "Takıldı",
+      "unknown": "Bilinmiyor"
+    },
+    "recheckTitle": "Yeniden kontrol edin",
+    "recheckText": "{months} ay veya daha uzun süredir silinmiş ya da kayıt yok – verilerinizin yeniden görünüp görünmediğini kontrol edin. Görünüyorsa dosyaya kaydedin.",
+    "brokersTitle": "Nerede kayıtlısınız",
+    "filterState": "Durum",
+    "all": "Tümü",
+    "colBroker": "Veri aracısı",
+    "colCountry": "Ülke",
+    "colState": "Durum",
+    "colSince": "Başlangıç",
+    "colSource": "Kaynak",
+    "colNext": "Sonraki adım",
+    "empty": "Henüz veri aracısı yok.",
+    "toCatalog": "Katalogda talep oluşturun",
+    "source": {
+      "finding": "{date} tarihli bulgunuz",
+      "reply": "veri aracısının {date} tarihli yanıtı",
+      "user": "{date} tarihli kaydınız",
+      "status": "{date} tarihli dosya durumu"
+    },
+    "historyTitle": "Geçmiş",
+    "historyEmpty": "Henüz geçmiş yok.",
+    "showMore": "Daha fazla göster"
+  },
+  "listing": {
+    "unknown": "Bilinmiyor",
+    "listed": "Kayıtlı",
+    "in_progress": "Silme sürüyor",
+    "removed": "Silindi",
+    "not_listed": "Kayıt yok",
+    "listed_again": "Yeniden kayıtlı",
+    "stuck": "Takıldı"
   }
 }

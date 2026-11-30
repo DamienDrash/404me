@@ -32,7 +32,7 @@
   },
   "nav": {
     "label": "Navegación principal",
-    "overview": "Resumen",
+    "overview": "Casos",
     "catalog": "Catálogo de brokers",
     "profiles": "Perfiles",
     "settings": "Ajustes",
@@ -43,7 +43,8 @@
       "other": "{count} avisos nuevos"
     },
     "localOnly": "Todos los datos se quedan en este dispositivo.",
-    "catalogVersion": "Catálogo {version}"
+    "catalogVersion": "Catálogo {version}",
+    "dashboard": "Panel"
   },
   "toast": {
     "errorPrefix": "Error:",
@@ -116,7 +117,8 @@
     "extension": "parece una prórroga del plazo",
     "rejected": "parece una denegación",
     "auto_reply": "acuse de recibo automático",
-    "unknown": "no está claro"
+    "unknown": "no está claro",
+    "no_data": "parece «no tenemos datos»"
   },
   "reason": {
     "no_response": "Sin respuesta dentro del plazo",
@@ -153,7 +155,10 @@
     "reply": "Respuesta de {from}: «{subject}» – {suggestion}",
     "replyUnclassified": "sin clasificar",
     "found": "Datos reaparecidos: {url}",
-    "authoritySilent": "La autoridad de control lleva 3 meses sin responder (véase el artículo 78, apartado 2, del RGPD)"
+    "authoritySilent": "La autoridad de control lleva 3 meses sin responder (véase el artículo 78, apartado 2, del RGPD)",
+    "outcomeDeleted": "Resultado: datos suprimidos",
+    "outcomeNoData": "Resultado: el bróker no tiene datos",
+    "recheckDue": "Comprobar si los datos han vuelto"
   },
   "errors": {
     "prefix": {
@@ -318,7 +323,7 @@
     "submit": "Guardar perfil"
   },
   "overview": {
-    "title": "Resumen",
+    "title": "Casos",
     "caseCount": {
       "one": "{count} caso",
       "many": "{count} casos",
@@ -346,7 +351,8 @@
       "complaint": "Reclamación ante la autoridad de control preparada ({ref}): revísala y preséntala.",
       "authoritySilent": "La autoridad lleva 3 meses sin responder:",
       "authoritySilentHint": "– véase el artículo 78, apartado 2, del RGPD; busca asesoramiento.",
-      "ack": "Visto"
+      "ack": "Visto",
+      "recheck": "Volver a buscar:"
     },
     "searchPlaceholder": "Broker o referencia",
     "filterAll": "Todos ({count})",
@@ -621,7 +627,19 @@
       "title": "Datos reaparecidos",
       "hint": "Indica dónde vuelven a aparecer tus datos. Se registra con fecha y hora y permite una nueva solicitud. Lo mejor es adjuntar después una captura de pantalla como prueba.",
       "url": "Dirección de la página"
-    }
+    },
+    "outcome": {
+      "label": "Resultado",
+      "deleted": "datos suprimidos",
+      "noData": "el bróker no tiene datos",
+      "hint": "tomado de la respuesta; corrígelo si no es correcto.",
+      "toDeleted": "Cambiar a: datos suprimidos",
+      "toNoData": "Cambiar a: el bróker no tiene datos",
+      "saved": "Resultado cambiado.",
+      "hintUser": "fijado por ti.",
+      "hintStatus": "supuesto al cerrar el caso (no hay respuesta correspondiente guardada); corrígelo si no es correcto."
+    },
+    "unreviewed": "Esta plantilla de carta ({language}) aún no ha sido revisada jurídicamente. Lee la carta antes de enviarla."
   },
   "form": {
     "windowTitle": "Formulario – {name}",
@@ -731,6 +749,13 @@
       "deleteAll": "Eliminar todo",
       "deleteBefore": "Para eliminar a una persona concreta, ve a",
       "deleteAfter": ". Para borrarlo todo: cierra la app, elimina la carpeta de datos indicada arriba y borra del llavero de tu sistema operativo las entradas del servicio «404ME» (clave de la base de datos y contraseñas de correo). Sin la clave, la base de datos ya no se puede leer."
+    },
+    "recheck": {
+      "title": "Volver a buscar tras una supresión",
+      "text": "A veces los brókers vuelven a recopilar datos suprimidos. Tras estos meses, 404ME te recuerda comprobar si tus datos han vuelto (1–24).",
+      "label": "Meses",
+      "saved": "Guardado.",
+      "invalid": "Indica de 1 a 24 meses."
     }
   },
   "support": {
@@ -798,5 +823,62 @@
     "repo": "El proyecto en GitHub",
     "license": "404ME es software libre (MIT o Apache-2.0). El catálogo de brokers está bajo CC0. Para colaborar, informar de errores o añadir brokers: a través del proyecto en GitHub.",
     "copyright": "© 2026 Damien Frigewski y los colaboradores de 404ME"
+  },
+  "dashboard": {
+    "title": "Tu situación",
+    "subtitle": "Solo cuenta lo que está probado: tu propio hallazgo o una respuesta del bróker. Una solicitud enviada no prueba nada por sí sola.",
+    "profile": "Perfil",
+    "profileAll": "Todos los perfiles",
+    "notices": "Avisos nuevos: {count}",
+    "noticesLink": "Ver casos",
+    "progressTitle": "Progreso",
+    "progressValue": "{percent} %",
+    "progressText": "{done} de {contacted} brókers contactados han suprimido tus datos o no tenían ninguno.",
+    "noProgress": "Todavía no se ha enviado nada. El progreso empieza con tu primera solicitud.",
+    "attention": "Requieren tu atención: {count}",
+    "chartTitle": "Evolución",
+    "chartDesc": "Número de brókers por estado al final de cada semana.",
+    "chartTooFew": "El gráfico aparece a partir de la segunda semana.",
+    "weekOf": "Semana del {date}",
+    "tableToggle": "Mostrar como tabla",
+    "colWeek": "Semana",
+    "group": {
+      "done": "Suprimido o sin datos",
+      "progress": "Supresión en curso",
+      "listed": "Registrado",
+      "stuck": "Atascado",
+      "unknown": "Desconocido"
+    },
+    "recheckTitle": "Volver a buscar",
+    "recheckText": "Suprimido o sin datos desde hace {months} meses o más: comprueba si tus datos han vuelto a aparecer. Si es así, regístralo en el caso.",
+    "brokersTitle": "Dónde figuras",
+    "filterState": "Estado",
+    "all": "Todos",
+    "colBroker": "Bróker",
+    "colCountry": "País",
+    "colState": "Estado",
+    "colSince": "Desde",
+    "colSource": "Según",
+    "colNext": "Siguiente paso",
+    "empty": "Todavía no hay brókers.",
+    "toCatalog": "Crear solicitudes en el catálogo",
+    "source": {
+      "finding": "tu hallazgo del {date}",
+      "reply": "respuesta del bróker del {date}",
+      "user": "tu indicación del {date}",
+      "status": "estado del caso del {date}"
+    },
+    "historyTitle": "Historial",
+    "historyEmpty": "Todavía no hay historial.",
+    "showMore": "Mostrar más"
+  },
+  "listing": {
+    "unknown": "Desconocido",
+    "listed": "Registrado",
+    "in_progress": "Supresión en curso",
+    "removed": "Suprimido",
+    "not_listed": "Sin datos",
+    "listed_again": "Registrado de nuevo",
+    "stuck": "Atascado"
   }
 }

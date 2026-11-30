@@ -17,7 +17,7 @@ export type Channel = "smtp" | "draft" | "letter" | "web_form" | "portal";
 
 export type RequestKind = "bundle" | "access" | "reminder" | "identity_reply" | "complaint" | "mandate";
 
-export type ReplyClass = "confirmed" | "identity_query" | "extension" | "rejected" | "auto_reply" | "unknown";
+export type ReplyClass = "confirmed" | "no_data" | "identity_query" | "extension" | "rejected" | "auto_reply" | "unknown";
 
 export type ComplaintReason = "no_response" | "rejected" | "obstruction" | "refound";
 
@@ -187,6 +187,8 @@ export interface CaseDetail {
   authority: Authority | null;
   mail_configured: boolean;
   transitions: Status[];
+  /** [request id, letter language] of letters whose template has no legal review yet. */
+  unreviewed: [string, string][];
 }
 
 export interface AppStatus {
@@ -206,6 +208,7 @@ export interface Notices {
   reminders: string[];
   complaints: string[];
   authority_silent: string[];
+  recheck: string[];
   last_tick: string | null;
   last_error: string | null;
 }
@@ -215,6 +218,7 @@ export interface TickReport {
   reminders_drafted: string[];
   complaints_drafted: string[];
   authority_silent: string[];
+  recheck_due: string[];
 }
 
 export interface CreateResult {
@@ -254,4 +258,65 @@ export type SearchView =
 export interface Letter {
   subject: string;
   body: string;
+}
+
+// ------------------------------------------------------------------ dashboard
+
+export type ListingState = "unknown" | "listed" | "in_progress" | "removed" | "not_listed" | "listed_again" | "stuck";
+export type Outcome = "deleted" | "no_data";
+
+export interface StateSource {
+  /** "finding" | "reply" | "user" | "status" | "none" */
+  kind: string;
+  at: string | null;
+  url: string | null;
+}
+
+export interface BrokerRow {
+  profile_id: string;
+  broker_id: string;
+  broker_name: string;
+  country: string;
+  case_id: string | null;
+  reference: string | null;
+  status: Status | null;
+  state: ListingState;
+  state_label: string;
+  since: string | null;
+  source: StateSource;
+  next_step: string | null;
+  due: string | null;
+  recheck_at: string | null;
+  contacted: boolean;
+}
+
+export interface HistoryPoint {
+  week: string;
+  counts: [ListingState, number][];
+}
+
+export interface FeedItem {
+  at: string;
+  profile_id: string;
+  broker_id: string;
+  broker_name: string;
+  reference: string;
+  case_id: string;
+  text: string;
+}
+
+export interface Dashboard {
+  generated_at: string;
+  profile_id: string | null;
+  totals: {
+    counts: [ListingState, number][];
+    contacted: number;
+    done: number;
+    attention: number;
+    progress: number | null;
+  };
+  brokers: BrokerRow[];
+  history: HistoryPoint[];
+  feed: FeedItem[];
+  recheck_months: number;
 }

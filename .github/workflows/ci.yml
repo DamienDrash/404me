@@ -29,6 +29,17 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
       - run: cargo run -q -p four04me-cli -- catalog validate catalog
 
+  audit:
+    name: Security audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      # Policy and documented exceptions: .cargo/audit.toml (every ignored ID has a reason).
+      - run: cargo audit
+
   test:
     name: Tests (${{ matrix.os }})
     strategy:
@@ -70,3 +81,5 @@ jobs:
       - run: npm run build
         working-directory: app
       - run: cargo build -p four04me-app
+      # Every command registered in the app must be allowed for the main window.
+      - run: cargo test -p four04me-app

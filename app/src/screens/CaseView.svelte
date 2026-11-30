@@ -57,6 +57,30 @@
     !!c && complaints.length === 0 && ["sent", "query", "overdue", "reminded", "rejected", "refound"].includes(c.status),
   );
   const deadline = $derived(c?.extended_until ?? c?.deadline_at ?? null);
+  /** Name of the letter language if this letter's template is not legally reviewed. */
+  function unreviewedLang(id: string): string | null {
+    const hit = d?.unreviewed.find(([rid]) => rid === id);
+    if (!hit) return null;
+    const names: Record<string, string> = { de: "Deutsch", en: "English", fr: "Français", es: "Español", it: "Italiano", ru: "Русский", bg: "Български", tr: "Türkçe" };
+    return names[hit[1]] ?? hit[1];
+  }
+  /** How a completed case ended (latest "outcome" event; set from the reply, changeable). */
+  const outcome = $derived.by(() => {
+    const ev = (d?.events ?? []).filter((e) => e.kind === "outcome");
+    const last = ev[ev.length - 1]?.payload as { outcome?: string } | undefined;
+    return last?.outcome === "no_data" ? "no_data" : "deleted";
+  });
+  /** Where the outcome comes from: the broker's reply, the user, or assumed at completion. */
+  const outcomeSource = $derived.by(() => {
+    const ev = (d?.events ?? []).filter((e) => e.kind === "outcome");
+    const src = (ev[ev.length - 1]?.payload as { source?: string } | undefined)?.source;
+    return src === "user" ? "hintUser" : src === "status" ? "hintStatus" : "hint";
+  });
+  async function switchOutcome() {
+    if (!c) return;
+    const next = outcome === "no_data" ? "deleted" : "no_data";
+    await act(() => api.setOutcome(c.id, next), t("case.outcome.saved"));
+  }
 
   // ---------------------------------------------------------------- send
   let sendTarget = $state<Request | null>(null);
@@ -281,6 +305,7 @@
           <dt>{t("case.to")}</dt><dd class="mono">{c.recipient ?? "–"}</dd>
           <dt>{t("case.subject")}</dt><dd>{c.subject}</dd>
         </dl>
+        {#if c.status === "draft" && unreviewedLang(c.id)}<p class="notice small" role="note">{t("case.unreviewed", { language: unreviewedLang(c.id) ?? "" })}</p>{/if}
         <pre class="letter print-area">{c.body}</pre>
         <div class="actions spaced">
           <CopyField label={t("case.text")} value={c.body} buttonOnly />
@@ -302,6 +327,7 @@
                 <dt>{t("case.channel")}</dt><dd>{channelLabel(ch.channel)}</dd>
                 <dt>{t("case.subject")}</dt><dd>{ch.subject}</dd>
               </dl>
+              {#if ch.status === "draft" && unreviewedLang(ch.id)}<p class="notice small" role="note">{t("case.unreviewed", { language: unreviewedLang(ch.id) ?? "" })}</p>{/if}
               <pre class="letter">{ch.body}</pre>
               {#if ch.kind === "identity_reply"}
                 <p class="small muted">{t("case.identityHint")}</p>
@@ -402,6 +428,13 @@
           {/if}
           {#if can("escalated")}
             <button onclick={askEscalate} disabled={busy}>{t("case.btn.escalateEllipsis")}</button>
+          {/if}
+          {#if c.status === "completed"}
+            <p class="small">
+              {t("case.outcome.label")}: <strong>{outcome === "no_data" ? t("case.outcome.noData") : t("case.outcome.deleted")}</strong>
+              <span class="muted">– {t(`case.outcome.${outcomeSource}`)}</span>
+            </p>
+            <button onclick={switchOutcome} disabled={busy}>{outcome === "no_data" ? t("case.outcome.toDeleted") : t("case.outcome.toNoData")}</button>
           {/if}
           {#if c.status === "completed"}
             <button onclick={() => { foundUrl = "https://"; foundOpen = true; }} disabled={busy}>{t("case.btn.foundAgain")}</button>

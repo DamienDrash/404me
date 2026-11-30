@@ -9,7 +9,14 @@ use serde::{Deserialize, Serialize};
 use crate::error::{Error, Result};
 use crate::model::{Channel, Profile, Request, RequestKind, Status};
 
-const SCHEMA_VERSION: i64 = 2;
+/// Schema migrations in order: entry `i` takes the schema from version `i` to `i + 1`
+/// (stored in `PRAGMA user_version`). Append only – never edit a released entry.
+/// `tests/migrations.rs` must cover every entry; its guard test fails otherwise.
+#[doc(hidden)]
+pub const MIGRATIONS: &[&str] = &[MIGRATION_1, MIGRATION_2];
+
+/// Current schema version (= number of migrations).
+pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
 
 /// v2: evidence content is stored inside the encrypted database.
 const MIGRATION_2: &str = "ALTER TABLE evidence ADD COLUMN data BLOB;";
@@ -146,16 +153,21 @@ impl Store {
         Ok(s)
     }
 
+    /// Bring the schema to [`SCHEMA_VERSION`]. Each step runs in its own transaction
+    /// together with its `user_version` bump, so an interrupted upgrade never leaves
+    /// a half-applied step behind (which would fail forever on the next start).
     fn migrate(&self) -> Result<()> {
         let v: i64 = self.conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
-        if v < 1 {
-            self.conn.execute_batch(MIGRATION_1)?;
+        if v > SCHEMA_VERSION {
+            return Err(Error::Invalid(format!(
+                "database schema v{v} is newer than this 404ME (v{SCHEMA_VERSION}) – update 404ME"
+            )));
         }
-        if v < 2 {
-            self.conn.execute_batch(MIGRATION_2)?;
-        }
-        if v < SCHEMA_VERSION {
-            self.conn.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+        for (i, sql) in MIGRATIONS.iter().enumerate().skip(v.max(0) as usize) {
+            let tx = self.conn.unchecked_transaction()?;
+            tx.execute_batch(sql)?;
+            tx.pragma_update(None, "user_version", i as i64 + 1)?;
+            tx.commit()?;
         }
         Ok(())
     }

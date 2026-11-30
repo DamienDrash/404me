@@ -5,6 +5,7 @@
 
 pub mod catalog;
 pub mod classify;
+pub mod dashboard;
 pub mod dossier;
 pub mod engine;
 pub mod error;

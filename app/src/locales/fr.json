@@ -32,7 +32,7 @@
   },
   "nav": {
     "label": "Navigation principale",
-    "overview": "Vue d'ensemble",
+    "overview": "Dossiers",
     "catalog": "Catalogue des courtiers",
     "profiles": "Profils",
     "settings": "Réglages",
@@ -43,7 +43,8 @@
       "other": "{count} nouvelles alertes"
     },
     "localOnly": "Toutes les données restent sur cet appareil.",
-    "catalogVersion": "Catalogue {version}"
+    "catalogVersion": "Catalogue {version}",
+    "dashboard": "Tableau de bord"
   },
   "toast": {
     "errorPrefix": "Erreur :",
@@ -116,7 +117,8 @@
     "extension": "ressemble à une prolongation du délai",
     "rejected": "ressemble à un refus",
     "auto_reply": "accusé de réception automatique",
-    "unknown": "pas clair"
+    "unknown": "pas clair",
+    "no_data": "ressemble à « aucune donnée détenue »"
   },
   "reason": {
     "no_response": "Pas de réponse dans le délai",
@@ -153,7 +155,10 @@
     "reply": "Réponse de {from} : « {subject} » – {suggestion}",
     "replyUnclassified": "non classée",
     "found": "Données réapparues : {url}",
-    "authoritySilent": "Aucune nouvelle de l'autorité de contrôle depuis 3 mois (voir l'article 78, paragraphe 2, du RGPD)"
+    "authoritySilent": "Aucune nouvelle de l'autorité de contrôle depuis 3 mois (voir l'article 78, paragraphe 2, du RGPD)",
+    "outcomeDeleted": "Résultat : données supprimées",
+    "outcomeNoData": "Résultat : le courtier ne détient aucune donnée",
+    "recheckDue": "Vérifier si les données sont réapparues"
   },
   "errors": {
     "prefix": {
@@ -318,7 +323,7 @@
     "submit": "Enregistrer le profil"
   },
   "overview": {
-    "title": "Vue d'ensemble",
+    "title": "Dossiers",
     "caseCount": {
       "one": "{count} démarche",
       "many": "{count} démarches",
@@ -346,7 +351,8 @@
       "complaint": "Réclamation auprès de l'autorité de contrôle préparée ({ref}) – vérifiez-la et déposez-la.",
       "authoritySilent": "Aucune nouvelle de l'autorité depuis 3 mois :",
       "authoritySilentHint": "– voir l'article 78, paragraphe 2, du RGPD ; faites-vous conseiller.",
-      "ack": "Vu"
+      "ack": "Vu",
+      "recheck": "Vérifier de nouveau :"
     },
     "searchPlaceholder": "Courtier ou référence",
     "filterAll": "Toutes ({count})",
@@ -621,7 +627,19 @@
       "title": "Données réapparues",
       "hint": "Indiquez où vos données réapparaissent. C'est consigné avec un horodatage et permet une nouvelle demande. Joignez ensuite de préférence une capture d'écran comme preuve.",
       "url": "Adresse de la page"
-    }
+    },
+    "outcome": {
+      "label": "Résultat",
+      "deleted": "données supprimées",
+      "noData": "le courtier ne détient aucune donnée",
+      "hint": "repris de la réponse ; corrigez-le s'il est faux.",
+      "toDeleted": "Changer en : données supprimées",
+      "toNoData": "Changer en : aucune donnée chez le courtier",
+      "saved": "Résultat modifié.",
+      "hintUser": "défini par vous.",
+      "hintStatus": "supposé à la clôture (aucune réponse correspondante enregistrée) ; corrigez-le s'il est inexact."
+    },
+    "unreviewed": "Ce modèle de lettre ({language}) n'a pas encore été vérifié par un juriste. Relisez la lettre avant de l'envoyer."
   },
   "form": {
     "windowTitle": "Formulaire – {name}",
@@ -731,6 +749,13 @@
       "deleteAll": "Tout supprimer",
       "deleteBefore": "Pour supprimer une personne, rendez-vous dans",
       "deleteAfter": ". Pour tout effacer : quittez l'application, supprimez le dossier de données indiqué ci-dessus et retirez du trousseau de votre système d'exploitation les entrées du service « 404ME » (clé de la base de données et mots de passe e-mail). Sans la clé, la base de données devient illisible."
+    },
+    "recheck": {
+      "title": "Vérifier de nouveau après une suppression",
+      "text": "Les courtiers collectent parfois de nouveau des données supprimées. Après ce nombre de mois, 404ME vous rappelle de vérifier si vos données sont réapparues (1–24).",
+      "label": "Mois",
+      "saved": "Enregistré.",
+      "invalid": "Veuillez indiquer de 1 à 24 mois."
     }
   },
   "support": {
@@ -798,5 +823,62 @@
     "repo": "Le projet sur GitHub",
     "license": "404ME est un logiciel libre (MIT ou Apache-2.0). Le catalogue des courtiers est sous licence CC0. Pour contribuer, signaler un bug ou ajouter des courtiers : rendez-vous sur le projet GitHub.",
     "copyright": "© 2026 Damien Frigewski et les contributeurs de 404ME"
+  },
+  "dashboard": {
+    "title": "Où vous en êtes",
+    "subtitle": "Seul ce qui est prouvé compte : votre propre constat ou une réponse du courtier. Une demande envoyée ne prouve rien à elle seule.",
+    "profile": "Profil",
+    "profileAll": "Tous les profils",
+    "notices": "Nouvelles notifications : {count}",
+    "noticesLink": "Voir les dossiers",
+    "progressTitle": "Progression",
+    "progressValue": "{percent} %",
+    "progressText": "{done} courtiers sur {contacted} contactés ont supprimé vos données ou n'en détiennent pas.",
+    "noProgress": "Rien d'envoyé pour l'instant. La progression commence avec votre première demande.",
+    "attention": "À traiter : {count}",
+    "chartTitle": "Évolution",
+    "chartDesc": "Nombre de courtiers par état à la fin de chaque semaine.",
+    "chartTooFew": "Le graphique apparaît à partir de la deuxième semaine.",
+    "weekOf": "Semaine du {date}",
+    "tableToggle": "Afficher sous forme de tableau",
+    "colWeek": "Semaine",
+    "group": {
+      "done": "Supprimé ou non répertorié",
+      "progress": "Suppression en cours",
+      "listed": "Répertorié",
+      "stuck": "Bloqué",
+      "unknown": "Inconnu"
+    },
+    "recheckTitle": "Vérifier de nouveau",
+    "recheckText": "Supprimé ou non répertorié depuis {months} mois ou plus – vérifiez si vos données sont réapparues. Si oui, enregistrez-le dans le dossier.",
+    "brokersTitle": "Où vous êtes répertorié",
+    "filterState": "État",
+    "all": "Tous",
+    "colBroker": "Courtier",
+    "colCountry": "Pays",
+    "colState": "État",
+    "colSince": "Depuis",
+    "colSource": "Selon",
+    "colNext": "Prochaine étape",
+    "empty": "Aucun courtier pour l'instant.",
+    "toCatalog": "Créer des demandes dans le catalogue",
+    "source": {
+      "finding": "votre constat du {date}",
+      "reply": "réponse du courtier du {date}",
+      "user": "votre saisie du {date}",
+      "status": "statut du dossier du {date}"
+    },
+    "historyTitle": "Historique",
+    "historyEmpty": "Pas encore d'historique.",
+    "showMore": "Afficher plus"
+  },
+  "listing": {
+    "unknown": "Inconnu",
+    "listed": "Répertorié",
+    "in_progress": "Suppression en cours",
+    "removed": "Supprimé",
+    "not_listed": "Non répertorié",
+    "listed_again": "De nouveau répertorié",
+    "stuck": "Bloqué"
   }
 }

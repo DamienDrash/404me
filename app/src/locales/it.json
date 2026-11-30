@@ -32,7 +32,7 @@
   },
   "nav": {
     "label": "Navigazione principale",
-    "overview": "Panoramica",
+    "overview": "Pratiche",
     "catalog": "Catalogo dei broker",
     "profiles": "Profili",
     "settings": "Impostazioni",
@@ -43,7 +43,8 @@
       "other": "{count} nuovi avvisi"
     },
     "localOnly": "Tutti i dati restano su questo dispositivo.",
-    "catalogVersion": "Catalogo {version}"
+    "catalogVersion": "Catalogo {version}",
+    "dashboard": "Cruscotto"
   },
   "toast": {
     "errorPrefix": "Errore:",
@@ -116,7 +117,8 @@
     "extension": "sembra una proroga del termine",
     "rejected": "sembra un rifiuto",
     "auto_reply": "conferma automatica di ricezione",
-    "unknown": "non chiaro"
+    "unknown": "non chiaro",
+    "no_data": "sembra «nessun dato detenuto»"
   },
   "reason": {
     "no_response": "Nessuna risposta entro il termine",
@@ -153,7 +155,10 @@
     "reply": "Risposta da {from}: “{subject}” – {suggestion}",
     "replyUnclassified": "non classificata",
     "found": "Dati ricomparsi: {url}",
-    "authoritySilent": "Nessuna risposta dall’autorità di controllo da 3 mesi (vedi art. 78, par. 2, GDPR)"
+    "authoritySilent": "Nessuna risposta dall’autorità di controllo da 3 mesi (vedi art. 78, par. 2, GDPR)",
+    "outcomeDeleted": "Esito: dati cancellati",
+    "outcomeNoData": "Esito: il broker non detiene dati",
+    "recheckDue": "Verificare se i dati sono ricomparsi"
   },
   "errors": {
     "prefix": {
@@ -318,7 +323,7 @@
     "submit": "Salva profilo"
   },
   "overview": {
-    "title": "Panoramica",
+    "title": "Pratiche",
     "caseCount": {
       "one": "{count} pratica",
       "many": "{count} pratiche",
@@ -346,7 +351,8 @@
       "complaint": "Reclamo all’autorità di controllo preparato ({ref}): controllalo e presentalo.",
       "authoritySilent": "Nessuna risposta dall’autorità da 3 mesi:",
       "authoritySilentHint": "– vedi art. 78, par. 2, GDPR; fatti consigliare.",
-      "ack": "Visto"
+      "ack": "Visto",
+      "recheck": "Ricontrollare:"
     },
     "searchPlaceholder": "Broker o riferimento",
     "filterAll": "Tutte ({count})",
@@ -621,7 +627,19 @@
       "title": "Dati ricomparsi",
       "hint": "Indica dove ricompaiono i tuoi dati. Viene registrato con data e ora e consente una nuova richiesta. Meglio allegare poi uno screenshot come prova.",
       "url": "Indirizzo della pagina"
-    }
+    },
+    "outcome": {
+      "label": "Esito",
+      "deleted": "dati cancellati",
+      "noData": "il broker non detiene dati",
+      "hint": "ricavato dalla risposta; correggilo se non è giusto.",
+      "toDeleted": "Cambia in: dati cancellati",
+      "toNoData": "Cambia in: il broker non detiene dati",
+      "saved": "Esito modificato.",
+      "hintUser": "impostato da te.",
+      "hintStatus": "presunto alla chiusura (nessuna risposta corrispondente salvata); correggilo se non è corretto."
+    },
+    "unreviewed": "Questo modello di lettera ({language}) non è ancora stato verificato da un giurista. Leggi la lettera prima di inviarla."
   },
   "form": {
     "windowTitle": "Modulo – {name}",
@@ -731,6 +749,13 @@
       "deleteAll": "Elimina tutto",
       "deleteBefore": "Le singole persone le elimini in",
       "deleteAfter": ". Per rimuovere tutto: chiudi l’app, elimina la cartella dei dati indicata sopra e rimuovi dal portachiavi del sistema operativo le voci del servizio “404ME” (chiave del database e password e-mail). Senza la chiave il database non è più leggibile."
+    },
+    "recheck": {
+      "title": "Ricontrollare dopo una cancellazione",
+      "text": "A volte i broker raccolgono di nuovo i dati cancellati. Dopo questi mesi 404ME ti ricorda di verificare se i tuoi dati sono ricomparsi (1–24).",
+      "label": "Mesi",
+      "saved": "Salvato.",
+      "invalid": "Indica da 1 a 24 mesi."
     }
   },
   "support": {
@@ -798,5 +823,62 @@
     "repo": "Il progetto su GitHub",
     "license": "404ME è software libero (MIT o Apache-2.0). Il catalogo dei broker è rilasciato sotto CC0. Per contribuire, segnalare errori e aggiungere broker: tramite il progetto su GitHub.",
     "copyright": "© 2026 Damien Frigewski e i contributori di 404ME"
+  },
+  "dashboard": {
+    "title": "A che punto sei",
+    "subtitle": "Conta solo ciò che è provato: un tuo riscontro o una risposta del broker. Una richiesta inviata da sola non prova nulla.",
+    "profile": "Profilo",
+    "profileAll": "Tutti i profili",
+    "notices": "Nuovi avvisi: {count}",
+    "noticesLink": "Mostra pratiche",
+    "progressTitle": "Avanzamento",
+    "progressValue": "{percent} %",
+    "progressText": "{done} broker su {contacted} contattati hanno cancellato i tuoi dati o non ne avevano.",
+    "noProgress": "Ancora nulla inviato. L'avanzamento parte con la tua prima richiesta.",
+    "attention": "Richiedono attenzione: {count}",
+    "chartTitle": "Andamento",
+    "chartDesc": "Numero di broker per stato alla fine di ogni settimana.",
+    "chartTooFew": "Il grafico compare dalla seconda settimana.",
+    "weekOf": "Settimana del {date}",
+    "tableToggle": "Mostra come tabella",
+    "colWeek": "Settimana",
+    "group": {
+      "done": "Cancellato o nessun dato",
+      "progress": "Cancellazione in corso",
+      "listed": "Presente",
+      "stuck": "Bloccato",
+      "unknown": "Sconosciuto"
+    },
+    "recheckTitle": "Ricontrollare",
+    "recheckText": "Cancellato o senza dati da {months} mesi o più: verifica se i tuoi dati sono ricomparsi. In tal caso registralo nella pratica.",
+    "brokersTitle": "Dove sei presente",
+    "filterState": "Stato",
+    "all": "Tutti",
+    "colBroker": "Broker",
+    "colCountry": "Paese",
+    "colState": "Stato",
+    "colSince": "Dal",
+    "colSource": "Secondo",
+    "colNext": "Prossimo passo",
+    "empty": "Ancora nessun broker.",
+    "toCatalog": "Crea richieste nel catalogo",
+    "source": {
+      "finding": "il tuo riscontro del {date}",
+      "reply": "risposta del broker del {date}",
+      "user": "tua indicazione del {date}",
+      "status": "stato della pratica del {date}"
+    },
+    "historyTitle": "Cronologia",
+    "historyEmpty": "Ancora nessuna cronologia.",
+    "showMore": "Mostra altro"
+  },
+  "listing": {
+    "unknown": "Sconosciuto",
+    "listed": "Presente",
+    "in_progress": "Cancellazione in corso",
+    "removed": "Cancellato",
+    "not_listed": "Nessun dato",
+    "listed_again": "Di nuovo presente",
+    "stuck": "Bloccato"
   }
 }

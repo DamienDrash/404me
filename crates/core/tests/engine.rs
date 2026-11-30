@@ -318,3 +318,158 @@ fn letter_language_follows_broker_country_unless_chosen() {
     p.letter_language = Some("xx".into());
     assert!(p.validate().is_err());
 }
+
+#[test]
+fn dashboard_shows_only_evidenced_states() {
+    use four04me_core::dashboard::{ListingState, Outcome};
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let reply = |r: &four04me_core::model::Request, text: &str| {
+        format!(
+            "From: dsb@beispiel.example\r\nSubject: AW: {}\r\nDate: {}\r\n\r\n{}\r\n",
+            r.reference,
+            (Utc::now() - Duration::days(2)).to_rfc2822(),
+            text
+        )
+    };
+    let state = |e: &Engine, broker: &str| {
+        e.dashboard(None, "en")
+            .unwrap()
+            .brokers
+            .into_iter()
+            .find(|b| b.broker_id == broker)
+            .map(|b| b.state)
+    };
+
+    // A: request sent, no answer → unknown (a sent letter proves no listing).
+    let a = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    assert_eq!(state(&e, "beispiel-adress"), Some(ListingState::Unknown));
+    let a = e
+        .mark_sent_manually(&a.id, Channel::Draft, Some(Utc::now() - Duration::days(20)), None)
+        .unwrap();
+    assert_eq!(state(&e, "beispiel-adress"), Some(ListingState::Unknown));
+    // Broker: no data held → completed with outcome no_data → not listed.
+    let class = e
+        .add_reply_manually(
+            &a.id,
+            reply(&a, "Zu Ihrer Person sind keine Daten gespeichert.").as_bytes(),
+        )
+        .unwrap();
+    assert_eq!(class, four04me_core::classify::ReplyClass::NoData);
+    e.set_status(&a.id, Status::Completed, None).unwrap();
+    assert_eq!(state(&e, "beispiel-adress"), Some(ListingState::NotListed));
+
+    // B: own finding first → listed; request → in progress; deletion → removed.
+    e.record_finding(&p.id, "beispiel-auskunft", "https://people.example/erika", "h1")
+        .unwrap();
+    assert_eq!(state(&e, "beispiel-auskunft"), Some(ListingState::Listed));
+    let b = e
+        .create_request(&p.id, "beispiel-auskunft", &CreateOptions::default())
+        .unwrap();
+    let b = e
+        .mark_sent_manually(&b.id, Channel::WebForm, Some(Utc::now() - Duration::days(10)), None)
+        .unwrap();
+    assert_eq!(state(&e, "beispiel-auskunft"), Some(ListingState::InProgress));
+    e.add_reply_manually(&b.id, reply(&b, "Ihre Daten wurden gelöscht.").as_bytes())
+        .unwrap();
+    e.set_status(&b.id, Status::Completed, None).unwrap();
+    assert_eq!(state(&e, "beispiel-auskunft"), Some(ListingState::Removed));
+
+    // The user can correct the outcome; only on completed cases.
+    e.set_outcome(&b.id, Outcome::NoData).unwrap();
+    assert_eq!(state(&e, "beispiel-auskunft"), Some(ListingState::NotListed));
+    e.set_outcome(&b.id, Outcome::Deleted).unwrap();
+    assert!(e.set_outcome(&p.id, Outcome::Deleted).is_err());
+
+    let d = e.dashboard(Some(&p.id), "de").unwrap();
+    assert_eq!(d.totals.contacted, 2);
+    assert_eq!(d.totals.done, 2);
+    assert_eq!(d.totals.progress, Some(1.0));
+    let row = d.brokers.iter().find(|r| r.broker_id == "beispiel-adress").unwrap();
+    assert_eq!(row.source.kind, "reply");
+    assert_eq!(row.state_label, "Nicht gelistet");
+    // History ends with today's counts.
+    let last = d.history.last().unwrap();
+    let removed = last.counts.iter().find(|(s, _)| *s == ListingState::Removed).unwrap().1;
+    let not_listed = last
+        .counts
+        .iter()
+        .find(|(s, _)| *s == ListingState::NotListed)
+        .unwrap()
+        .1;
+    assert_eq!((removed, not_listed), (1, 1));
+    // Feed is newest first and dated with real dates (sent 20 days ago).
+    assert!(d.feed.windows(2).all(|w| w[0].at >= w[1].at));
+    assert!(
+        d.feed
+            .iter()
+            .any(|f| f.text == four04me_core::i18n::t("de", "event.outcome_no_data"))
+    );
+    let sent = d
+        .feed
+        .iter()
+        .find(|f| f.text == four04me_core::i18n::tf("de", "event.sent", &[("ref", &a.reference)]))
+        .unwrap();
+    assert!(Utc::now() - sent.at > Duration::days(19));
+
+    // Re-check after the interval, reported once.
+    let later = Utc::now() + Duration::days(200);
+    let r1 = e.tick(later).unwrap();
+    assert_eq!(r1.recheck_due.len(), 2, "{r1:?}");
+    assert!(e.tick(later).unwrap().recheck_due.is_empty());
+    assert!(e.set_recheck_months(0).is_err());
+    e.set_recheck_months(12).unwrap();
+    assert_eq!(e.recheck_months().unwrap(), 12);
+
+    // Found again after deletion → listed again, needs attention.
+    e.record_finding(&p.id, "beispiel-auskunft", "https://people.example/erika", "h2")
+        .unwrap();
+    assert_eq!(state(&e, "beispiel-auskunft"), Some(ListingState::ListedAgain));
+    assert_eq!(e.dashboard(None, "en").unwrap().totals.attention, 1);
+}
+
+/// M2.3: the app sends without holding the database lock. While a mail is on
+/// its way, the same draft must not be sent a second time, and a failed
+/// delivery must leave the draft as it was.
+#[test]
+fn send_is_split_and_guarded() {
+    use four04me_core::mail::{MailConfig, Security};
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    // SAFETY: only this test reads the variable; no other thread changes it.
+    unsafe { std::env::set_var("FOUR04ME_SMTP_PASSWORD", "test-only") };
+    e.set_mail_config(
+        &MailConfig {
+            from_name: "Erika".into(),
+            from_email: "erika@example.org".into(),
+            smtp_host: "smtp.example.invalid".into(),
+            smtp_port: 465,
+            smtp_security: Security::Tls,
+            username: "erika@example.org".into(),
+            imap_host: None,
+            imap_port: 993,
+            max_per_hour: 20,
+        },
+        None,
+    )
+    .unwrap();
+
+    let prepared = e.prepare_send(&r.id).unwrap();
+    assert!(matches!(e.prepare_send(&r.id), Err(Error::Policy(_))));
+
+    let failed = e.finish_send(prepared, Err(Error::Net("connection refused".into())));
+    assert!(failed.is_err());
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Draft);
+
+    // Released again after the failure.
+    let prepared = e.prepare_send(&r.id).unwrap();
+    let sent = e.finish_send(prepared, Ok(())).unwrap();
+    assert_eq!(sent.status, Status::Sent);
+    assert!(sent.message_id.is_some());
+    assert!(matches!(e.prepare_send(&r.id), Err(Error::Policy(_))));
+}

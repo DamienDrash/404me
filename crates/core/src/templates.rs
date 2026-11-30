@@ -17,6 +17,26 @@ pub struct Letter {
     pub body: String,
 }
 
+/// Legal review of the templates of one language (templates/reviews.json).
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
+pub struct Review {
+    /// Date of the written review (YYYY-MM-DD).
+    pub reviewed: String,
+    /// Who reviewed (organisation or qualification, no private names needed).
+    pub by: String,
+    /// Where the written feedback is archived.
+    #[serde(default)]
+    pub evidence: Option<String>,
+}
+
+/// The review of `lang`'s templates, if one is recorded. None means: not legally reviewed.
+/// Only `templates/reviews.json` counts – an entry needs a written review (release criterion B1/S1).
+pub fn review(lang: &str) -> Option<Review> {
+    let file = TEMPLATES.get_file("reviews.json")?;
+    let all: std::collections::BTreeMap<String, Review> = serde_json::from_slice(file.contents()).ok()?;
+    all.get(crate::i18n::normalize(lang)).cloned()
+}
+
 pub struct Templates {
     env: Environment<'static>,
 }
@@ -155,5 +175,20 @@ mod tests {
         assert!(m.body.contains("ihrer"));
         let c = t.render("de", "bundle", ctx(true, false)).unwrap();
         assert!(c.body.contains("Art. 15 Abs. 1 lit. h"));
+    }
+}
+
+#[cfg(test)]
+mod review_tests {
+    #[test]
+    fn reviews_file_parses_and_lists_only_known_languages() {
+        let file = super::TEMPLATES
+            .get_file("reviews.json")
+            .expect("templates/reviews.json");
+        let all: std::collections::BTreeMap<String, super::Review> =
+            serde_json::from_slice(file.contents()).expect("valid reviews.json");
+        for k in all.keys() {
+            assert!(super::LANGUAGES.contains(&k.as_str()), "unknown language {k}");
+        }
     }
 }

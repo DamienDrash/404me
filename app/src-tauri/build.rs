@@ -50,6 +50,10 @@ const COMMANDS: &[&str] = &[
     "open_external",
     "open_data_dir",
     "reveal_evidence",
+    "get_dashboard",
+    "set_outcome",
+    "get_recheck_months",
+    "set_recheck_months",
 ];
 
 fn main() {

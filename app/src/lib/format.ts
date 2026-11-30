@@ -33,6 +33,7 @@ export const statusLabel = (s: Status | string) => label("status", s);
 export const channelLabel = (c: Channel | string) => label("channel", c);
 export const brokerChannelLabel = (c: string) => label("brokerChannel", c);
 export const kindLabel = (k: RequestKind | string) => label("kind", k);
+export const listingLabel = (s: string) => label("listing", s);
 export const replyLabel = (r: ReplyClass | string) => label("reply", r);
 export const reasonLabel = (r: ComplaintReason | string) => label("reason", r);
 /** Catalog categories are kebab-case ids ("credit-agency"). */
@@ -128,6 +129,10 @@ export function describeEvent(e: Event): string {
       return t("event.found", { url: s(p.url) });
     case "authority_silent":
       return t("event.authoritySilent");
+    case "outcome":
+      return s(p.outcome) === "no_data" ? t("event.outcomeNoData") : t("event.outcomeDeleted");
+    case "recheck_due":
+      return t("event.recheckDue");
     default:
       return `${e.kind}: ${s(p)}`;
   }

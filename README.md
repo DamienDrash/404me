@@ -20,6 +20,7 @@
 <p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="docs/USER-GUIDE.md">User guide</a> ·
   <a href="docs/legal/LEGAL-FRAMEWORK.md">Legal framework</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="#support">Support</a>
@@ -39,7 +40,8 @@
 4. **Deadlines:** one month from sending (Art. 12(3)), extensions capped at three months, automatic reminder, then a pre-filled **complaint to your data protection authority** (Art. 77).
 5. **Replies:** fetched via IMAP, matched to the case, with a suggested status – you decide.
 6. **Evidence:** sent and received mails, screenshots and a timeline, encrypted locally; export as a complaint dossier (ZIP).
-7. **Re-finding:** if an entry reappears after deletion, a new request becomes possible.
+7. **Dashboard:** where you are listed, progress over time and what needs attention – only states backed by evidence (a finding or the broker's reply).
+8. **Re-finding:** a reminder to search again after a deletion (default 6 months); if an entry reappears, a new request becomes possible.
 
 ## What 404ME deliberately does not do
 
@@ -58,7 +60,7 @@ The reasoning is documented in [docs/legal/LEGAL-FRAMEWORK.md](docs/legal/LEGAL-
 
 **Desktop app** (macOS, Windows, Linux): installers under [Releases](https://github.com/DamienDrash/404me/releases).
 
-**Command line** from source (Rust ≥ 1.85):
+**Command line** from source (Rust ≥ 1.89):
 
 ```bash
 cargo install --git https://github.com/DamienDrash/404me four04me-cli
@@ -72,12 +74,13 @@ cargo install --git https://github.com/DamienDrash/404me four04me-cli
 404me mail setup                             # your mail account (app password recommended)
 404me request --category address-broker      # drafts for all address brokers
 404me send --all-drafts                      # send through your mailbox
-404me status                                 # overview, deadlines, next steps
+404me status                                 # cases, deadlines, next steps
+404me dashboard                              # where you are listed, progress, re-checks
 404me tick                                   # check deadlines, prepare reminders/complaints
 404me mcp                                    # local MCP server for your AI assistant
 ```
 
-More commands: `404me --help`. Without a mail account: `404me draft <ref>` writes an `.eml` file, then `404me mark-sent <ref> --channel draft`.
+Step by step: [docs/USER-GUIDE.md](docs/USER-GUIDE.md). More commands: `404me --help`. Without a mail account: `404me draft <ref>` writes an `.eml` file, then `404me mark-sent <ref> --channel draft`.
 
 ## With your AI assistant (MCP)
 

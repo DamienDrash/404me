@@ -4,6 +4,29 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Added (towards alpha)
+- **Dashboard** as the start screen (app), `404me dashboard`, `history`, `outcome`, `recheck` (CLI) and the MCP tool `get_dashboard`. It shows where you are listed, progress and history, using only states backed by evidence (a finding or the broker's reply). The history is replayed from the event log ([docs/DASHBOARD.md](docs/DASHBOARD.md)).
+- Reply class "no data held", recorded separately from "deleted" as the outcome of a completed case; can be corrected by the user.
+- Re-check reminder after a deletion (default 6 months, 1–24).
+- Notice on letters whose template has not been legally reviewed yet (app and CLI); reviews are tracked in `templates/reviews.json`.
+- User guide ([docs/USER-GUIDE.md](docs/USER-GUIDE.md)), threat model ([docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)), accessibility notes and screen reader test protocol ([docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).
+- Release integrity: `--locked` builds, `SOURCE_DATE_EPOCH`, deterministic CLI tarballs, buildinfo, `SHA256SUMS` and build-provenance attestations; `cargo audit` in CI.
+- Accessibility:
+  - focus moves to the heading on screen change,
+  - the chart can be operated with arrow keys,
+  - swatches stay visible in forced-colours mode.
+
+### Changed
+- Database migrations run in a transaction each and are tested; a database from a newer version is refused instead of being opened.
+- The app no longer holds the database lock during network calls (sending, fetching replies, search, catalog update); a draft cannot be sent twice at the same time.
+- IMAP uses rustls and the operating system's trust store (`imap` 3, native-tls removed).
+- Minimum Rust version 1.89 (was wrongly stated as 1.85).
+
+### Fixed
+- Every app command is now permitted for the main window. A test checks this, so a new command can no longer be rejected at runtime.
+- The dashboard history starts at the recorded send date, also when the send was recorded later.
+- CLI: reply suggestions are translated, and `tick` prints readable lists.
+
 ### Fixed (functional run 2026-11-30)
 - Sent letters are no longer rewritten afterwards; drafts state the deadline from the day the text leaves 404ME.
 - Complaint and dossier date the deadline expiry and replies with the actual date; attachments use the same file names as in the dossier.

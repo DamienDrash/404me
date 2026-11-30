@@ -32,7 +32,7 @@
   },
   "nav": {
     "label": "Main navigation",
-    "overview": "Overview",
+    "overview": "Cases",
     "catalog": "Broker catalog",
     "profiles": "Profiles",
     "settings": "Settings",
@@ -42,7 +42,8 @@
       "other": "{count} new notices"
     },
     "localOnly": "All data stays on this device.",
-    "catalogVersion": "Catalog {version}"
+    "catalogVersion": "Catalog {version}",
+    "dashboard": "Dashboard"
   },
   "toast": {
     "errorPrefix": "Error:",
@@ -115,7 +116,8 @@
     "extension": "looks like a deadline extension",
     "rejected": "looks like a rejection",
     "auto_reply": "automatic acknowledgement",
-    "unknown": "unclear"
+    "unknown": "unclear",
+    "no_data": "looks like \"no data held\""
   },
   "reason": {
     "no_response": "No reply within the deadline",
@@ -152,7 +154,10 @@
     "reply": "Reply from {from}: “{subject}” – {suggestion}",
     "replyUnclassified": "not classified",
     "found": "Found again: {url}",
-    "authoritySilent": "No word from the supervisory authority for 3 months (see Art. 78(2) GDPR)"
+    "authoritySilent": "No word from the supervisory authority for 3 months (see Art. 78(2) GDPR)",
+    "outcomeDeleted": "Result: data deleted",
+    "outcomeNoData": "Result: broker holds no data",
+    "recheckDue": "Time to check whether the data is back"
   },
   "errors": {
     "prefix": {
@@ -317,7 +322,7 @@
     "submit": "Save profile"
   },
   "overview": {
-    "title": "Overview",
+    "title": "Cases",
     "caseCount": {
       "one": "{count} case",
       "other": "{count} cases"
@@ -343,7 +348,8 @@
       "complaint": "Complaint to the supervisory authority prepared ({ref}) – please review and file.",
       "authoritySilent": "No word from the authority for 3 months:",
       "authoritySilentHint": "– see Art. 78(2) GDPR; please get advice.",
-      "ack": "Got it"
+      "ack": "Got it",
+      "recheck": "Search again:"
     },
     "searchPlaceholder": "Broker or reference",
     "filterAll": "All ({count})",
@@ -614,7 +620,19 @@
       "title": "Data found again",
       "hint": "Enter where your data has turned up again. This is recorded with a timestamp and allows a new request. Ideally attach a screenshot as evidence afterwards.",
       "url": "Address of the page"
-    }
+    },
+    "outcome": {
+      "label": "Result",
+      "deleted": "data deleted",
+      "noData": "broker holds no data",
+      "hint": "taken from the reply; correct it if it is wrong.",
+      "toDeleted": "Change to: data deleted",
+      "toNoData": "Change to: broker holds no data",
+      "saved": "Result changed.",
+      "hintUser": "set by you.",
+      "hintStatus": "assumed at completion (no matching reply stored); correct it if it is wrong."
+    },
+    "unreviewed": "This letter template ({language}) has not been legally reviewed yet. Read the letter before you send it."
   },
   "form": {
     "windowTitle": "Web form – {name}",
@@ -721,6 +739,13 @@
       "deleteAll": "Delete everything",
       "deleteBefore": "To delete individual people, go to",
       "deleteAfter": ". To remove everything: quit the app, delete the data folder above and remove the entries of the service “404ME” from your operating system's keychain (database key and mail passwords). Without the key the database can no longer be read."
+    },
+    "recheck": {
+      "title": "Search again after a deletion",
+      "text": "Data brokers sometimes collect deleted data again. After this many months 404ME reminds you to check whether your data is back (1–24).",
+      "label": "Months",
+      "saved": "Saved.",
+      "invalid": "Please enter 1 to 24 months."
     }
   },
   "support": {
@@ -788,5 +813,62 @@
     "repo": "Project on GitHub",
     "license": "404ME is free software (MIT or Apache-2.0). The broker catalog is CC0. To contribute, report bugs or add brokers: use the project on GitHub.",
     "copyright": "© 2026 Damien Frigewski and the 404ME contributors"
+  },
+  "dashboard": {
+    "title": "Where you stand",
+    "subtitle": "Only what is proven counts: your own finding or a broker's reply. A sent request alone proves nothing.",
+    "profile": "Profile",
+    "profileAll": "All profiles",
+    "notices": "New notices: {count}",
+    "noticesLink": "Show cases",
+    "progressTitle": "Progress",
+    "progressValue": "{percent} %",
+    "progressText": "{done} of {contacted} contacted brokers have deleted your data or hold none.",
+    "noProgress": "Nothing sent yet. Progress starts with your first request.",
+    "attention": "Needs your attention: {count}",
+    "chartTitle": "Progress over time",
+    "chartDesc": "Number of brokers per state at the end of each week.",
+    "chartTooFew": "The chart appears from the second week on.",
+    "weekOf": "Week of {date}",
+    "tableToggle": "Show as table",
+    "colWeek": "Week",
+    "group": {
+      "done": "Removed or not listed",
+      "progress": "Removal in progress",
+      "listed": "Listed",
+      "stuck": "Stuck",
+      "unknown": "Unknown"
+    },
+    "recheckTitle": "Search again",
+    "recheckText": "Deleted or not listed for {months} months or longer – check whether your data has reappeared. If it has, record it in the case.",
+    "brokersTitle": "Where you are listed",
+    "filterState": "State",
+    "all": "All",
+    "colBroker": "Broker",
+    "colCountry": "Country",
+    "colState": "State",
+    "colSince": "Since",
+    "colSource": "According to",
+    "colNext": "Next step",
+    "empty": "No brokers yet.",
+    "toCatalog": "Create requests in the catalog",
+    "source": {
+      "finding": "your finding of {date}",
+      "reply": "broker's reply of {date}",
+      "user": "your entry of {date}",
+      "status": "case status of {date}"
+    },
+    "historyTitle": "History",
+    "historyEmpty": "No history yet.",
+    "showMore": "Show more"
+  },
+  "listing": {
+    "unknown": "Unknown",
+    "listed": "Listed",
+    "in_progress": "Removal in progress",
+    "removed": "Removed",
+    "not_listed": "Not listed",
+    "listed_again": "Listed again",
+    "stuck": "Stuck"
   }
 }

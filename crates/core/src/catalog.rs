@@ -293,10 +293,10 @@ impl Catalog {
                     "{p}: non-EU broker must state art27_representative (or \"missing\")"
                 ));
             }
-            if let Some(s) = &b.search {
-                if !s.url_template.starts_with("https://") {
-                    issues.push(format!("{p}: search.url_template must use https"));
-                }
+            if let Some(s) = &b.search
+                && !s.url_template.starts_with("https://")
+            {
+                issues.push(format!("{p}: search.url_template must use https"));
             }
         }
         let mut seen = HashSet::new();
@@ -304,10 +304,10 @@ impl Catalog {
             if !seen.insert(a.id.clone()) {
                 issues.push(format!("authority `{}`: duplicate id", a.id));
             }
-            if let Some(e) = &a.email {
-                if !EMAIL_RE.is_match(e) {
-                    issues.push(format!("authority `{}`: invalid email `{e}`", a.id));
-                }
+            if let Some(e) = &a.email
+                && !EMAIL_RE.is_match(e)
+            {
+                issues.push(format!("authority `{}`: invalid email `{e}`", a.id));
             }
         }
         issues

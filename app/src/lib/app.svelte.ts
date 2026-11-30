@@ -5,6 +5,7 @@ import { localizeError } from "./format";
 import type { AppStatus, Notices, Profile } from "./types";
 
 export type Route =
+  | { name: "dashboard" }
   | { name: "overview" }
   | { name: "catalog" }
   | { name: "case"; id: string }
@@ -20,7 +21,7 @@ export interface Toast {
 }
 
 class AppState {
-  route = $state<Route>({ name: "overview" });
+  route = $state<Route>({ name: "dashboard" });
   status = $state<AppStatus | null>(null);
   profiles = $state<Profile[]>([]);
   notices = $state<Notices | null>(null);
@@ -31,7 +32,7 @@ class AppState {
 
   get noticeCount(): number {
     const n = this.notices;
-    return n ? n.reminders.length + n.complaints.length + n.authority_silent.length : 0;
+    return n ? n.reminders.length + n.complaints.length + n.authority_silent.length + (n.recheck?.length ?? 0) : 0;
   }
 
   go(route: Route) {

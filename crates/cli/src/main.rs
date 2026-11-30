@@ -84,6 +84,12 @@ enum ManualChannel {
 }
 
 #[derive(Clone, Copy, ValueEnum)]
+enum OutcomeArg {
+    Deleted,
+    NoData,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
 enum Reason {
     NoResponse,
     Rejected,
@@ -160,6 +166,32 @@ enum Cmd {
         #[arg(long)]
         profile: Option<String>,
     },
+    /// Where you are listed, progress and what needs attention.
+    Dashboard {
+        #[arg(long)]
+        profile: Option<String>,
+        /// Machine-readable output.
+        #[arg(long)]
+        json: bool,
+    },
+    /// What happened when, newest first.
+    History {
+        #[arg(long)]
+        profile: Option<String>,
+        /// Only this broker.
+        #[arg(long)]
+        broker: Option<String>,
+        #[arg(long, default_value_t = 30)]
+        limit: usize,
+    },
+    /// Correct how a completed case ended: deleted, or the broker holds no data.
+    Outcome {
+        reference: String,
+        #[arg(value_enum)]
+        outcome: OutcomeArg,
+    },
+    /// Months after a deletion until 404ME reminds you to search again (1–24).
+    Recheck { months: Option<u32> },
     /// Set a case status after reading the broker's reply.
     SetStatus {
         reference: String,
@@ -294,6 +326,24 @@ fn main() {
 
 fn engine() -> Result<Engine> {
     Engine::open_default(false).with_context(|| t("cli.open_db"))
+}
+
+/// Release criterion A5: say when a letter's template has not been legally reviewed.
+fn unreviewed_note(e: &Engine, r: &four04me_core::model::Request) -> Result<()> {
+    // Only before sending: a sent letter is evidence and can no longer change.
+    if r.status != four04me_core::model::Status::Draft {
+        return Ok(());
+    }
+    let l = e.language_of(r)?;
+    if four04me_core::templates::review(&l).is_none() {
+        let name = i18n::LANGUAGES
+            .iter()
+            .position(|x| *x == l)
+            .map(|i| i18n::LANGUAGE_NAMES[i])
+            .unwrap_or(l.as_str());
+        eprintln!("{}", tf("cli.unreviewed", &[("language", name)]));
+    }
+    Ok(())
 }
 
 fn pick_profile(e: &Engine, id: Option<String>) -> Result<Profile> {
@@ -658,6 +708,13 @@ fn run() -> Result<()> {
                 println!("{}", tf("cli.skipped", &[("id", id), ("reason", &why.to_string())]));
             }
             println!("{}", tf("cli.drafts_done", &[("count", &ok.len().to_string())]));
+            // One note per letter language that has no legal review yet.
+            let mut seen = std::collections::BTreeSet::new();
+            for r in &ok {
+                if seen.insert(e.language_of(r)?) {
+                    unreviewed_note(&e, r)?;
+                }
+            }
         }
         Cmd::Show { reference } => {
             let e = engine()?;
@@ -673,6 +730,7 @@ fn run() -> Result<()> {
             if let Some(d) = r.effective_deadline() {
                 println!("{}", tf("cli.deadline", &[("date", &day(d))]));
             }
+            unreviewed_note(&e, &r)?;
             println!(
                 "{}: {}\n{}: {}\n\n{}",
                 t("cli.to"),
@@ -736,6 +794,7 @@ fn run() -> Result<()> {
         }
         Cmd::Draft { reference } => {
             let e = engine()?;
+            unreviewed_note(&e, &e.store.request(&reference)?)?;
             let path = e.export_eml(&reference)?;
             println!(
                 "{}",
@@ -790,6 +849,128 @@ fn run() -> Result<()> {
                 tf("cli.cases_count", &[("count", &list.len().to_string())])
             );
         }
+        Cmd::Dashboard { profile, json } => {
+            let e = engine()?;
+            let pid = match profile {
+                Some(p) => Some(pick_profile(&e, Some(p))?.id),
+                None => None,
+            };
+            let d = e.dashboard(pid.as_deref(), lang())?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&d)?);
+                return Ok(());
+            }
+            match d.totals.progress {
+                Some(p) => println!(
+                    "{}",
+                    tf(
+                        "cli.progress",
+                        &[
+                            ("done", &d.totals.done.to_string()),
+                            ("contacted", &d.totals.contacted.to_string()),
+                            ("percent", &format!("{:.0}", p * 100.0)),
+                        ]
+                    )
+                ),
+                None => println!("{}", t("cli.no_progress")),
+            }
+            let counts: Vec<String> = d
+                .totals
+                .counts
+                .iter()
+                .filter(|(_, n)| *n > 0)
+                .map(|(s, n)| format!("{} {n}", s.label(lang())))
+                .collect();
+            if !counts.is_empty() {
+                println!("{}", counts.join(" · "));
+            }
+            if d.totals.attention > 0 {
+                println!("{}", tf("cli.attention", &[("count", &d.totals.attention.to_string())]));
+            }
+            let mut table = Table::new();
+            table
+                .set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
+                .set_header([
+                    t("cli.col_broker"),
+                    t("cli.col_country"),
+                    t("cli.col_state"),
+                    t("cli.col_since"),
+                    t("cli.col_source"),
+                    t("cli.col_next"),
+                ]);
+            for r in &d.brokers {
+                let source = match (r.source.kind.as_str(), r.source.at) {
+                    ("none", _) | (_, None) => String::new(),
+                    (k, Some(at)) => tf(&format!("source.{k}"), &[("date", &day(at))]),
+                };
+                table.add_row([
+                    r.broker_name.clone(),
+                    r.country.clone(),
+                    r.state_label.clone(),
+                    r.since.map(day).unwrap_or_default(),
+                    source,
+                    r.next_step.clone().unwrap_or_default(),
+                ]);
+            }
+            println!("{table}");
+            let now = Utc::now();
+            let due: Vec<String> = d
+                .brokers
+                .iter()
+                .filter(|r| r.recheck_at.is_some_and(|t| t <= now))
+                .map(|r| r.broker_name.clone())
+                .collect();
+            if !due.is_empty() {
+                println!("{}", tf("cli.recheck_list", &[("list", &due.join(", "))]));
+            }
+        }
+        Cmd::History { profile, broker, limit } => {
+            let e = engine()?;
+            let pid = match profile {
+                Some(p) => Some(pick_profile(&e, Some(p))?.id),
+                None => None,
+            };
+            let d = e.dashboard(pid.as_deref(), lang())?;
+            let items: Vec<_> = d
+                .feed
+                .iter()
+                .filter(|f| broker.as_ref().is_none_or(|b| &f.broker_id == b))
+                .take(limit)
+                .collect();
+            if items.is_empty() {
+                println!("{}", t("cli.history_empty"));
+            }
+            for f in items {
+                println!("{}  {}  {}", day(f.at), f.broker_name, f.text);
+            }
+        }
+        Cmd::Outcome { reference, outcome } => {
+            let e = engine()?;
+            let r = e.store.request(&reference)?;
+            let o = match outcome {
+                OutcomeArg::Deleted => four04me_core::dashboard::Outcome::Deleted,
+                OutcomeArg::NoData => four04me_core::dashboard::Outcome::NoData,
+            };
+            let r = e.set_outcome(&r.id, o)?;
+            let label = match o {
+                four04me_core::dashboard::Outcome::Deleted => t("event.outcome_deleted"),
+                four04me_core::dashboard::Outcome::NoData => t("event.outcome_no_data"),
+            };
+            println!(
+                "{}",
+                tf("cli.outcome_set", &[("ref", &r.reference), ("outcome", &label)])
+            );
+        }
+        Cmd::Recheck { months } => {
+            let e = engine()?;
+            if let Some(m) = months {
+                e.set_recheck_months(m)?;
+            }
+            println!(
+                "{}",
+                tf("cli.recheck_current", &[("months", &e.recheck_months()?.to_string())])
+            );
+        }
         Cmd::SetStatus {
             reference,
             status,
@@ -823,7 +1004,7 @@ fn run() -> Result<()> {
                             ("ref", &r.reference),
                             ("broker", &r.broker_id),
                             ("subject", &r.subject),
-                            ("suggestion", &format!("{:?}", r.suggestion)),
+                            ("suggestion", &t(&format!("reply.{}", r.suggestion.as_str()))),
                         ]
                     )
                 );
@@ -835,7 +1016,13 @@ fn run() -> Result<()> {
             let raw = std::fs::read(&file)?;
             let r = e.store.request(&reference)?;
             let s = e.add_reply_manually(&r.id, &raw)?;
-            println!("{}", tf("cli.reply_saved", &[("suggestion", &format!("{s:?}"))]));
+            println!(
+                "{}",
+                tf(
+                    "cli.reply_saved",
+                    &[("suggestion", &t(&format!("reply.{}", s.as_str())))]
+                )
+            );
         }
         Cmd::Attach { reference, file } => {
             let e = engine()?;
@@ -931,6 +1118,9 @@ fn run() -> Result<()> {
             }
         }
         Cmd::Tick => {
+            fn list_or_none(v: &[String]) -> String {
+                if v.is_empty() { t("cli.none") } else { v.join(", ") }
+            }
             let e = engine()?;
             let r = e.tick(Utc::now())?;
             println!(
@@ -938,13 +1128,16 @@ fn run() -> Result<()> {
                 tf(
                     "cli.tick",
                     &[
-                        ("overdue", &format!("{:?}", r.overdue)),
-                        ("reminders", &format!("{:?}", r.reminders_drafted)),
-                        ("complaints", &format!("{:?}", r.complaints_drafted)),
-                        ("silent", &format!("{:?}", r.authority_silent)),
+                        ("overdue", &list_or_none(&r.overdue)),
+                        ("reminders", &list_or_none(&r.reminders_drafted)),
+                        ("complaints", &list_or_none(&r.complaints_drafted)),
+                        ("silent", &list_or_none(&r.authority_silent)),
                     ]
                 )
             );
+            if !r.recheck_due.is_empty() {
+                println!("{}", tf("cli.tick_recheck", &[("list", &r.recheck_due.join(", "))]));
+            }
         }
         Cmd::Dossier { reference } => {
             let e = engine()?;

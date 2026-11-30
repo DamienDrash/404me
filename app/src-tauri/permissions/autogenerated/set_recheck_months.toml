@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-recheck-months"
+description = "Enables the set_recheck_months command without any pre-configured scope."
+commands.allow = ["set_recheck_months"]
+
+[[permission]]
+identifier = "deny-set-recheck-months"
+description = "Denies the set_recheck_months command without any pre-configured scope."
+commands.deny = ["set_recheck_months"]

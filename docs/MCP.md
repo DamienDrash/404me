@@ -6,14 +6,14 @@
 
 | Can | Cannot |
 |---|---|
-| List cases with status, next step and due date | **Send** anything – you review and send drafts in the app or with `404me send` |
+| List cases with status, next step and due date; show where you are listed and the progress | **Send** anything – you review and send drafts in the app or with `404me send` |
 | Show a case: letters and a dated history | **Delete** anything |
 | List brokers and profiles (name, country, languages only) | **Assess** a rejection legally – 404ME offers a complaint or hand-over instead |
 | Create request drafts | Bypass the rules: one open case per broker, new request only after a re-finding, allowed status changes only |
 | Check deadlines; draft reminders, identity replies and complaints | |
 | Record a status you decided, or a re-finding | |
 
-With `404me mcp --read-only` only the four reading tools are offered.
+With `404me mcp --read-only` only the five reading tools are offered (`list_cases`, `get_case`, `list_brokers`, `list_profiles`, `get_dashboard`).
 
 ## Privacy
 

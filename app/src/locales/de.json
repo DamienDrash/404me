@@ -32,7 +32,7 @@
   },
   "nav": {
     "label": "Hauptnavigation",
-    "overview": "Übersicht",
+    "overview": "Fälle",
     "catalog": "Broker-Katalog",
     "profiles": "Profile",
     "settings": "Einstellungen",
@@ -42,7 +42,8 @@
       "other": "{count} neue Hinweise"
     },
     "localOnly": "Alle Daten bleiben auf diesem Gerät.",
-    "catalogVersion": "Katalog {version}"
+    "catalogVersion": "Katalog {version}",
+    "dashboard": "Dashboard"
   },
   "toast": {
     "errorPrefix": "Fehler:",
@@ -115,7 +116,8 @@
     "extension": "klingt nach Fristverlängerung",
     "rejected": "klingt nach Ablehnung",
     "auto_reply": "automatische Eingangsbestätigung",
-    "unknown": "nicht eindeutig"
+    "unknown": "nicht eindeutig",
+    "no_data": "klingt nach „keine Daten gespeichert“"
   },
   "reason": {
     "no_response": "Keine Antwort innerhalb der Frist",
@@ -152,7 +154,10 @@
     "reply": "Antwort von {from}: „{subject}“ – {suggestion}",
     "replyUnclassified": "nicht eingeordnet",
     "found": "Wiedergefunden: {url}",
-    "authoritySilent": "Aufsichtsbehörde seit 3 Monaten ohne Rückmeldung (Hinweis auf Art. 78 Abs. 2 DSGVO)"
+    "authoritySilent": "Aufsichtsbehörde seit 3 Monaten ohne Rückmeldung (Hinweis auf Art. 78 Abs. 2 DSGVO)",
+    "outcomeDeleted": "Ergebnis: Daten gelöscht",
+    "outcomeNoData": "Ergebnis: keine Daten beim Datenhändler",
+    "recheckDue": "Zeit zu prüfen, ob die Daten wieder auftauchen"
   },
   "errors": {
     "prefix": {
@@ -317,7 +322,7 @@
     "submit": "Profil speichern"
   },
   "overview": {
-    "title": "Übersicht",
+    "title": "Fälle",
     "caseCount": {
       "one": "{count} Vorgang",
       "other": "{count} Vorgänge"
@@ -343,7 +348,8 @@
       "complaint": "Beschwerde an die Aufsichtsbehörde vorbereitet ({ref}) – bitte prüfen und einreichen.",
       "authoritySilent": "Behörde seit 3 Monaten ohne Rückmeldung:",
       "authoritySilentHint": "– Hinweis auf Art. 78 Abs. 2 DSGVO, bitte beraten lassen.",
-      "ack": "Gesehen"
+      "ack": "Gesehen",
+      "recheck": "Erneut suchen:"
     },
     "searchPlaceholder": "Broker oder Referenz",
     "filterAll": "Alle ({count})",
@@ -614,7 +620,19 @@
       "title": "Daten wiedergefunden",
       "hint": "Trage ein, wo deine Daten wieder auftauchen. Das wird mit Zeitstempel festgehalten und erlaubt einen neuen Antrag. Am besten hängst du danach einen Screenshot als Nachweis an.",
       "url": "Adresse der Seite"
-    }
+    },
+    "outcome": {
+      "label": "Ergebnis",
+      "deleted": "Daten gelöscht",
+      "noData": "keine Daten beim Datenhändler",
+      "hint": "aus der Antwort übernommen; korrigiere es, falls es nicht stimmt.",
+      "toDeleted": "Ändern in: Daten gelöscht",
+      "toNoData": "Ändern in: keine Daten beim Datenhändler",
+      "saved": "Ergebnis geändert.",
+      "hintUser": "von dir festgelegt.",
+      "hintStatus": "beim Abschluss angenommen (keine passende Antwort gespeichert); korrigiere es, falls es nicht stimmt."
+    },
+    "unreviewed": "Diese Briefvorlage ({language}) ist noch nicht juristisch geprüft. Lies das Schreiben, bevor du es sendest."
   },
   "form": {
     "windowTitle": "Formular – {name}",
@@ -721,6 +739,13 @@
       "deleteAll": "Alles löschen",
       "deleteBefore": "Einzelne Personen löschst du unter",
       "deleteAfter": ". Um alles zu entfernen: App beenden, den Datenordner oben löschen und im Schlüsselbund deines Betriebssystems die Einträge des Dienstes „404ME“ entfernen (Datenbankschlüssel und Mail-Passwörter). Ohne den Schlüssel ist die Datenbank nicht mehr lesbar."
+    },
+    "recheck": {
+      "title": "Nach einer Löschung erneut suchen",
+      "text": "Datenhändler sammeln gelöschte Daten manchmal erneut. Nach so vielen Monaten erinnert 404ME dich, nachzusehen, ob deine Daten wieder auftauchen (1–24).",
+      "label": "Monate",
+      "saved": "Gespeichert.",
+      "invalid": "Bitte 1 bis 24 Monate angeben."
     }
   },
   "support": {
@@ -788,5 +813,62 @@
     "repo": "Projekt auf GitHub",
     "license": "404ME ist freie Software (MIT oder Apache-2.0). Der Broker-Katalog steht unter CC0. Mitmachen, Fehler melden und Broker ergänzen: über das Projekt auf GitHub.",
     "copyright": "© 2026 Damien Frigewski und die 404ME-Mitwirkenden"
+  },
+  "dashboard": {
+    "title": "Dein Stand",
+    "subtitle": "Es zählt nur, was belegt ist: dein eigener Fund oder eine Antwort des Datenhändlers. Ein gesendeter Antrag allein beweist nichts.",
+    "profile": "Profil",
+    "profileAll": "Alle Profile",
+    "notices": "Neue Hinweise: {count}",
+    "noticesLink": "Fälle anzeigen",
+    "progressTitle": "Fortschritt",
+    "progressValue": "{percent} %",
+    "progressText": "{done} von {contacted} angeschriebenen Datenhändlern haben deine Daten gelöscht oder hatten keine.",
+    "noProgress": "Noch nichts gesendet. Der Fortschritt beginnt mit deinem ersten Antrag.",
+    "attention": "Braucht deine Aufmerksamkeit: {count}",
+    "chartTitle": "Verlauf",
+    "chartDesc": "Anzahl der Datenhändler je Zustand am Ende jeder Woche.",
+    "chartTooFew": "Das Diagramm erscheint ab der zweiten Woche.",
+    "weekOf": "Woche vom {date}",
+    "tableToggle": "Als Tabelle anzeigen",
+    "colWeek": "Woche",
+    "group": {
+      "done": "Gelöscht oder nicht gelistet",
+      "progress": "Löschung läuft",
+      "listed": "Gelistet",
+      "stuck": "Festgefahren",
+      "unknown": "Unbekannt"
+    },
+    "recheckTitle": "Erneut suchen",
+    "recheckText": "Seit {months} Monaten oder länger gelöscht oder nicht gelistet – prüfe, ob deine Daten wieder auftauchen. Falls ja, erfasse den Fund im Fall.",
+    "brokersTitle": "Wo du gelistet bist",
+    "filterState": "Zustand",
+    "all": "Alle",
+    "colBroker": "Datenhändler",
+    "colCountry": "Land",
+    "colState": "Zustand",
+    "colSince": "Seit",
+    "colSource": "Laut",
+    "colNext": "Nächster Schritt",
+    "empty": "Noch keine Datenhändler.",
+    "toCatalog": "Anträge im Katalog erstellen",
+    "source": {
+      "finding": "dein Fund vom {date}",
+      "reply": "Antwort des Datenhändlers vom {date}",
+      "user": "deine Angabe vom {date}",
+      "status": "Fallstatus vom {date}"
+    },
+    "historyTitle": "Verlauf der Ereignisse",
+    "historyEmpty": "Noch kein Verlauf.",
+    "showMore": "Mehr anzeigen"
+  },
+  "listing": {
+    "unknown": "Unbekannt",
+    "listed": "Gelistet",
+    "in_progress": "Löschung läuft",
+    "removed": "Gelöscht",
+    "not_listed": "Nicht gelistet",
+    "listed_again": "Wieder gelistet",
+    "stuck": "Festgefahren"
   }
 }

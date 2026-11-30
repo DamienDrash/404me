@@ -24,13 +24,15 @@ pub struct Notices {
     pub reminders: Vec<String>,
     pub complaints: Vec<String>,
     pub authority_silent: Vec<String>,
+    /// Removed / not listed brokers to search again.
+    pub recheck: Vec<String>,
     pub last_tick: Option<DateTime<Utc>>,
     pub last_error: Option<String>,
 }
 
 impl Notices {
     pub fn count(&self) -> usize {
-        self.reminders.len() + self.complaints.len() + self.authority_silent.len()
+        self.reminders.len() + self.complaints.len() + self.authority_silent.len() + self.recheck.len()
     }
     fn merge(&mut self, r: TickReport) {
         fn add(into: &mut Vec<String>, from: Vec<String>) {
@@ -44,6 +46,7 @@ impl Notices {
         add(&mut self.reminders, r.reminders_drafted);
         add(&mut self.complaints, r.complaints_drafted);
         add(&mut self.authority_silent, r.authority_silent);
+        add(&mut self.recheck, r.recheck_due);
     }
 }
 

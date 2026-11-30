@@ -101,6 +101,15 @@ fn tools(read_only: bool) -> Vec<Value> {
             true,
         ),
         tool(
+            "get_dashboard",
+            "Where the person is listed and how far the removal has got: per broker a state (unknown, listed, in_progress, removed, not_listed, listed_again, stuck) with its source and date, totals and progress. States are only given when a finding or a broker reply supports them.",
+            obj(
+                json!({"profile": {"type": "string", "description": "Profile id or its first characters (optional)"}}),
+                &[],
+            ),
+            true,
+        ),
+        tool(
             "list_profiles",
             "People 404ME acts for (id, name, country, languages). No addresses or birth dates.",
             obj(json!({}), &[]),
@@ -345,6 +354,46 @@ impl Server {
                     })
                     .collect();
                 Ok(json!({"catalog_version": e.catalog.version, "brokers": brokers}))
+            }
+            "get_dashboard" => {
+                let profile = arg(args, "profile").map(|p| self.profile_id(p)).transpose()?;
+                let d = e.dashboard(profile.as_deref(), l).map_err(err)?;
+                // Smallest useful answer: no letter text, no addresses, no mail subjects.
+                let brokers: Vec<Value> = d
+                    .brokers
+                    .iter()
+                    .map(|r| {
+                        json!({
+                            "broker": r.broker_name,
+                            "broker_id": r.broker_id,
+                            "country": r.country,
+                            "reference": r.reference,
+                            "state": r.state.as_str(),
+                            "state_label": r.state_label,
+                            "since": r.since,
+                            "source": r.source.kind,
+                            "source_date": r.source.at,
+                            "next_step": r.next_step,
+                            "due": r.due,
+                            "recheck_at": r.recheck_at,
+                        })
+                    })
+                    .collect();
+                let counts: serde_json::Map<String, Value> = d
+                    .totals
+                    .counts
+                    .iter()
+                    .map(|(s, n)| (s.as_str().to_string(), json!(n)))
+                    .collect();
+                Ok(json!({
+                    "contacted": d.totals.contacted,
+                    "done": d.totals.done,
+                    "attention": d.totals.attention,
+                    "progress": d.totals.progress,
+                    "counts": counts,
+                    "brokers": brokers,
+                    "recheck_months": d.recheck_months,
+                }))
             }
             "list_profiles" => {
                 let profiles: Vec<Value> = e
@@ -614,7 +663,10 @@ mod tests {
             .as_array()
             .unwrap()
             .len();
-        assert_eq!(tools, 4);
+        assert_eq!(tools, 5);
+        let (err, r) = call(&s, "get_dashboard", json!({}));
+        assert!(!err);
+        assert!(r["structuredContent"]["counts"].is_object());
         let (err, _) = call(&s, "create_requests", json!({"profile": pid, "brokers": ["schufa"]}));
         assert!(err);
         let (err, _) = call(&s, "list_cases", json!({}));

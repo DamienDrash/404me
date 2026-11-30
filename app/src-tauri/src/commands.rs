@@ -45,6 +45,27 @@ fn with<T>(db: &State<'_, Db>, f: impl FnOnce(&Engine) -> four04me_core::Result<
     f(e).map_err(err)
 }
 
+/// Run network work off the async runtime and without the database lock,
+/// so the rest of the app stays usable while a server is slow (M2.3).
+async fn offline<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Res<T> {
+    tauri::async_runtime::spawn_blocking(f).await.map_err(err)
+}
+
+/// Send one draft: build under the lock, deliver without it, record under it.
+async fn send_one(db: &State<'_, Db>, id: &str) -> Res<Request> {
+    let p = with(db, |e| e.prepare_send(id))?;
+    let (p, delivered) = offline(move || {
+        let r = Engine::deliver(&p);
+        (p, r)
+    })
+    .await?;
+    with(db, |e| {
+        let r = e.finish_send(p, delivered)?;
+        e.after_child_sent(&r.id)?;
+        Ok(r)
+    })
+}
+
 fn parse_day(s: &str, hour: u32, min: u32) -> Res<DateTime<Utc>> {
     let d = NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").map_err(|_| format!("invalid date: {s}"))?;
     Ok(Utc.from_utc_datetime(&d.and_hms_opt(hour, min, 0).ok_or("invalid time")?))
@@ -241,9 +262,13 @@ pub async fn catalog_info(db: State<'_, Db>) -> Res<CatalogInfo> {
 /// Returns the new version, or `None` when the catalog is current.
 #[tauri::command]
 pub async fn update_catalog(db: State<'_, Db>) -> Res<Option<String>> {
+    if lock(&db.0).is_none() {
+        return Err(NOT_READY.into());
+    }
+    let fetched = offline(Engine::fetch_catalog).await?.map_err(err)?;
     let mut g = lock(&db.0);
     let e = g.as_mut().ok_or(NOT_READY)?;
-    e.update_catalog().map_err(err)
+    e.apply_catalog(fetched).map_err(err)
 }
 
 // ------------------------------------------------------------------ mail
@@ -348,6 +373,34 @@ pub async fn list_cases(db: State<'_, Db>, profile_id: Option<String>, lang: Opt
     with(&db, |e| e.summaries(profile_id.as_deref(), lang))
 }
 
+/// Where the person is listed, progress and history (docs/DASHBOARD.md).
+#[tauri::command]
+pub async fn get_dashboard(
+    db: State<'_, Db>,
+    profile_id: Option<String>,
+    lang: Option<String>,
+) -> Res<four04me_core::dashboard::Dashboard> {
+    let lang = ui_lang(lang);
+    with(&db, |e| e.dashboard(profile_id.as_deref(), lang))
+}
+
+/// Correct how a completed case ended: "deleted" or "no_data".
+#[tauri::command]
+pub async fn set_outcome(db: State<'_, Db>, id: String, outcome: String) -> Res<Request> {
+    let o = four04me_core::dashboard::Outcome::parse(&outcome).ok_or_else(|| format!("unknown outcome {outcome}"))?;
+    with(&db, |e| e.set_outcome(&id, o))
+}
+
+#[tauri::command]
+pub async fn get_recheck_months(db: State<'_, Db>) -> Res<u32> {
+    with(&db, |e| e.recheck_months())
+}
+
+#[tauri::command]
+pub async fn set_recheck_months(db: State<'_, Db>, months: u32) -> Res<()> {
+    with(&db, |e| e.set_recheck_months(months))
+}
+
 #[derive(Serialize)]
 pub struct CaseDetail {
     case: Request,
@@ -363,6 +416,9 @@ pub struct CaseDetail {
     mail_configured: bool,
     /// Statuses the case may move to from here (core status machine).
     transitions: Vec<Status>,
+    /// Ids of letters (case and children) whose template has no legal review yet,
+    /// with the letter language (release criterion A5).
+    unreviewed: Vec<(String, String)>,
 }
 
 /// A case with everything belonging to it. Accepts a child id and resolves its parent.
@@ -388,6 +444,13 @@ pub async fn get_case(db: State<'_, Db>, id: String, lang: Option<String>) -> Re
             .as_ref()
             .and_then(|p| e.catalog.authority_for(&p.country, p.region.as_deref()).cloned());
         let summary = e.summaries(None, lang)?.into_iter().find(|s| s.case.id == case.id);
+        let mut unreviewed = Vec::new();
+        for r in std::iter::once(&case).chain(children.iter()) {
+            let l = e.language_of(r)?;
+            if four04me_core::templates::review(&l).is_none() {
+                unreviewed.push((r.id.clone(), l));
+            }
+        }
         let transitions = Status::ALL
             .into_iter()
             .filter(|s| case.status.can_transition(*s))
@@ -404,6 +467,7 @@ pub async fn get_case(db: State<'_, Db>, id: String, lang: Option<String>) -> Re
             profile,
             authority,
             transitions,
+            unreviewed,
             case,
         })
     })
@@ -447,11 +511,7 @@ pub async fn sendable_drafts(db: State<'_, Db>) -> Res<Vec<DraftItem>> {
 
 #[tauri::command]
 pub async fn send_request(db: State<'_, Db>, id: String) -> Res<Request> {
-    with(&db, |e| {
-        let r = e.send(&id)?;
-        e.after_child_sent(&r.id)?;
-        Ok(r)
-    })
+    send_one(&db, &id).await
 }
 
 #[derive(Serialize)]
@@ -467,12 +527,8 @@ pub struct SendResult {
 pub async fn send_requests(db: State<'_, Db>, ids: Vec<String>) -> Res<Vec<SendResult>> {
     let mut out = Vec::new();
     for id in ids {
-        // Lock per mail so the UI stays responsive between sends.
-        let res = with(&db, |e| {
-            let r = e.send(&id)?;
-            e.after_child_sent(&r.id)?;
-            Ok(r)
-        });
+        // The lock is held only to prepare and record each mail, never during SMTP.
+        let res = send_one(&db, &id).await;
         out.push(match res {
             Ok(r) => SendResult {
                 id,
@@ -584,7 +640,13 @@ pub enum SearchView {
 
 #[tauri::command]
 pub async fn run_search(db: State<'_, Db>, profile_id: String, broker_id: String) -> Res<SearchView> {
-    let out = with(&db, |e| e.run_search(&profile_id, &broker_id))?;
+    let p = with(&db, |e| e.prepare_search(&profile_id, &broker_id))?;
+    let (p, res) = offline(move || {
+        let r = Engine::search_remote(&p);
+        (p, r)
+    })
+    .await?;
+    let out = with(&db, |e| e.finish_search(p, res))?;
     Ok(match out {
         SearchOutcome::Found { url, .. } => SearchView::Found { url },
         SearchOutcome::NotFound { url } => SearchView::NotFound { url },
@@ -623,6 +685,7 @@ pub async fn ack_notices(app: AppHandle, ns: State<'_, NoticeState>) -> Res<Noti
         n.reminders.clear();
         n.complaints.clear();
         n.authority_silent.clear();
+        n.recheck.clear();
         n.clone()
     };
     state::publish(&app, &n);
@@ -737,7 +800,15 @@ pub async fn add_reply_manually(
 
 #[tauri::command]
 pub async fn sync_replies(db: State<'_, Db>) -> Res<Vec<SyncedReply>> {
-    with(&db, |e| e.sync_replies())
+    let Some(p) = with(&db, |e| e.prepare_sync())? else {
+        return Ok(vec![]);
+    };
+    let (p, fetched) = offline(move || {
+        let r = Engine::fetch_replies(&p);
+        (p, r)
+    })
+    .await?;
+    with(&db, |e| e.finish_sync(p, fetched))
 }
 
 #[tauri::command]

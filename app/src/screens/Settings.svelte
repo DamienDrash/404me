@@ -18,6 +18,16 @@
   let updating = $state(false);
   let updateMsg = $state("");
   let editMail = $state(false);
+  let recheck = $state<number>(6);
+
+  async function saveRecheck() {
+    const m = Math.round(Number(recheck));
+    if (!(m >= 1 && m <= 24)) {
+      app.toast(t("settings.recheck.invalid"), "error");
+      return;
+    }
+    await attempt(() => api.setRecheckMonths(m), t("settings.recheck.saved"));
+  }
 
   async function loadMail() {
     const m = await attempt(() => api.getMailConfig());
@@ -27,6 +37,8 @@
 
   onMount(async () => {
     await loadMail();
+    const r = await attempt(() => api.getRecheckMonths());
+    if (r) recheck = r;
     const c = await attempt(() => api.catalogInfo());
     if (c) catalog = c;
   });
@@ -104,6 +116,14 @@
       </ul>
     {/if}
   {/if}
+</section>
+
+<section class="card" aria-labelledby="recheck-h">
+  <h2 id="recheck-h" class="first">{t("settings.recheck.title")}</h2>
+  <p class="small">{t("settings.recheck.text")}</p>
+  <label for="recheck-m">{t("settings.recheck.label")}</label>
+  <input id="recheck-m" type="number" min="1" max="24" step="1" bind:value={recheck} style="max-width: 6em" />
+  <button onclick={saveRecheck}>{t("common.save")}</button>
 </section>
 
 <section class="card" aria-labelledby="cat-h">

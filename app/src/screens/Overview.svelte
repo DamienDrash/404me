@@ -90,7 +90,7 @@
     const r = await attempt(() => api.tickNow());
     ticking = false;
     if (r) {
-      const n = r.overdue.length + r.reminders_drafted.length + r.complaints_drafted.length + r.authority_silent.length;
+      const n = r.overdue.length + r.reminders_drafted.length + r.complaints_drafted.length + r.authority_silent.length + r.recheck_due.length;
       app.toast(n ? t("overview.tickNews") : t("overview.tickNothing"));
       await load();
     }
@@ -137,6 +137,9 @@
       {/each}
       {#each app.notices.complaints as ref (ref)}
         <li>{t("overview.notices.complaint", { ref })}</li>
+      {/each}
+      {#each app.notices.recheck ?? [] as ref (ref)}
+        <li>{t("overview.notices.recheck")} <button class="link" onclick={() => { const c = findCase(ref); if (c) app.go({ name: "case", id: c.case.id }); }}>{findCase(ref)?.broker_name ?? ref}</button></li>
       {/each}
       {#each app.notices.authority_silent as ref (ref)}
         <li>

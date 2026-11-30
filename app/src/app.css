@@ -423,6 +423,20 @@ tr:hover td {
   }
 }
 
+/* The heading receives focus on screen changes; no ring for that programmatic focus. */
+main h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Windows high contrast / forced colours: keep colour swatches and badges visible. */
+@media (forced-colors: active) {
+  .swatch,
+  .badge {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}
+
 @media print {
   body * {
     visibility: hidden;

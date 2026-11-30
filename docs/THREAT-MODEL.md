@@ -1,0 +1,82 @@
+# Threat model
+
+404ME – Person not found helps one person send GDPR requests (Art. 15/17/21) to data brokers from their own computer and their own mailbox. It handles exactly the data an attacker or a data broker would most like to have: who the user is, where they live, which brokers hold what, and the mail account that speaks for them. This document lists what we protect, where the trust boundaries are, what can go wrong (STRIDE), what the code does about it, and what remains.
+
+It describes the code as of the current `main` branch. Report vulnerabilities privately, see [SECURITY.md](../SECURITY.md).
+
+## 1. Assets
+
+| # | Asset | Where it lives |
+|---|---|---|
+| A1 | Profile data: name, former names, addresses, birth date, e-mail addresses, phone numbers | SQLCipher database `404me.db` in the data folder |
+| A2 | Case history: which broker, which request, replies, findings, deadlines, complaints | same database; evidence files in `evidence/` |
+| A3 | Database key (32 bytes) | OS keychain (`crates/core/src/secrets.rs`) |
+| A4 | Mail password (SMTP/IMAP) | OS keychain, never in config, files or logs |
+| A5 | Integrity of recipients and letters: broker addresses in the catalog, letter templates | binary (embedded catalog), optional signed catalog update in the data folder |
+| A6 | The user's reputation and legal position: letters sent in their name, the "own data only" guard rail | outgoing mail, `docs/legal/` |
+| A7 | Release artefacts: CLI binaries, installers, `catalog.json` | GitHub Releases |
+
+## 2. Trust boundaries
+
+```
+ ┌──────────────────────────── user's device (trusted, single user) ───────────────────────────┐
+ │  Desktop app (Tauri main webview, CSP)   CLI `404me`   MCP server (`404me mcp`, stdio)       │
+ │              │                              │                  │                             │
+ │              └────────── four04me-core ─────┴──────────────────┘                             │
+ │                 SQLCipher DB · OS keychain · data folder (0700)                              │
+ │  Form-assistant webview (remote https page, no IPC)                                          │
+ └──────┬──────────────────┬──────────────────────┬──────────────────────┬─────────────────────┘
+   B1 mail server     B2 catalog update      B3 approved search sites    B4 MCP client → AI provider
+   (SMTP/IMAP, TLS)   (GitHub, minisign)     (https, robots.txt)         (outside our control)
+                         B5 GitHub releases / CI (build and distribution)
+```
+
+- **B0 – Device.** The operating system account is trusted. Other local users and someone who obtains the disk or a backup are not.
+- **B1 – Mail server.** The user's own provider. Trusted to deliver mail, not trusted with anything beyond what the user already gives it. Replies arriving via IMAP come from untrusted third parties (data brokers).
+- **B2 – Catalog update channel.** Downloaded from GitHub over HTTPS; HTTPS alone is not trusted – the minisign signature is what counts.
+- **B3 – Search on approved sites.** Remote pages are untrusted input.
+- **B4 – MCP client and AI provider.** The assistant is a separate program; whatever 404ME returns to it can reach its AI provider.
+- **B5 – GitHub (source, CI, releases).** Trusted for building, but users should be able to check what they downloaded.
+- **B6 – Form-assistant webview.** Displays a broker's remote web form inside the app; that page is untrusted.
+
+## 3. Threats and mitigations (STRIDE)
+
+| ID | Boundary | STRIDE | Threat | Mitigation (file) | Residual |
+|---|---|---|---|---|---|
+| T1 | B0 | Information disclosure | Stolen laptop, copied backup, other local user reads profile and case data | Database encrypted with SQLCipher, random 32-byte key in the OS keychain (`crates/core/src/store.rs` `Store::open`, `crates/core/src/secrets.rs`); data folder created with mode 0700 (`crates/core/src/paths.rs` `ensure`) | Malware running as the user can read the keychain and the open database. Exports (`dossier` zip, `.eml` drafts in `outbox/`, `export/`) are **not** encrypted once written. |
+| T2 | B0 | Information disclosure | Mail password leaks via config file, logs, crash output | Password only in the keychain; `MailConfig` has no password field (`crates/core/src/mail.rs`); errors carry server messages, not credentials | Provider app-passwords are as strong as the provider makes them. |
+| T3 | B1 | Spoofing / Information disclosure | Man-in-the-middle on SMTP or IMAP captures credentials or mails | SMTP via lettre with rustls (implicit TLS or STARTTLS, no plaintext option); IMAP over implicit TLS with rustls, certificates checked against the OS trust store via `rustls-platform-verifier` (`crates/core/src/mail.rs` `tls_stream`) | A CA the OS trusts (e.g. corporate TLS interception) is trusted too – same as the system mail client. |
+| T4 | B1 | Tampering / Elevation | Malicious reply mail (HTML, scripts, huge or malformed MIME) attacks the app | IMAP is read-only (`EXAMINE`, `BODY.PEEK[]`); mail is parsed by `mailparse`, HTML reduced to text (`strip_html`), never rendered as HTML; main webview CSP forbids remote scripts, frames and objects (`app/src-tauri/tauri.conf.json`) | A very large mailbox makes sync slow (no size cap per message). Classification of replies (`crates/core/src/classify.rs`) can be fooled by wording; the user decides. |
+| T5 | B2 | Tampering | Tampered catalog sends the user's data to an attacker-controlled "broker" address | Catalog embedded in the binary; online update accepted only with a valid minisign signature against `CATALOG_PUBLIC_KEY` (`crates/core/src/catalog.rs`, `crates/core/src/engine.rs`); updates disabled while no key is configured; CODEOWNERS review for `/catalog/` and `/templates/` (`.github/CODEOWNERS`) | Compromise of the minisign secret key (GitHub secret `CATALOG_MINISIGN_KEY`) or of a maintainer account. No key rotation/revocation mechanism yet. Rollback to an older validly signed catalog is not prevented. |
+| T6 | B2 / repo | Tampering | Malicious template (e.g. letter text that discloses more data than needed, or a wrong legal basis) via pull request | Mandatory review (CODEOWNERS); templates rendered with minijinja from typed data (`crates/core/src/templates.rs`); drafts are shown before sending | Review quality. |
+| T7 | B6 | Elevation of privilege | Broker web form page in the form assistant calls app commands, reads the database | Form assistant is a separate window that is not listed in any capability – only window `main` gets permissions (`app/src-tauri/capabilities/main.json`); navigation restricted to `https` (`app/src-tauri/src/commands.rs` `open_form_assistant`); the user fills in and submits forms themselves | The remote page sees whatever the user types or pastes into it, and can fingerprint the webview. |
+| T8 | B3 | Information disclosure / Repudiation | Search leaks who is looking for whom, or is used to look up other people | Only the user's own profile is searched, only on maintainer-approved sites, robots.txt respected (`crates/core/src/search.rs`, `docs/legal/LEGAL-FRAMEWORK.md`) | The searched site learns the user's IP and the name searched – unavoidable for a search. |
+| T9 | B4 | Information disclosure | MCP tool output (profiles, cases) reaches the AI provider | Local stdio only, no network listener; profile listings omit address and birth date; `--read-only` mode (`crates/cli/src/mcp.rs`); documented in `docs/MCP.md` | Anything the user lets the assistant read can be stored by its provider under the provider's terms. |
+| T10 | B4 | Elevation / Tampering | Prompt injection (e.g. text in a broker reply) makes the assistant act against the user | MCP tools cannot send mail, delete data or assess replies; write tools are absent in `--read-only` and refused by the server even if called (`crates/cli/src/mcp.rs`, `call`) | In non-read-only mode an injected assistant can create drafts or change statuses; nothing leaves the device without the user sending it. |
+| T11 | B1 | Repudiation / abuse | 404ME used to harass a broker (mass mails) or to send requests for someone else | Anti-abuse rule: one open case per person and broker, bulk creation skips blocked brokers (`crates/core/src/engine.rs`); per-hour send limit (`MailConfig::max_per_hour`); requests only for profiles the user maintains and signs as themselves; mandate text for representation (`docs/legal/`) | A user can still lie about their identity – as with any letter. |
+| T12 | B1 | Denial of service | Provider blocks the account for spam-like volume | Rate limit as T11; mails sent one by one, from the user's own address | Provider policies vary. |
+| T13 | B5 | Tampering / Spoofing | Compromised dependency or build injects code into the release | `Cargo.lock` committed and enforced with `--locked` / `cargo fetch --locked` in `.github/workflows/release.yml`; `cargo audit` in CI with documented exceptions (`.cargo/audit.toml`); reproducible-build settings (`SOURCE_DATE_EPOCH`, `--remap-path-prefix`, deterministic tarballs) | Dependencies are not vendored or reviewed line by line; GitHub Actions are pinned by major tag, not commit SHA. |
+| T14 | B5 | Tampering / Spoofing | Download replaced (mirror, compromised release, MITM) | `SHA256SUMS` over all release assets and GitHub build-provenance attestations (`actions/attest-build-provenance`), verification steps in `docs/RELEASING.md`; code signing for the desktop app when certificates are configured | Users who do not verify. Unsigned installers trigger OS warnings that users learn to click away. |
+| T15 | B0 | Tampering | Data folder edited behind the app's back (e.g. evidence swapped) | Data folder permissions; each evidence file stored with its SHA-256 in the encrypted database (`crates/core/src/engine.rs`, `crates/core/src/store.rs`) | Same-user malware can change both. |
+
+## 4. Residual risks (summary)
+
+1. **Same-user malware** defeats local protections (keychain access, open database, keylogging). Out of reach for an application.
+2. **Unencrypted exports**: dossier zips, `.eml` drafts and exported files are plain files – users must store and delete them deliberately.
+3. **Catalog signing key** is a single point of trust; no rotation, revocation or anti-rollback yet.
+4. **AI provider** sees whatever the user lets the MCP client read.
+5. **Supply chain**: hundreds of transitive crates (Tauri, GTK on Linux). Known unmaintained/unsound crates are tracked in `.cargo/audit.toml`; none is a known exploitable vulnerability in 404ME's use.
+6. **IMAP client** is `imap` 3.0.0-alpha (the maintained line of the crate); pinned exactly and only used read-only.
+
+## 5. Out of scope
+
+- Security of the user's mail provider, operating system, keychain implementation and browser.
+- Behaviour of data brokers after receiving a request (e.g. ignoring it, re-collecting data) – handled by deadlines, reminders and complaints, not by security controls.
+- Physical coercion, legal compulsion of the user.
+- Anonymity: requests are sent in the user's name by design; 404ME does not hide the user from brokers or from their mail provider.
+- Third-party MCP clients and AI providers and what they do with data handed to them.
+- Forks and unofficial builds.
+
+## 6. Maintaining this document
+
+Update it when a new network connection, a new window/webview, a new MCP tool, a new storage location or a new release artefact is added. Review `.cargo/audit.toml` and this document before every stable release.

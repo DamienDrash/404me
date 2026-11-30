@@ -1,0 +1,58 @@
+# Accessibility
+
+404ME should be usable with the keyboard only, with a screen reader, with high contrast and with reduced motion. This document lists what is built in and the test protocol for release criterion **B6** (screen reader test with VoiceOver and NVDA).
+
+## Built in
+
+| Area | Implementation | Where |
+|---|---|---|
+| Language | `<html lang>` follows the chosen interface language | `app/src/lib/i18n.svelte.ts` |
+| Skip link | "Skip to content" as first focusable element | `app/src/App.svelte` |
+| Landmarks | `nav` with label, `main`, one `h1` per screen | `App.svelte`, `app/src/screens/*` |
+| Screen change | Focus moves to the new screen's `h1`, so it is announced | `App.svelte` |
+| Current page | `aria-current="page"` in the navigation | `App.svelte` |
+| Shortcuts | `Ctrl`/`⌘` + `1`–`6` for the main screens | `App.svelte` |
+| Dialogs | Native `<dialog>` with `showModal()`: focus trap, `Esc`, inert background | `app/src/components/Modal.svelte` |
+| Messages | Toasts and results in live regions (`role="status"` / `aria-live`) | `app/src/components/Toasts.svelte`, screens |
+| Focus | Visible `:focus-visible` ring on all controls | `app/src/app.css` |
+| Colour | States always as text plus a colour swatch; chart palette checked for colour-vision deficiency and contrast in light and dark mode | `app/src/screens/Dashboard.svelte` |
+| Chart | Table alternative ("Show as table"); tooltip reachable by keyboard | `Dashboard.svelte` |
+| High contrast | Swatches and badges keep a visible border under `forced-colors` | `app.css` |
+| Motion | Blinking cursor off under `prefers-reduced-motion` | `app.css` |
+| Build check | `svelte-check --fail-on-warnings` fails the build on any a11y warning | `app/package.json`, CI |
+
+## Screen reader test protocol (B6)
+
+Run it once with **VoiceOver** (macOS, Safari WebKit via the app) and once with **NVDA** (Windows, WebView2), using a test database (never real data).
+
+For each step, write down: passed / problem (what was announced, what was expected).
+
+1. **Start:** the window title and the dashboard heading are announced.
+2. **Skip link:** `Tab` once → "Skip to content"; `Enter` → focus in the main area.
+3. **Navigation:**
+   - Go through all six entries. The current one is announced as current page.
+   - `⌘`/`Ctrl` + `2` switches to Cases, and the heading "Cases" is announced.
+4. **Onboarding** (fresh database):
+   - All form fields have labels.
+   - Errors are announced.
+   - The step indicator announces the current step.
+5. **Catalog → create requests:**
+   - Use the filters.
+   - Choose a profile.
+   - Create requests and hear the result message.
+6. **Case:**
+   - The letter text is readable.
+   - The unreviewed-template notice is announced before the letter.
+   - Open the status dialog. Focus stays in the dialog, `Esc` closes it, and focus returns.
+7. **Dashboard:**
+   - The progress figure is announced with its numbers.
+   - The chart table is readable via "Show as table".
+   - The broker table is readable by rows and columns, with the state as text.
+   - Filter and search can be used.
+8. **Settings:**
+   - Change the language. The new language is announced, and the `lang` attribute changes.
+   - Set the re-check interval.
+9. **Toasts:** success and error messages are announced without moving focus.
+10. **Zoom 200 %** and **high contrast** (Windows): nothing is cut off, and swatches stay visible.
+
+Results go into `PO-STATUS.md` (daily log) and problems into GitHub issues with the label `accessibility`. B6 is ticked off when both runs have passed with no open problem of severity "high".

@@ -54,6 +54,10 @@
     "allow-open-external",
     "allow-open-data-dir",
     "allow-reveal-evidence",
-    "allow-discard-draft"
+    "allow-discard-draft",
+    "allow-get-dashboard",
+    "allow-set-outcome",
+    "allow-get-recheck-months",
+    "allow-set-recheck-months"
   ]
 }

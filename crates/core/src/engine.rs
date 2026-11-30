@@ -13,6 +13,7 @@ use sha2::{Digest, Sha256};
 
 use crate::catalog::{Broker, Catalog};
 use crate::classify::{ReplyClass, classify};
+use crate::dashboard::{self, BrokerRow, Dashboard, FeedItem, HistoryPoint, ListingState, Outcome};
 use crate::dossier;
 use crate::error::{Error, Result};
 use crate::i18n::{fmt_date, t, tf};
@@ -29,6 +30,40 @@ pub struct Engine {
     pub catalog: Catalog,
     pub templates: Templates,
     pub paths: Paths,
+    /// Network operations in flight ("send:<id>", "sync"). The app runs the
+    /// network part without holding its database lock; this set keeps a draft
+    /// from being sent twice and the hourly limit exact meanwhile.
+    busy: std::sync::Mutex<HashSet<String>>,
+}
+
+/// A mail ready to go out: built under the database lock, delivered without it.
+pub struct PreparedSend {
+    pub request: Request,
+    cfg: MailConfig,
+    password: String,
+    msg: lettre::Message,
+    message_id: String,
+}
+
+/// What an IMAP sync needs; built under the lock, fetched without it.
+pub struct PreparedSync {
+    cfg: MailConfig,
+    password: String,
+    since: DateTime<Utc>,
+    seen: HashSet<u32>,
+}
+
+/// A search ready to run without the database.
+pub struct PreparedSearch {
+    profile: Profile,
+    broker: Broker,
+}
+
+/// A downloaded and signature-checked catalog, not yet applied.
+pub struct FetchedCatalog {
+    json: Vec<u8>,
+    sig: String,
+    catalog: Catalog,
 }
 
 /// Options for a new primary request.
@@ -52,6 +87,9 @@ pub struct TickReport {
     pub reminders_drafted: Vec<String>,
     pub complaints_drafted: Vec<String>,
     pub authority_silent: Vec<String>,
+    /// Removed / not-listed cases whose re-check is due (search again).
+    #[serde(default)]
+    pub recheck_due: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -96,6 +134,7 @@ impl Engine {
             catalog,
             templates: Templates::new()?,
             paths,
+            busy: Default::default(),
         })
     }
 
@@ -106,6 +145,7 @@ impl Engine {
             catalog,
             templates: Templates::new()?,
             paths,
+            busy: Default::default(),
         })
     }
 
@@ -215,6 +255,16 @@ impl Engine {
     /// Language of letters from this profile to this broker.
     pub fn letter_language(&self, p: &Profile, b: &Broker) -> String {
         p.letter_language_for(&b.jurisdiction)
+    }
+
+    /// Language a stored letter was written in (letters to the broker follow the broker's
+    /// country; complaints and mandates the person's own country).
+    pub fn language_of(&self, r: &Request) -> Result<String> {
+        let p = self.store.profile(&r.profile_id)?;
+        Ok(match (r.kind, self.catalog.broker(&r.broker_id)) {
+            (RequestKind::Complaint | RequestKind::Mandate, _) | (_, None) => p.letter_language_for(&p.country),
+            (_, Some(b)) => self.letter_language(&p, b),
+        })
     }
 
     fn render(&self, p: &Profile, b: &Broker, kind: &str, lang: &str, extra: serde_json::Value) -> Result<Letter> {
@@ -401,16 +451,33 @@ impl Engine {
         Ok(())
     }
 
+    fn busy(&self) -> std::sync::MutexGuard<'_, HashSet<String>> {
+        self.busy.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
     /// Send a draft through SMTP. Respects the hourly limit.
     pub fn send(&self, request_id: &str) -> Result<Request> {
+        let p = self.prepare_send(request_id)?;
+        let delivered = Self::deliver(&p);
+        self.finish_send(p, delivered)
+    }
+
+    /// First part of [`send`](Self::send): checks and builds the mail. Must be
+    /// followed by [`finish_send`](Self::finish_send), also when delivery fails.
+    pub fn prepare_send(&self, request_id: &str) -> Result<PreparedSend> {
         let mut r = self.store.request(request_id)?;
         if r.status != Status::Draft {
             return Err(Error::Policy(format!("{} was already sent", r.reference)));
         }
+        let key = format!("send:{}", r.id);
+        if self.busy().contains(&key) {
+            return Err(Error::Policy(format!("{} is being sent", r.reference)));
+        }
         let cfg = self
             .mail_config()?
             .ok_or_else(|| Error::Invalid("no mail account configured – run `404me mail setup`".into()))?;
-        if self.sent_count_last_hour()? >= cfg.max_per_hour as usize {
+        let in_flight = self.busy().iter().filter(|k| k.starts_with("send:")).count();
+        if self.sent_count_last_hour()? + in_flight >= cfg.max_per_hour as usize {
             return Err(Error::Policy(format!(
                 "hourly limit of {} mails reached – try again later",
                 cfg.max_per_hour
@@ -438,10 +505,31 @@ impl Engine {
                 in_reply_to: parent_mid.as_deref(),
             },
         )?;
-        let pw = self.mail_password(&cfg)?;
-        mail::send_smtp(&cfg, &pw, &msg)?;
-        r.message_id = Some(mid);
-        self.store_evidence(&r.id, "mail_sent", &format!("{}.eml", r.reference), &msg.formatted())?;
+        let password = self.mail_password(&cfg)?;
+        if !self.busy().insert(key) {
+            return Err(Error::Policy(format!("{} is being sent", r.reference)));
+        }
+        Ok(PreparedSend {
+            request: r,
+            cfg,
+            password,
+            msg,
+            message_id: mid,
+        })
+    }
+
+    /// Network part of sending; needs no database.
+    pub fn deliver(p: &PreparedSend) -> Result<()> {
+        mail::send_smtp(&p.cfg, &p.password, &p.msg)
+    }
+
+    /// Last part of sending: records the mail as evidence and marks it sent.
+    pub fn finish_send(&self, p: PreparedSend, delivered: Result<()>) -> Result<Request> {
+        self.busy().remove(&format!("send:{}", p.request.id));
+        delivered?;
+        let mut r = p.request;
+        r.message_id = Some(p.message_id);
+        self.store_evidence(&r.id, "mail_sent", &format!("{}.eml", r.reference), &p.msg.formatted())?;
         self.mark_sent(&mut r, Channel::Smtp, Utc::now())?;
         Ok(r)
     }
@@ -539,7 +627,52 @@ impl Engine {
         r.status_changed_at = Utc::now();
         self.store
             .log(&r.id, "status", json!({"from": from.as_str(), "to": to.as_str()}))?;
+        if to == Status::Completed {
+            // How did it end? Taken from the latest classified reply; the user can change it.
+            let last = self
+                .store
+                .events(&r.id)?
+                .into_iter()
+                .filter(|e| e.kind == "reply")
+                .filter_map(|e| e.payload.get("suggestion").and_then(|v| v.as_str()).map(str::to_string))
+                .rfind(|s| s == ReplyClass::NoData.as_str() || s == ReplyClass::Confirmed.as_str());
+            let (outcome, source) = match last.as_deref() {
+                Some("no_data") => (Outcome::NoData, "reply"),
+                Some(_) => (Outcome::Deleted, "reply"),
+                None => (Outcome::Deleted, "status"),
+            };
+            self.store
+                .log(&r.id, "outcome", json!({"outcome": outcome.as_str(), "source": source}))?;
+        }
         Ok(())
+    }
+
+    /// Correct how a completed case ended (deleted vs. broker holds no data).
+    pub fn set_outcome(&self, case_id: &str, outcome: Outcome) -> Result<Request> {
+        let r = self.store.request(case_id)?;
+        if !r.kind.is_primary() || r.status != Status::Completed {
+            return Err(Error::Invalid("the outcome can only be set on a completed case".into()));
+        }
+        self.store
+            .log(&r.id, "outcome", json!({"outcome": outcome.as_str(), "source": "user"}))?;
+        Ok(r)
+    }
+
+    /// Months after a deletion until 404ME reminds the user to search again (default 6).
+    pub fn recheck_months(&self) -> Result<u32> {
+        Ok(self
+            .store
+            .setting("recheck-months")?
+            .and_then(|v| v.parse().ok())
+            .filter(|m| (1..=24).contains(m))
+            .unwrap_or(6))
+    }
+
+    pub fn set_recheck_months(&self, months: u32) -> Result<()> {
+        if !(1..=24).contains(&months) {
+            return Err(Error::Invalid("re-check interval must be 1 to 24 months".into()));
+        }
+        self.store.set_setting("recheck-months", &months.to_string())
     }
 
     /// Change the status of a case (user decision).
@@ -784,30 +917,46 @@ impl Engine {
     }
 
     pub fn run_search(&self, profile_id: &str, broker_id: &str) -> Result<SearchOutcome> {
-        let p = self.store.profile(profile_id)?;
-        let b = self.broker(broker_id)?;
-        let key = format!("search-last:{}", b.id);
+        let p = self.prepare_search(profile_id, broker_id)?;
+        let out = Self::search_remote(&p);
+        self.finish_search(p, out)
+    }
+
+    /// Checks the rate limit (at most one search per broker and minute).
+    pub fn prepare_search(&self, profile_id: &str, broker_id: &str) -> Result<PreparedSearch> {
+        let profile = self.store.profile(profile_id)?;
+        let broker = self.broker(broker_id)?.clone();
+        let key = format!("search-last:{}", broker.id);
         if let Some(last) = self
             .store
             .setting(&key)?
             .and_then(|s| DateTime::parse_from_rfc3339(&s).ok())
+            && Utc::now() - last.with_timezone(&Utc) < Duration::minutes(1)
         {
-            if Utc::now() - last.with_timezone(&Utc) < Duration::minutes(1) {
-                return Err(Error::Policy(
-                    "rate limit: at most one search per broker and minute".into(),
-                ));
-            }
+            return Err(Error::Policy(
+                "rate limit: at most one search per broker and minute".into(),
+            ));
         }
         self.store.set_setting(&key, &Utc::now().to_rfc3339())?;
-        let out = search::search(b, &p)?;
+        Ok(PreparedSearch { profile, broker })
+    }
+
+    /// Network part of a search; needs no database.
+    pub fn search_remote(p: &PreparedSearch) -> Result<SearchOutcome> {
+        search::search(&p.broker, &p.profile)
+    }
+
+    /// Records a finding after a completed case (the broker listed the person again).
+    pub fn finish_search(&self, p: PreparedSearch, out: Result<SearchOutcome>) -> Result<SearchOutcome> {
+        let out = out?;
         if let SearchOutcome::Found { url, snippet_hash } = &out {
             let completed = self
                 .store
-                .cases(profile_id, broker_id)?
+                .cases(&p.profile.id, &p.broker.id)?
                 .iter()
                 .any(|c| c.status == Status::Completed);
             if completed {
-                self.record_finding(profile_id, broker_id, url, snippet_hash)?;
+                self.record_finding(&p.profile.id, &p.broker.id, url, snippet_hash)?;
             }
         }
         Ok(out)
@@ -824,12 +973,12 @@ impl Engine {
             }
             match r.status {
                 Status::Sent | Status::Query => {
-                    if let Some(d) = r.effective_deadline() {
-                        if now > d {
-                            self.set_status_inner(&mut r, Status::Overdue)?;
-                            self.store.update_request(&r)?;
-                            rep.overdue.push(r.reference.clone());
-                        }
+                    if let Some(d) = r.effective_deadline()
+                        && now > d
+                    {
+                        self.set_status_inner(&mut r, Status::Overdue)?;
+                        self.store.update_request(&r)?;
+                        rep.overdue.push(r.reference.clone());
                     }
                 }
                 _ => {}
@@ -855,11 +1004,12 @@ impl Engine {
                         .filter_map(|c| c.sent_at)
                         .max();
                     let has_complaint = children.iter().any(|c| c.kind == RequestKind::Complaint);
-                    if let Some(t) = reminded_at {
-                        if now >= deadlines::complaint_due(t) && !has_complaint {
-                            let c = self.draft_complaint(&r.id, "no_response")?;
-                            rep.complaints_drafted.push(c.reference);
-                        }
+                    if let Some(t) = reminded_at
+                        && now >= deadlines::complaint_due(t)
+                        && !has_complaint
+                    {
+                        let c = self.draft_complaint(&r.id, "no_response")?;
+                        rep.complaints_drafted.push(c.reference);
                     }
                 }
                 Status::ComplaintFiled => {
@@ -871,18 +1021,38 @@ impl Engine {
                         .filter_map(|c| c.sent_at)
                         .max();
                     let flagged = self.store.events(&r.id)?.iter().any(|e| e.kind == "authority_silent");
-                    if let Some(t) = filed {
-                        if now >= deadlines::authority_silence(t) && !flagged {
-                            self.store.log(
-                                &r.id,
-                                "authority_silent",
-                                json!({"since": t, "hint": "Art. 78(2) GDPR"}),
-                            )?;
-                            rep.authority_silent.push(r.reference.clone());
-                        }
+                    if let Some(t) = filed
+                        && now >= deadlines::authority_silence(t)
+                        && !flagged
+                    {
+                        self.store.log(
+                            &r.id,
+                            "authority_silent",
+                            json!({"since": t, "hint": "Art. 78(2) GDPR"}),
+                        )?;
+                        rep.authority_silent.push(r.reference.clone());
                     }
                 }
                 _ => {}
+            }
+        }
+        // Re-check reminders after a deletion or "no data" answer.
+        for row in self.dashboard_rows(None, "en", now)? {
+            let (Some(at), Some(case_id), Some(reference)) = (row.recheck_at, row.case_id, row.reference) else {
+                continue;
+            };
+            if now < at {
+                continue;
+            }
+            let since = row.since.unwrap_or(at);
+            let already = self
+                .store
+                .events(&case_id)?
+                .iter()
+                .any(|e| e.kind == "recheck_due" && e.at >= since);
+            if !already {
+                self.store.log(&case_id, "recheck_due", json!({"since": since}))?;
+                rep.recheck_due.push(reference);
             }
         }
         Ok(rep)
@@ -898,11 +1068,11 @@ impl Engine {
                 RequestKind::IdentityReply => Some(Status::Sent),
                 _ => None,
             };
-            if let Some(t) = target {
-                if p.status.can_transition(t) {
-                    self.set_status_inner(&mut p, t)?;
-                    self.store.update_request(&p)?;
-                }
+            if let Some(t) = target
+                && p.status.can_transition(t)
+            {
+                self.set_status_inner(&mut p, t)?;
+                self.store.update_request(&p)?;
             }
         }
         Ok(())
@@ -912,10 +1082,21 @@ impl Engine {
 
     /// Read replies from IMAP and attach them to their cases.
     pub fn sync_replies(&self) -> Result<Vec<SyncedReply>> {
+        let Some(p) = self.prepare_sync()? else {
+            return Ok(vec![]);
+        };
+        let fetched = Self::fetch_replies(&p);
+        self.finish_sync(p, fetched)
+    }
+
+    /// First part of [`sync_replies`](Self::sync_replies). `None`: nothing was
+    /// sent yet, so there is nothing to look for. Must be followed by
+    /// [`finish_sync`](Self::finish_sync).
+    pub fn prepare_sync(&self) -> Result<Option<PreparedSync>> {
         let cfg = self
             .mail_config()?
             .ok_or_else(|| Error::Invalid("no mail account configured".into()))?;
-        let pw = match std::env::var("FOUR04ME_IMAP_PASSWORD") {
+        let password = match std::env::var("FOUR04ME_IMAP_PASSWORD") {
             Ok(p) => p,
             Err(_) => secrets::get(&secrets::imap_password_name(&cfg.username))?
                 .map(Ok)
@@ -923,15 +1104,34 @@ impl Engine {
         };
         let requests = self.store.requests()?;
         let Some(oldest) = requests.iter().filter_map(|r| r.sent_at).min() else {
-            return Ok(vec![]);
+            return Ok(None);
         };
         let seen: HashSet<u32> = self
             .store
             .setting("imap-seen")?
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
-        let mails = mail::fetch_imap(&cfg, &pw, oldest - Duration::days(1), &seen)?;
-        let mut seen = seen;
+        if !self.busy().insert("sync".into()) {
+            return Err(Error::Policy("replies are already being fetched".into()));
+        }
+        Ok(Some(PreparedSync {
+            cfg,
+            password,
+            since: oldest - Duration::days(1),
+            seen,
+        }))
+    }
+
+    /// Network part of the sync; needs no database. Read-only on the server.
+    pub fn fetch_replies(p: &PreparedSync) -> Result<Vec<mail::IncomingMail>> {
+        mail::fetch_imap(&p.cfg, &p.password, p.since, &p.seen)
+    }
+
+    /// Attach fetched replies to their cases.
+    pub fn finish_sync(&self, p: PreparedSync, fetched: Result<Vec<mail::IncomingMail>>) -> Result<Vec<SyncedReply>> {
+        self.busy().remove("sync");
+        let mails = fetched?;
+        let mut seen = p.seen;
         let mut out = Vec::new();
         let ref_re = regex::Regex::new(r"404ME-[2-9A-HJ-NP-Z]{6}").expect("valid regex");
         for m in mails {
@@ -943,10 +1143,10 @@ impl Engine {
                     break;
                 }
             }
-            if target.is_none() {
-                if let Some(cap) = ref_re.find(&format!("{} {}", m.subject, m.text)) {
-                    target = self.store.by_reference(cap.as_str())?;
-                }
+            if target.is_none()
+                && let Some(cap) = ref_re.find(&format!("{} {}", m.subject, m.text))
+            {
+                target = self.store.by_reference(cap.as_str())?;
             }
             let Some(r) = target else { continue };
             let case_id = r.parent_id.clone().unwrap_or(r.id.clone());
@@ -993,6 +1193,169 @@ impl Engine {
     pub fn attach_file(&self, case_id: &str, kind: &str, file_name: &str, bytes: &[u8]) -> Result<Evidence> {
         self.store.request(case_id)?;
         self.store_evidence(case_id, kind, file_name, bytes)
+    }
+
+    // ------------------------------------------------------------ dashboard
+
+    /// Facts about every (profile, broker) pair that has a case or a finding.
+    fn broker_facts(&self, profile_id: Option<&str>) -> Result<Vec<BrokerFacts>> {
+        let profiles: Vec<String> = match profile_id {
+            Some(p) => vec![self.store.profile(p)?.id],
+            None => self.store.profiles()?.into_iter().map(|p| p.id).collect(),
+        };
+        let mut out = Vec::new();
+        for pid in profiles {
+            let mut broker_ids: Vec<String> = self
+                .store
+                .requests_for_profile(&pid)?
+                .into_iter()
+                .filter(|r| r.kind.is_primary())
+                .map(|r| r.broker_id)
+                .collect();
+            for b in &self.catalog.brokers {
+                if !broker_ids.contains(&b.id) && !self.store.findings(&pid, &b.id)?.is_empty() {
+                    broker_ids.push(b.id.clone());
+                }
+            }
+            broker_ids.sort();
+            broker_ids.dedup();
+            for bid in broker_ids {
+                let mut cases = Vec::new();
+                for c in self
+                    .store
+                    .cases(&pid, &bid)?
+                    .into_iter()
+                    .filter(|c| c.kind.is_primary())
+                {
+                    let events = self.store.events(&c.id)?;
+                    cases.push((c, events));
+                }
+                cases.sort_by_key(|(c, _)| c.created_at);
+                let findings = self.store.findings(&pid, &bid)?;
+                out.push(BrokerFacts {
+                    profile_id: pid.clone(),
+                    broker_id: bid,
+                    cases,
+                    findings,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Current state of every broker for a profile (or all profiles).
+    fn dashboard_rows(&self, profile_id: Option<&str>, lang: &str, now: DateTime<Utc>) -> Result<Vec<BrokerRow>> {
+        let months = self.recheck_months()?;
+        let mut rows = Vec::new();
+        for f in self.broker_facts(profile_id)? {
+            let Some(snap) = f.state_at(now) else { continue };
+            let broker = self.catalog.broker(&f.broker_id);
+            let case = snap.case.as_ref();
+            let due = case.and_then(|c| match c.status {
+                Status::Sent | Status::Query => c.effective_deadline(),
+                Status::Overdue => c.effective_deadline().map(deadlines::reminder_due),
+                _ => None,
+            });
+            rows.push(BrokerRow {
+                profile_id: f.profile_id.clone(),
+                broker_id: f.broker_id.clone(),
+                broker_name: broker.map(|b| b.name.clone()).unwrap_or(f.broker_id.clone()),
+                country: broker.map(|b| b.jurisdiction.clone()).unwrap_or_default(),
+                case_id: case.map(|c| c.id.clone()),
+                reference: case.map(|c| c.reference.clone()),
+                status: case.map(|c| c.status),
+                state: snap.state,
+                state_label: snap.state.label(lang),
+                since: snap.since,
+                source: snap.source,
+                next_step: case.map(|c| c.status.next_step(lang)),
+                due,
+                recheck_at: snap
+                    .state
+                    .is_done()
+                    .then(|| snap.since.map(|s| dashboard::add_months(s, months)))
+                    .flatten(),
+                contacted: snap.contacted,
+            });
+        }
+        rows.sort_by(|a, b| a.state.cmp(&b.state).then_with(|| a.broker_name.cmp(&b.broker_name)));
+        Ok(rows)
+    }
+
+    /// Where the person is listed, progress and history (docs/DASHBOARD.md).
+    pub fn dashboard(&self, profile_id: Option<&str>, lang: &str) -> Result<Dashboard> {
+        self.dashboard_at(profile_id, lang, Utc::now())
+    }
+
+    /// Same as [`Engine::dashboard`] at a given moment (for tests and replays).
+    pub fn dashboard_at(&self, profile_id: Option<&str>, lang: &str, now: DateTime<Utc>) -> Result<Dashboard> {
+        let facts = self.broker_facts(profile_id)?;
+        let brokers = self.dashboard_rows(profile_id, lang, now)?;
+        // History: state at the end of every week since the first case or finding.
+        let first = facts
+            .iter()
+            .flat_map(|f| {
+                f.cases
+                    .iter()
+                    .map(|(c, _)| case_start(c))
+                    .chain(f.findings.iter().map(|x| x.at))
+            })
+            .min();
+        let mut history = Vec::new();
+        if let Some(first) = first {
+            for w in dashboard::weeks(first, now) {
+                let at = dashboard::week_end(w).min(now);
+                let states: Vec<ListingState> = facts.iter().filter_map(|f| f.state_at(at)).map(|s| s.state).collect();
+                history.push(HistoryPoint {
+                    week: w,
+                    counts: ListingState::ALL
+                        .iter()
+                        .map(|s| (*s, states.iter().filter(|x| *x == s).count()))
+                        .collect(),
+                });
+            }
+        }
+        // Feed: what happened, newest first.
+        let mut feed = Vec::new();
+        for f in &facts {
+            let name = self
+                .catalog
+                .broker(&f.broker_id)
+                .map(|b| b.name.clone())
+                .unwrap_or(f.broker_id.clone());
+            for (c, events) in &f.cases {
+                let mut push = |at: DateTime<Utc>, text: String| {
+                    feed.push(FeedItem {
+                        at,
+                        profile_id: f.profile_id.clone(),
+                        broker_id: f.broker_id.clone(),
+                        broker_name: name.clone(),
+                        reference: c.reference.clone(),
+                        case_id: c.id.clone(),
+                        text,
+                    })
+                };
+                if let Some(t) = c.sent_at {
+                    push(t, tf(lang, "event.sent", &[("ref", &c.reference)]));
+                }
+                for e in events {
+                    if let Some(text) = feed_text(e, lang) {
+                        push(event_date(e, c), text);
+                    }
+                }
+            }
+        }
+        feed.retain(|i| i.at <= now);
+        feed.sort_by_key(|a| std::cmp::Reverse(a.at));
+        Ok(Dashboard {
+            generated_at: now,
+            profile_id: profile_id.map(str::to_string),
+            totals: dashboard::totals(&brokers),
+            brokers,
+            history,
+            feed,
+            recheck_months: self.recheck_months()?,
+        })
     }
 
     // ------------------------------------------------------------ overview
@@ -1047,6 +1410,25 @@ impl Engine {
         let p = self.store.profile(&case.profile_id)?;
         let lang = p.letter_language_for(&p.country);
         let timeline = self.case_timeline(&case, &lang)?;
+        let state = self
+            .dashboard_rows(Some(&case.profile_id), &lang, Utc::now())?
+            .into_iter()
+            .find(|r| r.broker_id == case.broker_id)
+            .map(|r| {
+                let mut s = r.state_label.clone();
+                if let Some(at) = r.since {
+                    s.push_str(&format!(" ({})", fmt_date(at, &lang)));
+                }
+                if let (k, Some(at)) = (r.source.kind.as_str(), r.source.at)
+                    && k != "none"
+                {
+                    s.push_str(&format!(
+                        " – {}",
+                        tf(&lang, &format!("source.{k}"), &[("date", &fmt_date(at, &lang))])
+                    ));
+                }
+                s
+            });
         dossier::export(
             &dossier::DossierInput {
                 case: &case,
@@ -1056,6 +1438,7 @@ impl Engine {
                 broker_name: &broker_name,
                 lang: &lang,
                 timeline: &timeline,
+                state,
             },
             &self.paths.export_dir(),
         )
@@ -1155,6 +1538,12 @@ impl Engine {
 
     /// Fetch a newer signed catalog from the project's releases.
     pub fn update_catalog(&mut self) -> Result<Option<String>> {
+        let f = Self::fetch_catalog()?;
+        self.apply_catalog(f)
+    }
+
+    /// Network part of the catalog update: download and verify the signature.
+    pub fn fetch_catalog() -> Result<FetchedCatalog> {
         let Some(pk) = crate::catalog::CATALOG_PUBLIC_KEY else {
             return Err(Error::Signature(
                 "online catalog updates are disabled in this build (no signing key configured)".into(),
@@ -1178,14 +1567,19 @@ impl Engine {
         let json = get("catalog.json")?;
         let sig = String::from_utf8(get("catalog.json.minisig")?).map_err(|e| Error::Signature(e.to_string()))?;
         crate::catalog::verify_signed(&json, &sig, pk)?;
-        let cat = Catalog::from_json(std::str::from_utf8(&json).map_err(|e| Error::Invalid(e.to_string()))?)?;
-        if cat.version <= self.catalog.version {
+        let catalog = Catalog::from_json(std::str::from_utf8(&json).map_err(|e| Error::Invalid(e.to_string()))?)?;
+        Ok(FetchedCatalog { json, sig, catalog })
+    }
+
+    /// Use a fetched catalog if it is newer. Returns the new version.
+    pub fn apply_catalog(&mut self, f: FetchedCatalog) -> Result<Option<String>> {
+        if f.catalog.version <= self.catalog.version {
             return Ok(None);
         }
-        std::fs::write(self.paths.catalog_cache(), &json)?;
-        std::fs::write(self.paths.catalog_cache().with_extension("json.minisig"), sig)?;
-        let v = cat.version.clone();
-        self.catalog = cat;
+        std::fs::write(self.paths.catalog_cache(), &f.json)?;
+        std::fs::write(self.paths.catalog_cache().with_extension("json.minisig"), f.sig)?;
+        let v = f.catalog.version.clone();
+        self.catalog = f.catalog;
         Ok(Some(v))
     }
 }
@@ -1232,6 +1626,10 @@ fn event_date(e: &crate::store::Event, case: &Request) -> DateTime<Utc> {
         "status" if p.get("to").and_then(|v| v.as_str()) == Some(Status::Overdue.as_str()) => {
             case.effective_deadline().filter(|d| *d <= e.at).unwrap_or(e.at)
         }
+        // A letter marked as sent later counts from its real send date.
+        "status" if p.get("to").and_then(|v| v.as_str()) == Some(Status::Sent.as_str()) => {
+            case.sent_at.filter(|d| *d <= e.at).unwrap_or(e.at)
+        }
         _ => e.at,
     }
 }
@@ -1257,5 +1655,184 @@ fn describe_event(e: &crate::store::Event, lang: &str) -> Option<String> {
         }
         "found" => tf(lang, "event.found", &[("url", &s("url"))]),
         _ => return None,
+    })
+}
+
+/// When a case begins for the history: a send recorded after the fact
+/// (letter by post, entered later) can predate the draft.
+fn case_start(c: &Request) -> DateTime<Utc> {
+    c.sent_at.map_or(c.created_at, |s| s.min(c.created_at))
+}
+
+/// Everything stored about one broker for one profile.
+struct BrokerFacts {
+    profile_id: String,
+    broker_id: String,
+    /// Primary cases, oldest first, with their events.
+    cases: Vec<(Request, Vec<crate::store::Event>)>,
+    findings: Vec<Finding>,
+}
+
+struct Snapshot {
+    state: ListingState,
+    since: Option<DateTime<Utc>>,
+    source: dashboard::Source,
+    /// The latest case as it is now (for links and next steps).
+    case: Option<Request>,
+    contacted: bool,
+}
+
+impl BrokerFacts {
+    /// State as known at `at`, from evidence recorded until then. None if nothing existed yet.
+    fn state_at(&self, at: DateTime<Utc>) -> Option<Snapshot> {
+        let cases: Vec<&(Request, Vec<crate::store::Event>)> =
+            self.cases.iter().filter(|(c, _)| case_start(c) <= at).collect();
+        let findings: Vec<&Finding> = self.findings.iter().filter(|f| f.at <= at).collect();
+        if cases.is_empty() && findings.is_empty() {
+            return None;
+        }
+        let contacted = cases.iter().any(|(c, _)| c.sent_at.is_some_and(|t| t <= at));
+        // Latest completion before `at` (any case): older findings no longer prove a listing.
+        let last_completion = cases
+            .iter()
+            .flat_map(|(c, ev)| ev.iter().map(move |e| (c, e)))
+            .filter(|(_, e)| e.kind == "status" && e.payload.get("to").and_then(|v| v.as_str()) == Some("completed"))
+            .map(|(c, e)| event_date(e, c))
+            .filter(|t| *t <= at)
+            .max();
+        let finding = findings
+            .iter()
+            .filter(|f| last_completion.is_none_or(|c| f.at > c))
+            .max_by_key(|f| f.at);
+        let latest = cases.last();
+        let status_change = latest.and_then(|(c, ev)| {
+            ev.iter()
+                .filter(|e| e.kind == "status")
+                .map(|e| (event_date(e, c), e))
+                .filter(|(t, _)| *t <= at)
+                .max_by_key(|(t, _)| *t)
+                .and_then(|(t, e)| {
+                    let to = e.payload.get("to").and_then(|v| v.as_str())?;
+                    Some((t, Status::parse(to).ok()?))
+                })
+        });
+        let status = latest.map(|(c, _)| {
+            status_change
+                .map(|(_, s)| s)
+                .unwrap_or(if c.sent_at.is_some_and(|t| t <= at) {
+                    Status::Sent
+                } else {
+                    Status::Draft
+                })
+        });
+        let outcome = latest.and_then(|(_, ev)| {
+            ev.iter()
+                .filter(|e| e.kind == "outcome" && e.at <= at)
+                .max_by_key(|e| e.at)
+        });
+        let reply_confirmed = latest.and_then(|(c, ev)| {
+            ev.iter()
+                .filter(|e| {
+                    e.kind == "reply"
+                        && e.payload.get("suggestion").and_then(|v| v.as_str()) == Some(ReplyClass::Confirmed.as_str())
+                })
+                .map(|e| event_date(e, c))
+                .filter(|t| *t <= at)
+                .max()
+        });
+        let listed = finding.is_some() || reply_confirmed.is_some();
+        let state = dashboard::listing_state(
+            status,
+            outcome
+                .and_then(|e| e.payload.get("outcome").and_then(|v| v.as_str()))
+                .and_then(Outcome::parse),
+            listed,
+        );
+        let none = dashboard::Source {
+            kind: "none".into(),
+            at: None,
+            url: None,
+        };
+        let (since, source) = match state {
+            ListingState::Removed | ListingState::NotListed => {
+                let src = outcome
+                    .and_then(|e| e.payload.get("source").and_then(|v| v.as_str()))
+                    .unwrap_or("status")
+                    .to_string();
+                let t = status_change.map(|(t, _)| t);
+                (
+                    t,
+                    dashboard::Source {
+                        kind: src,
+                        at: outcome.map(|e| e.at).or(t),
+                        url: None,
+                    },
+                )
+            }
+            ListingState::Listed | ListingState::InProgress | ListingState::ListedAgain => match finding {
+                Some(f) => (
+                    Some(f.at.max(status_change.map(|(t, _)| t).unwrap_or(f.at))),
+                    dashboard::Source {
+                        kind: "finding".into(),
+                        at: Some(f.at),
+                        url: Some(f.url.clone()),
+                    },
+                ),
+                None => (
+                    reply_confirmed,
+                    dashboard::Source {
+                        kind: "reply".into(),
+                        at: reply_confirmed,
+                        url: None,
+                    },
+                ),
+            },
+            ListingState::Stuck => {
+                let t = status_change.map(|(t, _)| t);
+                (
+                    t,
+                    dashboard::Source {
+                        kind: "status".into(),
+                        at: t,
+                        url: None,
+                    },
+                )
+            }
+            ListingState::Unknown => (
+                status_change
+                    .map(|(t, _)| t)
+                    .or(latest.and_then(|(c, _)| c.sent_at.filter(|t| *t <= at)))
+                    .or(latest.map(|(c, _)| c.created_at)),
+                none,
+            ),
+        };
+        Some(Snapshot {
+            state,
+            since,
+            source,
+            case: latest.map(|(c, _)| c.clone()),
+            contacted,
+        })
+    }
+}
+
+/// One line for the dashboard history.
+fn feed_text(e: &crate::store::Event, lang: &str) -> Option<String> {
+    let p = &e.payload;
+    let s = |k: &str| p.get(k).and_then(|v| v.as_str()).unwrap_or_default().to_string();
+    Some(match e.kind.as_str() {
+        "outcome" => match Outcome::parse(&s("outcome"))? {
+            Outcome::Deleted => t(lang, "event.outcome_deleted"),
+            Outcome::NoData => t(lang, "event.outcome_no_data"),
+        },
+        "status" => match Status::parse(&s("to")).ok()? {
+            to @ (Status::Query | Status::Rejected | Status::Overdue) => t(lang, &format!("event.{}", to.as_str())),
+            Status::Refound => t(lang, "event.refound"),
+            Status::ComplaintFiled => t(lang, "event.complaint_filed"),
+            Status::Escalated => t(lang, "event.escalated"),
+            _ => return None,
+        },
+        "recheck_due" => t(lang, "event.recheck_due"),
+        _ => return describe_event(e, lang),
     })
 }

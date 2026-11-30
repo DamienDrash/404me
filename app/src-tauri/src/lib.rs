@@ -85,7 +85,37 @@ pub fn run() {
             commands::open_data_dir,
             commands::reveal_evidence,
             commands::discard_draft,
+            commands::get_dashboard,
+            commands::set_outcome,
+            commands::get_recheck_months,
+            commands::set_recheck_months,
         ])
         .run(tauri::generate_context!())
         .expect("error while running 404ME");
+}
+
+#[cfg(test)]
+mod tests {
+    /// Every registered command must be in the app manifest (build.rs) and
+    /// allowed for the main window – otherwise the UI gets "not allowed" at
+    /// runtime, which no compile step catches.
+    #[test]
+    fn every_command_is_permitted() {
+        let lib = include_str!("lib.rs");
+        let start = lib.find("generate_handler![").expect("handler list");
+        let end = start + lib[start..].find(']').expect("end of handler list");
+        let handlers: Vec<&str> = lib[start..end]
+            .split("commands::")
+            .skip(1)
+            .map(|s| s.trim_end_matches(|c: char| c == ',' || c.is_whitespace()))
+            .collect();
+        assert!(handlers.len() > 40, "{handlers:?}");
+        let build = include_str!("../build.rs");
+        let caps = include_str!("../capabilities/main.json");
+        for h in handlers {
+            assert!(build.contains(&format!("\"{h}\"")), "{h} missing in build.rs COMMANDS");
+            let perm = format!("\"allow-{}\"", h.replace('_', "-"));
+            assert!(caps.contains(&perm), "{perm} missing in capabilities/main.json");
+        }
+    }
 }

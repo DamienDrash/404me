@@ -1,6 +1,6 @@
 # ROADMAP · 404ME
 
-**Stand:** 2026-11-30 · **Fortschritt: 70 %** (gewichtet, belegt)
+**Stand:** 2026-11-30 · **Fortschritt: 73 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: signierte Installer für macOS/Windows/Linux, juristisch geprüfte Vorlagen, gepflegter Katalog, öffentlich im Einsatz.
 
@@ -14,8 +14,8 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **A1 Kernabläufe Ende zu Ende in CLI und App** — Beleg: Funktionslauf 2026-11-30 (PO-STATUS Tageslog), M1.9
 - [ ] 👤 **A2 Echter SMTP-Versand und IMAP-Abruf mit echtem Postfach** — M1.8, M1.12
 - [ ] ⚙ **A3 Installer macOS/Windows/Linux vom Release-Workflow gebaut und gestartet** — erst nach erstem Tag möglich
-- [ ] ⚙ **A4 Automatischer Migrationstest der Datenbank**
-- [ ] ⚙ **A5 Ungeprüfte Vorlagen in App und CLI gekennzeichnet**
+- [x] **A4 Automatischer Migrationstest der Datenbank** — Beleg: `crates/core/tests/migrations.rs` 6/6 grün (leere DB, v1→aktuell mit Daten, Abbruch mitten in Migration, neuere DB wird abgewiesen); jede Migration läuft in einer Transaktion (`crates/core/src/store.rs`)
+- [x] **A5 Ungeprüfte Vorlagen in App und CLI gekennzeichnet** — Beleg: `templates/reviews.json` (leer = keine Sprache geprüft), Test `reviews_file_parses_and_lists_only_known_languages`; Hinweis in `404me show/draft/request` und in der Fallansicht über Entwürfen (Funktionslauf 2026-11-30)
 - [x] **A6 Versionsprüfung in CI** — Beleg: `scripts/check-version.sh`, Job „Version und Reifegrad prüfen“ in `.github/workflows/ci.yml`
 
 **Kriterien beta** (zusätzlich zu alpha)
@@ -23,16 +23,16 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [ ] B2 ≥ 10 echte Fälle von Testenden abgeschlossen, Rückmeldungen als Issues
 - [ ] 👤 B3 Katalog ≤ 6 Monate geprüft, Signaturschlüssel erzeugt, Online-Updates aktiv — M3.4
 - [ ] 👤 B4 macOS- und Windows-Installer signiert — M5.2
-- [ ] ⚙ B5 Bedrohungsmodell dokumentiert, `cargo audit` in CI ohne Funde
-- [ ] B6 Screenreader-Test (VoiceOver, NVDA) — M6.3
+- [~] ⚙ **B5 Bedrohungsmodell dokumentiert, `cargo audit` in CI ohne Funde** — Beleg: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), CI-Job „Security audit“; eine begründete Ausnahme in `.cargo/audit.toml` (RUSTSEC-2024-0429, glib über Tauri/GTK, nur Linux-App). Haken erst nach grünem CI-Lauf
+- [ ] B6 Screenreader-Test (VoiceOver, NVDA) — M6.3; vorbereitet: Prüfprotokoll [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md), braucht Testende mit Screenreader
 - [ ] B7 Kein offener Fehler mit Schweregrad „hoch“
 
 **Kriterien stable 1.0.0** (zusätzlich zu beta)
 - [ ] 👤 S1 Vorlagen aller angebotenen Briefsprachen juristisch geprüft (sonst Sprache für Schreiben abschalten) — M5.5
 - [ ] S2 ≥ 4 Wochen beta/rc ohne kritischen Fehler
 - [ ] 👤 S3 Markenprüfung „404ME“ — M5.4
-- [ ] S4 Release reproduzierbar, signiert, Prüfsummen veröffentlicht
-- [ ] S5 Nutzerdokumentation vollständig
+- [~] **S4 Release reproduzierbar, signiert, Prüfsummen veröffentlicht** — umgesetzt in `.github/workflows/release.yml`: `--locked`, `SOURCE_DATE_EPOCH`, Pfad-Remapping, deterministische Tarballs, buildinfo, `SHA256SUMS`, Build-Provenance; Prüfanleitung in docs/RELEASING.md. Offen: erster echter Tag-Lauf, Code-Signing (👤 M5.2)
+- [x] **S5 Nutzerdokumentation vollständig** — Beleg: [docs/USER-GUIDE.md](docs/USER-GUIDE.md) (Einrichtung, Anträge, Versand, Antworten, Fristen, Dashboard, Wiederfund, Dossier, Vollmacht, Sprachen, Daten, Barrierefreiheit, Fehlerbehebung), Befehle gegen `404me --help` geprüft; im README verlinkt
 
 ## M1 · Kernfunktionen · Gewicht 30 · erfüllt: 24
 
@@ -44,61 +44,66 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **M1.6 Kommandozeile `404me`** — Beleg: E2E-Lauf Profil-Import → 11 Entwürfe → Frist → Erinnerung (2026-11-30)
 - [x] **M1.7 Desktop-App (Tauri 2 + Svelte), alle Kernabläufe** — Beleg: `npm run build` 0 Fehler/0 Warnungen, `cargo build -p four04me-app` grün, `404ME.app` gebaut
 - [x] **M1.10 Mehrsprachig: Oberfläche, Kommandozeile und Schreiben in DE, EN, FR, ES, IT, RU, BG, TR; Briefsprache nach Sitzland des Empfängers** — Beleg: Tests `all_templates_render_in_all_languages`, `all_locales_complete_and_consistent`, `letter_language_follows_broker_country_unless_chosen` grün; `npm run check:i18n` 8×594 Schlüssel (2026-11-30)
-- [ ] ⚙ **M1.8 IMAP-Abruf gegen echtes Postfach testen** — bisher nur Parser-Test
+- [ ] 👤 **M1.8 IMAP-Abruf gegen echtes Postfach testen** — bisher Parser-Test; IMAP jetzt über rustls (M2.5), echter Login braucht ein Konto von Damien
 - [x] **M1.9 Desktop-App komplett gegen echte (Test-)Datenbank durchgeklickt** — Beleg: Funktionslauf 2026-11-30 (Übersicht, Fall, Katalog → Antrag, Als versendet markieren, Profil bearbeiten, Sprachwechsel DE/FR, Hilfe, Neustart mit erhaltenen Daten)
 - [x] **M1.13 MCP-Server für eigene KI-Assistenten (lesen, Entwürfe, keine Sendung)** — Beleg: Tests `mcp::tests::*` 3/3 grün; Client-Lauf gegen Testdatenbank 2026-11-30 (Handshake, 11 Werkzeuge, Schutzregeln, `--read-only`)
-- [ ] ⚙ **M1.14 Dashboard: wo gelistet, Fortschritt, Verlauf** — Plan: [docs/DASHBOARD.md](docs/DASHBOARD.md) (2026-11-30); Arbeitspakete:
-  - [ ] ⚙ D1 Antwortklasse „keine Daten gespeichert“ (`NoData`) und Ergebnis `deleted`/`no_data` beim Abschluss, Muster in 8 Sprachen
-  - [ ] ⚙ D2 `ListingState` und `Engine::dashboard()` mit Verlauf aus Ereignissen (ohne neue Tabelle)
-  - [ ] ⚙ D3 `404me status [--json]` und `404me history`
-  - [ ] ⚙ D4 MCP-Werkzeug `get_dashboard` (auch `--read-only`)
-  - [ ] ⚙ D5 App-Bildschirm Dashboard (Kennzahlen, SVG-Verlauf mit Tabellenalternative, Broker-Tabelle, Verlauf)
-  - [ ] ⚙ D6 Nachprüf-Erinnerung nach Löschung (Intervall einstellbar)
-  - [ ] ⚙ D7 Dossier-Übersicht, optionaler HTML-Export, Doku, Funktionslauf
+- [x] **M1.14 Dashboard: wo gelistet, Fortschritt, Verlauf** — Beleg: [docs/DASHBOARD.md](docs/DASHBOARD.md), Test `dashboard_shows_only_evidenced_states` grün, Funktionslauf CLI und App 2026-11-30
+  - [x] D1 Antwortklasse `NoData`, Ergebnis `deleted`/`no_data` beim Abschluss, Muster in 8 Sprachen — Tests `no_data_is_not_a_deletion`, `replies_in_all_letter_languages`
+  - [x] D2 `ListingState`, `Engine::dashboard()` mit Verlauf aus Ereignissen (ohne neue Tabelle) — `crates/core/src/dashboard.rs`, Tests `evidence_decides_the_state`, `weeks_start_on_monday`
+  - [x] D3 `404me dashboard [--json]`, `history`, `outcome`, `recheck` — Funktionslauf 2026-11-30
+  - [x] D4 MCP-Werkzeug `get_dashboard` (auch `--read-only`) — Test `mcp::tests::*`, docs/MCP.md
+  - [x] D5 App-Bildschirm Dashboard als Startbildschirm (Kennzahlen, SVG-Verlauf mit Tabelle und Tastaturbedienung, Broker-Tabelle, Verlauf) — Funktionslauf App 2026-11-30
+  - [x] D6 Nachprüf-Erinnerung nach Löschung, Intervall 1–24 Monate (Standard 6) — `tick` meldet fällige Nachprüfungen; Einstellungen und `404me recheck`
+  - [x] D7 Zustandszeile im Dossier, Doku, Funktionslauf (HTML-Export bewusst gestrichen, siehe docs/DASHBOARD.md)
 - [ ] ⚙ **M1.11 Freigegebene Suchseiten im Katalog eintragen** — derzeit hat kein Broker `search`, `404me search` findet daher nichts (Meldung vorhanden)
 - [ ] 👤 **M1.12 Echter SMTP-Versand an eigenes Postfach** — lokal nicht prüfbar (TLS mit gültigem Zertifikat nötig); braucht ein Konto von Damien
 
-## M2 · Stabilität und Qualität · Gewicht 15 · erfüllt: 9
+## M2 · Stabilität und Qualität · Gewicht 15 · erfüllt: 12
 
 - [x] **M2.1 Rechtliche Leitplanken im Kern erzwungen** — Beleg: Tests `full_case_lifecycle`, `invalid_transitions_are_rejected`, `drafts_can_be_discarded_but_sent_letters_stay` grün
-- [x] **M2.2 Migrationen der Datenbank** — Beleg: `store.rs` Schema v2 (Beweise in DB)
-- [ ] ⚙ **M2.3 Netzwerkaufrufe ohne gehaltene DB-Sperre (App)** — Empfehlung aus App-Review
+- [x] **M2.2 Migrationen der Datenbank** — Beleg: `store.rs` Migrationsliste mit Transaktion je Schritt, Tests `crates/core/tests/migrations.rs` (A4)
+- [x] **M2.3 Netzwerkaufrufe ohne gehaltene DB-Sperre (App)** — Beleg: Versand, Antwortabruf, Suche und Katalog-Update in Vorbereiten/Netz/Abschluss geteilt (`Engine::prepare_send`/`deliver`/`finish_send` u. a.), Netzteil per `spawn_blocking` ohne Sperre (`app/src-tauri/src/commands.rs`); Schutz gegen Doppelversand, Test `send_is_split_and_guarded` grün
 - [ ] ⚙ **M2.4 Fehlercodes statt englischer Fehlertexte im Kern** — erleichtert Übersetzung in der App
-- [ ] ⚙ **M2.5 Ersatz für `imap` 2.4 (Future-Incompat-Warnung imap-proto)**
+- [x] **M2.5 Ersatz für `imap` 2.4 (Future-Incompat-Warnung imap-proto)** — Beleg: `imap` 3.0.0-alpha.15 mit rustls 0.23 und Zertifikatsprüfung über den System-Truststore (`rustls-platform-verifier`), native-tls entfernt; Build ohne Future-Incompat-Warnung. Restrisiko: `imap` 3 ist eine Vorabversion (offene Frage 7)
 
-## M3 · Sicherheit und Datenschutz · Gewicht 15 · erfüllt: 11
+## M3 · Sicherheit und Datenschutz · Gewicht 15 · erfüllt: 10
 
 - [x] **M3.1 Schlüssel im OS-Schlüsselbund, Passwörter nie in Dateien** — Beleg: `crates/core/src/secrets.rs`
 - [x] **M3.2 Formular-Fenster ohne IPC, strikte CSP** — Beleg: `app/src-tauri/capabilities/main.json`, `tauri.conf.json`
 - [x] **M3.3 Keine Telemetrie, Suche nur mit robots.txt und Freigabe** — Beleg: `crates/core/src/search.rs`
 - [ ] 👤 **M3.4 Katalog-Signaturschlüssel erzeugen und hinterlegen** — Entscheidung/Handlung Damien (siehe Offene Frage 2)
 - [ ] **M3.5 Externes Sicherheits-Review**
+- [x] **M3.6 Bedrohungsmodell und Abhängigkeitsprüfung** — Beleg: docs/THREAT-MODEL.md (STRIDE mit Dateiverweisen), CI-Job „Security audit“ (`cargo audit`), SECURITY.md
 
 ## M4 · Tests und CI · Gewicht 10 · erfüllt: 10
 
-- [x] **M4.1 Unit- und Integrationstests** — Beleg: `cargo test` 20/20 grün (2026-11-30)
+- [x] **M4.1 Unit- und Integrationstests** — Beleg: `cargo test --workspace` 42/42 grün (2026-11-30)
 - [x] **M4.2 CI-Workflow (Katalog, Tests 3 OS, Clippy, App-Build)** — Beleg: `.github/workflows/ci.yml`
 - [x] **M4.3 Erster grüner CI-Lauf auf GitHub** — Beleg: Katalog, Tests macOS/Windows/Ubuntu, App-Build grün (2026-11-30)
+- [x] **M4.4 Rechte-Test für App-Befehle** — Beleg: Test `every_command_is_permitted` (jeder registrierte Befehl steht in `build.rs` und `capabilities/main.json`), läuft in CI; gefunden durch den Funktionslauf (Dashboard-Befehle fehlten)
 
-## M5 · Release und Vertrieb · Gewicht 15 · erfüllt: 3
+## M5 · Release und Vertrieb · Gewicht 15 · erfüllt: 5
 
 - [x] **M5.1 Release-Workflow (CLI-Binaries, Installer, Katalog)** — Beleg: `.github/workflows/release.yml`
+- [x] **M5.6 Release-Integrität: Prüfsummen, Herkunftsnachweis, reproduzierbare CLI** — Beleg: Job „Checksums and provenance“, docs/RELEASING.md „Verifying a release“ und „Reproducing a build“; ungetestet bis zum ersten Tag
 - [ ] 👤 **M5.2 Apple-/Windows-Code-Signing-Zertifikate** — Entscheidung Damien (Offene Frage 3)
 - [ ] **M5.3 Erstes Release v0.1.0** — nach M4.3 und GO-1
 - [ ] 👤 **M5.5 Juristisches Review der übersetzten Vorlagen (FR, ES, IT, RU, BG, TR)** — maschinell übersetzt, siehe Offene Frage 5
 - [ ] 👤 **M5.4 Markenprüfung „404ME“ (DPMA/EUIPO) und Domain** — Offene Frage 4
 
-## M6 · Barrierefreiheit und Gestaltung · Gewicht 10 · erfüllt: 6
+## M6 · Barrierefreiheit und Gestaltung · Gewicht 10 · erfüllt: 7
 
 - [x] **M6.1 Logo/App-Icon aus Vorlage in 1024 px** — Beleg: `assets/app-icon.png`, `assets/logo-*.png`
 - [x] **M6.2 Tastaturbedienung, Fokus, Kontrast, Hell/Dunkel** — Beleg: App-Bericht, `app/src/app.css`
-- [ ] **M6.3 Test mit Screenreader (VoiceOver/NVDA)**
+- [ ] **M6.3 Test mit Screenreader (VoiceOver/NVDA)** — Protokoll in docs/ACCESSIBILITY.md
+- [x] **M6.4 Barrierefreiheit vorbereitet** — Beleg: Fokus auf Überschrift bei Bildschirmwechsel, Diagramm als Wochen-Regler per Pfeiltasten (Funktionslauf 2026-11-30), Farbfelder unter `forced-colors`, `svelte-check --fail-on-warnings` 0 Warnungen; docs/ACCESSIBILITY.md
 
 ## M7 · Dokumentation · Gewicht 5 · erfüllt: 5
 
 - [x] **M7.1 README, CONTRIBUTING, SECURITY, Katalog-, Organisations- und Release-Doku** — Beleg: Dateien im Repo
 - [x] **M7.2 Rechtsrahmen mit Quellen** — Beleg: `docs/legal/`
 - [x] **M7.3 README englisch, Lizenzhinweis mit Klarnamen, GitHub Sponsors** — Beleg: `README.md`, `NOTICE`, `LICENSE-MIT`, `.github/FUNDING.yml`
+- [x] **M7.4 Nutzerhandbuch** — Beleg: docs/USER-GUIDE.md (S5)
 
 ## Bewusst nicht im Umfang
 

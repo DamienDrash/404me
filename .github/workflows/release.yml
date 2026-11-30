@@ -7,6 +7,9 @@ on:
 permissions:
   contents: write
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
   version:
     name: Version, Tag und Reifegrad prüfen
@@ -31,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config minisign
-      - run: cargo run -q -p four04me-cli -- catalog build catalog --out dist/catalog.json
+      - run: cargo run -q --locked -p four04me-cli -- catalog build catalog --out dist/catalog.json
       - name: Sign catalog (if key configured)
         env:
           KEY: ${{ secrets.CATALOG_MINISIGN_KEY }}
@@ -66,7 +69,16 @@ jobs:
           targets: ${{ matrix.target }}
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
-      - run: cargo build --release -p four04me-cli --target ${{ matrix.target }}
+      - name: Reproducible build environment
+        # SOURCE_DATE_EPOCH = commit time of the tag; build paths are remapped so the
+        # runner's checkout and cargo home do not end up in the binary.
+        # See docs/RELEASING.md → "Reproducing a build".
+        shell: bash
+        run: |
+          echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+          cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+          echo "RUSTFLAGS=--remap-path-prefix=${GITHUB_WORKSPACE}=/build --remap-path-prefix=${cargo_home}=/cargo" >> "$GITHUB_ENV"
+      - run: cargo build --release --locked -p four04me-cli --target ${{ matrix.target }}
       - name: Package
         shell: bash
         run: |
@@ -74,12 +86,40 @@ jobs:
           bin=target/${{ matrix.target }}/release/404me
           [ -f "$bin.exe" ] && bin="$bin.exe"
           cp "$bin" dist/
-          cd dist && tar czf ../404me-${{ github.ref_name }}-${{ matrix.target }}.tar.gz *
+          name=404me-${{ github.ref_name }}-${{ matrix.target }}
+          # Deterministic archive: fixed order, owner and mtime (SOURCE_DATE_EPOCH), no gzip timestamp.
+          py=$(command -v python3 || command -v python)
+          "$py" - "$name.tar.gz" dist <<'PY'
+          import gzip, os, sys, tarfile
+          out, src = sys.argv[1], sys.argv[2]
+          epoch = int(os.environ["SOURCE_DATE_EPOCH"])
+          with open(out, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=epoch) as gz:
+              with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as tar:
+                  for f in sorted(os.listdir(src)):
+                      info = tar.gettarinfo(os.path.join(src, f), arcname=f)
+                      info.mtime, info.uid, info.gid, info.uname, info.gname = epoch, 0, 0, "", ""
+                      info.mode = 0o755
+                      with open(os.path.join(src, f), "rb") as fh:
+                          tar.addfile(info, fh)
+          PY
+          {
+            echo "tag: ${{ github.ref_name }}"
+            echo "commit: $(git rev-parse HEAD)"
+            echo "target: ${{ matrix.target }}"
+            echo "runner: ${{ matrix.os }} ($ImageOS $ImageVersion)"
+            echo "SOURCE_DATE_EPOCH: $SOURCE_DATE_EPOCH"
+            echo "RUSTFLAGS: $RUSTFLAGS"
+            echo "command: cargo build --release --locked -p four04me-cli --target ${{ matrix.target }}"
+            rustc -Vv
+            cargo -V
+          } > "$name.buildinfo.txt"
       - uses: softprops/action-gh-release@v2
         with:
           draft: true
           prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
-          files: 404me-*.tar.gz
+          files: |
+            404me-*.tar.gz
+            404me-*.buildinfo.txt
 
   app:
     needs: version
@@ -103,6 +143,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev pkg-config
+      - name: Reproducible build environment
+        shell: bash
+        run: |
+          echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+          cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+          echo "RUSTFLAGS=--remap-path-prefix=${GITHUB_WORKSPACE}=/build --remap-path-prefix=${cargo_home}=/cargo" >> "$GITHUB_ENV"
+      # Equivalent of --locked for the Tauri build: fails if Cargo.lock does not match
+      # Cargo.toml, so the build below resolves exactly the committed lock file.
+      - run: cargo fetch --locked
       - run: npm ci
         working-directory: app
       - uses: tauri-apps/tauri-action@v0
@@ -121,3 +170,38 @@ jobs:
           releaseDraft: true
           prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           args: ${{ matrix.args }}
+      - name: Lock file unchanged by the build
+        shell: bash
+        run: git diff --exit-code -- Cargo.lock
+
+  checksums:
+    name: Checksums and provenance
+    needs: [version, catalog, cli, app]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download all release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir assets
+          gh release download "${{ github.ref_name }}" --repo "${{ github.repository }}" --dir assets
+          rm -f assets/SHA256SUMS assets/SHA256SUMS.minisig
+          ls -l assets
+      - name: Write SHA256SUMS
+        working-directory: assets
+        run: |
+          find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort | xargs -d '\n' sha256sum > ../SHA256SUMS
+          cat ../SHA256SUMS
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            assets/*
+            SHA256SUMS
+      - name: Upload SHA256SUMS
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" SHA256SUMS --clobber --repo "${{ github.repository }}"

@@ -14,6 +14,7 @@ import type {
   Channel,
   ComplaintReason,
   CreateResult,
+  Dashboard,
   DraftItem,
   Evidence,
   Finding,
@@ -21,6 +22,7 @@ import type {
   MailConfig,
   MailSettings,
   Notices,
+  Outcome,
   Profile,
   ReplyClass,
   Request,
@@ -59,6 +61,10 @@ export const api = {
 
   createRequests: (profileId: string, brokerIds: string[], options: { with_access: boolean; access_only: boolean }) =>
     invoke<CreateResult>("create_requests", { profileId, brokerIds, options }),
+  getDashboard: (profileId: string | null) => invoke<Dashboard>("get_dashboard", { profileId, lang: i18n.locale }),
+  setOutcome: (id: string, outcome: Outcome) => invoke<Request>("set_outcome", { id, outcome }),
+  getRecheckMonths: () => invoke<number>("get_recheck_months"),
+  setRecheckMonths: (months: number) => invoke<void>("set_recheck_months", { months }),
   listCases: (profileId: string | null) => invoke<CaseSummary[]>("list_cases", { profileId, lang: i18n.locale }),
   getCase: (id: string) => invoke<CaseDetail>("get_case", { id, lang: i18n.locale }),
   getRequest: (id: string) => invoke<Request>("get_request", { id }),

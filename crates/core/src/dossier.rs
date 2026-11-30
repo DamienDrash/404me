@@ -23,6 +23,8 @@ pub struct DossierInput<'a> {
     pub lang: &'a str,
     /// Readable, dated history (see `Engine::case_timeline`).
     pub timeline: &'a [(DateTime<Utc>, String)],
+    /// Current listing state of this broker, already worded (see docs/DASHBOARD.md).
+    pub state: Option<String>,
 }
 
 pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
@@ -32,8 +34,13 @@ pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
         "dossier.title",
         &[("ref", &d.case.reference), ("broker", d.broker_name)],
     );
+    let state = d
+        .state
+        .as_ref()
+        .map(|st| format!("**{}:** {}\n\n", t(l, "dossier.state"), st))
+        .unwrap_or_default();
     let mut s = format!(
-        "# {title}\n\n| {} | {} |\n|---|---|\n",
+        "# {title}\n\n{state}| {} | {} |\n|---|---|\n",
         t(l, "dossier.col_date"),
         t(l, "dossier.col_event")
     );

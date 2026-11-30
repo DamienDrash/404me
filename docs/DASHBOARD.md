@@ -1,6 +1,6 @@
-# Plan: dashboard – where you are listed, and progress over time
+# Dashboard – where you are listed, and progress over time
 
-Status: **planned** (not built). Target: before alpha, because alpha requires all 1.0 features (see [VERSIONING.md](VERSIONING.md)). Work items are tracked as M1.14 in `ROADMAP.md`.
+Status: **built** (unreleased, see `CHANGELOG.md`). Work items D1–D7 are tracked as M1.14 in `ROADMAP.md`; the decisions at the end of this document were taken on 30 Nov 2026. How to use it: [USER-GUIDE.md](USER-GUIDE.md#dashboard).
 
 ## Goal
 
@@ -26,16 +26,16 @@ One screen that answers three questions at a glance:
 
 Each state shows its source ("according to the broker's reply of …", "your finding of …") and links to the evidence. This is presentation of stored facts, not a legal assessment, so the RDG guard rail is not touched.
 
-## What exists already
+## Starting point (before the dashboard was built)
 
 - `requests`, `events` (timestamped, with payload), `findings` and `evidence` tables hold everything needed for the history. No snapshots are required: the history is **replayed from events**, so it is always consistent with the cases.
 - Statuses `Completed`, `Refound`, `Rejected`, `Overdue`, `ComplaintFiled`, `Escalated` exist.
 - `Engine::summaries()` gives the current state per case; the Overview screen lists cases.
 
-## What is missing
+## Gaps that were closed
 
 1. **"No data held" is not distinguished from "deleted".** Both end as *Completed*. New reply class `NoData` (classifier patterns in all 8 languages) and an `outcome` (`deleted` | `no_data`) recorded in the completion event; set automatically from the reply class, changeable by the user.
-2. **Re-check reminder.** "Removed" is a snapshot. A configurable re-check (default proposal: 6 months after completion) reminds the user to search again; a new finding moves the broker to *Listed again*.
+2. **Re-check reminder.** "Removed" is a snapshot. A configurable re-check (default 6 months after completion, 1–24 allowed) reminds the user to search again; a new finding moves the broker to *Listed again*.
 3. **Aggregation and history** in the core (below).
 
 ## Design
@@ -63,8 +63,10 @@ New first screen **Dashboard** (the current Overview stays as "Cases"):
 
 ### Command line
 
-- `404me status [--profile P] [--json]` – summary, per-state counts and the broker table in the terminal; `--json` for scripts.
-- `404me history [--broker B] [--since DATE]` – the feed.
+- `404me dashboard [--profile P] [--json]` – progress, per-state counts, the broker table with source and next step, re-checks due; `--json` for scripts. (`404me status` stays the case list.)
+- `404me history [--profile P] [--broker B] [--limit N]` – the feed, newest first.
+- `404me outcome <ref> deleted|no-data` – correct how a completed case ended.
+- `404me recheck [MONTHS]` – show or set the re-check interval; `404me tick` reports re-checks that became due.
 
 ### MCP server
 
@@ -72,8 +74,8 @@ New first screen **Dashboard** (the current Overview stays as "Cases"):
 
 ### Export
 
-- The dossier gains a `01-overview.md` with the current states and the history table.
-- Optional: `404me status --format html` writes a single local HTML file (no external resources) for printing or sharing with an advisor.
+- The dossier timeline starts with the broker's current listing state and its source.
+- Not built: a separate HTML export. The dossier ZIP and `dashboard --json` cover printing and sharing; an HTML export can follow after 1.0 if users ask for it.
 
 ## Privacy and guard rails
 
@@ -90,7 +92,7 @@ New first screen **Dashboard** (the current Overview stays as "Cases"):
 
 - Core: `dashboard()` against fixture event sequences (each state, transitions, Refound, NoData), history replay is deterministic, totals equal the broker rows.
 - Classifier: `NoData` examples in all 8 languages.
-- CLI: `status --json` schema test. MCP: `get_dashboard` in the tool-list and read-only tests.
+- CLI: `dashboard --json` in the functional run. MCP: `get_dashboard` in the tool-list and read-only tests.
 - App: `npm run check:i18n`, build without warnings, click-through recorded in PO-STATUS.
 
 ## Work items
@@ -99,14 +101,14 @@ New first screen **Dashboard** (the current Overview stays as "Cases"):
 |---|---|---|
 | D1 | Reply class `NoData`, completion `outcome`, classifier patterns in 8 languages | – |
 | D2 | `ListingState`, `Engine::dashboard()` with history replay and feed | D1 |
-| D3 | `404me status` and `404me history` | D2 |
+| D3 | `404me dashboard`, `history`, `outcome`, `recheck` | D2 |
 | D4 | MCP tool `get_dashboard` | D2 |
 | D5 | App screen Dashboard (summary, SVG chart with table, broker table, feed) | D2 |
 | D6 | Re-check interval setting and reminder | D2 |
-| D7 | Dossier overview, optional HTML export, docs, functional run | D3–D6 |
+| D7 | State line in the dossier, docs, functional run (HTML export dropped) | D3–D6 |
 
-## Open decisions
+## Decisions (30 Nov 2026)
 
-1. Default re-check interval: 6 months, or a different value?
-2. Should the dashboard replace the case list as the start screen? (Proposal: yes.)
-3. Does "Not listed" count as progress? (Proposal: yes, shown separately from "Removed".)
+1. Re-check interval: **6 months** by default, adjustable from 1 to 24 months (settings / `404me recheck`).
+2. The dashboard **is the start screen**; the former overview is now "Cases".
+3. "Not listed" **counts as progress**, shown separately from "Removed".

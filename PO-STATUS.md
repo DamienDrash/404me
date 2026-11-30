@@ -1,7 +1,7 @@
 # PO-STATUS · 404ME
 
 **Phase:** 2 (Umsetzung)
-**Fortschritt:** 70 % (belegt, siehe ROADMAP.md)
+**Fortschritt:** 73 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
 **Version:** 0.1.0 (unveröffentlicht, kein Tag)
 **Reifegrad:** pre-alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
@@ -15,6 +15,7 @@
 - 2026-11-30: Name „404ME – Person not found“, eigenes Logo; kostenlos nutz- und veränderbar für alle → Code MIT OR Apache-2.0, Katalog CC0; Repo sofort öffentlich; Ordner `~/Projects/404me`; Ziel „production ready“.
 - 2026-11-30: Versionierung nach SemVer mit Reifegrad (pre-alpha → alpha → beta → stable); Ziel stable ab 1.0.0, jeder Stufenwechsel nur mit Beleg.
 - 2026-11-30: MCP-Server (`404me mcp`) bauen – ja; keine eingebauten LLM-Anbieter, kein ACP.
+- 2026-11-30: Dashboard umsetzen mit den Defaults der Fragen 7–9: Nachprüfung nach 6 Monaten (einstellbar), Dashboard als Startbildschirm, „nicht gelistet“ zählt als Fortschritt („Bitte alles umsetzen was du umsetzen kannst bis stable“).
 - 2026-11-30: README komplett englisch; Lizenzhinweis „© 2026 Damien Frigewski and the 404ME contributors“; Sponsoring über GitHub Sponsors (DamienDrash); Software in 8 Sprachen: DE, EN, FR, ES, IT, RU, BG, TR.
 
 ## Offene Fragen
@@ -25,9 +26,7 @@
 4. **Markenprüfung „404ME“?** Vor öffentlicher Bewerbung Register (DPMA, EUIPO) und Domain prüfen. *Default:* vor v1.0 prüfen.
 5. **Juristisches Review der Vorlagen – wer?** CONTRIBUTING verlangt `legal-review` für `templates/`. Die Vorlagen in FR, ES, IT, RU, BG, TR sind maschinell übersetzt. Prüfpunkte: Vollmacht-Begriff (RU „доверенность“, TR „vekâletname“ klingen nach notarieller Vollmacht), RU „контролёр“ vs. „оператор“, Zitierweise RU/TR (keine amtliche Fassung), Vorbehalt Art. 21 Abs. 1 in FR/ES/IT nicht verengt. *Default:* Verbraucherzentrale oder Law Clinic für DE anfragen, für die übrigen Sprachen muttersprachliche Jurist:innen über die Community suchen; bis dahin als „ungeprüft“ kennzeichnen.
 6. **„Broker“ auf Deutsch?** Die deutsche Oberfläche sagt „Datenhändler“. *Default:* so lassen.
-7. **Dashboard – Nachprüf-Intervall?** Nach bestätigter Löschung erinnert 404ME ans erneute Suchen. *Default:* 6 Monate, einstellbar.
-8. **Dashboard als Startbildschirm?** Die bisherige Übersicht bliebe als „Fälle“. *Default:* ja.
-9. **Zählt „nicht gelistet“ als Fortschritt?** (Broker sagt: keine Daten gespeichert.) *Default:* ja, getrennt von „gelöscht“ ausgewiesen.
+7. **`imap` 3 ist eine Vorabversion – für stable akzeptieren?** Der Ersatz für `imap` 2.4 (M2.5) nutzt `imap` 3.0.0-alpha.15, die einzige gepflegte Linie (rustls, keine Future-Incompat-Warnung). Für 1.0 bleibt ein Restrisiko bei API-Änderungen. *Default:* akzeptieren, Version in `Cargo.lock` festhalten, vor 1.0 erneut prüfen.
 
 ## ESKALIERT-Flags
 
@@ -54,6 +53,30 @@
 - Auf Wunsch auch Konzept und Rechtsrahmen englisch: docs/CONCEPT.md, docs/legal/LEGAL-FRAMEWORK.md, docs/legal/notes/* (umbenannt aus docs/KONZEPT.md, docs/recht/); alle Quellen-URLs unverändert (je Datei per Diff geprüft), Gesetzeszitate im Original mit englischer Wiedergabe. Deutsch geblieben: Musterbrief im Konzept (ist der echte Brieftext) und wörtliche Zitate. App-Link auf den Rechtsrahmen angepasst. Hinweis: englische Fassung ist eine Übersetzung, maßgeblich bleibt die juristische Prüfung (offene Frage 5).
 
 - Auf Wunsch geplant: Dashboard mit „wo gelistet“, Fortschritt und Verlauf (docs/DASHBOARD.md, ROADMAP M1.14 mit D1–D7). Grundsatz: Status „gelistet“, „gelöscht“, „nicht gelistet“ nur mit gespeichertem Beleg (Fund oder Broker-Antwort), sonst „unbekannt“. Lücke gefunden: „keine Daten gespeichert“ und „gelöscht“ enden heute beide als *Completed* → D1. Gehört vor alpha (alle 1.0-Funktionen). Fortschritt 73 % → 70 %, weil M1 um ein offenes Paket wächst.
+
+- „Bis stable“ umgesetzt, was ohne Damien geht:
+  - **Dashboard (M1.14, D1–D7):** Startbildschirm, Zustände nur mit Beleg, Verlauf je Woche, Chronik, Nachprüfung; CLI `dashboard/history/outcome/recheck`; MCP `get_dashboard`.
+  - **Alpha:** A4 (Migrationstest; dabei echten Fehler behoben: Absturz mitten in einer Migration konnte die DB unbrauchbar machen) und A5 (Hinweis auf ungeprüfte Vorlagen).
+  - **Stabilität:**
+    - M2.3: Netzwerk ohne DB-Sperre, Schutz gegen Doppelversand.
+    - M2.5: IMAP über rustls.
+    - `rust-version` 1.85 → 1.89, weil rusqlite und zip 1.89 brauchen.
+  - **Sicherheit und Release:** Bedrohungsmodell, `cargo audit` in CI, Prüfsummen, Herkunftsnachweis, reproduzierbare CLI-Builds.
+  - **Doku und Barrierefreiheit:** Nutzerhandbuch, Barrierefreiheit vorbereitet.
+- **Funktionslauf CLI und App** gegen Testdatenbank mit nachgetragenen Sendedaten ab September. Gefunden und behoben:
+  1. App: alle vier neuen Befehle von Tauri abgewiesen („not allowed“) – kein Build-Schritt fängt das. Jetzt Test `every_command_is_permitted` in CI.
+  2. Verlauf begann erst am Erfassungstag, obwohl Versand nachgetragen auf September datiert war.
+  3. Hinweis „ungeprüfte Vorlage … bevor du es sendest“ stand auch bei bereits versendeten Briefen.
+  4. Herkunft des Ergebnisses blieb „aus der Antwort übernommen“, nachdem man es selbst geändert hatte.
+  5. CLI: „Vorschlag: NoData“ unübersetzt, `tick` gab Listen als `["…"]` aus, „1 Monate“.
+- Stand der Prüfungen: `cargo test --workspace` 42/42 grün, Clippy `-D warnings` sauber, `npm run build` 0 Fehler/0 Warnungen.
+- Nicht prüfbar ohne Damien:
+  - echter SMTP-/IMAP-Login (M1.8, M1.12),
+  - erster Tag und damit Installer und Prüfsummen im echten Lauf (A3, S4),
+  - Signaturen (M3.4, M5.2),
+  - juristische Prüfung (B1, S1),
+  - Markenprüfung (S3),
+  - Testende (B2, B6).
 
 ## WORKER-ENDE
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { listen } from "@tauri-apps/api/event";
   import { api } from "./lib/api";
   import { app, attempt, type Route } from "./lib/app.svelte";
@@ -8,6 +8,7 @@
   import Toasts from "./components/Toasts.svelte";
   import Onboarding from "./screens/Onboarding.svelte";
   import Overview from "./screens/Overview.svelte";
+  import Dashboard from "./screens/Dashboard.svelte";
   import Catalog from "./screens/Catalog.svelte";
   import CaseView from "./screens/CaseView.svelte";
   import FormAssistant from "./screens/FormAssistant.svelte";
@@ -19,11 +20,12 @@
   let retrying = $state(false);
 
   const NAV: { route: Route["name"]; label: string; key: string }[] = [
-    { route: "overview", label: "nav.overview", key: "1" },
-    { route: "catalog", label: "nav.catalog", key: "2" },
-    { route: "profiles", label: "nav.profiles", key: "3" },
-    { route: "settings", label: "nav.settings", key: "4" },
-    { route: "help", label: "nav.help", key: "5" },
+    { route: "dashboard", label: "nav.dashboard", key: "1" },
+    { route: "overview", label: "nav.overview", key: "2" },
+    { route: "catalog", label: "nav.catalog", key: "3" },
+    { route: "profiles", label: "nav.profiles", key: "4" },
+    { route: "settings", label: "nav.settings", key: "5" },
+    { route: "help", label: "nav.help", key: "6" },
   ];
 
   onMount(() => {
@@ -36,8 +38,25 @@
     };
   });
 
+  // On a screen change, move focus to the new screen's heading so screen
+  // readers announce it and keyboard users start at the top (B6).
+  let firstRoute = true;
+  $effect(() => {
+    void app.route;
+    if (firstRoute) {
+      firstRoute = false;
+      return;
+    }
+    tick().then(() => {
+      const h = document.querySelector<HTMLElement>("main h1");
+      if (!h) return;
+      if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+      h.focus({ preventScroll: false });
+    });
+  });
+
   function onKey(e: KeyboardEvent) {
-    // Cmd/Ctrl + 1..5 switches screens.
+    // Cmd/Ctrl + 1..6 switches screens.
     if (!(e.metaKey || e.ctrlKey) || !app.status?.initialized) return;
     const item = NAV.find((n) => n.key === e.key);
     if (item) {
@@ -106,7 +125,7 @@
               title={`⌘${item.key}`}
             >
               <span>{t(item.label)}</span>
-              {#if item.route === "overview" && app.noticeCount > 0}
+              {#if item.route === "dashboard" && app.noticeCount > 0}
                 <span class="badge solid" aria-label={t("nav.newNotices", { count: app.noticeCount })}>{app.noticeCount}</span>
               {/if}
             </button>
@@ -119,7 +138,9 @@
       </div>
     </nav>
     <main id="main">
-      {#if app.route.name === "overview"}
+      {#if app.route.name === "dashboard"}
+        <Dashboard />
+      {:else if app.route.name === "overview"}
         <Overview />
       {:else if app.route.name === "catalog"}
         <Catalog />

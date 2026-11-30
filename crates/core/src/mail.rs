@@ -144,10 +144,8 @@ pub fn fetch_imap(
         .imap_host
         .as_deref()
         .ok_or_else(|| Error::Invalid("no IMAP host configured".into()))?;
-    let tls = native_tls::TlsConnector::builder()
-        .build()
-        .map_err(|e| Error::Mail(e.to_string()))?;
-    let client = imap::connect((host, cfg.imap_port), host, &tls).map_err(|e| Error::Mail(e.to_string()))?;
+    let mut client = imap::Client::new(tls_stream(host, cfg.imap_port)?);
+    client.read_greeting().map_err(|e| Error::Mail(e.to_string()))?;
     let mut session = client
         .login(&cfg.username, password)
         .map_err(|(e, _)| Error::Mail(format!("IMAP login failed: {e}")))?;
@@ -163,15 +161,33 @@ pub fn fetch_imap(
             .uid_fetch(set, "(UID BODY.PEEK[])")
             .map_err(|e| Error::Mail(e.to_string()))?;
         for f in fetches.iter() {
-            if let (Some(uid), Some(body)) = (f.uid, f.body()) {
-                if let Ok(m) = parse_incoming(uid, body) {
-                    out.push(m);
-                }
+            if let (Some(uid), Some(body)) = (f.uid, f.body())
+                && let Ok(m) = parse_incoming(uid, body)
+            {
+                out.push(m);
             }
         }
     }
     let _ = session.logout();
     Ok(out)
+}
+
+/// Implicit-TLS connection (IMAPS) with rustls, certificates checked against the
+/// operating system's trust store (same trust as the system mail client).
+fn tls_stream(host: &str, port: u16) -> Result<rustls::StreamOwned<rustls::ClientConnection, std::net::TcpStream>> {
+    use rustls_platform_verifier::BuilderVerifierExt;
+    let mail_err = |e: &dyn std::fmt::Display| Error::Mail(format!("IMAP TLS: {e}"));
+    let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+    let config = rustls::ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .map_err(|e| mail_err(&e))?
+        .with_platform_verifier()
+        .map_err(|e| mail_err(&e))?
+        .with_no_client_auth();
+    let name = rustls::pki_types::ServerName::try_from(host.to_string()).map_err(|e| mail_err(&e))?;
+    let conn = rustls::ClientConnection::new(std::sync::Arc::new(config), name).map_err(|e| mail_err(&e))?;
+    let tcp = std::net::TcpStream::connect((host, port)).map_err(|e| mail_err(&e))?;
+    Ok(rustls::StreamOwned::new(conn, tcp))
 }
 
 fn split_ids(v: &str) -> Vec<String> {
