@@ -4,6 +4,21 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Added
+- **Online catalog updates are signed:** the public minisign key ships with the app; an update takes the newest published release whose catalog carries a valid signature.
+- **People search with terms check:** the terms of use and robots.txt of the seven people-search sites were checked. Das Örtliche is on by default; sites with unclear or restrictive terms are off and can be switched on per site (settings, `404me search --allow`) by users who have the site's permission. robots.txt always applies.
+- **Nightly CI watch:** a failed nightly run opens (or updates) an issue, a green night closes it.
+- **Source archive for the letters** (`docs/legal/sources/`): SHA-256 and Wayback Machine snapshot for every model letter the templates were compared with, unmodified copies where the licence allows (CC0, EDPB, CNIL CC BY-ND, ICO OGL v3). Lawyers are invited to review the letters in issue #7.
+
+### Security
+- **Sender check for replies (R19):** a reply from a domain that is none of the broker's, or whose DMARC/DKIM check failed at the user's provider, is kept but marked with a warning.
+- **Form window stays on the broker's site (R20):** links and pop-ups to other sites ask first.
+- **SMTP checks certificates with the operating system (R21),** like IMAP.
+
+### Changed (sponsoring)
+- README section "Support 404ME" (what sponsoring pays for, that it unlocks nothing); the app's support text says where the money goes, in all eight languages.
+
+
 ### Changed (dashboard)
 - The weekly chart is replaced by three **insight instruments** on dark cards (docs/DESIGN-LANGUAGE.md §6.8):
   - **Flow:** brokers per phase each week, as smooth bands with glowing edges, with the counts below (removed, in progress, stuck), the median time to the first reply, the fastest reply and the longest wait.

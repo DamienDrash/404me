@@ -1,6 +1,6 @@
 # ROADMAP · 404ME
 
-**Stand:** 2026-11-30 · **Fortschritt: 76 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
+**Stand:** 2026-11-30 · **Fortschritt: 89 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: signierte Installer für macOS/Windows/Linux, juristisch geprüfte Vorlagen, gepflegter Katalog, öffentlich im Einsatz.
 
@@ -19,9 +19,9 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **A6 Versionsprüfung in CI** — Beleg: `scripts/check-version.sh`, Job „Version und Reifegrad prüfen“ in `.github/workflows/ci.yml`
 
 **Kriterien beta** (zusätzlich zu alpha)
-- [ ] 👤 B1 Deutsche Vorlagen juristisch geprüft (schriftlich) — Offene Frage 5
+- [ ] 👤 B1 Deutsche Vorlagen juristisch geprüft (schriftlich) — vorbereitet 2026-11-30: alle Klauseln mit veröffentlichten Musterbriefen abgeglichen (P1–P13, 8 Sprachen, Commit 63155f7), jede Klausel mit Quelle in [docs/legal/TEMPLATE-SOURCES.md](docs/legal/TEMPLATE-SOURCES.md), Quellen archiviert mit SHA-256 und Wayback-Schnappschuss ([docs/legal/sources/](docs/legal/sources/README.md)); Aufruf an die Community: [Issue #7](https://github.com/DamienDrash/404me/issues/7). Bis zur schriftlichen Prüfung gilt: keine Rechtsberatung, `templates/reviews.json` leer
 - [ ] B2 ≥ 10 echte Fälle von Testenden abgeschlossen, Rückmeldungen als Issues
-- [ ] 👤 B3 Katalog ≤ 6 Monate geprüft, Signaturschlüssel erzeugt, Online-Updates aktiv — M3.4
+- [~] B3 Katalog ≤ 6 Monate geprüft, Signaturschlüssel erzeugt, Online-Updates aktiv — Katalog geprüft 2026-11-30 (48 Broker, 28 Behörden); Schlüssel erzeugt (M3.4); Release-Job „catalog“ signiert im Tag-Lauf 46505822634 grün. Offen: Online-Update gegen ein veröffentlichtes Release mit signiertem Katalog prüfen (`releases/latest` überspringt Vorabversionen, also frühestens mit beta)
 - [~] B4 macOS-Installer signiert und notarisiert, Windows bewusst unsigniert (Entscheidung Damien 2026-11-30, kein kostenpflichtiges Zertifikat; SmartScreen-Hinweis in docs/USER-GUIDE.md) — M5.2. Beleg 2026-11-30: `scripts/release-macos.sh` mit der Developer ID aus dem lokalen Schlüsselbund, Probebau des Arbeitsstands: App und DMG bei Apple „Accepted“, gestapelt, `spctl` „Notarized Developer ID“ für App und DMG, Hardened Runtime, Zeitstempel, App aus dem DMG startet. Offen: Lauf auf dem echten Tag (`--upload`)
 - [x] ⚙ **B5 Bedrohungsmodell dokumentiert, `cargo audit` in CI ohne Funde** — Beleg: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), CI-Job „Security audit“ grün in Lauf 46439388440 (Commit 2418a83, alle Jobs grün); eine begründete Ausnahme in `.cargo/audit.toml` (RUSTSEC-2024-0429, glib über Tauri/GTK, nur Linux-App)
 - [ ] B6 Screenreader-Test (VoiceOver, NVDA) — M6.3; vorbereitet: Prüfprotokoll [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md); Vorprüfung 2026-11-30 am Bedienungshilfen-Baum der installierten macOS-App (Überschriften, Liste, beschriftete Auswahl/Kontrollkästchen/Knopf, `aria-current` am Schritt; behoben: Schreibmarken-Unterstrich wurde mit vorgelesen). Testabend 30.11. 20:00 eingeplant
@@ -29,12 +29,12 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 
 **Kriterien stable 1.0.0** (zusätzlich zu beta)
 - [ ] 👤 S1 Vorlagen aller angebotenen Briefsprachen juristisch geprüft (sonst Sprache für Schreiben abschalten) — M5.5
-- [ ] S2 rc-Phase ohne kritischen Fehler, verkürzt durch interne Testläufe (Entscheidung Damien 2026-11-30, statt ≥ 4 Wochen): ≥ 7 Tage rc, in denen (a) der nächtliche CI-Lauf auf Linux, macOS und Windows jeden Tag grün ist (`ci.yml`, `schedule`), (b) ≥ 3 interne Testrunden ohne Fehler „kritisch“ dokumentiert sind (Agenten-Testlauf der Kernabläufe in CLI und App, Installer-Test auf allen drei Systemen, Testabend mit echten Fällen B2), (c) kein offener Fehler „hoch“ (B7)
-- [ ] 👤 S3 Markenprüfung „404ME“ — M5.4
+- [ ] S2 rc-Phase ohne kritischen Fehler, verkürzt durch interne Testläufe (Entscheidung Damien 2026-11-30, statt ≥ 4 Wochen): ≥ 7 Tage rc, in denen (a) der nächtliche CI-Lauf auf Linux, macOS und Windows jeden Tag grün ist (`ci.yml`, `schedule`; `ci-watch.yml` öffnet bei rotem Lauf ein Issue und schließt es nach einer grünen Nacht, vorher zusätzlich 7 manuelle Läufe in Folge), (b) ≥ 3 interne Testrunden ohne Fehler „kritisch“ dokumentiert sind (Agenten-Testlauf der Kernabläufe in CLI und App, Installer-Test auf allen drei Systemen, Testabend mit echten Fällen B2), (c) kein offener Fehler „hoch“ (B7)
+- [x] S3 Markenprüfung „404ME“ — entfällt: Entscheidung Damien 2026-11-30, bewusst verzichtet (M5.4)
 - [~] **S4 Release reproduzierbar, signiert, Prüfsummen veröffentlicht** — umgesetzt in `.github/workflows/release.yml`: `--locked`, `SOURCE_DATE_EPOCH`, Pfad-Remapping, deterministische Tarballs, buildinfo, `SHA256SUMS`, Build-Provenance; Prüfanleitung in docs/RELEASING.md. Lokal belegt 2026-11-30: zwei CLI-Builds (aarch64-apple-darwin) aus Klonen in verschiedenen Verzeichnissen bitgleich (SHA-256 `cb55836…a6ab1913`), nachdem der Build-Pfad festgelegt wurde (`CARGO_TARGET_DIR`; vorher wichen sie in eingebetteten OpenSSL-Pfaden ab). Gegenprobe gegen die CLI aus dem Release-Probelauf (gleicher Commit, gleiches Rust 1.100.1) lokal *nicht* bitgleich – erwartbar, da Xcode/Linker des Runners abweichen (in docs/RELEASING.md als Grenze genannt); für macOS gilt Nachbau nur auf gleichem Runner-Image. Unabhängiger Linux-Nachbau belegt 2026-11-30: x86_64-Linux-CLI des Probelaufs (Commit d232196) in `ubuntu:26.04`-Container (GCC 15.2.0, anderer Checkout-Pfad, anderes Cargo-Home) **bitgleich** (SHA-256 `166c26a1…acbf8c22a`); in `ubuntu:24.04` (GCC 13.3.0) nicht – nur der C-Compiler wich ab. Daher Linux-CLI jetzt auf festem Image `ubuntu-26.04`, buildinfo nennt den C-Compiler. Offen: erster echter Tag-Lauf, Code-Signing (👤 M5.2)
 - [x] **S5 Nutzerdokumentation vollständig** — Beleg: [docs/USER-GUIDE.md](docs/USER-GUIDE.md) (Einrichtung, Anträge, Versand, Antworten, Fristen, Dashboard, Wiederfund, Dossier, Vollmacht, Sprachen, Daten, Barrierefreiheit, Fehlerbehebung), Befehle gegen `404me --help` geprüft; im README verlinkt
 
-## M1 · Kernfunktionen · Gewicht 30 · erfüllt: 24
+## M1 · Kernfunktionen · Gewicht 30 · erfüllt: 30
 
 - [x] **M1.1 Katalog mit Validierung und Einbettung** — Beleg: `404me catalog validate` → 48 Broker, 28 Behörden gültig (2026-11-30)
 - [x] **M1.2 Antragsvorlagen de/en (Bündel, Auskunft, Erinnerung, Identität, Beschwerde, Vollmacht)** — Beleg: `templates/`, Test `all_templates_render_in_all_languages` grün
@@ -55,7 +55,8 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
   - [x] D5 App-Bildschirm Dashboard als Startbildschirm (Kennzahlen, SVG-Verlauf mit Tabelle und Tastaturbedienung, Broker-Tabelle, Verlauf) — Funktionslauf App 2026-11-30
   - [x] D6 Nachprüf-Erinnerung nach Löschung, Intervall 1–24 Monate (Standard 6) — `tick` meldet fällige Nachprüfungen; Einstellungen und `404me recheck`
   - [x] D7 Zustandszeile im Dossier, Doku, Funktionslauf (HTML-Export bewusst gestrichen, siehe docs/DASHBOARD.md)
-- [ ] 👤 **M1.11 Freigegebene Suchseiten im Katalog eintragen** — derzeit hat kein Broker `search`, `404me search` findet daher nichts (Meldung vorhanden); robots.txt-Vorprüfung erledigt (PO-STATUS Offene Frage 8), Freigabe nach AGB-Prüfung durch Maintainer
+  - [x] D8 Insight-Instrumente statt Flächendiagramm (Hinweis Damien 2026-11-30): Verlauf je Phase mit Kennzahlen, Status-Heatmap Datenhändler × Woche, drehbarer 3D-Antwortraum; Kern liefert je Broker eine Spur (`tracks`); Farbskala mit Farbsehschwäche-Prüfung validiert, jede Grafik mit Tabelle; Gestaltungssprache §6.8 — Commits 1a62a24, 0672b15; in der Vorschau bei 1440, 1100 und 640 px geprüft
+- [x] **M1.11 Freigegebene Suchseiten im Katalog eintragen** — Beleg: Commit f649463; Nutzungsbedingungen und robots.txt der 7 Personensuch-Seiten geprüft (2026-11-30): Das Örtliche freigegeben und voreingestellt; 11880 (unklare Einwilligungsklausel), Radaris und Spokeo aus, je Seite in den Einstellungen oder mit `404me search --allow` zuschaltbar (Entscheidung Damien 2026-11-30); robots.txt gilt immer
 - [x] **M1.12 Echter SMTP-Versand an eigenes Postfach** — Beleg: Live-Lauf 2026-11-30 mit Gmail (`crates/core/tests/live_mail.rs`, `cargo test -p four04me-core --test live_mail -- --ignored`; Passwort aus Vaultwarden „404ME Gmail App-Passwort“ nur per Umgebung): Login an smtp.gmail.com:465 (TLS), Anfrage 404ME-7U22N7 mit eigener Message-ID zugestellt. Protokollablauf zusätzlich belegt durch Test `e2e_tests::send_and_fetch_reply_end_to_end` (STARTTLS, AUTH erst nach TLS, Message-ID) und `smtp_refuses_a_certificate_for_another_host`; echter Versand braucht ein Konto von Damien
 
 ## M2 · Stabilität und Qualität · Gewicht 15 · erfüllt: 15
@@ -66,13 +67,13 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **M2.4 Fehlercodes statt englischer Fehlertexte im Kern** — Beleg: `Msg { code, args, text }` in `crates/core/src/error.rs` (Tests `display_keeps_the_english_text`, `uncoded_messages_have_only_a_kind`), App-Befehle liefern `{code, kind, args, message}`, Übersetzung über `errors.<code>` (`app/src/lib/format.ts`); `npm run check:i18n` prüft, dass jeder im Rust-Code verwendete Code einen Text hat (39 Codes, 8 Sprachen); Gegenprobe in der Vorschau 2026-11-30
 - [x] **M2.5 Ersatz für `imap` 2.4 (Future-Incompat-Warnung imap-proto)** — Beleg: `imap` 3.0.0-alpha.15 mit rustls 0.23 und Zertifikatsprüfung über den System-Truststore (`rustls-platform-verifier`), native-tls entfernt; Build ohne Future-Incompat-Warnung. Restrisiko: `imap` 3 ist eine Vorabversion (offene Frage 7)
 
-## M3 · Sicherheit und Datenschutz · Gewicht 15 · erfüllt: 10
+## M3 · Sicherheit und Datenschutz · Gewicht 15 · erfüllt: 12,5
 
 - [x] **M3.1 Schlüssel im OS-Schlüsselbund, Passwörter nie in Dateien** — Beleg: `crates/core/src/secrets.rs`
 - [x] **M3.2 Formular-Fenster ohne IPC, strikte CSP** — Beleg: `app/src-tauri/capabilities/main.json`, `tauri.conf.json`
 - [x] **M3.3 Keine Telemetrie, Suche nur mit robots.txt und Freigabe** — Beleg: `crates/core/src/search.rs`
-- [ ] 👤 **M3.4 Katalog-Signaturschlüssel erzeugen und hinterlegen** — Entscheidung/Handlung Damien (siehe Offene Frage 2)
-- [~] **M3.5 Sicherheits-Review** — Entscheidung Damien 2026-11-30: zuerst intern (Damien + Kollektiv agentischer Expert:innen), extern als Aufgabe im Repo. Intern belegt: Review 1 (Abschnitt 4a) und Review 2 mit fünf Blickwinkeln und Gegenprüfung (Abschnitt 4b in [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)): 21 Funde, kein „hoch“, 2 „mittel“ (Release-Pipeline) – 18 behoben, 3 offen (R19–R21, niedrig/info). Externes Review als GitHub-Issue ausgeschrieben; Damiens eigene Durchsicht steht aus
+- [x] **M3.4 Katalog-Signaturschlüssel erzeugen und hinterlegen** — Beleg: Commit de92af2 (öffentlicher minisign-Schlüssel im Code); privater Schlüssel und Passwort als GitHub-Secrets `CATALOG_MINISIGN_KEY`/`CATALOG_MINISIGN_PASSWORD`, Sicherung in Vaultwarden (Entscheidung Damien 2026-11-30)
+- [~] **M3.5 Sicherheits-Review** — Entscheidung Damien 2026-11-30: zuerst intern (Damien + Kollektiv agentischer Expert:innen), extern als Aufgabe im Repo. Intern belegt: Review 1 (Abschnitt 4a) und Review 2 mit fünf Blickwinkeln und Gegenprüfung (Abschnitt 4b in [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)): 21 Funde, kein „hoch“, 2 „mittel“ (Release-Pipeline) – alle 21 behoben (R19–R21 mit Commits de92af2 und f649463). Externes Review als GitHub-Issue ausgeschrieben. Statt Damiens eigener Durchsicht (Entscheidung Damien 2026-11-30): Agenten-Arena mit gegnerischer Gegenprüfung – offen
 - [x] **M3.6 Bedrohungsmodell und Abhängigkeitsprüfung** — Beleg: docs/THREAT-MODEL.md (STRIDE mit Dateiverweisen), CI-Job „Security audit“ (`cargo audit`), SECURITY.md
 
 ## M4 · Tests und CI · Gewicht 10 · erfüllt: 10
@@ -82,16 +83,16 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **M4.3 Erster grüner CI-Lauf auf GitHub** — Beleg: Katalog, Tests macOS/Windows/Ubuntu, App-Build grün (2026-11-30)
 - [x] **M4.4 Rechte-Test für App-Befehle** — Beleg: Test `every_command_is_permitted` (jeder registrierte Befehl steht in `build.rs` und `capabilities/main.json`), läuft in CI; gefunden durch den Funktionslauf (Dashboard-Befehle fehlten)
 
-## M5 · Release und Vertrieb · Gewicht 15 · erfüllt: 5
+## M5 · Release und Vertrieb · Gewicht 15 · erfüllt: 9 (M5.4 entfällt, 3 von 5)
 
 - [x] **M5.1 Release-Workflow (CLI-Binaries, Installer, Katalog)** — Beleg: `.github/workflows/release.yml`
 - [x] **M5.6 Release-Integrität: Prüfsummen, Herkunftsnachweis, reproduzierbare CLI** — Beleg: Job „Checksums and provenance“, docs/RELEASING.md „Verifying a release“ und „Reproducing a build“; ungetestet bis zum ersten Tag
 - [x] **M5.2 Code-Signing** — Entscheidung Damien 2026-11-30: macOS mit vorhandener Developer ID (lokal, `scripts/release-macos.sh`, Beleg unter B4), Windows unsigniert
 - [~] **M5.3 Erstes Release `v1.0.0-alpha.1`** — GO-1 durch Damien 2026-11-30 („Alpha-Release jetzt“), alle alpha-Kriterien A1–A6 belegt; Tag, Release-Workflow und Veröffentlichung laufen
 - [ ] 👤 **M5.5 Juristisches Review der übersetzten Vorlagen (FR, ES, IT, RU, BG, TR)** — maschinell übersetzt, siehe Offene Frage 5
-- [ ] 👤 **M5.4 Markenprüfung „404ME“ (DPMA/EUIPO) und Domain** — Offene Frage 4
+- [x] **M5.4 Markenprüfung „404ME“ (DPMA/EUIPO) und Domain** — entfällt: Entscheidung Damien 2026-11-30, bewusst verzichtet
 
-## M6 · Barrierefreiheit und Gestaltung · Gewicht 10 · erfüllt: 7
+## M6 · Barrierefreiheit und Gestaltung · Gewicht 10 · erfüllt: 7,5
 
 - [x] **M6.1 Logo/App-Icon aus Vorlage in 1024 px** — Beleg: `assets/app-icon.png`, `assets/logo-*.png`
 - [x] **M6.2 Tastaturbedienung, Fokus, Kontrast, Hell/Dunkel** — Beleg: App-Bericht, `app/src/app.css`
@@ -102,7 +103,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 
 - [x] **M7.1 README, CONTRIBUTING, SECURITY, Katalog-, Organisations- und Release-Doku** — Beleg: Dateien im Repo
 - [x] **M7.2 Rechtsrahmen mit Quellen** — Beleg: `docs/legal/`
-- [x] **M7.3 README englisch, Lizenzhinweis mit Klarnamen, GitHub Sponsors** — Beleg: `README.md`, `NOTICE`, `LICENSE-MIT`, `.github/FUNDING.yml`
+- [x] **M7.3 README englisch, Lizenzhinweis mit Klarnamen, GitHub Sponsors** — Beleg: `README.md`, `NOTICE`, `LICENSE-MIT`, `.github/FUNDING.yml`; 2026-11-30 (Hinweis Damien): Abschnitt „Support 404ME“ im README (Commit b9ca878), Repo-Funktion „Sponsorships“ eingeschaltet (Sponsor-Knopf und Seitenbox sichtbar), 404ME im Sponsors-Profil (Beschreibung, alle 9 Stufen, hervorgehobenes Projekt; per GraphQL geprüft)
 - [x] **M7.4 Nutzerhandbuch** — Beleg: docs/USER-GUIDE.md (S5)
 
 ## Bewusst nicht im Umfang

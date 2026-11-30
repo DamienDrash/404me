@@ -1,7 +1,7 @@
 # PO-STATUS · 404ME
 
 **Phase:** 2 (Umsetzung)
-**Fortschritt:** 76 % (belegt, siehe ROADMAP.md)
+**Fortschritt:** 89 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
 **Version:** 1.0.0-alpha.1 (Release 2026-11-30, Tag v1.0.0-alpha.1)
 **Reifegrad:** alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
@@ -19,19 +19,20 @@
 - 2026-11-30: README komplett englisch; Lizenzhinweis „© 2026 Damien Frigewski and the 404ME contributors“; Sponsoring über GitHub Sponsors (DamienDrash); Software in 8 Sprachen: DE, EN, FR, ES, IT, RU, BG, TR.
 
 - 2026-11-30 (Antwort auf Offene Frage 3 und Restpunkte): macOS-Download wird mit dem vorhandenen Developer-ID-Zertifikat signiert und notarisiert (lokal, wie bei Ferris IDEA); **Windows bleibt unsigniert** (kein kostenpflichtiges Zertifikat), SmartScreen-Hinweis wird dokumentiert. Windows-Tests in der vorhandenen UTM-VM. Sicherheits-Review (M3.5) zuerst intern durch Damien und ein Kollektiv agentischer Expert:innen, extern als Aufgabe im Repo (Issue). Testabend B2/B6 heute Abend. S2 statt ≥ 4 Wochen durch interne Testläufe verkürzen. **GO-1, wenn alle Kriterien erfüllt sind.**
+- 2026-11-30: Katalog-Schlüssel als GitHub-Secret mit Sicherung in Vaultwarden (Frage 2); Markenprüfung entfällt (Frage 4); Suchseiten nur nach AGB-Prüfung, unklare Seiten aus und zuschaltbar (Frage 8); Vorlagen „so gut wie möglich“ aus belegten Musterbriefen, Quellen im Repo archiviert, offenes Issue für Jurist:innen, bis dahin keine Rechtsberatung (Frage 5, Issue #7); Agenten-Arena statt eigener Sicherheitsdurchsicht; S2 mit 7 manuellen CI-Läufen und nächtlichem Wächter; Dependabot-PRs einzeln mit Probelauf.
 - 2026-11-30: **GO-1** – Damien: „Alpha-Release jetzt“. Alle alpha-Kriterien A1–A6 belegt; Release `v1.0.0-alpha.1` (Reifegrad alpha) wird getaggt, vor dem Veröffentlichen Installer aus dem Tag-Entwurf auf allen drei Systemen erneut gestartet.
 
 ## Offene Fragen
 
 1. **Roadmap übernehmen?** Erstfassung aus dem Aufbau am 2026-11-30. *Default:* übernehmen.
-2. **Katalog-Signaturschlüssel jetzt erzeugen?** Ohne Schlüssel sind Online-Katalog-Updates abgeschaltet (Nutzer bekommen neue Broker nur mit neuem Release). Ablauf in docs/RELEASING.md; Schlüssel gehört in Vaultwarden. *Default:* vor v0.1.0 erzeugen.
+2. ~~**Katalog-Signaturschlüssel jetzt erzeugen?**~~ *Erledigt 2026-11-30 (M3.4).* Ohne Schlüssel sind Online-Katalog-Updates abgeschaltet (Nutzer bekommen neue Broker nur mit neuem Release). Ablauf in docs/RELEASING.md; Schlüssel gehört in Vaultwarden. *Default:* vor v0.1.0 erzeugen.
 3. ~~**Code-Signing für macOS/Windows?**~~ *Entschieden 2026-11-30, siehe oben.* Ohne Signatur warnen Gatekeeper/SmartScreen; Apple Developer Program kostet jährlich. *Default:* v0.1.0 unsigniert als Vorabversion, Signatur vor v1.0.
-4. **Markenprüfung „404ME“?** Vor öffentlicher Bewerbung Register (DPMA, EUIPO) und Domain prüfen. *Default:* vor v1.0 prüfen.
+4. ~~**Markenprüfung „404ME“?**~~ *Entfällt, Entscheidung Damien 2026-11-30.* Vor öffentlicher Bewerbung Register (DPMA, EUIPO) und Domain prüfen. *Default:* vor v1.0 prüfen.
 5. **Juristisches Review der Vorlagen – wer?** CONTRIBUTING verlangt `legal-review` für `templates/`. Die Vorlagen in FR, ES, IT, RU, BG, TR sind maschinell übersetzt. Prüfpunkte: Vollmacht-Begriff (RU „доверенность“, TR „vekâletname“ klingen nach notarieller Vollmacht), RU „контролёр“ vs. „оператор“, Zitierweise RU/TR (keine amtliche Fassung), Vorbehalt Art. 21 Abs. 1 in FR/ES/IT nicht verengt. *Default:* Verbraucherzentrale oder Law Clinic für DE anfragen, für die übrigen Sprachen muttersprachliche Jurist:innen über die Community suchen; bis dahin als „ungeprüft“ kennzeichnen.
 6. **„Broker“ auf Deutsch?** Die deutsche Oberfläche sagt „Datenhändler“. *Default:* so lassen.
 7. **`imap` 3 ist eine Vorabversion – für stable akzeptieren?** Der Ersatz für `imap` 2.4 (M2.5) nutzt `imap` 3.0.0-alpha.15, die einzige gepflegte Linie (rustls, keine Future-Incompat-Warnung). Für 1.0 bleibt ein Restrisiko bei API-Änderungen. *Default:* akzeptieren, Version in `Cargo.lock` festhalten, vor 1.0 erneut prüfen.
 
-8. **Suchseiten freigeben (M1.11)?** Vorprüfung der robots.txt am 2026-11-30 für die Personensuch-/Verzeichnis-Broker im Katalog: *erlaubt* Such-/Eintragsseiten bei Das Örtliche (`dasoertliche.de`, robots.txt sperrt nichts), 11880 (`11880.com`, sperrt nur Formulare/PDF/AJAX) und Radaris (`radaris.de`); *gesperrt* bei Spokeo (`/search`) und BeenVerified (`/reports/`), also ausgeschlossen; Pipl sucht nur mit Konto. robots.txt allein reicht nicht – die Nutzungsbedingungen (automatisierte Abfragen) muss ein Maintainer prüfen und `robots_ok: true` setzen. *Default:* zuerst Das Örtliche und 11880 nach AGB-Prüfung, US-Anbieter nicht.
+8. ~~**Suchseiten freigeben (M1.11)?**~~ *Erledigt 2026-11-30, siehe ROADMAP M1.11.* Vorprüfung der robots.txt am 2026-11-30 für die Personensuch-/Verzeichnis-Broker im Katalog: *erlaubt* Such-/Eintragsseiten bei Das Örtliche (`dasoertliche.de`, robots.txt sperrt nichts), 11880 (`11880.com`, sperrt nur Formulare/PDF/AJAX) und Radaris (`radaris.de`); *gesperrt* bei Spokeo (`/search`) und BeenVerified (`/reports/`), also ausgeschlossen; Pipl sucht nur mit Konto. robots.txt allein reicht nicht – die Nutzungsbedingungen (automatisierte Abfragen) muss ein Maintainer prüfen und `robots_ok: true` setzen. *Default:* zuerst Das Örtliche und 11880 nach AGB-Prüfung, US-Anbieter nicht.
 
 ## ESKALIERT-Flags
 
@@ -99,6 +100,14 @@
   - **Echter Mail-Lauf (A2, M1.8, M1.12) erledigt:** Gmail-App-Passwort über sicheren Dialog direkt in Vaultwarden („404ME Gmail App-Passwort“). Live-Test `crates/core/tests/live_mail.rs` (standardmäßig ignoriert) schickte Anfrage 404ME-7U22N7 nur an Damiens eigene Adresse (`+404me-broker`), fand sie nach 8 s per IMAPS und ordnete sie dem Fall zu; zweiter Abruf ohne Dubletten. Zweiter Lauf mit Antwort eines fremden Kontos (impulscheck@frigew.ski, auf Damiens Hinweis): nach 8 s abgerufen, Fall 404ME-LYYJA7 zugeordnet, Vorschlag „bestätigt“. Nebenbefund: parallele tresor-mcp-Prozesse entwerten sich gegenseitig die `bw`-Sitzung (Vorschlag fürs Wissen).
   - Suchseiten (M1.11): robots.txt-Vorprüfung, Freigabe als offene Frage 8.
   - Stand: `cargo test --workspace` 51/51 grün, Clippy `-D warnings` sauber, svelte-check 0/0, `check:i18n` ok, `cargo audit` ohne Fehler.
+
+- 2026-11-30 (Abend, „road to stable“):
+  - Release-Lauf 46505822634 für `v1.0.0-alpha.1`: alle Jobs grün außer den beiden macOS-CLI-Jobs, die GitHub zweimal nach ~15 min ohne verfügbaren macOS-Runner abbrach (kein Codefehler; ebenso der macOS-Testjob im CI-Lauf auf `main` und im Dependabot-PR). Neu gestartet.
+  - Dashboard: Insight-Instrumente (ROADMAP D8) nach Damiens Gestaltungshinweis, schmale Karten nachgebessert.
+  - Sponsoring sichtbar gemacht (M7.3), Sponsors-Profil mit 404ME aktualisiert.
+  - Vorlagen nach Musterbrief-Abgleich überarbeitet (P1–P13), Quellen archiviert, Issue #7 für juristische Mitarbeit.
+  - R19–R21 behoben, Katalog-Schlüssel, Suchseiten mit AGB-Prüfung, nächtlicher CI-Wächter (Branch `next`, noch nicht auf `main`).
+  - Stand `next`: `cargo test --workspace` grün (Kern 32 + Engine 18 u. a.), Clippy sauber, `check:i18n` 8×752 Schlüssel.
 
 ## WORKER-ENDE
 

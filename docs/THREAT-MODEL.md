@@ -109,9 +109,9 @@ Five reviewers with one lens each (mail and network, storage and secrets, deskto
 | R16 | Form assistant used the shared, persistent web profile (tracker cookies, typed data shared across brokers) | low | Fixed: private (incognito) profile, a fresh window per form |
 | R17 | Form assistant showed no address while following any https navigation | low | Mitigated: the window title always names the host actually shown |
 | R18 | An assistant could be talked by reply text into closing a case or recording a complaint (MCP) | low | Fixed: MCP refuses `completed`, `rejected`, `complaint_filed`, `escalated`; the person sets them |
-| R19 | Replies are matched to a case without any sender check (From/DKIM) | low | Open – listed in the external review issue; the reply text is evidence the user reads, the app never acts on it alone |
-| R20 | Broker pages can open https links in the system browser (pop-ups) | info | Open – accepted for now (the user sees the browser open), listed in the issue |
-| R21 | SMTP (bundled roots) and IMAP (OS verifier) use different certificate trust | info | Open – documented here; unify when lettre supports a custom verifier |
+| R19 | Replies are matched to a case without any sender check (From/DKIM) | low | Fixed: a reply whose sender domain is none of the broker's, or whose DMARC/DKIM result at the user's provider failed (`Authentication-Results`), is kept but marked with a warning in the timeline and on the command line |
+| R20 | Broker pages can open https links in the system browser (pop-ups) | info | Fixed: the form window navigates freely only within the broker's domain; links and pop-ups to other sites ask first (open here, in the browser, or not at all) |
+| R21 | SMTP (bundled roots) and IMAP (OS verifier) use different certificate trust | info | Fixed: SMTP verifies certificates with the operating system, like IMAP; test `smtp_refuses_a_certificate_for_another_host` |
 
 ## 5. Out of scope
 
