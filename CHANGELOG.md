@@ -43,6 +43,24 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - Pop-ups in the form assistant open in the system browser (https only).
 - [docs/MCP.md](docs/MCP.md) now says which personal data the assistant can read (letter texts incl. birth date where used).
 
+### Security (second internal review 2026-11-30, agent panel)
+- Release pipeline: build jobs run with read-only access and keep no token in the checkout; one final job hashes, attests and publishes exactly the files CI built; every action is pinned to a commit SHA (Dependabot keeps them current); dry runs never sign the catalog. This also fixes installers missing from `SHA256SUMS` in dry runs.
+- SMTP no longer sends the device name in EHLO (it ended up in `Received:` headers brokers see).
+- Reply fetching keeps at most 100 replies / 100 MB per sync and continues next time; attachments are no longer decoded as text; a reply already stored is not stored again.
+- Stored mail passwords: never sent to a host while the account is unknown, removed when the user name changes; CLI `mail setup` drops a separate IMAP password of an old host.
+- Deleted profiles are overwritten in the database file (`secure_delete`, `VACUUM`).
+- Evidence file names are normalised.
+- Form assistant: private browsing profile, a fresh window per form, the window title names the site actually shown.
+- MCP: an assistant can no longer set `completed`, `rejected`, `complaint_filed` or `escalated`; the person does.
+- Details and the three open low/info items: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) section 4b.
+
+### Added (release)
+- `scripts/release-macos.sh`: signed and notarized macOS download (Developer ID from the maintainer's keychain), added to the draft release under its own name.
+- Nightly CI run on Linux, macOS and Windows (evidence for the internal test phase S2).
+
+### Fixed (accessibility)
+- Screen readers no longer read the decorative cursor after "Person not found".
+
 ### Changed (translation)
 - Errors carry stable codes; the app translates them instead of matching English sentences (M2.4). `check:i18n` fails if a code has no text.
 

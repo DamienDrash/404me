@@ -58,7 +58,13 @@ fn reference() -> Value {
 }
 
 fn tools(read_only: bool) -> Vec<Value> {
-    let statuses: Vec<&str> = Status::ALL.iter().map(|s| s.as_str()).collect();
+    // Statuses that end deadline tracking or carry legal weight are set by the person
+    // in the app or CLI, never by an assistant that may have read a hostile reply.
+    let statuses: Vec<&str> = Status::ALL
+        .iter()
+        .filter(|s| !assistant_may_not_set(**s))
+        .map(|s| s.as_str())
+        .collect();
     let categories = [
         "address-broker",
         "credit-agency",
@@ -465,6 +471,12 @@ impl Server {
             }
             "set_status" => {
                 let status = Status::parse(need(args, "status")?).map_err(err)?;
+                if assistant_may_not_set(status) {
+                    return Err(format!(
+                        "status '{}' ends deadline tracking or has legal weight; the person sets it in the 404ME app or CLI",
+                        status.as_str()
+                    ));
+                }
                 let r = e
                     .set_status(need(args, "reference")?, status, arg(args, "note"))
                     .map_err(err)?;
@@ -549,6 +561,15 @@ pub fn serve(read_only: bool, lang: &str) -> anyhow::Result<()> {
         }
     }
     Ok(())
+}
+
+/// Statuses an AI assistant may not set through MCP (internal review: text in a
+/// broker reply could talk it into closing a case or recording a complaint).
+fn assistant_may_not_set(s: Status) -> bool {
+    matches!(
+        s,
+        Status::Completed | Status::ComplaintFiled | Status::Escalated | Status::Rejected
+    )
 }
 
 #[cfg(test)]

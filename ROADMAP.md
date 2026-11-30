@@ -22,14 +22,14 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [ ] 👤 B1 Deutsche Vorlagen juristisch geprüft (schriftlich) — Offene Frage 5
 - [ ] B2 ≥ 10 echte Fälle von Testenden abgeschlossen, Rückmeldungen als Issues
 - [ ] 👤 B3 Katalog ≤ 6 Monate geprüft, Signaturschlüssel erzeugt, Online-Updates aktiv — M3.4
-- [ ] 👤 B4 macOS- und Windows-Installer signiert — M5.2
+- [~] B4 macOS-Installer signiert und notarisiert, Windows bewusst unsigniert (Entscheidung Damien 2026-11-30, kein kostenpflichtiges Zertifikat; SmartScreen-Hinweis in docs/USER-GUIDE.md) — M5.2. Beleg 2026-11-30: `scripts/release-macos.sh` mit der Developer ID aus dem lokalen Schlüsselbund, Probebau des Arbeitsstands: App und DMG bei Apple „Accepted“, gestapelt, `spctl` „Notarized Developer ID“ für App und DMG, Hardened Runtime, Zeitstempel, App aus dem DMG startet. Offen: Lauf auf dem echten Tag (`--upload`)
 - [x] ⚙ **B5 Bedrohungsmodell dokumentiert, `cargo audit` in CI ohne Funde** — Beleg: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), CI-Job „Security audit“ grün in Lauf 46439388440 (Commit 2418a83, alle Jobs grün); eine begründete Ausnahme in `.cargo/audit.toml` (RUSTSEC-2024-0429, glib über Tauri/GTK, nur Linux-App)
-- [ ] B6 Screenreader-Test (VoiceOver, NVDA) — M6.3; vorbereitet: Prüfprotokoll [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md), braucht Testende mit Screenreader
+- [ ] B6 Screenreader-Test (VoiceOver, NVDA) — M6.3; vorbereitet: Prüfprotokoll [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md); Vorprüfung 2026-11-30 am Bedienungshilfen-Baum der installierten macOS-App (Überschriften, Liste, beschriftete Auswahl/Kontrollkästchen/Knopf, `aria-current` am Schritt; behoben: Schreibmarken-Unterstrich wurde mit vorgelesen). Testabend 30.11. 20:00 eingeplant
 - [~] B7 Kein offener Fehler mit Schweregrad „hoch“ — Stand 2026-11-30: keine offenen Issues, internes Sicherheits-Review ohne Befund „hoch“ (2 mittel, 7 niedrig – alle behoben, [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Abschnitt 4a). Beim Wechsel zu beta erneut prüfen, dann mit Testenden (B2)
 
 **Kriterien stable 1.0.0** (zusätzlich zu beta)
 - [ ] 👤 S1 Vorlagen aller angebotenen Briefsprachen juristisch geprüft (sonst Sprache für Schreiben abschalten) — M5.5
-- [ ] S2 ≥ 4 Wochen beta/rc ohne kritischen Fehler
+- [ ] S2 rc-Phase ohne kritischen Fehler, verkürzt durch interne Testläufe (Entscheidung Damien 2026-11-30, statt ≥ 4 Wochen): ≥ 7 Tage rc, in denen (a) der nächtliche CI-Lauf auf Linux, macOS und Windows jeden Tag grün ist (`ci.yml`, `schedule`), (b) ≥ 3 interne Testrunden ohne Fehler „kritisch“ dokumentiert sind (Agenten-Testlauf der Kernabläufe in CLI und App, Installer-Test auf allen drei Systemen, Testabend mit echten Fällen B2), (c) kein offener Fehler „hoch“ (B7)
 - [ ] 👤 S3 Markenprüfung „404ME“ — M5.4
 - [~] **S4 Release reproduzierbar, signiert, Prüfsummen veröffentlicht** — umgesetzt in `.github/workflows/release.yml`: `--locked`, `SOURCE_DATE_EPOCH`, Pfad-Remapping, deterministische Tarballs, buildinfo, `SHA256SUMS`, Build-Provenance; Prüfanleitung in docs/RELEASING.md. Lokal belegt 2026-11-30: zwei CLI-Builds (aarch64-apple-darwin) aus Klonen in verschiedenen Verzeichnissen bitgleich (SHA-256 `cb55836…a6ab1913`), nachdem der Build-Pfad festgelegt wurde (`CARGO_TARGET_DIR`; vorher wichen sie in eingebetteten OpenSSL-Pfaden ab). Gegenprobe gegen die CLI aus dem Release-Probelauf (gleicher Commit, gleiches Rust 1.100.1) lokal *nicht* bitgleich – erwartbar, da Xcode/Linker des Runners abweichen (in docs/RELEASING.md als Grenze genannt); für macOS gilt Nachbau nur auf gleichem Runner-Image. Unabhängiger Linux-Nachbau belegt 2026-11-30: x86_64-Linux-CLI des Probelaufs (Commit d232196) in `ubuntu:26.04`-Container (GCC 15.2.0, anderer Checkout-Pfad, anderes Cargo-Home) **bitgleich** (SHA-256 `166c26a1…acbf8c22a`); in `ubuntu:24.04` (GCC 13.3.0) nicht – nur der C-Compiler wich ab. Daher Linux-CLI jetzt auf festem Image `ubuntu-26.04`, buildinfo nennt den C-Compiler. Offen: erster echter Tag-Lauf, Code-Signing (👤 M5.2)
 - [x] **S5 Nutzerdokumentation vollständig** — Beleg: [docs/USER-GUIDE.md](docs/USER-GUIDE.md) (Einrichtung, Anträge, Versand, Antworten, Fristen, Dashboard, Wiederfund, Dossier, Vollmacht, Sprachen, Daten, Barrierefreiheit, Fehlerbehebung), Befehle gegen `404me --help` geprüft; im README verlinkt
@@ -72,7 +72,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **M3.2 Formular-Fenster ohne IPC, strikte CSP** — Beleg: `app/src-tauri/capabilities/main.json`, `tauri.conf.json`
 - [x] **M3.3 Keine Telemetrie, Suche nur mit robots.txt und Freigabe** — Beleg: `crates/core/src/search.rs`
 - [ ] 👤 **M3.4 Katalog-Signaturschlüssel erzeugen und hinterlegen** — Entscheidung/Handlung Damien (siehe Offene Frage 2)
-- [ ] **M3.5 Externes Sicherheits-Review** — vorbereitet: internes Review 2026-11-30, alle Befunde behoben mit Regressionstests ([docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Abschnitt 4a); das unabhängige Review steht aus
+- [~] **M3.5 Sicherheits-Review** — Entscheidung Damien 2026-11-30: zuerst intern (Damien + Kollektiv agentischer Expert:innen), extern als Aufgabe im Repo. Intern belegt: Review 1 (Abschnitt 4a) und Review 2 mit fünf Blickwinkeln und Gegenprüfung (Abschnitt 4b in [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)): 21 Funde, kein „hoch“, 2 „mittel“ (Release-Pipeline) – 18 behoben, 3 offen (R19–R21, niedrig/info). Externes Review als GitHub-Issue ausgeschrieben; Damiens eigene Durchsicht steht aus
 - [x] **M3.6 Bedrohungsmodell und Abhängigkeitsprüfung** — Beleg: docs/THREAT-MODEL.md (STRIDE mit Dateiverweisen), CI-Job „Security audit“ (`cargo audit`), SECURITY.md
 
 ## M4 · Tests und CI · Gewicht 10 · erfüllt: 10
@@ -86,7 +86,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 
 - [x] **M5.1 Release-Workflow (CLI-Binaries, Installer, Katalog)** — Beleg: `.github/workflows/release.yml`
 - [x] **M5.6 Release-Integrität: Prüfsummen, Herkunftsnachweis, reproduzierbare CLI** — Beleg: Job „Checksums and provenance“, docs/RELEASING.md „Verifying a release“ und „Reproducing a build“; ungetestet bis zum ersten Tag
-- [ ] 👤 **M5.2 Apple-/Windows-Code-Signing-Zertifikate** — Entscheidung Damien (Offene Frage 3)
+- [x] **M5.2 Code-Signing** — Entscheidung Damien 2026-11-30: macOS mit vorhandener Developer ID (lokal, `scripts/release-macos.sh`, Beleg unter B4), Windows unsigniert
 - [ ] **M5.3 Erstes Release v0.1.0** — nach M4.3 und GO-1
 - [ ] 👤 **M5.5 Juristisches Review der übersetzten Vorlagen (FR, ES, IT, RU, BG, TR)** — maschinell übersetzt, siehe Offene Frage 5
 - [ ] 👤 **M5.4 Markenprüfung „404ME“ (DPMA/EUIPO) und Domain** — Offene Frage 4

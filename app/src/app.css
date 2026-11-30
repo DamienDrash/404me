@@ -893,7 +893,8 @@ tbody tr:last-child th {
 }
 
 .cursor::after {
-  content: "_";
+  content: "_"; /* fallback for engines without alt text */
+  content: "_" / ""; /* decoration: screen readers skip it */
   animation: blink 1.1s steps(1) infinite;
 }
 @keyframes blink {

@@ -18,11 +18,13 @@
 - 2026-11-30: Dashboard umsetzen mit den Defaults der Fragen 7–9: Nachprüfung nach 6 Monaten (einstellbar), Dashboard als Startbildschirm, „nicht gelistet“ zählt als Fortschritt („Bitte alles umsetzen was du umsetzen kannst bis stable“).
 - 2026-11-30: README komplett englisch; Lizenzhinweis „© 2026 Damien Frigewski and the 404ME contributors“; Sponsoring über GitHub Sponsors (DamienDrash); Software in 8 Sprachen: DE, EN, FR, ES, IT, RU, BG, TR.
 
+- 2026-11-30 (Antwort auf Offene Frage 3 und Restpunkte): macOS-Download wird mit dem vorhandenen Developer-ID-Zertifikat signiert und notarisiert (lokal, wie bei Ferris IDEA); **Windows bleibt unsigniert** (kein kostenpflichtiges Zertifikat), SmartScreen-Hinweis wird dokumentiert. Windows-Tests in der vorhandenen UTM-VM. Sicherheits-Review (M3.5) zuerst intern durch Damien und ein Kollektiv agentischer Expert:innen, extern als Aufgabe im Repo (Issue). Testabend B2/B6 heute Abend. S2 statt ≥ 4 Wochen durch interne Testläufe verkürzen. **GO-1, wenn alle Kriterien erfüllt sind.**
+
 ## Offene Fragen
 
 1. **Roadmap übernehmen?** Erstfassung aus dem Aufbau am 2026-11-30. *Default:* übernehmen.
 2. **Katalog-Signaturschlüssel jetzt erzeugen?** Ohne Schlüssel sind Online-Katalog-Updates abgeschaltet (Nutzer bekommen neue Broker nur mit neuem Release). Ablauf in docs/RELEASING.md; Schlüssel gehört in Vaultwarden. *Default:* vor v0.1.0 erzeugen.
-3. **Code-Signing für macOS/Windows?** Ohne Signatur warnen Gatekeeper/SmartScreen; Apple Developer Program kostet jährlich. *Default:* v0.1.0 unsigniert als Vorabversion, Signatur vor v1.0.
+3. ~~**Code-Signing für macOS/Windows?**~~ *Entschieden 2026-11-30, siehe oben.* Ohne Signatur warnen Gatekeeper/SmartScreen; Apple Developer Program kostet jährlich. *Default:* v0.1.0 unsigniert als Vorabversion, Signatur vor v1.0.
 4. **Markenprüfung „404ME“?** Vor öffentlicher Bewerbung Register (DPMA, EUIPO) und Domain prüfen. *Default:* vor v1.0 prüfen.
 5. **Juristisches Review der Vorlagen – wer?** CONTRIBUTING verlangt `legal-review` für `templates/`. Die Vorlagen in FR, ES, IT, RU, BG, TR sind maschinell übersetzt. Prüfpunkte: Vollmacht-Begriff (RU „доверенность“, TR „vekâletname“ klingen nach notarieller Vollmacht), RU „контролёр“ vs. „оператор“, Zitierweise RU/TR (keine amtliche Fassung), Vorbehalt Art. 21 Abs. 1 in FR/ES/IT nicht verengt. *Default:* Verbraucherzentrale oder Law Clinic für DE anfragen, für die übrigen Sprachen muttersprachliche Jurist:innen über die Community suchen; bis dahin als „ungeprüft“ kennzeichnen.
 6. **„Broker“ auf Deutsch?** Die deutsche Oberfläche sagt „Datenhändler“. *Default:* so lassen.

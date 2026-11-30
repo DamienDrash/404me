@@ -22,6 +22,12 @@ This guide explains how to use 404ME, step by step. It covers the desktop app an
 
 ## 1. Set up
 
+**Installing.** Download the installer for your system from the release page and check it against `SHA256SUMS` if you like (see [RELEASING.md](RELEASING.md#verifying-a-release)).
+
+- **macOS:** open `404ME_<version>_macOS-signed.dmg` and drag 404ME to Applications. It is signed and notarized by Apple and opens without a warning.
+- **Windows:** the installer is not code-signed. On first start Windows may show "Windows protected your PC": choose **More info** → **Run anyway**. The installer needs no administrator rights; WebView2 is part of Windows 11.
+- **Linux:** use the AppImage (make it executable) or install the `.deb`.
+
 **App:** on first start, 404ME walks you through three steps.
 
 1. **Set up.** This creates the encrypted database. Your operating system may ask for access to the keychain; the database key is stored there.

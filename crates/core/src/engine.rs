@@ -172,7 +172,24 @@ impl Engine {
         smtp_password_given: bool,
         imap_password_given: bool,
     ) -> Result<()> {
+        let refuse = || {
+            Err(Error::Invalid(Msg::code(
+                "passwordForNewHost",
+                "the mail server or user name changed – please enter the password again",
+            )))
+        };
         let Some(old) = self.mail_config()? else {
+            // No saved account, so no known host: a password left in the keychain
+            // (e.g. from an earlier installation) must not go to whatever host is
+            // entered now. Without a keychain (CI, headless) there is nothing to protect.
+            let stored = |name: String| secrets::get(&name).ok().flatten().is_some();
+            if (!smtp_password_given && stored(secrets::smtp_password_name(&cfg.username)))
+                || (cfg.imap_host.is_some()
+                    && !imap_password_given
+                    && stored(secrets::imap_password_name(&cfg.username)))
+            {
+                return refuse();
+            }
             return Ok(());
         };
         let same = |a: &str, b: &str| a.trim().eq_ignore_ascii_case(b.trim());
@@ -183,15 +200,21 @@ impl Engine {
             _ => false,
         };
         if (smtp_moved && !smtp_password_given) || (imap_moved && !imap_password_given) {
-            return Err(Error::Invalid(Msg::code(
-                "passwordForNewHost",
-                "the mail server or user name changed – please enter the password again",
-            )));
+            return refuse();
         }
         Ok(())
     }
 
+    /// Save the account. Callers check [`check_host_change`](Self::check_host_change)
+    /// first. When the user name changes, the passwords stored for the old name are
+    /// removed from the keychain, so they cannot follow a later change back.
     pub fn set_mail_config(&self, cfg: &MailConfig, password: Option<&str>) -> Result<()> {
+        if let Some(old) = self.mail_config()?
+            && !old.username.trim().eq_ignore_ascii_case(cfg.username.trim())
+        {
+            secrets::delete(&secrets::smtp_password_name(&old.username))?;
+            secrets::delete(&secrets::imap_password_name(&old.username))?;
+        }
         if let Some(pw) = password {
             secrets::set(&secrets::smtp_password_name(&cfg.username), pw)?;
         }
@@ -439,7 +462,7 @@ impl Engine {
     }
 
     fn store_evidence(&self, request_id: &str, kind: &str, file_name: &str, bytes: &[u8]) -> Result<Evidence> {
-        let rel = PathBuf::from(request_id).join(file_name);
+        let rel = PathBuf::from(request_id).join(safe_file_name(file_name));
         let e = Evidence {
             id: new_id(),
             request_id: request_id.to_string(),
@@ -1278,14 +1301,29 @@ impl Engine {
                     break;
                 }
             }
-            if target.is_none()
-                && let Some(cap) = ref_re.find(&format!("{} {}", m.subject, m.text))
-            {
-                target = self.store.by_reference(cap.as_str())?;
+            if target.is_none() {
+                // The first reference that belongs to a case (a reply may quote others).
+                let hay = format!("{} {}", m.subject, m.text);
+                for cap in ref_re.find_iter(&hay) {
+                    if let Some(r) = self.store.by_reference(cap.as_str())? {
+                        target = Some(r);
+                        break;
+                    }
+                }
             }
             let Some(r) = target else { continue };
             let case_id = r.parent_id.clone().unwrap_or(r.id.clone());
             let case = self.store.request(&case_id)?;
+            // Already stored (e.g. fetched again after the server renumbered INBOX).
+            let digest = hex::encode(Sha256::digest(&m.raw));
+            if self
+                .store
+                .evidence(&case.id)?
+                .iter()
+                .any(|e| e.kind == "mail_received" && e.sha256 == digest)
+            {
+                continue;
+            }
             let suggestion = classify(&m.subject, &m.text);
             self.store_evidence(&case.id, "mail_received", &format!("reply-{}.eml", m.uid), &m.raw)?;
             self.store.log(
@@ -1995,4 +2033,37 @@ fn feed_text(e: &crate::store::Event, lang: &str) -> Option<String> {
         "recheck_due" => t(lang, "event.recheck_due"),
         _ => return describe_event(e, lang),
     })
+}
+
+/// A file name that stays one plain entry in the evidence store and in a dossier
+/// ZIP on every system: no path separators, control characters, leading dots or
+/// reserved characters, at most 120 characters.
+fn safe_file_name(name: &str) -> String {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or(name);
+    let cleaned: String = base
+        .chars()
+        .map(|c| match c {
+            c if c.is_control() => '_',
+            '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' => '_',
+            c => c,
+        })
+        .collect();
+    let trimmed = cleaned.trim().trim_start_matches('.');
+    let mut out: String = trimmed.chars().take(120).collect();
+    if out.is_empty() {
+        out = "file".to_string();
+    }
+    out
+}
+
+#[cfg(test)]
+mod name_tests {
+    #[test]
+    fn evidence_names_are_plain() {
+        assert_eq!(super::safe_file_name("..\\..\\evil.png"), "evil.png");
+        assert_eq!(super::safe_file_name("a/b/c.txt"), "c.txt");
+        assert_eq!(super::safe_file_name(".hidden"), "hidden");
+        assert_eq!(super::safe_file_name("x\ny|z.pdf"), "x_y_z.pdf");
+        assert_eq!(super::safe_file_name(""), "file");
+    }
 }

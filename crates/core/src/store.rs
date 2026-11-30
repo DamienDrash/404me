@@ -138,7 +138,7 @@ impl Store {
             .map_err(|_| Error::Secret("database key is wrong or database is corrupt".into()))?;
         let s = Self { conn };
         s.conn
-            .execute_batch("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;")?;
+            .execute_batch("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA secure_delete = ON;")?;
         s.migrate()?;
         Ok(s)
     }
@@ -217,6 +217,10 @@ impl Store {
     /// Deletes the profile and everything linked to it (right to be forgotten locally).
     pub fn delete_profile(&self, id: &str) -> Result<()> {
         self.conn.execute("DELETE FROM profiles WHERE id = ?1", [id])?;
+        // secure_delete overwrites freed pages from now on; VACUUM rewrites the file so
+        // nothing of the profile is left in old pages or the WAL (internal review).
+        self.conn
+            .execute_batch("PRAGMA wal_checkpoint(TRUNCATE); VACUUM; PRAGMA wal_checkpoint(TRUNCATE);")?;
         Ok(())
     }
 

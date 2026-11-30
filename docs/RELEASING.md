@@ -9,8 +9,9 @@
    - desktop installers (dmg, msi/nsis, AppImage/deb) via `tauri-action`,
    - `catalog.json` and – if the secret `CATALOG_MINISIGN_KEY` is set – `catalog.json.minisig`,
    - one `*.buildinfo.txt` per CLI target (toolchain, flags, `SOURCE_DATE_EPOCH`),
-   - after all of the above: `SHA256SUMS` over every asset of the release, plus GitHub build-provenance attestations for every asset.
-6. Check that `SHA256SUMS` is attached and lists every asset (a re-run of a single build job does **not** refresh it – re-run the *Checksums and provenance* job afterwards). Then review and publish the draft release. Everything before 1.0.0 and every `-alpha`/`-beta`/`-rc` version is marked as a pre-release automatically.
+   - after all of the above, in the only job with write access: `SHA256SUMS` over every file the build jobs produced, GitHub build-provenance attestations for those files, and the **draft release** with exactly these files.
+6. Add the signed macOS download (see *Code signing*): `scripts/release-macos.sh --upload v<version>` on the Mac that holds the Developer ID.
+7. Review the draft (every asset listed in `SHA256SUMS`, the signed DMG with its `.sha256`), paste the release notes from `CHANGELOG.md`, publish. Everything before 1.0.0 and every `-alpha`/`-beta`/`-rc` version is marked as a pre-release automatically. If a build job fails, re-run the whole workflow after deleting the tag's draft release – the publishing job only runs when every build succeeded.
 
 ## Dry run (no release)
 
@@ -26,7 +27,20 @@ Online catalog updates are disabled until a public key is in the code.
 
 ## Code signing of the desktop app
 
-Without a signature macOS (Gatekeeper) and Windows (SmartScreen) show warnings. For signed builds add the secrets from the [Tauri documentation](https://v2.tauri.app/distribute/sign/) (`APPLE_CERTIFICATE`, `APPLE_ID`, … or the Windows certificate). Without these secrets the action builds unsigned installers.
+**macOS: signed and notarized, built locally.** The project's Developer ID stays in the maintainer's keychain and never goes to CI. `scripts/release-macos.sh` builds the universal app from a clean checkout of the tag (Rust 1.100.1 like CI), signs it with the hardened runtime and a secure timestamp, notarizes and staples the app, packs it into a DMG, signs, notarizes and staples the DMG, and checks `codesign --verify --deep --strict`, `spctl` ("Notarized Developer ID") for app and DMG, the stapled tickets, and that the app from the DMG starts. It prints the DMG's SHA-256 and writes a `.sha256` next to it. It never prints the identity or team.
+
+```sh
+export FOUR04ME_SIGN_IDENTITY=<SHA-1 or name of the "Developer ID Application" identity>   # security find-identity -v -p codesigning
+export FOUR04ME_NOTARY_PROFILE=<profile stored with xcrun notarytool store-credentials>
+scripts/release-macos.sh --check            # preconditions only
+scripts/release-macos.sh --upload v<version>  # build, sign, notarize, check, add to the draft release
+```
+
+`--upload` adds `404ME_<version>_macOS-signed.dmg` and its `.sha256` to the draft release; it refuses unless the tag on GitHub points at HEAD and the release is still a draft. The CI-built unsigned DMG, `SHA256SUMS` and the attestations stay unchanged, because the signed DMG is built outside CI and is not covered by the attestation – its integrity comes from Apple's notarization and its own checksum. Checked on 2026-11-30 (test build of the working tree): both submissions "Accepted", `spctl` "Notarized Developer ID" for app and DMG, the app started.
+
+**Windows: unsigned (decision 2026-11-30).** No paid code-signing certificate. SmartScreen shows "Windows protected your PC" on first start → *More info* → *Run anyway*; the user guide explains this. Verify the installer with `SHA256SUMS` and the attestation.
+
+**Linux:** AppImage and deb are not signed; verify them with `SHA256SUMS` and the attestation.
 
 ## Build integrity
 
@@ -36,7 +50,9 @@ Without a signature macOS (Gatekeeper) and Windows (SmartScreen) show warnings. 
 - `SOURCE_DATE_EPOCH` is set to the commit time of the tagged commit.
 - `RUSTFLAGS=--remap-path-prefix=<checkout>=/build --remap-path-prefix=<cargo home>=/cargo`, so runner paths do not end up in the binaries.
 - CLI tarballs are written deterministically (sorted entries, owner 0, mtime = `SOURCE_DATE_EPOCH`, no gzip timestamp).
-- The job *Checksums and provenance* downloads all assets of the draft release, writes `SHA256SUMS`, creates build-provenance attestations (`actions/attest-build-provenance`) for every asset and for `SHA256SUMS`, and uploads `SHA256SUMS`.
+- Build jobs only have read access, keep no token in the checkout (`persist-credentials: false`), and hand their output over as workflow artifacts. Every action is pinned to a commit SHA (Dependabot updates the pins).
+- The job *Checksums and provenance* is the only one with write access: it collects the artifacts, writes `SHA256SUMS`, creates build-provenance attestations (`actions/attest-build-provenance`) for every file and for `SHA256SUMS`, and creates the draft release with exactly those files.
+- Dry runs never sign the catalog (they can start from any branch).
 
 ## Verifying a release
 

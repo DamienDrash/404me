@@ -397,10 +397,12 @@ pub async fn test_smtp(db: State<'_, Db>, config: MailConfig, password: Option<S
     let pw = match password.filter(|p| !p.is_empty()) {
         Some(p) => p,
         None => {
-            // The stored password only goes to the host it was saved for (L6).
-            if lock(&db.0).is_some() {
-                with(&db, |e| e.check_host_change(&config, false, true))?;
+            // The stored password only goes to the host it was saved for (L6). Without an
+            // open database that host is unknown, so the password must be typed.
+            if lock(&db.0).is_none() {
+                return Err(AppError::coded("noPassword", [], "no password stored"));
             }
+            with(&db, |e| e.check_host_change(&config, false, true))?;
             secrets::get(&secrets::smtp_password_name(&config.username))
                 .map_err(err)?
                 .ok_or_else(|| AppError::coded("noPassword", [], "no password stored"))?
@@ -971,17 +973,26 @@ pub async fn open_form_assistant(app: AppHandle, args: FormWindowArgs) -> Res<()
         .title
         .filter(|t| !t.trim().is_empty())
         .unwrap_or_else(|| url.host_str().unwrap_or_default().to_string());
+    // A fresh window per form: its private browsing data (cookies, typed input)
+    // ends with it and is never shared with the next broker's page.
     if let Some(w) = app.get_webview_window(FORM_WINDOW) {
-        w.navigate(url).map_err(err)?;
-        let _ = w.set_title(&title);
-        let _ = w.set_focus();
-        return Ok(());
+        w.destroy().map_err(err)?;
     }
+    let base_title = title.clone();
     WebviewWindowBuilder::new(&app, FORM_WINDOW, WebviewUrl::External(url))
         .title(title)
         .inner_size(1000.0, 820.0)
         .min_inner_size(600.0, 400.0)
+        // Ephemeral profile: no cookies or form data from or for other sites survive.
+        .incognito(true)
         .on_navigation(|u| u.scheme() == "https")
+        // The window has no address bar, so its title always names the site that is
+        // actually shown – a jump to another site is visible before the user types.
+        .on_page_load(move |w, payload| {
+            if let Some(host) = payload.url().host_str() {
+                let _ = w.set_title(&format!("{base_title} – {host}"));
+            }
+        })
         // Pop-ups (target=_blank, window.open) never become app windows: https
         // links open in the system browser, everything else is refused.
         .on_new_window({

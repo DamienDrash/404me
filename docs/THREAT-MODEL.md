@@ -85,6 +85,34 @@ A read-only review of the code (not the independent external review M3.5) found 
 | L7 | Catalog download without timeout, size cap or validation | Fixed: 30 s timeout, 10 MB cap, https-only redirects, `validate()` after the signature check (online updates stay off without a key) |
 | – | Pop-ups in the form assistant | Now explicit: https pop-ups open in the system browser, nothing else opens |
 
+## 4b. Second internal review 2026-11-30 (agent panel)
+
+Five reviewers with one lens each (mail and network, storage and secrets, desktop app, MCP/catalog/templates, supply chain and release) read the code; every finding was then checked by an independent reviewer who tried to refute it. 21 findings survived, none high, two medium. This is still an internal review; the independent external review (M3.5) is tracked as a GitHub issue.
+
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| R1 | Release build jobs kept a write-enabled `GITHUB_TOKEN` in `.git/config` while running third-party build code | medium | Fixed: workflow default `contents: read`, `persist-credentials: false` on every checkout, only the final publishing job can write |
+| R2 | Third-party actions pinned by moving tags in jobs that see signing secrets | medium | Fixed: every action pinned to a commit SHA, Dependabot keeps the pins current |
+| R3 | Provenance attested whatever was in the draft release, not what CI built | low | Fixed: build jobs hand over artifacts; the publishing job hashes, attests and uploads exactly those (this also fixed installers missing from `SHA256SUMS` in dry runs) |
+| R4 | Dry runs signed the catalog from any branch | low | Fixed: no catalog signing in dry runs |
+| R5 | `github.ref_name` interpolated into shell scripts | info | Fixed: passed through `env` |
+| R6 | Local signing script replaced the attested DMG and `SHA256SUMS` | low | Fixed: the signed DMG is added under its own name with its own `.sha256`, only to a draft release whose tag on GitHub matches HEAD |
+| R7 | EHLO sent the device's hostname (copied into `Received:` headers brokers see) | low | Fixed: EHLO `localhost`, lettre `hostname` feature removed |
+| R8 | Replies that carry a known reference were kept without limit (memory), progress saved only on success | low | Fixed: at most 100 replies / 100 MB per sync, the rest is fetched next time; attachments are no longer decoded as text |
+| R9 | After a UIDVALIDITY change, replies were stored again | info | Fixed: a reply with the same SHA-256 is not stored twice for a case |
+| R10 | Only the first reference in a reply was tried | low | Fixed: the first reference that belongs to a case is used |
+| R11 | `test_smtp` sent the stored password to any host while no database was open | low | Fixed: without an open database the password must be typed |
+| R12 | A keychain password left from an earlier installation could go to a new host on first setup; old user names kept their passwords | low | Fixed: first setup asks for the password if one is stored; passwords of a replaced user name are deleted |
+| R13 | CLI `mail setup` changed the IMAP host without asking for the IMAP password | low | Fixed: a separate IMAP password for the old host is removed, IMAP then uses the newly entered password |
+| R14 | Deleted profiles stayed recoverable in freed database pages and the WAL | low | Fixed: `secure_delete`, checkpoint and `VACUUM` after deleting a profile |
+| R15 | Evidence file names were not normalised (backslashes, control characters) | info | Fixed in the core for every caller (`safe_file_name`), test `evidence_names_are_plain` |
+| R16 | Form assistant used the shared, persistent web profile (tracker cookies, typed data shared across brokers) | low | Fixed: private (incognito) profile, a fresh window per form |
+| R17 | Form assistant showed no address while following any https navigation | low | Mitigated: the window title always names the host actually shown |
+| R18 | An assistant could be talked by reply text into closing a case or recording a complaint (MCP) | low | Fixed: MCP refuses `completed`, `rejected`, `complaint_filed`, `escalated`; the person sets them |
+| R19 | Replies are matched to a case without any sender check (From/DKIM) | low | Open – listed in the external review issue; the reply text is evidence the user reads, the app never acts on it alone |
+| R20 | Broker pages can open https links in the system browser (pop-ups) | info | Open – accepted for now (the user sees the browser open), listed in the issue |
+| R21 | SMTP (bundled roots) and IMAP (OS verifier) use different certificate trust | info | Open – documented here; unify when lettre supports a custom verifier |
+
 ## 5. Out of scope
 
 - Security of the user's mail provider, operating system, keychain implementation and browser.

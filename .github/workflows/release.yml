@@ -9,7 +9,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  # Build jobs only read; the one publishing job at the end gets write access
+  # (internal security review 2026-11-30).
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -24,15 +26,21 @@ jobs:
     outputs:
       prerelease: ${{ steps.stage.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - if: env.DRY_RUN != 'true'
-        run: scripts/check-version.sh "${{ github.ref_name }}"
+        env:
+          REF: ${{ github.ref_name }}
+        run: scripts/check-version.sh "$REF"
       - if: env.DRY_RUN == 'true'
         run: scripts/check-version.sh
       - id: stage
         # Everything before 1.0.0 and every -alpha/-beta/-rc is published as a pre-release.
+        env:
+          REF: ${{ github.event_name == 'workflow_dispatch' && 'v0-dry' || github.ref_name }}
         run: |
-          case "${{ github.event_name == 'workflow_dispatch' && 'v0-dry' || github.ref_name }}" in
+          case "$REF" in
             v0.*|*-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
             *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
           esac
@@ -41,28 +49,25 @@ jobs:
     needs: version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config minisign
       - run: cargo run -q --locked -p four04me-cli -- catalog build catalog --out dist/catalog.json
       - name: Sign catalog (if key configured)
         env:
           KEY: ${{ secrets.CATALOG_MINISIGN_KEY }}
           PASS: ${{ secrets.CATALOG_MINISIGN_PASSWORD }}
-        if: env.KEY != ''
+        # Never in a dry run: a dry run can start from any branch, so it must not
+        # produce a validly signed catalog that skipped review.
+        if: env.KEY != '' && env.DRY_RUN != 'true'
         run: |
           umask 077
           printf '%s' "$KEY" > "$RUNNER_TEMP/catalog.key"
           printf '%s\n' "$PASS" | minisign -S -s "$RUNNER_TEMP/catalog.key" -m dist/catalog.json
           rm -f "$RUNNER_TEMP/catalog.key"
-      - if: env.DRY_RUN != 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
-          files: dist/catalog.json*
-      - if: env.DRY_RUN == 'true'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: catalog
           path: dist/catalog.json*
@@ -81,8 +86,10 @@ jobs:
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           targets: ${{ matrix.target }}
       - if: runner.os == 'Linux'
@@ -137,16 +144,7 @@ jobs:
             cargo -V
             echo "cc: $( (cc --version 2>/dev/null || echo n/a) | head -1)"
           } > "$name.buildinfo.txt"
-      - if: env.DRY_RUN != 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
-          files: |
-            404me-*.tar.gz
-            404me-*.buildinfo.txt
-      - if: env.DRY_RUN == 'true'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cli-${{ matrix.target }}
           path: |
@@ -164,11 +162,13 @@ jobs:
           - { os: windows-latest, args: "" }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - if: runner.os == 'Linux'
@@ -207,22 +207,15 @@ jobs:
             [ -n "${!v}" ] || continue
             { echo "$v<<SIGNING_EOF"; printf '%s\n' "${!v}"; echo "SIGNING_EOF"; } >> "$GITHUB_ENV"
           done
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Build only (no tag name): the publishing job uploads what was built here.
+      - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
         with:
           projectPath: app
-          # Without a tag name the action only builds (dry run).
-          tagName: ${{ env.DRY_RUN != 'true' && github.ref_name || '' }}
-          releaseName: "404ME ${{ github.ref_name }}"
-          releaseDraft: true
-          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           args: ${{ matrix.args }}
       - name: Lock file unchanged by the build
         shell: bash
         run: git diff --exit-code -- Cargo.lock
-      - if: env.DRY_RUN == 'true'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: app-${{ runner.os }}
           if-no-files-found: error
@@ -234,6 +227,9 @@ jobs:
             target/release/bundle/deb/*.deb
             target/universal-apple-darwin/release/bundle/dmg/*.dmg
 
+  # The only job with write access. It publishes exactly the files the build jobs
+  # produced (passed as artifacts), so checksums and provenance cover what CI built
+  # and not whatever is in a mutable release (internal security review 2026-11-30).
   checksums:
     name: Checksums and provenance
     needs: [version, catalog, cli, app]
@@ -243,38 +239,45 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - if: env.DRY_RUN == 'true'
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          path: assets
-          merge-multiple: true
-      - name: Download all release assets
-        if: env.DRY_RUN != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          path: downloaded
+      # Installers arrive in sub-folders (…/bundle/dmg/…): put every file flat into
+      # assets/, refusing two files with the same name.
+      - name: Collect assets
         run: |
           mkdir assets
-          gh release download "${{ github.ref_name }}" --repo "${{ github.repository }}" --dir assets
-          rm -f assets/SHA256SUMS assets/SHA256SUMS.minisig
-          ls -l assets
+          find downloaded -type f | while read -r f; do
+            b=$(basename "$f")
+            [ ! -e "assets/$b" ] || { echo "duplicate asset name: $b"; exit 1; }
+            mv "$f" "assets/$b"
+          done
       - name: Write SHA256SUMS
         working-directory: assets
         run: |
+          ls -l
           find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort | xargs -d '\n' sha256sum > ../SHA256SUMS
           cat ../SHA256SUMS
       - if: env.DRY_RUN != 'true'
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: |
             assets/*
             SHA256SUMS
       - if: env.DRY_RUN == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: SHA256SUMS
           path: SHA256SUMS
-      - name: Upload SHA256SUMS
+      - name: Create draft release
         if: env.DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.ref_name }}" SHA256SUMS --clobber --repo "${{ github.repository }}"
+          REF: ${{ github.ref_name }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          flag=""
+          [ "$PRERELEASE" = true ] && flag="--prerelease"
+          gh release create "$REF" --repo "$GITHUB_REPOSITORY" --draft $flag \
+            --title "404ME $REF" --notes "Draft – release notes from CHANGELOG.md follow before publishing." \
+            --verify-tag assets/* SHA256SUMS

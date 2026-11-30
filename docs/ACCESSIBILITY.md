@@ -31,6 +31,10 @@ Run in the browser preview (`npm run preview:mock`) at 1280×860 and 900×800:
 - **Media queries present**: `forced-colors`, `prefers-reduced-motion`, `prefers-reduced-transparency`, print. Their visual effect still needs a look on a real system setting (the preview browser cannot emulate them).
 - Not covered: screen readers (B6 below) and real operating-system contrast settings.
 
+### Accessibility tree of the installed app (2026-11-30)
+
+The macOS app from the release dry run (WKWebView), read through the macOS accessibility API on the first-run screen: the step list is a named group with the current step marked (`aria-current="step"`), headings have levels 1 and 2, the promises are a list, and the language pop-up, the checkbox and the "Set up" button all carry their visible labels. Fixed on the way: the blinking cursor after "Person not found" was read out as "underscore" – it is now decoration without alt text. This is a structure check, not a screen reader test; B6 below still needs a person using VoiceOver and NVDA.
+
 ## Screen reader test protocol (B6)
 
 Run it once with **VoiceOver** (macOS, Safari WebKit via the app) and once with **NVDA** (Windows, WebView2), using a test database (never real data).

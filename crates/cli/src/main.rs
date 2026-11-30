@@ -641,6 +641,15 @@ fn run() -> Result<()> {
                 imap_port: 993,
                 max_per_hour: 20,
             };
+            // The CLI asks for one password; IMAP then uses it too. A separate IMAP
+            // password saved earlier (in the app) may belong to an old host (L6).
+            e.check_host_change(&cfg, true, false).or_else(|err| {
+                if err.code() == Some("passwordForNewHost") {
+                    secrets::delete(&secrets::imap_password_name(&cfg.username))
+                } else {
+                    Err(err)
+                }
+            })?;
             e.set_mail_config(&cfg, Some(&password))?;
             print!("{}", t("cli.m_testing"));
             match four04me_core::mail::test_smtp(&cfg, &password) {

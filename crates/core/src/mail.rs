@@ -111,6 +111,7 @@ fn smtp_transport(cfg: &MailConfig, password: &str) -> Result<SmtpTransport> {
         return Ok(SmtpTransport::builder_dangerous(&cfg.smtp_host)
             .port(cfg.smtp_port)
             .tls(tls)
+            .hello_name(ehlo_name())
             .credentials(creds)
             .build());
     }
@@ -119,7 +120,17 @@ fn smtp_transport(cfg: &MailConfig, password: &str) -> Result<SmtpTransport> {
         Security::Starttls => SmtpTransport::starttls_relay(&cfg.smtp_host),
     }
     .map_err(|e| Error::Mail(e.to_string().into()))?;
-    Ok(builder.port(cfg.smtp_port).credentials(creds).build())
+    Ok(builder
+        .port(cfg.smtp_port)
+        .hello_name(ehlo_name())
+        .credentials(creds)
+        .build())
+}
+
+/// The name sent in EHLO. Not the device's hostname: providers copy it into the
+/// `Received:` header, which would tell every broker the user's device name.
+fn ehlo_name() -> lettre::transport::smtp::extension::ClientId {
+    lettre::transport::smtp::extension::ClientId::Domain("localhost".to_string())
 }
 
 pub fn send_smtp(cfg: &MailConfig, password: &str, msg: &Message) -> Result<()> {
@@ -156,6 +167,10 @@ pub struct IncomingMail {
 /// Largest message downloaded in full; bigger ones are read as headers only
 /// (security review M2). Replies from brokers are rarely larger.
 pub const MAX_MAIL_BYTES: u32 = 25 * 1024 * 1024;
+/// At most this many replies, and this many bytes of them, are kept per sync;
+/// the rest is fetched by the next sync.
+pub const MAX_KEPT_MAILS: usize = 100;
+pub const MAX_KEPT_BYTES: usize = 100 * 1024 * 1024;
 
 /// What the sync looks for: Message-IDs and references of our own requests.
 #[derive(Debug, Clone, Default)]
@@ -234,7 +249,22 @@ pub fn fetch_imap(
         ..ImapFetch::default()
     };
     let uid_set = |uids: &[u32]| uids.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
-    for chunk in wanted.chunks(200) {
+    // Kept replies are bounded per sync (internal review): what does not fit stays
+    // unscanned and is fetched by the next sync, so a flood of large mails that carry
+    // a known reference cannot exhaust memory, and progress is never lost.
+    let mut kept_bytes = 0usize;
+    let mut full = false;
+    let mut keep = |m: IncomingMail, out: &mut ImapFetch, uid: u32| -> bool {
+        let size = m.raw.len() + m.text.len();
+        if !out.mails.is_empty() && (out.mails.len() >= MAX_KEPT_MAILS || kept_bytes + size > MAX_KEPT_BYTES) {
+            return false;
+        }
+        kept_bytes += size;
+        out.mails.push(m);
+        out.scanned.push(uid);
+        true
+    };
+    'chunks: for chunk in wanted.chunks(200) {
         let sizes = session
             .uid_fetch(uid_set(chunk), "(UID RFC822.SIZE)")
             .map_err(|e| Error::Mail(e.to_string().into()))?;
@@ -249,17 +279,38 @@ pub fn fetch_imap(
             }
         }
         drop(sizes);
+        // UIDs the server did not report are done (deleted in between).
+        for uid in chunk {
+            if !small.contains(uid) && !large.contains(uid) {
+                out.scanned.push(*uid);
+            }
+        }
         // Full messages in small batches, so at most a few are in memory at once.
         for part in small.chunks(10) {
             let fetches = session
                 .uid_fetch(uid_set(part), "(UID BODY.PEEK[])")
                 .map_err(|e| Error::Mail(e.to_string().into()))?;
+            let mut done: Vec<u32> = Vec::new();
             for f in fetches.iter() {
-                if let (Some(uid), Some(body)) = (f.uid, f.body())
-                    && let Ok(m) = parse_incoming(uid, body)
-                    && filter.matches(&m)
-                {
-                    out.mails.push(m);
+                let Some(uid) = f.uid else { continue };
+                match f.body().map(|b| parse_incoming(uid, b)) {
+                    Some(Ok(m)) if filter.matches(&m) => {
+                        if !keep(m, &mut out, uid) {
+                            full = true;
+                            break;
+                        }
+                    }
+                    _ => out.scanned.push(uid),
+                }
+                done.push(uid);
+            }
+            if full {
+                break 'chunks;
+            }
+            // A UID missing from the answer counts as scanned, as before.
+            for uid in part {
+                if !done.contains(uid) && !out.scanned.contains(uid) {
+                    out.scanned.push(*uid);
                 }
             }
         }
@@ -268,15 +319,26 @@ pub fn fetch_imap(
                 .uid_fetch(uid_set(&large), "(UID BODY.PEEK[HEADER])")
                 .map_err(|e| Error::Mail(e.to_string().into()))?;
             for f in fetches.iter() {
-                if let (Some(uid), Some(head)) = (f.uid, f.header())
-                    && let Ok(m) = parse_incoming(uid, head)
-                    && filter.matches(&m)
-                {
-                    out.mails.push(m);
+                let Some(uid) = f.uid else { continue };
+                match f.header().map(|h| parse_incoming(uid, h)) {
+                    Some(Ok(m)) if filter.matches(&m) => {
+                        if !keep(m, &mut out, uid) {
+                            full = true;
+                            break;
+                        }
+                    }
+                    _ => out.scanned.push(uid),
+                }
+            }
+            if full {
+                break 'chunks;
+            }
+            for uid in &large {
+                if !out.scanned.contains(uid) {
+                    out.scanned.push(*uid);
                 }
             }
         }
-        out.scanned.extend_from_slice(chunk);
     }
     let _ = session.logout();
     Ok(out)
@@ -393,10 +455,11 @@ pub fn parse_incoming(uid: u32, raw: &[u8]) -> Result<IncomingMail> {
 fn text_of(m: &mailparse::ParsedMail<'_>) -> String {
     if m.subparts.is_empty() {
         let body = m.get_body().unwrap_or_default();
-        return if m.ctype.mimetype == "text/html" {
-            strip_html(&body)
-        } else {
-            body
+        return match m.ctype.mimetype.as_str() {
+            "text/html" => strip_html(&body),
+            t if t.starts_with("text/") => body,
+            // Attachments (PDF, images, …) are not text; decoding them would only cost memory.
+            _ => String::new(),
         };
     }
     if let Some(p) = m.subparts.iter().find(|p| p.ctype.mimetype == "text/plain") {
