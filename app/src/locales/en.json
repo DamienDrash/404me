@@ -225,7 +225,8 @@
     "webAddress": "Please enter a web address (https://…).",
     "escalateTo": "Please say who the case is handed over to.",
     "tickFailed": "Deadlines could not be checked.",
-    "fileTooLarge": "The file is larger than 50 MB."
+    "fileTooLarge": "The file is larger than 50 MB.",
+    "noSearch": "This broker has no search page in the catalog."
   },
   "onboarding": {
     "stepsLabel": "Steps",
@@ -708,6 +709,12 @@
     "toast": {
       "markedSent": "Marked as sent via the web form – the deadline is running.",
       "screenshotSaved": "Screenshot saved as evidence."
+    },
+    "leave": {
+      "question": "This link leads away from the broker's site to {host}. Where should it open?",
+      "here": "Open here",
+      "browser": "Open in browser",
+      "cancel": "Cancel"
     }
   },
   "settings": {
@@ -774,6 +781,18 @@
       "label": "Months",
       "saved": "Saved.",
       "invalid": "Please enter 1 to 24 months."
+    },
+    "search": {
+      "title": "Search for your own entries",
+      "text": "404ME can check people-search sites for whether you are listed – only your own entry, at most one query per site and minute, always obeying robots.txt. Sites whose terms allow automated queries are on. The others are off: switch one on only if you have that site's permission.",
+      "cleared": "on (cleared)",
+      "optedIn": "on (switched on by you)",
+      "off": "off",
+      "confirmTitle": "Switch on search for this site?",
+      "confirmText": "The terms of {name} forbid automated queries or are unclear. Switch the search on only if you have permission from {name} to look up your entry automatically. That responsibility is yours.",
+      "confirmYes": "I have permission",
+      "allowed": "Search on {name} switched on.",
+      "revoked": "Search on {name} switched off."
     }
   },
   "support": {

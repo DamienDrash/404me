@@ -227,7 +227,8 @@
     "webAddress": "Veuillez indiquer une adresse web (https://…).",
     "escalateTo": "Veuillez indiquer à qui la démarche est confiée.",
     "tickFailed": "Impossible de vérifier les délais.",
-    "fileTooLarge": "Le fichier dépasse 50 Mo."
+    "fileTooLarge": "Le fichier dépasse 50 Mo.",
+    "noSearch": "Ce courtier n'a pas de page de recherche dans le catalogue."
   },
   "onboarding": {
     "stepsLabel": "Étapes",
@@ -716,6 +717,12 @@
     "toast": {
       "markedSent": "Marqué comme envoyé via le formulaire – le délai court.",
       "screenshotSaved": "Capture d'écran enregistrée comme preuve."
+    },
+    "leave": {
+      "question": "Ce lien quitte le site du courtier pour {host}. Où faut-il l'ouvrir ?",
+      "here": "Ouvrir ici",
+      "browser": "Ouvrir dans le navigateur",
+      "cancel": "Annuler"
     }
   },
   "settings": {
@@ -785,6 +792,18 @@
       "label": "Mois",
       "saved": "Enregistré.",
       "invalid": "Veuillez indiquer de 1 à 24 mois."
+    },
+    "search": {
+      "title": "Rechercher vos propres fiches",
+      "text": "404ME peut vérifier si vous figurez sur des sites de recherche de personnes – uniquement votre propre fiche, au plus une requête par site et par minute, toujours dans le respect de robots.txt. Les sites dont les conditions autorisent les requêtes automatisées sont activés. Les autres sont désactivés : n'en activez un que si vous avez l'autorisation de ce site.",
+      "cleared": "activé (validé)",
+      "optedIn": "activé (par vous)",
+      "off": "désactivé",
+      "confirmTitle": "Activer la recherche sur ce site ?",
+      "confirmText": "Les conditions d'utilisation de {name} interdisent les requêtes automatisées ou sont ambiguës. N'activez la recherche que si vous avez l'autorisation de {name} de rechercher votre fiche automatiquement. Cette responsabilité vous incombe.",
+      "confirmYes": "J'ai l'autorisation",
+      "allowed": "Recherche sur {name} activée.",
+      "revoked": "Recherche sur {name} désactivée."
     }
   },
   "support": {

@@ -192,5 +192,12 @@
   "reply.no_data": "похоже на «данных нет»",
   "cli.none": "нет",
   "sender.senderUnknown": "отправитель явно не относится к брокеру – проверьте, прежде чем полагаться на это",
-  "sender.senderUnverified": "отправитель не подтверждён (проверка DKIM/DMARC не пройдена) – возможно, подделка"
+  "sender.senderUnverified": "отправитель не подтверждён (проверка DKIM/DMARC не пройдена) – возможно, подделка",
+  "cli.search_state_cleared": "вкл. (одобрено)",
+  "cli.search_state_opted_in": "вкл. (включено вами)",
+  "cli.search_state_off": "выкл. (условия запрещают или неясны)",
+  "cli.search_allow_confirm": "Условия использования {name} запрещают автоматические запросы или неясны. Есть ли у вас разрешение {name} на автоматическую проверку вашей записи?",
+  "cli.search_allowed": "Поиск на {name} включён.",
+  "cli.search_revoked": "Поиск на {id} выключен.",
+  "cli.search_already_cleared": "{name} уже одобрен и включён."
 }

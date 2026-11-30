@@ -192,5 +192,12 @@
   "reply.no_data": "\"veri yok\" gibi görünüyor",
   "cli.none": "yok",
   "sender.senderUnknown": "gönderen açıkça aracıya ait görünmüyor – güvenmeden önce kontrol edin",
-  "sender.senderUnverified": "gönderen doğrulanmadı (DKIM/DMARC başarısız) – sahte olabilir"
+  "sender.senderUnverified": "gönderen doğrulanmadı (DKIM/DMARC başarısız) – sahte olabilir",
+  "cli.search_state_cleared": "açık (onaylı)",
+  "cli.search_state_opted_in": "açık (sizin açtığınız)",
+  "cli.search_state_off": "kapalı (kullanım koşulları yasaklıyor veya belirsiz)",
+  "cli.search_allow_confirm": "{name} kullanım koşulları otomatik sorguları yasaklıyor veya belirsiz. Kaydınızı otomatik sorgulamak için {name} izniniz var mı?",
+  "cli.search_allowed": "{name} üzerinde arama açıldı.",
+  "cli.search_revoked": "{id} üzerinde arama kapatıldı.",
+  "cli.search_already_cleared": "{name} zaten onaylı ve açık."
 }

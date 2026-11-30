@@ -59,6 +59,18 @@ pub struct PreparedSync {
 pub struct PreparedSearch {
     profile: Profile,
     broker: Broker,
+    opted_in: bool,
+}
+
+/// A site the search module knows, for the settings (M1.11).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SearchSite {
+    pub broker_id: String,
+    pub name: String,
+    /// Cleared by the catalog maintainers (terms and robots.txt allow it): on by default.
+    pub cleared: bool,
+    /// Switched on by the user for a site that is not cleared.
+    pub opted_in: bool,
 }
 
 /// A downloaded and signature-checked catalog, not yet applied.
@@ -1085,12 +1097,49 @@ impl Engine {
             )));
         }
         self.store.set_setting(&key, &Utc::now().to_rfc3339())?;
-        Ok(PreparedSearch { profile, broker })
+        let opted_in = self.search_opted_in(&broker.id)?;
+        Ok(PreparedSearch {
+            profile,
+            broker,
+            opted_in,
+        })
     }
 
     /// Network part of a search; needs no database.
     pub fn search_remote(p: &PreparedSearch) -> Result<SearchOutcome> {
-        search::search(&p.broker, &p.profile)
+        search::search(&p.broker, &p.profile, p.opted_in)
+    }
+
+    /// All sites with a search entry and whether they are on (M1.11).
+    pub fn search_sites(&self) -> Result<Vec<SearchSite>> {
+        self.catalog
+            .brokers
+            .iter()
+            .filter_map(|b| b.search.as_ref().map(|s| (b, s)))
+            .map(|(b, s)| {
+                Ok(SearchSite {
+                    broker_id: b.id.clone(),
+                    name: b.name.clone(),
+                    cleared: s.robots_ok == Some(true),
+                    opted_in: self.search_opted_in(&b.id)?,
+                })
+            })
+            .collect()
+    }
+
+    fn search_opted_in(&self, broker_id: &str) -> Result<bool> {
+        Ok(self.store.setting(&format!("search-optin:{broker_id}"))?.as_deref() == Some("1"))
+    }
+
+    /// Switch searching on a site that is not cleared on or off. The caller has made sure
+    /// the user confirmed having the site's permission.
+    pub fn set_search_opt_in(&self, broker_id: &str, on: bool) -> Result<()> {
+        let b = self.broker(broker_id)?;
+        if b.search.is_none() {
+            return Err(Error::Invalid(Msg::code("noSearch", "this broker has no search entry")));
+        }
+        self.store
+            .set_setting(&format!("search-optin:{broker_id}"), if on { "1" } else { "0" })
     }
 
     /// Records a finding after a completed case (the broker listed the person again).
@@ -1825,28 +1874,11 @@ fn broker_domains(b: &Broker) -> Vec<String> {
         .filter_map(|e| e.rsplit_once('@').map(|(_, d)| d.to_ascii_lowercase()))
         .chain([&b.contacts.web_form].into_iter().flatten().filter_map(|u| host(u)))
         .chain(host(&b.source.url))
-        .map(|d| base_domain(&d))
+        .map(|d| crate::catalog::base_domain(&d))
         .collect();
     out.sort();
     out.dedup();
     out
-}
-
-/// Registrable part of a host name, roughly: the last two labels, or three under the
-/// usual second-level suffixes (`co.uk`, `com.au`, …). Good enough for a hint.
-fn base_domain(host: &str) -> String {
-    let host = host.trim_start_matches("www.").trim_end_matches('.');
-    let labels: Vec<&str> = host.split('.').collect();
-    let n = labels.len();
-    if n <= 2 {
-        return host.to_string();
-    }
-    let keep = if matches!(labels[n - 2], "co" | "com" | "org" | "net" | "gov" | "ac" | "or" | "ne") {
-        3
-    } else {
-        2
-    };
-    labels[n.saturating_sub(keep)..].join(".")
 }
 
 /// R19: does a reply plausibly come from the broker? `None` = no warning.
@@ -1854,7 +1886,7 @@ fn base_domain(host: &str) -> String {
 /// forger – check before relying on it). "senderUnverified": the domain fits, but the
 /// user's provider reports that DMARC (or, without DMARC, DKIM) failed.
 fn sender_warning(b: &Broker, from: &str, auth: &mail::SenderAuth) -> Option<&'static str> {
-    let domain = mail::address_of(from).and_then(|a| a.rsplit_once('@').map(|(_, d)| base_domain(d)));
+    let domain = mail::address_of(from).and_then(|a| a.rsplit_once('@').map(|(_, d)| crate::catalog::base_domain(d)));
     let Some(domain) = domain else {
         return Some("senderUnknown");
     };

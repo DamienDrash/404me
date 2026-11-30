@@ -160,13 +160,16 @@ pub fn hash_snippet(s: &str) -> String {
     hex::encode(Sha256::digest(s.as_bytes()))
 }
 
-pub fn search(broker: &Broker, profile: &Profile) -> Result<SearchOutcome> {
+/// `opted_in`: the user switched this site on in the settings although the maintainers did
+/// not clear it (its terms forbid automated queries or are unclear) – they state that they
+/// have the site's permission. robots.txt is obeyed either way.
+pub fn search(broker: &Broker, profile: &Profile, opted_in: bool) -> Result<SearchOutcome> {
     let Some(spec) = &broker.search else {
         return Ok(SearchOutcome::NotAllowed {
             reason: "no search configured for this broker".into(),
         });
     };
-    if spec.robots_ok != Some(true) {
+    if spec.robots_ok != Some(true) && !opted_in {
         return Ok(SearchOutcome::NotAllowed {
             reason: "search not cleared by catalog maintainers".into(),
         });

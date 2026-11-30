@@ -192,5 +192,12 @@
   "reply.no_data": "klingt nach „keine Daten gespeichert“",
   "cli.none": "keine",
   "sender.senderUnknown": "Absender gehört nicht erkennbar zum Broker – bitte prüfen, bevor Sie sich darauf verlassen",
-  "sender.senderUnverified": "Absender nicht bestätigt (DKIM/DMARC fehlgeschlagen) – möglicherweise gefälscht"
+  "sender.senderUnverified": "Absender nicht bestätigt (DKIM/DMARC fehlgeschlagen) – möglicherweise gefälscht",
+  "cli.search_state_cleared": "an (freigegeben)",
+  "cli.search_state_opted_in": "an (von dir eingeschaltet)",
+  "cli.search_state_off": "aus (Nutzungsbedingungen verbieten oder unklar)",
+  "cli.search_allow_confirm": "Die Nutzungsbedingungen von {name} verbieten automatische Abfragen oder sind unklar. Hast du die Erlaubnis von {name}, deinen Eintrag automatisch abzufragen?",
+  "cli.search_allowed": "Suche bei {name} eingeschaltet.",
+  "cli.search_revoked": "Suche bei {id} ausgeschaltet.",
+  "cli.search_already_cleared": "{name} ist bereits freigegeben und eingeschaltet."
 }

@@ -54,6 +54,8 @@ const COMMANDS: &[&str] = &[
     "set_outcome",
     "get_recheck_months",
     "set_recheck_months",
+    "search_sites",
+    "set_search_opt_in",
 ];
 
 fn main() {

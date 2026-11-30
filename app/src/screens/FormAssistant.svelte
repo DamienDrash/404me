@@ -39,7 +39,13 @@
   async function openForm() {
     if (!formUrl) return;
     const ok = await attempt(async () => {
-      await api.openFormAssistant(formUrl, t("form.windowTitle", { name: d?.broker?.name ?? new URL(formUrl).host }));
+      await api.openFormAssistant(formUrl, t("form.windowTitle", { name: d?.broker?.name ?? new URL(formUrl).host }), {
+        // {host} is filled in by the app when the page tries to leave the broker's site.
+        question: t("form.leave.question", { host: "{host}" }),
+        here: t("form.leave.here"),
+        browser: t("form.leave.browser"),
+        cancel: t("form.leave.cancel"),
+      });
       return true;
     });
     if (ok) opened = true;

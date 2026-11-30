@@ -89,6 +89,8 @@ pub fn run() {
             commands::set_outcome,
             commands::get_recheck_months,
             commands::set_recheck_months,
+            commands::search_sites,
+            commands::set_search_opt_in,
         ])
         .run(tauri::generate_context!())
         .expect("error while running 404ME");

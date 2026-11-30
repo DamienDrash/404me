@@ -4,7 +4,9 @@
 //! All commands are `async` so they run off the main thread (SMTP, IMAP and file
 //! dialogs block). The engine lock is never held while a dialog is open.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 
 use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 use four04me_core::catalog::{Authority, Broker, Category};
@@ -479,6 +481,18 @@ pub async fn set_outcome(db: State<'_, Db>, id: String, outcome: String) -> Res<
 #[tauri::command]
 pub async fn get_recheck_months(db: State<'_, Db>) -> Res<u32> {
     with(&db, |e| e.recheck_months())
+}
+
+#[tauri::command]
+pub async fn search_sites(db: State<'_, Db>) -> Res<Vec<four04me_core::engine::SearchSite>> {
+    with(&db, |e| e.search_sites())
+}
+
+/// Switch searching a site that is not cleared on or off (M1.11). The frontend asks the
+/// user first whether they have that site's permission.
+#[tauri::command]
+pub async fn set_search_opt_in(db: State<'_, Db>, broker_id: String, on: bool) -> Res<()> {
+    with(&db, |e| e.set_search_opt_in(&broker_id, on))
 }
 
 #[tauri::command]
@@ -960,6 +974,83 @@ pub async fn save_text_file(
 pub struct FormWindowArgs {
     url: String,
     title: Option<String>,
+    /// Texts of the question asked before the window leaves the broker's site.
+    #[serde(default)]
+    leave: LeaveText,
+}
+
+/// Localised by the frontend; `question` may contain `{host}`.
+#[derive(Deserialize, Clone)]
+#[serde(default)]
+pub struct LeaveText {
+    question: String,
+    here: String,
+    browser: String,
+    cancel: String,
+}
+
+impl Default for LeaveText {
+    fn default() -> Self {
+        Self {
+            question: "This link leads away from the broker's site to {host}. Where should it open?".into(),
+            here: "Open here".into(),
+            browser: "Open in browser".into(),
+            cancel: "Cancel".into(),
+        }
+    }
+}
+
+/// R20: the form window stays on the broker's site. A link to another site – a
+/// navigation or a pop-up – first asks the user: open it here (that site is then
+/// allowed for this window), in the system browser, or not at all.
+fn ask_before_leaving(app: &AppHandle, url: tauri::Url, allowed: Arc<Mutex<HashSet<String>>>, text: &LeaveText) {
+    let host = url.host_str().unwrap_or_default().to_string();
+    let here = text.here.clone();
+    let browser = text.browser.clone();
+    let app2 = app.clone();
+    app.dialog()
+        .message(text.question.replace("{host}", &host))
+        .kind(tauri_plugin_dialog::MessageDialogKind::Warning)
+        .buttons(tauri_plugin_dialog::MessageDialogButtons::YesNoCancelCustom(
+            text.here.clone(),
+            text.browser.clone(),
+            text.cancel.clone(),
+        ))
+        .show_with_result(move |r| {
+            use tauri_plugin_dialog::MessageDialogResult as R;
+            let choice = match r {
+                R::Yes => Some(true),
+                R::No => Some(false),
+                R::Custom(label) if label == here => Some(true),
+                R::Custom(label) if label == browser => Some(false),
+                _ => None,
+            };
+            match choice {
+                Some(true) => {
+                    allowed
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .insert(four04me_core::catalog::base_domain(&host));
+                    if let Some(w) = app2.get_webview_window(FORM_WINDOW) {
+                        let _ = w.navigate(url);
+                    }
+                }
+                Some(false) => {
+                    let _ = app2.opener().open_url(url.as_str(), None::<&str>);
+                }
+                None => {}
+            }
+        });
+}
+
+fn on_allowed_site(u: &tauri::Url, allowed: &Mutex<HashSet<String>>) -> bool {
+    u.scheme() == "https"
+        && u.host_str().is_some_and(|h| {
+            allowed
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .contains(&four04me_core::catalog::base_domain(h))
+        })
 }
 
 /// Open a broker's web form in a separate window. That window loads a remote
@@ -979,13 +1070,30 @@ pub async fn open_form_assistant(app: AppHandle, args: FormWindowArgs) -> Res<()
         w.destroy().map_err(err)?;
     }
     let base_title = title.clone();
+    let allowed: Arc<Mutex<HashSet<String>>> = Arc::new(Mutex::new(
+        url.host_str()
+            .map(four04me_core::catalog::base_domain)
+            .into_iter()
+            .collect(),
+    ));
     WebviewWindowBuilder::new(&app, FORM_WINDOW, WebviewUrl::External(url))
         .title(title)
         .inner_size(1000.0, 820.0)
         .min_inner_size(600.0, 400.0)
         // Ephemeral profile: no cookies or form data from or for other sites survive.
         .incognito(true)
-        .on_navigation(|u| u.scheme() == "https")
+        .on_navigation({
+            let (app, allowed, text) = (app.clone(), allowed.clone(), args.leave.clone());
+            move |u| {
+                if on_allowed_site(u, &allowed) {
+                    return true;
+                }
+                if u.scheme() == "https" {
+                    ask_before_leaving(&app, u.clone(), allowed.clone(), &text);
+                }
+                false
+            }
+        })
         // The window has no address bar, so its title always names the site that is
         // actually shown – a jump to another site is visible before the user types.
         .on_page_load(move |w, payload| {
@@ -993,13 +1101,17 @@ pub async fn open_form_assistant(app: AppHandle, args: FormWindowArgs) -> Res<()
                 let _ = w.set_title(&format!("{base_title} – {host}"));
             }
         })
-        // Pop-ups (target=_blank, window.open) never become app windows: https
-        // links open in the system browser, everything else is refused.
+        // Pop-ups (target=_blank, window.open) never become app windows: on the broker's
+        // site they open in this window, elsewhere only after asking; non-https is refused.
         .on_new_window({
-            let app = app.clone();
+            let (app, allowed, text) = (app.clone(), allowed.clone(), args.leave.clone());
             move |u, _| {
-                if u.scheme() == "https" {
-                    let _ = app.opener().open_url(u.as_str(), None::<&str>);
+                if on_allowed_site(&u, &allowed) {
+                    if let Some(w) = app.get_webview_window(FORM_WINDOW) {
+                        let _ = w.navigate(u);
+                    }
+                } else if u.scheme() == "https" {
+                    ask_before_leaving(&app, u, allowed.clone(), &text);
                 }
                 tauri::webview::NewWindowResponse::Deny
             }

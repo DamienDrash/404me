@@ -192,5 +192,12 @@
   "reply.no_data": "sembra «nessun dato detenuto»",
   "cli.none": "nessuno",
   "sender.senderUnknown": "il mittente non appartiene chiaramente al broker – verificare prima di farvi affidamento",
-  "sender.senderUnverified": "mittente non verificato (DKIM/DMARC non superati) – forse contraffatto"
+  "sender.senderUnverified": "mittente non verificato (DKIM/DMARC non superati) – forse contraffatto",
+  "cli.search_state_cleared": "attiva (approvata)",
+  "cli.search_state_opted_in": "attiva (attivata da te)",
+  "cli.search_state_off": "disattiva (le condizioni lo vietano o non sono chiare)",
+  "cli.search_allow_confirm": "Le condizioni d'uso di {name} vietano le interrogazioni automatiche o non sono chiare. Hai il permesso di {name} per cercare automaticamente la tua voce?",
+  "cli.search_allowed": "Ricerca su {name} attivata.",
+  "cli.search_revoked": "Ricerca su {id} disattivata.",
+  "cli.search_already_cleared": "{name} è già approvata e attiva."
 }

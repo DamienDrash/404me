@@ -334,3 +334,13 @@ export interface Dashboard {
   feed: FeedItem[];
   recheck_months: number;
 }
+
+/** A site the search module knows (M1.11). */
+export interface SearchSite {
+  broker_id: string;
+  name: string;
+  /** Cleared by the catalog maintainers: on by default. */
+  cleared: boolean;
+  /** Switched on by the user for a site that is not cleared. */
+  opted_in: boolean;
+}

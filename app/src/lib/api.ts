@@ -4,6 +4,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { i18n } from "./i18n.svelte";
 import type {
+  SearchSite,
   AppError,
   AppStatus,
   Authority,
@@ -66,6 +67,8 @@ export const api = {
   setOutcome: (id: string, outcome: Outcome) => invoke<Request>("set_outcome", { id, outcome }),
   getRecheckMonths: () => invoke<number>("get_recheck_months"),
   setRecheckMonths: (months: number) => invoke<void>("set_recheck_months", { months }),
+  searchSites: () => invoke<SearchSite[]>("search_sites"),
+  setSearchOptIn: (brokerId: string, on: boolean) => invoke<void>("set_search_opt_in", { brokerId, on }),
   listCases: (profileId: string | null) => invoke<CaseSummary[]>("list_cases", { profileId, lang: i18n.locale }),
   getCase: (id: string) => invoke<CaseDetail>("get_case", { id, lang: i18n.locale }),
   getRequest: (id: string) => invoke<Request>("get_request", { id }),
@@ -101,7 +104,11 @@ export const api = {
   saveTextFile: (fileName: string, content: string, dialog: DialogText) =>
     invoke<string | null>("save_text_file", { fileName, content, dialog }),
 
-  openFormAssistant: (url: string, title: string | null) => invoke<void>("open_form_assistant", { args: { url, title } }),
+  openFormAssistant: (
+    url: string,
+    title: string | null,
+    leave: { question: string; here: string; browser: string; cancel: string },
+  ) => invoke<void>("open_form_assistant", { args: { url, title, leave } }),
   closeFormAssistant: () => invoke<void>("close_form_assistant"),
   openExternal: (url: string) => invoke<void>("open_external", { url }),
   openDataDir: () => invoke<void>("open_data_dir"),

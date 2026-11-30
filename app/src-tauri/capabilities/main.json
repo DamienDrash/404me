@@ -58,6 +58,8 @@
     "allow-get-dashboard",
     "allow-set-outcome",
     "allow-get-recheck-months",
-    "allow-set-recheck-months"
+    "allow-set-recheck-months",
+    "allow-search-sites",
+    "allow-set-search-opt-in"
   ]
 }

@@ -45,6 +45,13 @@ const handlers: Record<string, (a: Args) => unknown> = {
   }),
   get_recheck_months: () => 6,
   set_recheck_months: () => null,
+  search_sites: () => [
+    { broker_id: "das-oertliche", name: "pdm solutions GmbH (Das Örtliche)", cleared: true, opted_in: false },
+    { broker_id: "11880-internet-services", name: "11880 Internet Services AG", cleared: false, opted_in: false },
+    { broker_id: "radaris", name: "Radaris", cleared: false, opted_in: false },
+    { broker_id: "spokeo", name: "Spokeo, Inc.", cleared: false, opted_in: false },
+  ],
+  set_search_opt_in: () => null,
   sendable_drafts: () =>
     fx.requests
       .filter((r) => r.status === "draft" && r.recipient)

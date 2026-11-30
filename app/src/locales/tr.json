@@ -225,7 +225,8 @@
     "webAddress": "Lütfen bir web adresi (https://…) girin.",
     "escalateTo": "Lütfen işlemin kime devredileceğini belirtin.",
     "tickFailed": "Süreler kontrol edilemedi.",
-    "fileTooLarge": "Dosya 50 MB'tan büyük."
+    "fileTooLarge": "Dosya 50 MB'tan büyük.",
+    "noSearch": "Bu aracının katalogda arama sayfası yok."
   },
   "onboarding": {
     "stepsLabel": "Adımlar",
@@ -708,6 +709,12 @@
     "toast": {
       "markedSent": "Form üzerinden gönderildi olarak işaretlendi – süre işliyor.",
       "screenshotSaved": "Ekran görüntüsü kanıt olarak kaydedildi."
+    },
+    "leave": {
+      "question": "Bu bağlantı aracının sitesinden {host} adresine götürüyor. Nerede açılsın?",
+      "here": "Burada aç",
+      "browser": "Tarayıcıda aç",
+      "cancel": "İptal"
     }
   },
   "settings": {
@@ -774,6 +781,18 @@
       "label": "Ay",
       "saved": "Kaydedildi.",
       "invalid": "Lütfen 1 ile 24 ay arasında girin."
+    },
+    "search": {
+      "title": "Kendi kayıtlarınızı arayın",
+      "text": "404ME, kişi arama sitelerinde listelenip listelenmediğinizi kontrol edebilir – yalnızca kendi kaydınız, site başına dakikada en fazla bir sorgu, robots.txt her zaman dikkate alınır. Koşulları otomatik sorgulara izin veren siteler açıktır. Diğerleri kapalıdır: bir siteyi yalnızca o sitenin izni varsa açın.",
+      "cleared": "açık (onaylı)",
+      "optedIn": "açık (sizin açtığınız)",
+      "off": "kapalı",
+      "confirmTitle": "Bu sitede arama açılsın mı?",
+      "confirmText": "{name} kullanım koşulları otomatik sorguları yasaklıyor veya belirsiz. Aramayı yalnızca kaydınızı otomatik sorgulamak için {name} izniniz varsa açın. Sorumluluk size aittir.",
+      "confirmYes": "İznim var",
+      "allowed": "{name} üzerinde arama açıldı.",
+      "revoked": "{name} üzerinde arama kapatıldı."
     }
   },
   "support": {

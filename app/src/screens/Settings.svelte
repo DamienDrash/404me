@@ -7,8 +7,9 @@
   import { t } from "../lib/i18n.svelte";
   import { SPONSORS_URL } from "../lib/links";
   import LocaleSwitcher from "../components/LocaleSwitcher.svelte";
-  import type { CatalogInfo, MailSettings, SyncedReply } from "../lib/types";
+  import type { CatalogInfo, MailSettings, SearchSite, SyncedReply } from "../lib/types";
   import MailForm from "../components/MailForm.svelte";
+  import Modal from "../components/Modal.svelte";
 
   let mail = $state<MailSettings | null>(null);
   let loaded = $state(false);
@@ -19,6 +20,33 @@
   let updateMsg = $state("");
   let editMail = $state(false);
   let recheck = $state<number>(6);
+  let sites = $state<SearchSite[]>([]);
+  let allowTarget = $state<SearchSite | null>(null);
+  let allowOpen = $state(false);
+
+  async function reloadSites() {
+    sites = (await attempt(() => api.searchSites())) ?? sites;
+  }
+
+  async function toggleSite(ev: Event, s: SearchSite) {
+    // The box only changes after the backend did; for switching on, the user confirms first.
+    (ev.currentTarget as HTMLInputElement).checked = s.opted_in;
+    if (s.opted_in) {
+      await attempt(() => api.setSearchOptIn(s.broker_id, false), t("settings.search.revoked", { name: s.name }));
+      await reloadSites();
+    } else {
+      allowTarget = s;
+      allowOpen = true;
+    }
+  }
+
+  async function confirmAllow() {
+    const s = allowTarget;
+    allowOpen = false;
+    if (!s) return;
+    await attempt(() => api.setSearchOptIn(s.broker_id, true), t("settings.search.allowed", { name: s.name }));
+    await reloadSites();
+  }
 
   async function saveRecheck() {
     const m = Math.round(Number(recheck));
@@ -41,6 +69,7 @@
     if (r) recheck = r;
     const c = await attempt(() => api.catalogInfo());
     if (c) catalog = c;
+    sites = (await attempt(() => api.searchSites())) ?? [];
   });
 
   async function sync() {
@@ -126,6 +155,36 @@
   <button onclick={saveRecheck}>{t("common.save")}</button>
 </section>
 
+<section class="card" aria-labelledby="search-h">
+  <h2 id="search-h" class="first">{t("settings.search.title")}</h2>
+  <p class="small">{t("settings.search.text")}</p>
+  <ul class="sites">
+    {#each sites as s (s.broker_id)}
+      <li>
+        <span>{s.name}</span>
+        {#if s.cleared}
+          <span class="small muted">{t("settings.search.cleared")}</span>
+        {:else}
+          <label class="small">
+            <input type="checkbox" checked={s.opted_in} onchange={(ev) => toggleSite(ev, s)} />
+            {s.opted_in ? t("settings.search.optedIn") : t("settings.search.off")}
+          </label>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+</section>
+
+<Modal bind:open={allowOpen} title={t("settings.search.confirmTitle")}>
+  {#if allowTarget}
+    <p>{t("settings.search.confirmText", { name: allowTarget.name })}</p>
+  {/if}
+  {#snippet footer()}
+    <button onclick={() => (allowOpen = false)}>{t("common.cancel")}</button>
+    <button class="primary" onclick={confirmAllow}>{t("settings.search.confirmYes")}</button>
+  {/snippet}
+</Modal>
+
 <section class="card" aria-labelledby="cat-h">
   <h2 id="cat-h" class="first">{t("nav.catalog")}</h2>
   {#if catalog}
@@ -167,5 +226,17 @@
   }
   .break {
     word-break: break-all;
+  }
+  .sites {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+  }
+  .sites li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
   }
 </style>

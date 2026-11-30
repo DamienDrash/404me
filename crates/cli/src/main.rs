@@ -239,6 +239,15 @@ enum Cmd {
         profile: Option<String>,
         #[arg(long = "broker")]
         brokers: Vec<String>,
+        /// List the sites, whether they are cleared and what you switched on.
+        #[arg(long)]
+        sites: bool,
+        /// Switch on a site that is not cleared – only with that site's permission.
+        #[arg(long, value_name = "BROKER")]
+        allow: Option<String>,
+        /// Switch such a site off again.
+        #[arg(long, value_name = "BROKER")]
+        revoke: Option<String>,
     },
     /// Process deadlines: overdue cases, reminders, complaint drafts.
     Tick,
@@ -1106,15 +1115,58 @@ fn run() -> Result<()> {
                 );
             }
         }
-        Cmd::Search { profile, brokers } => {
+        Cmd::Search {
+            profile,
+            brokers,
+            sites,
+            allow,
+            revoke,
+        } => {
             let e = engine()?;
+            if let Some(id) = revoke {
+                e.set_search_opt_in(&id, false)?;
+                println!("{}", tf("cli.search_revoked", &[("id", &id)]));
+                return Ok(());
+            }
+            if let Some(id) = allow {
+                let site = e.search_sites()?.into_iter().find(|s| s.broker_id == id);
+                let Some(site) = site else {
+                    bail!(tf("cli.broker_not_found", &[("id", &id)]));
+                };
+                if site.cleared {
+                    println!("{}", tf("cli.search_already_cleared", &[("name", &site.name)]));
+                    return Ok(());
+                }
+                if !Confirm::new()
+                    .with_prompt(tf("cli.search_allow_confirm", &[("name", &site.name)]))
+                    .default(false)
+                    .interact()?
+                {
+                    return Ok(());
+                }
+                e.set_search_opt_in(&id, true)?;
+                println!("{}", tf("cli.search_allowed", &[("name", &site.name)]));
+                return Ok(());
+            }
+            if sites {
+                for s in e.search_sites()? {
+                    let state = if s.cleared {
+                        t("cli.search_state_cleared")
+                    } else if s.opted_in {
+                        t("cli.search_state_opted_in")
+                    } else {
+                        t("cli.search_state_off")
+                    };
+                    println!("{:<26} {:<34} {state}", s.broker_id, s.name);
+                }
+                return Ok(());
+            }
             let p = pick_profile(&e, profile)?;
             let ids: Vec<String> = if brokers.is_empty() {
-                e.catalog
-                    .brokers
-                    .iter()
-                    .filter(|b| b.search.is_some())
-                    .map(|b| b.id.clone())
+                e.search_sites()?
+                    .into_iter()
+                    .filter(|s| s.cleared || s.opted_in)
+                    .map(|s| s.broker_id)
                     .collect()
             } else {
                 brokers

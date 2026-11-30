@@ -192,5 +192,12 @@
   "reply.no_data": "ressemble à « aucune donnée détenue »",
   "cli.none": "aucun",
   "sender.senderUnknown": "l'expéditeur n'appartient pas manifestement au courtier – vérifiez avant de vous y fier",
-  "sender.senderUnverified": "expéditeur non vérifié (échec DKIM/DMARC) – peut-être falsifié"
+  "sender.senderUnverified": "expéditeur non vérifié (échec DKIM/DMARC) – peut-être falsifié",
+  "cli.search_state_cleared": "activé (validé)",
+  "cli.search_state_opted_in": "activé (par vous)",
+  "cli.search_state_off": "désactivé (conditions d'utilisation interdisent ou ambiguës)",
+  "cli.search_allow_confirm": "Les conditions d'utilisation de {name} interdisent les requêtes automatisées ou sont ambiguës. Avez-vous l'autorisation de {name} de rechercher votre fiche automatiquement ?",
+  "cli.search_allowed": "Recherche sur {name} activée.",
+  "cli.search_revoked": "Recherche sur {id} désactivée.",
+  "cli.search_already_cleared": "{name} est déjà validé et activé."
 }

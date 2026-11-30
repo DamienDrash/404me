@@ -375,6 +375,23 @@ fn walk(dir: &Path, f: &mut dyn FnMut(&Path, &str) -> Result<()>) -> Result<()> 
     Ok(())
 }
 
+/// Registrable part of a host name, roughly: the last two labels, or three under the
+/// usual second-level suffixes (`co.uk`, `com.au`, …). Good enough for a hint.
+pub fn base_domain(host: &str) -> String {
+    let host = host.trim_start_matches("www.").trim_end_matches('.');
+    let labels: Vec<&str> = host.split('.').collect();
+    let n = labels.len();
+    if n <= 2 {
+        return host.to_string();
+    }
+    let keep = if matches!(labels[n - 2], "co" | "com" | "org" | "net" | "gov" | "ac" | "or" | "ne") {
+        3
+    } else {
+        2
+    };
+    labels[n.saturating_sub(keep)..].join(".")
+}
+
 /// Minisign public key used to verify downloaded catalog updates (created 2026-11-30; the
 /// secret key is a GitHub secret of the release workflow, see docs/RELEASING.md).
 /// `None` would disable online updates.

@@ -536,3 +536,45 @@ fn stored_password_does_not_follow_a_new_host() {
     assert!(e.check_host_change(&imap, true, false).is_err());
     e.check_host_change(&imap, false, true).unwrap();
 }
+
+/// M1.11: only sites the maintainers cleared are on by default; the user can switch others
+/// on (with the site's permission), and without that they are never queried.
+#[test]
+fn search_sites_are_off_unless_cleared_or_switched_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let e = Engine::with_parts(
+        Store::in_memory().unwrap(),
+        Catalog::embedded().unwrap(),
+        Paths::at(dir.path().to_path_buf()),
+    )
+    .unwrap();
+    let sites = e.search_sites().unwrap();
+    let site = |id: &str| sites.iter().find(|s| s.broker_id == id).cloned().unwrap();
+    assert!(site("das-oertliche").cleared);
+    for id in ["11880-internet-services", "radaris", "spokeo"] {
+        assert!(!site(id).cleared && !site(id).opted_in, "{id}");
+    }
+    let p = profile(&e);
+    let spokeo = e.broker("spokeo").unwrap().clone();
+    let out = four04me_core::search::search(&spokeo, &p, false).unwrap();
+    assert!(
+        matches!(out, four04me_core::search::SearchOutcome::NotAllowed { .. }),
+        "{out:?}"
+    );
+
+    e.set_search_opt_in("spokeo", true).unwrap();
+    assert!(
+        e.search_sites()
+            .unwrap()
+            .iter()
+            .any(|s| s.broker_id == "spokeo" && s.opted_in)
+    );
+    e.set_search_opt_in("spokeo", false).unwrap();
+    assert!(
+        e.search_sites()
+            .unwrap()
+            .iter()
+            .any(|s| s.broker_id == "spokeo" && !s.opted_in)
+    );
+    assert!(e.set_search_opt_in("beispiel-unbekannt", true).is_err());
+}

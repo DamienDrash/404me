@@ -192,5 +192,12 @@
   "reply.no_data": "looks like \"no data held\"",
   "cli.none": "none",
   "sender.senderUnknown": "sender does not visibly belong to the broker – check before relying on it",
-  "sender.senderUnverified": "sender not verified (DKIM/DMARC failed) – possibly forged"
+  "sender.senderUnverified": "sender not verified (DKIM/DMARC failed) – possibly forged",
+  "cli.search_state_cleared": "on (cleared)",
+  "cli.search_state_opted_in": "on (switched on by you)",
+  "cli.search_state_off": "off (terms forbid it or are unclear)",
+  "cli.search_allow_confirm": "The terms of {name} forbid automated queries or are unclear. Do you have permission from {name} to look up your entry automatically?",
+  "cli.search_allowed": "Search on {name} switched on.",
+  "cli.search_revoked": "Search on {id} switched off.",
+  "cli.search_already_cleared": "{name} is already cleared and on."
 }

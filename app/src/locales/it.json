@@ -227,7 +227,8 @@
     "webAddress": "Inserisci un indirizzo web (https://…).",
     "escalateTo": "Indica a chi viene affidata la pratica.",
     "tickFailed": "Impossibile controllare i termini.",
-    "fileTooLarge": "Il file supera i 50 MB."
+    "fileTooLarge": "Il file supera i 50 MB.",
+    "noSearch": "Questo broker non ha una pagina di ricerca nel catalogo."
   },
   "onboarding": {
     "stepsLabel": "Passaggi",
@@ -716,6 +717,12 @@
     "toast": {
       "markedSent": "Segnata come inviata tramite modulo: il termine decorre.",
       "screenshotSaved": "Screenshot salvato come prova."
+    },
+    "leave": {
+      "question": "Questo link porta fuori dal sito del broker, verso {host}. Dove deve essere aperto?",
+      "here": "Apri qui",
+      "browser": "Apri nel browser",
+      "cancel": "Annulla"
     }
   },
   "settings": {
@@ -785,6 +792,18 @@
       "label": "Mesi",
       "saved": "Salvato.",
       "invalid": "Indica da 1 a 24 mesi."
+    },
+    "search": {
+      "title": "Cerca le tue voci",
+      "text": "404ME può verificare se sei elencato su siti di ricerca di persone – solo la tua voce, al massimo una richiesta per sito e minuto, rispettando sempre robots.txt. I siti le cui condizioni consentono richieste automatiche sono attivi. Gli altri sono disattivati: attivane uno solo se hai il permesso di quel sito.",
+      "cleared": "attivo (approvato)",
+      "optedIn": "attivo (attivato da te)",
+      "off": "disattivato",
+      "confirmTitle": "Attivare la ricerca su questo sito?",
+      "confirmText": "Le condizioni d'uso di {name} vietano le richieste automatiche o non sono chiare. Attiva la ricerca solo se hai il permesso di {name} per cercare automaticamente la tua voce. La responsabilità è tua.",
+      "confirmYes": "Ho il permesso",
+      "allowed": "Ricerca su {name} attivata.",
+      "revoked": "Ricerca su {name} disattivata."
     }
   },
   "support": {

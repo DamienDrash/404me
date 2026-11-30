@@ -192,5 +192,12 @@
   "reply.no_data": "parece «no tenemos datos»",
   "cli.none": "ninguno",
   "sender.senderUnknown": "el remitente no pertenece claramente al intermediario – compruébelo antes de confiar en ello",
-  "sender.senderUnverified": "remitente no verificado (DKIM/DMARC fallido) – posiblemente falsificado"
+  "sender.senderUnverified": "remitente no verificado (DKIM/DMARC fallido) – posiblemente falsificado",
+  "cli.search_state_cleared": "activada (autorizada)",
+  "cli.search_state_opted_in": "activada (por usted)",
+  "cli.search_state_off": "desactivada (las condiciones lo prohíben o no son claras)",
+  "cli.search_allow_confirm": "Las condiciones de uso de {name} prohíben las consultas automatizadas o no son claras. ¿Tiene permiso de {name} para consultar su entrada automáticamente?",
+  "cli.search_allowed": "Búsqueda en {name} activada.",
+  "cli.search_revoked": "Búsqueda en {id} desactivada.",
+  "cli.search_already_cleared": "{name} ya está autorizada y activada."
 }

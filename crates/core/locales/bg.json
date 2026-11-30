@@ -192,5 +192,12 @@
   "reply.no_data": "прилича на „няма данни“",
   "cli.none": "няма",
   "sender.senderUnknown": "подателят не е видимо свързан с брокера – проверете, преди да разчитате на това",
-  "sender.senderUnverified": "подателят не е потвърден (DKIM/DMARC неуспешни) – възможно е фалшификат"
+  "sender.senderUnverified": "подателят не е потвърден (DKIM/DMARC неуспешни) – възможно е фалшификат",
+  "cli.search_state_cleared": "вкл. (одобрено)",
+  "cli.search_state_opted_in": "вкл. (включено от вас)",
+  "cli.search_state_off": "изкл. (условията забраняват или са неясни)",
+  "cli.search_allow_confirm": "Условията за ползване на {name} забраняват автоматични заявки или са неясни. Имате ли разрешение от {name} да проверявате записа си автоматично?",
+  "cli.search_allowed": "Търсенето в {name} е включено.",
+  "cli.search_revoked": "Търсенето в {id} е изключено.",
+  "cli.search_already_cleared": "{name} вече е одобрен и включен."
 }

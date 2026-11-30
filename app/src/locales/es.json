@@ -227,7 +227,8 @@
     "webAddress": "Indica una dirección web (https://…).",
     "escalateTo": "Indica a quién se deriva el caso.",
     "tickFailed": "No se han podido comprobar los plazos.",
-    "fileTooLarge": "El archivo supera los 50 MB."
+    "fileTooLarge": "El archivo supera los 50 MB.",
+    "noSearch": "Este intermediario no tiene página de búsqueda en el catálogo."
   },
   "onboarding": {
     "stepsLabel": "Pasos",
@@ -716,6 +717,12 @@
     "toast": {
       "markedSent": "Marcado como enviado por formulario: el plazo está corriendo.",
       "screenshotSaved": "Captura de pantalla guardada como prueba."
+    },
+    "leave": {
+      "question": "Este enlace sale del sitio del intermediario hacia {host}. ¿Dónde debe abrirse?",
+      "here": "Abrir aquí",
+      "browser": "Abrir en el navegador",
+      "cancel": "Cancelar"
     }
   },
   "settings": {
@@ -785,6 +792,18 @@
       "label": "Meses",
       "saved": "Guardado.",
       "invalid": "Indica de 1 a 24 meses."
+    },
+    "search": {
+      "title": "Buscar sus propias entradas",
+      "text": "404ME puede comprobar si aparece en sitios de búsqueda de personas – solo su propia entrada, como máximo una consulta por sitio y minuto, respetando siempre robots.txt. Los sitios cuyas condiciones permiten consultas automatizadas están activados. Los demás están desactivados: active uno solo si tiene el permiso de ese sitio.",
+      "cleared": "activado (autorizado)",
+      "optedIn": "activado (por usted)",
+      "off": "desactivado",
+      "confirmTitle": "¿Activar la búsqueda en este sitio?",
+      "confirmText": "Las condiciones de uso de {name} prohíben las consultas automatizadas o no son claras. Active la búsqueda solo si tiene permiso de {name} para consultar su entrada automáticamente. La responsabilidad es suya.",
+      "confirmYes": "Tengo permiso",
+      "allowed": "Búsqueda en {name} activada.",
+      "revoked": "Búsqueda en {name} desactivada."
     }
   },
   "support": {

@@ -225,7 +225,8 @@
     "webAddress": "Bitte eine Web-Adresse (https://…) angeben.",
     "escalateTo": "Bitte angeben, an wen der Vorgang übergeben wird.",
     "tickFailed": "Fristen konnten nicht geprüft werden.",
-    "fileTooLarge": "Die Datei ist größer als 50 MB."
+    "fileTooLarge": "Die Datei ist größer als 50 MB.",
+    "noSearch": "Dieser Datenhändler hat keine Suchseite im Katalog."
   },
   "onboarding": {
     "stepsLabel": "Schritte",
@@ -708,6 +709,12 @@
     "toast": {
       "markedSent": "Als über das Formular versendet markiert – die Frist läuft.",
       "screenshotSaved": "Screenshot als Nachweis gespeichert."
+    },
+    "leave": {
+      "question": "Dieser Link führt von der Seite des Brokers weg zu {host}. Wo soll er geöffnet werden?",
+      "here": "Hier öffnen",
+      "browser": "Im Browser öffnen",
+      "cancel": "Abbrechen"
     }
   },
   "settings": {
@@ -774,6 +781,18 @@
       "label": "Monate",
       "saved": "Gespeichert.",
       "invalid": "Bitte 1 bis 24 Monate angeben."
+    },
+    "search": {
+      "title": "Suche nach eigenen Einträgen",
+      "text": "404ME kann auf Personensuch-Seiten nachsehen, ob du dort gelistet bist – nur dein eigener Eintrag, höchstens eine Abfrage pro Seite und Minute, robots.txt wird immer beachtet. Seiten, deren Nutzungsbedingungen automatische Abfragen erlauben, sind an. Die übrigen sind aus: Schalte eine nur ein, wenn du die Erlaubnis dieser Seite hast.",
+      "cleared": "an (freigegeben)",
+      "optedIn": "an (von dir eingeschaltet)",
+      "off": "aus",
+      "confirmTitle": "Suche auf dieser Seite einschalten?",
+      "confirmText": "Die Nutzungsbedingungen von {name} verbieten automatische Abfragen oder sind unklar. Schalte die Suche nur ein, wenn du die Erlaubnis von {name} hast, deinen Eintrag automatisch abzufragen. Die Verantwortung dafür liegt bei dir.",
+      "confirmYes": "Ich habe die Erlaubnis",
+      "allowed": "Suche bei {name} eingeschaltet.",
+      "revoked": "Suche bei {name} ausgeschaltet."
     }
   },
   "support": {
