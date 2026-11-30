@@ -1,9 +1,9 @@
 # PO-STATUS · 404ME
 
 **Phase:** 2 (Umsetzung)
-**Fortschritt:** 89 % (belegt, siehe ROADMAP.md)
+**Fortschritt:** 92 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
-**Version:** 1.0.0-alpha.1 (Release 2026-11-30, Tag v1.0.0-alpha.1)
+**Version:** 1.0.0-alpha.1 (veröffentlicht 2026-11-30 als Vorabversion, https://github.com/DamienDrash/404me/releases/tag/v1.0.0-alpha.1)
 **Reifegrad:** alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
 **Vertrieb:** in Entwicklung
 **Plattformen:** macOS, Windows, Linux (Desktop + CLI)
@@ -107,6 +107,8 @@
   - Sponsoring sichtbar gemacht (M7.3), Sponsors-Profil mit 404ME aktualisiert.
   - Vorlagen nach Musterbrief-Abgleich überarbeitet (P1–P13), Quellen archiviert, Issue #7 für juristische Mitarbeit.
   - R19–R21 behoben, Katalog-Schlüssel, Suchseiten mit AGB-Prüfung, nächtlicher CI-Wächter (Branch `next`, noch nicht auf `main`).
+  - **Release v1.0.0-alpha.1 veröffentlicht** (22:27 UTC, Vorabversion): macOS-CLI-Jobs nach vier Neustarts gebaut; Installer aus dem Lauf auf Linux, Windows und macOS gestartet; Prüfsummen, Herkunftsnachweise und Katalogsignatur geprüft; signierte DMG ergänzt (ROADMAP M5.3, B4, S4).
+  - README-Banner als SVG (`assets/banner.svg`).
   - Stand `next`: `cargo test --workspace` grün (Kern 32 + Engine 18 u. a.), Clippy sauber, `check:i18n` 8×752 Schlüssel.
 
 ## WORKER-ENDE
