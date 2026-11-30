@@ -23,8 +23,11 @@
   <a href="docs/USER-GUIDE.md">User guide</a> ·
   <a href="docs/legal/LEGAL-FRAMEWORK.md">Legal framework</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
-  <a href="#support">Support</a>
+  <a href="#support-404me"><b>Sponsor</b></a>
 </p>
+
+> [!TIP]
+> **404ME is free and stays free – no subscription, no ads, no tracking.** Commercial removal services charge a yearly subscription for the same job. If 404ME saves you that, consider [sponsoring the project](https://github.com/sponsors/DamienDrash): it pays for keeping the broker catalog correct, for signed installers and for a legal review of the letters. [What your support pays for ↓](#support-404me)
 
 > Status: **alpha** · version 1.0.0-alpha.1. All features for 1.0 work end to end; meant for testers with real cases – bugs are expected. The translated letter templates have not been legally reviewed. What is needed for beta and stable (1.0.0) is listed in [docs/VERSIONING.md](docs/VERSIONING.md), progress with evidence in [ROADMAP.md](ROADMAP.md).
 
@@ -101,9 +104,29 @@ templates/    Request letter templates (8 languages)
 docs/         Concept, legal framework, catalog guide, MCP, versioning, release process
 ```
 
-## Support
+## Support 404ME
 
-404ME is free and will stay free. If the project helps you, you can support development and catalog maintenance via [GitHub Sponsors](https://github.com/sponsors/DamienDrash). Just as valuable: [report or correct a broker](CONTRIBUTING.md).
+<p align="center">
+  <a href="https://github.com/sponsors/DamienDrash"><img src="https://img.shields.io/badge/Sponsor%20404ME-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor 404ME on GitHub Sponsors"></a>
+</p>
+
+404ME does what paid removal services do, but on your own device and without a subscription. It stays free for everyone, and **sponsoring unlocks nothing in the app**: no paid features, no early builds, no priority. Sponsoring keeps it that way.
+
+**Why it needs support.** A removal tool is only as good as its broker data. Brokers change addresses, forms and contacts all the time, new ones appear, and every letter has to stay legally sound in eight languages. That is ongoing work, not a one-off.
+
+**What your support pays for:**
+
+| | |
+|---|---|
+| **Catalog maintenance** | Checking all 48 brokers and 28 authorities regularly, adding new brokers, fixing contacts that changed |
+| **Legal review** | A paid review of the letter templates by a data protection lawyer, so the unreviewed-template notice in the app can go |
+| **Signed installers** | Apple Developer Program for the signed and notarized macOS app; a code-signing certificate for Windows (still missing) |
+| **Test devices** | Macs, Windows and Linux machines for testing installers and mail providers on real systems |
+| **AI quotas** | Most of the code is written and reviewed with AI agents |
+
+**Transparency.** Every quarter I publish what came in and what it paid for.
+
+**Not able to sponsor?** Just as valuable: [report or correct a broker](CONTRIBUTING.md), translate, or [improve the letters](docs/legal/LEGAL-FRAMEWORK.md) if you work in data protection law. And tell people about 404ME – a star helps others find it.
 
 ## License
 
