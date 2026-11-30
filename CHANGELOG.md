@@ -16,6 +16,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - **Sender check for replies (R19):** a reply from a domain that is none of the broker's, or whose DMARC/DKIM check failed at the user's provider, is kept but marked with a warning.
 - **Form window stays on the broker's site (R20):** links and pop-ups to other sites ask first.
 - **SMTP checks certificates with the operating system (R21),** like IMAP.
+- `serde_with` 3.17 → 3.25 (GHSA-7gcf-g7xr-8hxj, build-time dependency of Tauri). SECURITY.md states response times and coordinated disclosure.
 
 ### Changed (sponsoring)
 - README section "Support 404ME" (what sponsoring pays for, that it unlocks nothing); the app's support text says where the money goes, in all eight languages.
@@ -23,6 +24,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 ### Added (distribution)
 - **MCP Bundle** `404me-mcp-<version>.mcpb` for one-step installation in Claude Desktop and other MCPB clients (macOS universal, Windows, Linux x86_64), built after each release from the release's own verified CLI archives, with its own provenance, and published to the official **MCP Registry** as `io.github.DamienDrash/404me` (`.github/workflows/mcp-bundle.yml`, `scripts/mcpb/build.py`).
 - OpenSSF Scorecard and CodeQL (Rust, TypeScript, workflows); REUSE compliance (`REUSE.toml`, `LICENSES/`, CI check); `glama.json`; more README badges.
+- `llms-install.md` (installation steps for AI agents such as Cline) and a 400×400 logo `assets/icon-400.png` for MCP marketplaces.
 
 ### Changed (README and CLI output)
 - **Own grounds for the objection in the app and over MCP:** the broker catalog has an optional field *Add your own reasons*; the MCP tool `create_requests` takes `objection_reasons`. As with `--objection-reasons`, only then does the letter add the Art. 21(1) objection.
