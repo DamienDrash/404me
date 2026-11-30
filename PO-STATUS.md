@@ -1,7 +1,7 @@
 # PO-STATUS · 404ME
 
 **Phase:** 2 (Umsetzung)
-**Fortschritt:** 92 % (belegt, siehe ROADMAP.md)
+**Fortschritt:** 94,5 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
 **Version:** 1.0.0-alpha.1 (veröffentlicht 2026-11-30 als Vorabversion, https://github.com/DamienDrash/404me/releases/tag/v1.0.0-alpha.1)
 **Reifegrad:** alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
@@ -110,6 +110,13 @@
   - **Release v1.0.0-alpha.1 veröffentlicht** (22:27 UTC, Vorabversion): macOS-CLI-Jobs nach vier Neustarts gebaut; Installer aus dem Lauf auf Linux, Windows und macOS gestartet; Prüfsummen, Herkunftsnachweise und Katalogsignatur geprüft; signierte DMG ergänzt (ROADMAP M5.3, B4, S4).
   - README-Banner als SVG (`assets/banner.svg`).
   - Stand `next`: `cargo test --workspace` grün (Kern 32 + Engine 18 u. a.), Clippy sauber, `check:i18n` 8×752 Schlüssel.
+
+### 2026-12-01
+- README: Abschnitte Desktop-App, Kommandozeile und KI-Assistent (MCP), je mit Animation (`assets/demo/`, neu erzeugbar mit `scripts/demo/record.sh`); dabei gefunden und behoben: CLI-Tabellen mit Trennlinien, Hinweis „the Deutsch letter template“, Sortierung nach Groß-/Kleinschreibung, Mock zeigte „pre-alpha“.
+- Eigene Gründe für den Widerspruch (Art. 21 Abs. 1) jetzt auch in der App (Broker-Katalog, aufklappbares Feld) und per MCP; Hinweis bei gesperrten Suchseiten sagt, wo man sie einschaltet.
+- **Agenten-Arena (M3.5 erledigt):** 5 Angreifer, 5 Skeptiker, 9 bestätigte Funde, alle „niedrig“ – alle behoben (docs/THREAT-MODEL.md 4c, Commit 4ac48f3). Wichtigste: Assistent konnte einen erledigten Fall ohne Beleg auf „wieder aufgetaucht“ setzen; Absenderprüfung (R19) ließ sich mit einem Kommentar im From-Feld umgehen; Katalog-Korrekturen kamen online nie an (jetzt `catalog/VERSION`).
+- Dependabot-PRs einzeln mit Release-Probelauf (Reihenfolge checkout, setup-node, download-artifact, attest-build-provenance, tauri-action).
+- Nicht erledigt, braucht Damien: Wiederholung des echten Mail-Laufs nach R21 – der Zugriff auf das App-Passwort in Vaultwarden wurde von der Rechteprüfung abgelehnt.
 
 ## WORKER-ENDE
 

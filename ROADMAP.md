@@ -1,6 +1,6 @@
 # ROADMAP · 404ME
 
-**Stand:** 2026-11-30 · **Fortschritt: 92 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
+**Stand:** 2026-12-01 · **Fortschritt: 94,5 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: signierte Installer für macOS/Windows/Linux, juristisch geprüfte Vorlagen, gepflegter Katalog, öffentlich im Einsatz.
 
@@ -25,7 +25,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] B4 macOS-Installer signiert und notarisiert, Windows bewusst unsigniert (Entscheidung Damien 2026-11-30, kein kostenpflichtiges Zertifikat; SmartScreen-Hinweis in docs/USER-GUIDE.md) — M5.2. Beleg 2026-11-30: `scripts/release-macos.sh` mit der Developer ID aus dem lokalen Schlüsselbund, Probebau des Arbeitsstands: App und DMG bei Apple „Accepted“, gestapelt, `spctl` „Notarized Developer ID“ für App und DMG, Hardened Runtime, Zeitstempel, App aus dem DMG startet. Release: `404ME_1.0.0-alpha.1_macOS-signed.dmg` (SHA-256 `99c7225…2c5c189f`, gebaut aus 746109d) mit `.sha256` im Release v1.0.0-alpha.1; `spctl` und `stapler validate` ok
 - [x] ⚙ **B5 Bedrohungsmodell dokumentiert, `cargo audit` in CI ohne Funde** — Beleg: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), CI-Job „Security audit“ grün in Lauf 46439388440 (Commit 2418a83, alle Jobs grün); eine begründete Ausnahme in `.cargo/audit.toml` (RUSTSEC-2024-0429, glib über Tauri/GTK, nur Linux-App)
 - [ ] B6 Screenreader-Test (VoiceOver, NVDA) — M6.3; vorbereitet: Prüfprotokoll [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md); Vorprüfung 2026-11-30 am Bedienungshilfen-Baum der installierten macOS-App (Überschriften, Liste, beschriftete Auswahl/Kontrollkästchen/Knopf, `aria-current` am Schritt; behoben: Schreibmarken-Unterstrich wurde mit vorgelesen). Testabend 30.11. 20:00 eingeplant
-- [~] B7 Kein offener Fehler mit Schweregrad „hoch“ — Stand 2026-11-30: keine offenen Issues, internes Sicherheits-Review ohne Befund „hoch“ (2 mittel, 7 niedrig – alle behoben, [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Abschnitt 4a). Beim Wechsel zu beta erneut prüfen, dann mit Testenden (B2)
+- [~] B7 Kein offener Fehler mit Schweregrad „hoch“ — Stand 2026-12-01: keine offenen Issues; drei interne Sicherheits-Reviews ohne Befund „hoch“ (4a: 2 mittel, 7 niedrig; 4b: 2 mittel, 19 niedrig oder Hinweis; Agenten-Arena 4c: 9 niedrig – alle behoben, [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)). Beim Wechsel zu beta erneut prüfen, dann mit Testenden (B2)
 
 **Kriterien stable 1.0.0** (zusätzlich zu beta)
 - [ ] 👤 S1 Vorlagen aller angebotenen Briefsprachen juristisch geprüft (sonst Sprache für Schreiben abschalten) — M5.5
@@ -67,13 +67,13 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **M2.4 Fehlercodes statt englischer Fehlertexte im Kern** — Beleg: `Msg { code, args, text }` in `crates/core/src/error.rs` (Tests `display_keeps_the_english_text`, `uncoded_messages_have_only_a_kind`), App-Befehle liefern `{code, kind, args, message}`, Übersetzung über `errors.<code>` (`app/src/lib/format.ts`); `npm run check:i18n` prüft, dass jeder im Rust-Code verwendete Code einen Text hat (39 Codes, 8 Sprachen); Gegenprobe in der Vorschau 2026-11-30
 - [x] **M2.5 Ersatz für `imap` 2.4 (Future-Incompat-Warnung imap-proto)** — Beleg: `imap` 3.0.0-alpha.15 mit rustls 0.23 und Zertifikatsprüfung über den System-Truststore (`rustls-platform-verifier`), native-tls entfernt; Build ohne Future-Incompat-Warnung. Restrisiko: `imap` 3 ist eine Vorabversion (offene Frage 7)
 
-## M3 · Sicherheit und Datenschutz · Gewicht 15 · erfüllt: 12,5
+## M3 · Sicherheit und Datenschutz · Gewicht 15 · erfüllt: 15
 
 - [x] **M3.1 Schlüssel im OS-Schlüsselbund, Passwörter nie in Dateien** — Beleg: `crates/core/src/secrets.rs`
 - [x] **M3.2 Formular-Fenster ohne IPC, strikte CSP** — Beleg: `app/src-tauri/capabilities/main.json`, `tauri.conf.json`
 - [x] **M3.3 Keine Telemetrie, Suche nur mit robots.txt und Freigabe** — Beleg: `crates/core/src/search.rs`
 - [x] **M3.4 Katalog-Signaturschlüssel erzeugen und hinterlegen** — Beleg: Commit de92af2 (öffentlicher minisign-Schlüssel im Code); privater Schlüssel und Passwort als GitHub-Secrets `CATALOG_MINISIGN_KEY`/`CATALOG_MINISIGN_PASSWORD`, Sicherung in Vaultwarden (Entscheidung Damien 2026-11-30)
-- [~] **M3.5 Sicherheits-Review** — Entscheidung Damien 2026-11-30: zuerst intern (Damien + Kollektiv agentischer Expert:innen), extern als Aufgabe im Repo. Intern belegt: Review 1 (Abschnitt 4a) und Review 2 mit fünf Blickwinkeln und Gegenprüfung (Abschnitt 4b in [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)): 21 Funde, kein „hoch“, 2 „mittel“ (Release-Pipeline) – alle 21 behoben (R19–R21 mit Commits de92af2 und f649463). Externes Review als GitHub-Issue ausgeschrieben. Statt Damiens eigener Durchsicht (Entscheidung Damien 2026-11-30): Agenten-Arena mit gegnerischer Gegenprüfung – offen
+- [x] **M3.5 Sicherheits-Review** — Entscheidung Damien 2026-11-30: zuerst intern (Damien + Kollektiv agentischer Expert:innen), extern als Aufgabe im Repo. Intern belegt: Review 1 (Abschnitt 4a) und Review 2 mit fünf Blickwinkeln und Gegenprüfung (Abschnitt 4b in [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)): 21 Funde, kein „hoch“, 2 „mittel“ (Release-Pipeline) – alle 21 behoben (R19–R21 mit Commits de92af2 und f649463). Externes Review als GitHub-Issue ausgeschrieben. Statt Damiens eigener Durchsicht (Entscheidung Damien 2026-11-30): **Agenten-Arena 2026-12-01** (Abschnitt 4c): fünf Angreifer je Angriffsfläche mit Proof-of-Concept in Wegwerf-Kopien, je ein Skeptiker versucht jeden Fund zu widerlegen und wiederholt die Beweise; 9 Funde bestätigt, alle „niedrig“, kein „hoch“ – alle behoben mit Regressionstests (Commit 4ac48f3)
 - [x] **M3.6 Bedrohungsmodell und Abhängigkeitsprüfung** — Beleg: docs/THREAT-MODEL.md (STRIDE mit Dateiverweisen), CI-Job „Security audit“ (`cargo audit`), SECURITY.md
 
 ## M4 · Tests und CI · Gewicht 10 · erfüllt: 10
