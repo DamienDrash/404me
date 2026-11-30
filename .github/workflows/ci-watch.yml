@@ -1,0 +1,42 @@
+# Watches the nightly CI run (S2): when it fails, an issue is opened – or the open one gets
+# a comment – so a red night never goes unnoticed. A green night closes that issue again.
+name: CI watch
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  report:
+    # Only the nightly run on main counts; pushes and pull requests report themselves.
+    if: github.event.workflow_run.event == 'schedule' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the nightly-CI issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          title="Nightly CI failed"
+          open=$(gh issue list --repo "$REPO" --state open --label ci-nightly --json number --jq '.[0].number // empty')
+          if [ "$CONCLUSION" = success ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --repo "$REPO" --comment "Nightly CI is green again: $RUN_URL"
+            fi
+            exit 0
+          fi
+          body="The nightly CI run ended with **$CONCLUSION** (commit \`$SHA\`): $RUN_URL"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$REPO" --body "$body"
+          else
+            gh label create ci-nightly --repo "$REPO" --color B60205 --description "Nightly CI run failed" 2>/dev/null || true
+            gh issue create --repo "$REPO" --title "$title" --label ci-nightly --body "$body"
+          fi
