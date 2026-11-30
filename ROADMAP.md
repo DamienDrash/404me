@@ -4,7 +4,7 @@
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: signierte Installer für macOS/Windows/Linux, juristisch geprüfte Vorlagen, gepflegter Katalog, öffentlich im Einsatz.
 
-Referenzdokumente: [Konzept](docs/KONZEPT.md) · [Rechtsrahmen](docs/recht/Rechtsrahmen.md) · [Katalog-Leitfaden](docs/CATALOG.md) · [Organisationen](docs/ORGANISATIONEN.md) · [Release](docs/RELEASING.md)
+Referenzdokumente: [Konzept](docs/KONZEPT.md) · [Rechtsrahmen](docs/recht/Rechtsrahmen.md) · [Katalog-Leitfaden](docs/CATALOG.md) · [Organisationen](docs/ORGANISATIONS.md) · [Release](docs/RELEASING.md)
 
 ## Reifegrad
 

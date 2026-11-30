@@ -47,6 +47,8 @@
 - Versionierung mit Reifegrad eingeführt (docs/VERSIONING.md, `scripts/check-version.sh` in CI); Stand: 0.1.0 pre-alpha, unveröffentlicht – neue Funktionen bleiben in `[Unreleased]`, da 0.1.0 nie getaggt wurde.
 - MCP-Server `404me mcp`: 11 Werkzeuge (4 lesend), kein Versand/Löschen/Rechtsbewertung, Profile ohne Anschrift und Geburtsdatum; per Skript-Client und 3 Tests geprüft. Nicht geprüft: Anbindung an einen echten Client (Claude Desktop/Code) – braucht Eintrag in dessen Konfiguration.
 
+- Repo-Auftritt nachgezogen (Hinweis Damien): GitHub-Beschreibung englisch, Topics bereinigt (unpassendes „incogni-nordvpn-value“ entfernt), Wiki aus; CONTRIBUTING, SECURITY, Issue-/PR-Vorlagen, CHANGELOG, docs/CATALOG, VERSIONING, RELEASING, ORGANISATIONS (umbenannt) englisch; CODE_OF_CONDUCT neu; Sponsoring sichtbar (Badge im README, `404me --help`, Issue-Auswahl); Reifegrad-Badge wird von `check-version.sh` geprüft. Bewusst deutsch: ROADMAP, PO-STATUS, docs/KONZEPT, docs/recht (interne Planung und Rechtsrecherche).
+
 ## WORKER-ENDE
 
 - *(kein Watchdog — App-Projekt)*

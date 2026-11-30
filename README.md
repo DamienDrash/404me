@@ -11,6 +11,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/DamienDrash/404me/actions/workflows/ci.yml"><img src="https://github.com/DamienDrash/404me/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/stage-pre--alpha-orange" alt="Stage: pre-alpha">
+  <img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License: MIT OR Apache-2.0">
+  <a href="https://github.com/sponsors/DamienDrash"><img src="https://img.shields.io/github/sponsors/DamienDrash?label=Sponsor&logo=GitHub" alt="Sponsor"></a>
+</p>
+
+<p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="docs/recht/Rechtsrahmen.md">Legal framework</a> ·
@@ -78,7 +85,7 @@ More commands: `404me --help`. Without a mail account: `404me draft <ref>` write
 
 ## For organisations
 
-Associations, advice centres, families and companies may use, adapt and redistribute 404ME free of charge. Multiple profiles and representation with a written mandate are built in. Anyone running 404ME **for other people** takes on their own legal obligations – see [docs/ORGANISATIONEN.md](docs/ORGANISATIONEN.md).
+Associations, advice centres, families and companies may use, adapt and redistribute 404ME free of charge. Multiple profiles and representation with a written mandate are built in. Anyone running 404ME **for other people** takes on their own legal obligations – see [docs/ORGANISATIONS.md](docs/ORGANISATIONS.md).
 
 ## Project layout
 
@@ -88,7 +95,7 @@ crates/cli    Command line `404me`
 app/          Desktop app (Tauri 2 + Svelte)
 catalog/      Brokers and authorities as YAML (CC0-1.0)
 templates/    Request letter templates (8 languages)
-docs/         Concept, legal framework, catalog guide, release process
+docs/         Concept, legal framework, catalog guide, MCP, versioning, release process
 ```
 
 ## Support

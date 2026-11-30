@@ -1,6 +1,7 @@
 [package]
 name = "four04me-cli"
 version.workspace = true
+description = "Command line and MCP server of 404ME – Person not found: have data brokers delete your personal data under the GDPR."
 edition.workspace = true
 authors.workspace = true
 license.workspace = true

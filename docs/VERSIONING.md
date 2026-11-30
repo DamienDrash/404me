@@ -1,60 +1,61 @@
-# Versionierung und Reifegrad
+# Versioning and release stages
 
-404ME nutzt [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Jede Version hat genau einen **Reifegrad**. Er ergibt sich aus der Versionsnummer, damit Nummer und Reifegrad nie auseinanderlaufen. Angezeigt wird er in App, Kommandozeile (`404me --version`), README und PO-STATUS.
+404ME uses [Semantic Versioning 2.0.0](https://semver.org/). Every version has exactly one **release stage**. It follows from the version number, so number and stage can never disagree. It is shown in the app, on the command line (`404me --version`), in the README and in PO-STATUS.
 
-| Reifegrad | Versionen | Bedeutung |
+| Stage | Versions | Meaning |
 |---|---|---|
-| **pre-alpha** | `0.y.z` | In Entwicklung. Funktionen und Datenformat können sich ohne Übergang ändern. Nicht für echte Fälle gedacht. |
-| **alpha** | `1.0.0-alpha.N` | Alle Funktionen für 1.0 sind vorhanden und laufen Ende zu Ende. Für Testerinnen und Tester mit echten Fällen, Fehler sind zu erwarten. |
-| **beta** | `1.0.0-beta.N` | Funktionsstopp: nur noch Fehlerbehebungen. Rechtlich geprüfte deutsche Vorlagen, signierte Installer. |
-| **release candidate** | `1.0.0-rc.N` | Kandidat für stable. Ändert sich nur bei kritischen Fehlern. |
-| **stable** | `1.0.0` und höher | Für alle empfohlen. Danach gilt SemVer streng: inkompatible Änderung → neue Hauptversion. |
+| **pre-alpha** | `0.y.z` | In development. Features and data format may change without migration. Not meant for real cases. |
+| **alpha** | `1.0.0-alpha.N` | All features for 1.0 exist and work end to end. For testers with real cases; bugs are expected. |
+| **beta** | `1.0.0-beta.N` | Feature freeze: bug fixes only. Legally reviewed German templates, signed installers. |
+| **release candidate** | `1.0.0-rc.N` | Candidate for stable. Changes only for critical bugs. |
+| **stable** | `1.0.0` and later | Recommended for everyone. From then on SemVer applies strictly: incompatible change → new major version. |
 
-Die Reihenfolge ist auch nach SemVer korrekt: `0.9.3 < 1.0.0-alpha.1 < 1.0.0-beta.1 < 1.0.0-rc.1 < 1.0.0`.
+The order is also correct under SemVer: `0.9.3 < 1.0.0-alpha.1 < 1.0.0-beta.1 < 1.0.0-rc.1 < 1.0.0`.
 
-Innerhalb von pre-alpha steigt die **Minor**-Stelle bei neuen Funktionen oder geändertem Datenformat (`0.1.0 → 0.2.0`), die **Patch**-Stelle bei reinen Fehlerbehebungen (`0.2.0 → 0.2.1`).
+Within pre-alpha the **minor** number goes up for new features or a changed data format (`0.1.0 → 0.2.0`), the **patch** number for pure bug fixes (`0.2.0 → 0.2.1`).
 
-## Wo die Version steht
+## Where the version lives
 
-Eine Quelle: `[workspace.package] version` in `Cargo.toml`. Kern, Kommandozeile und App erben sie; die Desktop-App übernimmt sie von dort (in `tauri.conf.json` steht bewusst keine). Zusätzlich müssen übereinstimmen:
+One source: `[workspace.package] version` in `Cargo.toml`. Core, command line and app inherit it; the desktop app takes it from there (`tauri.conf.json` deliberately has none). These must match as well:
 
 - `app/package.json` → `version`
-- `crates/cli/Cargo.toml` → Abhängigkeit `four04me-core = { version = … }`
-- `PO-STATUS.md` → Zeile `**Version:**`
-- `CHANGELOG.md` → Abschnitt `[Unreleased]` oder `[<version>]`
-- Git-Tag beim Release: `v<version>`
+- `crates/cli/Cargo.toml` → dependency `four04me-core = { version = … }`
+- `PO-STATUS.md` → line `**Version:**` and `**Reifegrad:**` (stage)
+- `README.md` → status line `Status: **<stage>**`
+- `CHANGELOG.md` → section `[Unreleased]` or `[<version>]`
+- Git tag at release: `v<version>`
 
-`scripts/check-version.sh` prüft das in jeder CI-Ausführung und beim Release-Tag.
+`scripts/check-version.sh` checks this on every CI run and on the release tag.
 
-## Stufenwechsel – nur mit Beleg
+## Changing stage – only with evidence
 
-Ein Wechsel des Reifegrads ist erst erlaubt, wenn **alle** Kriterien der Zielstufe erfüllt und in `ROADMAP.md` mit Beleg (Test, CI-Lauf, Protokoll, Datum) abgehakt sind. Die Kriterien stehen dort im Abschnitt „Reifegrad“. Ohne Beleg kein Haken, ohne alle Haken kein Wechsel.
+A stage change is only allowed when **all** criteria of the target stage are met and ticked off in `ROADMAP.md` with evidence (test, CI run, protocol, date). The criteria are listed there in the section "Reifegrad". No evidence, no tick; not all ticks, no change.
 
-### Kriterien für alpha (`1.0.0-alpha.1`)
+### Criteria for alpha (`1.0.0-alpha.1`)
 
-1. Alle Kernabläufe laufen Ende zu Ende in Kommandozeile und App (dokumentierter Funktionslauf).
-2. Echter Versand über SMTP und Abruf über IMAP mit einem echten Postfach getestet.
-3. Installer für macOS, Windows und Linux vom Release-Workflow gebaut und auf jedem System gestartet.
-4. Automatischer Test für Datenbank-Migrationen (alte Datenbank öffnet ohne Datenverlust).
-5. Nicht juristisch geprüfte Vorlagen sind in App und Kommandozeile als solche gekennzeichnet.
-6. Versionsprüfung läuft in CI.
+1. All core flows work end to end on the command line and in the app (documented functional run).
+2. Real sending via SMTP and fetching via IMAP tested with a real mailbox.
+3. Installers for macOS, Windows and Linux built by the release workflow and started on each system.
+4. Automated test for database migrations (an old database opens without data loss).
+5. Templates that have not been legally reviewed are marked as such in the app and on the command line.
+6. Version check runs in CI.
 
-### Kriterien für beta (`1.0.0-beta.1`)
+### Criteria for beta (`1.0.0-beta.1`)
 
-1. Alle alpha-Kriterien.
-2. Deutsche Vorlagen juristisch geprüft (schriftliche Rückmeldung archiviert).
-3. Mindestens 10 echte Fälle von Testerinnen und Testern abgeschlossen, Rückmeldungen als Issues erfasst.
-4. Katalog: jeder Eintrag in den letzten 6 Monaten geprüft; Signaturschlüssel erzeugt, Online-Updates aktiv.
-5. Installer für macOS und Windows signiert.
-6. Sicherheitsprüfung: dokumentiertes Bedrohungsmodell und `cargo audit` ohne offene Funde in CI.
-7. Test mit Screenreader (VoiceOver und NVDA).
-8. Kein offener Fehler mit Schweregrad „hoch“.
+1. All alpha criteria.
+2. German templates legally reviewed (written feedback archived).
+3. At least 10 real cases completed by testers, feedback recorded as issues.
+4. Catalog: every entry checked within the last 6 months; signing key created, online updates active.
+5. Installers for macOS and Windows signed.
+6. Security review: documented threat model and `cargo audit` without open findings in CI.
+7. Screen reader test (VoiceOver and NVDA).
+8. No open bug of severity "high".
 
-### Kriterien für stable (`1.0.0`)
+### Criteria for stable (`1.0.0`)
 
-1. Alle beta-Kriterien.
-2. Vorlagen in allen angebotenen Briefsprachen juristisch geprüft. Ungeprüfte Sprachen werden für Schreiben nicht angeboten.
-3. Mindestens 4 Wochen beta bzw. release candidate ohne kritischen Fehler.
-4. Markenprüfung „404ME“ abgeschlossen.
-5. Release reproduzierbar gebaut, signiert, Prüfsummen veröffentlicht.
-6. Nutzerdokumentation vollständig.
+1. All beta criteria.
+2. Templates legally reviewed in all offered letter languages. Unreviewed languages are not offered for letters.
+3. At least 4 weeks of beta or release candidate without a critical bug.
+4. Trademark check for "404ME" completed.
+5. Release built reproducibly, signed, checksums published.
+6. User documentation complete.

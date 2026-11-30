@@ -38,7 +38,8 @@ fn day(d: chrono::DateTime<Utc>) -> String {
 #[derive(Parser)]
 #[command(
     name = "404me",
-    about = "404ME – Person not found. Ask data brokers to delete your data, track deadlines, prepare complaints."
+    about = "404ME – Person not found. Ask data brokers to delete your data, track deadlines, prepare complaints.",
+    after_help = "404ME is free and stays free. Support development and catalog maintenance: https://github.com/sponsors/DamienDrash"
 )]
 struct Cli {
     /// Output language: de, en, fr, es, it, ru, bg, tr (default: FOUR04ME_LANG or system locale).

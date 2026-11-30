@@ -348,4 +348,4 @@ Zu Datenanfragen.de: **Vor einem eigenen Katalog prüfen**, ob ihre Unternehmens
 
 - **Mehrere Profile** sind eingebaut (Familie, Vereinsmitglieder, Mandanten).
 - **Vertretung** läuft über das Feld „Vertretung“ im Profil und eine schriftliche Vollmacht je Broker (`404me mandate`).
-- **Rechtliche Verantwortung** trägt, wer 404ME für andere betreibt: eigene DSGVO-Pflichten (Verantwortlicher, ggf. DSFA) und RDG-Grenzen (§§ 6–8 RDG; keine Einzelfallprüfung ohne Befugnis). Siehe `docs/recht/Rechtsrahmen.md` und `docs/ORGANISATIONEN.md`.
+- **Rechtliche Verantwortung** trägt, wer 404ME für andere betreibt: eigene DSGVO-Pflichten (Verantwortlicher, ggf. DSFA) und RDG-Grenzen (§§ 6–8 RDG; keine Einzelfallprüfung ohne Befugnis). Siehe `docs/recht/Rechtsrahmen.md` und `docs/ORGANISATIONS.md`.

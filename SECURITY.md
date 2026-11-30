@@ -1,14 +1,15 @@
-# Sicherheit
+# Security
 
-404ME verarbeitet sehr persönliche Daten. Sicherheitslücken bitte **nicht** als öffentliches Issue melden, sondern über GitHub → *Security* → *Report a vulnerability* (private Meldung).
+404ME processes highly personal data. Please do **not** report vulnerabilities as a public issue, but via GitHub → *Security* → *Report a vulnerability* (private report).
 
-## Bedrohungsmodell (Kurzfassung)
+## Threat model (summary)
 
-| Bedrohung | Schutz |
+| Threat | Protection |
 |---|---|
-| Gestohlenes oder geteiltes Gerät | Datenbank mit SQLCipher verschlüsselt, Schlüssel im Schlüsselbund des Betriebssystems; Datenordner mit Rechten 0700 |
-| Mitgelesene Zugangsdaten | Mailpasswörter nur im Schlüsselbund, nie in Dateien oder Logs |
-| Manipulierter Katalog (falsche Empfängeradresse) | Katalog im Binary eingebettet; Online-Updates nur mit gültiger minisign-Signatur |
-| Bösartige Vorlage per Pull Request | Pflicht-Review für `templates/` und `catalog/` (CODEOWNERS) |
-| Formular-Assistent lädt fremde Seiten | Eigenes Fenster ohne Zugriff auf App-Befehle (Tauri-Capabilities) |
-| Telemetrie / Tracking | Gibt es nicht. Netzwerkzugriffe: dein Mailserver, ggf. Katalog-Update von GitHub, optional Suche auf freigegebenen Seiten |
+| Stolen or shared device | Database encrypted with SQLCipher, key in the operating system's keychain; data folder with permissions 0700 |
+| Leaked credentials | Mail passwords only in the keychain, never in files or logs |
+| Tampered catalog (wrong recipient address) | Catalog embedded in the binary; online updates only with a valid minisign signature |
+| Malicious template via pull request | Mandatory review for `templates/` and `catalog/` (CODEOWNERS) |
+| Form assistant loads third-party pages | Separate window without access to app commands (Tauri capabilities) |
+| AI assistant via MCP | Local stdio only; cannot send, delete or assess; `--read-only` mode; profile listings omit address and birth date. Tool output does reach the assistant's AI provider – see [docs/MCP.md](docs/MCP.md) |
+| Telemetry / tracking | None. Network access: your mail server, optionally catalog updates from GitHub, optionally search on approved sites |

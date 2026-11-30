@@ -1,11 +1,11 @@
-name: Fehler melden
-description: Etwas funktioniert nicht wie erwartet.
+name: Report a bug
+description: Something does not work as expected.
 labels: [bug]
 body:
   - type: textarea
     id: what
-    attributes: { label: Was ist passiert?, description: "Bitte KEINE persönlichen Daten, Mails oder Screenshots mit Namen/Adressen anhängen." }
+    attributes: { label: What happened?, description: "Please do NOT attach personal data, emails or screenshots showing names or addresses." }
     validations: { required: true }
   - type: input
     id: version
-    attributes: { label: Version und Betriebssystem }
+    attributes: { label: Version and operating system, description: "Output of `404me --version`, or the footer of the app" }

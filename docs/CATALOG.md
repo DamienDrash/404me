@@ -1,56 +1,58 @@
-# Katalog-Leitfaden
+# Catalog guide
 
-Der Katalog (`catalog/`, CC0-1.0) ist das Herz von 404ME. Er wird in jedes Programm eingebaut und kann zusätzlich als signiertes Update geladen werden.
+The catalog (`catalog/`, CC0-1.0) is the heart of 404ME. It is built into every program and can additionally be loaded as a signed update.
 
-## Aufbau
+## Layout
 
 ```text
 catalog/
-  brokers/<land>/<id>.yaml     ein Unternehmen pro Datei, Dateiname = id
-  authorities/authorities.yaml Datenschutzaufsichtsbehörden
-  schema/broker.schema.json    JSON-Schema für Editoren
+  brokers/<country>/<id>.yaml  one company per file, file name = id
+  authorities/authorities.yaml data protection supervisory authorities
+  schema/broker.schema.json    JSON schema for editors
 ```
 
-## Broker-Eintrag
+## Broker entry
 
 ```yaml
-id: beispiel-adress                # kebab-case, stabil, = Dateiname
-name: "Beispiel Adress GmbH"       # laut Impressum
-jurisdiction: DE                   # Sitz, ISO 3166-1 alpha-2
+id: example-address                # kebab-case, stable, = file name
+name: "Example Address GmbH"       # as stated in the imprint
+jurisdiction: DE                   # seat, ISO 3166-1 alpha-2
 categories: [address-broker]       # address-broker, credit-agency, lettershop, market-research,
                                    # people-search, directory, data-marketplace, adtech
 eu_establishment: true
-art27_representative: null         # Pflicht bei Nicht-EU-Firmen: Vertreter oder "missing"
+art27_representative: null         # required for non-EU companies: representative or "missing"
 contacts:
-  privacy_email: "datenschutz@…"   # genau wie veröffentlicht
+  privacy_email: "privacy@…"       # exactly as published
   dpo_email: null
-  postal: "Firma, Abteilung Datenschutz, Straße Nr, PLZ Ort, Land"
-  web_form: null                   # https-URL, falls nur Formular
+  postal: "Company, Data Protection, Street No, Postcode City, Country"
+  web_form: null                   # https URL, if only a form is offered
 source:
-  url: "https://…/datenschutz"     # Seite, auf der die Kontakte stehen
+  url: "https://…/privacy"         # page on which the contacts are published
   retrieved: 2026-11-30
 identity:
-  matching_fields: [name, address] # was der Broker typischerweise kennt (birthdate wird nur dann gesendet)
-  known_id_demand: false           # true nur mit Beleg
-search: null                       # nur Maintainer: {url_template, robots_ok}
+  matching_fields: [name, address] # what the broker typically knows (birthdate is only sent then)
+  known_id_demand: false           # true only with evidence
+search: null                       # maintainers only: {url_template, robots_ok}
 behaviour:
-  known_tactics: []                # z. B. [nur-formular, ausweis-forderung, keine-antwort]
-notes: "Ein neutraler Satz."
+  known_tactics: []                # e.g. [nur-formular, ausweis-forderung, keine-antwort]
+notes: "One neutral sentence."
 last_verified: 2026-11-30
 ```
 
-## Regeln
+The letter language follows `jurisdiction` (see `letter_language_for` in the core), unless the profile chooses one.
 
-1. **Quelle ist Pflicht** – die eigene Website des Unternehmens. Keine Adressen aus Drittlisten ungeprüft übernehmen (auch nicht aus datenanfragen/data, obwohl CC0 – viele Einträge sind veraltet).
-2. **Keine Personendaten** von Mitarbeitenden. Ist nur ein persönliches Postfach veröffentlicht, `privacy_email: null` und Postanschrift nutzen.
-3. **Neutral formulieren.** `known_tactics` nur mit nachvollziehbarer Erfahrung.
-4. **Suche** (`search`) wird nur von Maintainern freigegeben, nach Prüfung von robots.txt und Nutzungsbedingungen (`robots_ok: true`).
-5. Einträge, die älter als 12 Monate sind, erzeugen eine Warnung und sollten neu geprüft werden.
+## Rules
 
-## Prüfen
+1. **A source is required** – the company's own website. Do not copy addresses from third-party lists unchecked (not even from datenanfragen/data, although it is CC0 – many entries are outdated).
+2. **No personal data** of employees. If only a personal mailbox is published, set `privacy_email: null` and use the postal address.
+3. **Stay neutral.** `known_tactics` only with traceable experience.
+4. **Search** (`search`) is only enabled by maintainers, after checking robots.txt and the terms of use (`robots_ok: true`).
+5. Entries older than 12 months produce a warning and should be re-checked.
+
+## Validate
 
 ```bash
 cargo run -p four04me-cli -- catalog validate
 ```
 
-Die CI prüft jeden Pull Request.
+CI validates every pull request.

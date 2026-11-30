@@ -37,6 +37,8 @@ grep -q '"version"' app/src-tauri/tauri.conf.json && err "tauri.conf.json must n
 grep -q "^\*\*Version:\*\* $v (" PO-STATUS.md || err "PO-STATUS.md: line '**Version:** $v (…)' missing"
 grep -q "^\*\*Reifegrad:\*\* $stage" PO-STATUS.md || err "PO-STATUS.md: line '**Reifegrad:** $stage' missing"
 grep -q "Status: \*\*$stage\*\*" README.md || err "README.md: 'Status: **$stage**' missing"
+badge=$(printf '%s' "$stage" | sed -e 's/-/--/g' -e 's/ /%20/g')
+grep -qF "badge/stage-$badge-" README.md || err "README.md: stage badge 'badge/stage-$badge-' missing"
 
 if ! grep -q "^## \[$v\]" CHANGELOG.md && ! grep -q '^## \[Unreleased\]' CHANGELOG.md; then
   err "CHANGELOG.md has neither [Unreleased] nor [$v]"

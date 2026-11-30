@@ -1,27 +1,27 @@
-name: Broker melden / korrigieren
-description: Ein Unternehmen, das Personendaten handelt, fehlt oder hat falsche Kontaktdaten.
+name: Report or correct a broker
+description: A company trading personal data is missing or has wrong contact details.
 labels: [catalog]
 body:
   - type: input
     id: name
-    attributes: { label: Firmenname, description: "Vollständiger Name laut Impressum" }
+    attributes: { label: Company name, description: "Full name as stated in the imprint / legal notice" }
     validations: { required: true }
   - type: input
     id: source
-    attributes: { label: Quelle (URL), description: "Datenschutzerklärung oder Impressum auf der Website des Unternehmens" }
+    attributes: { label: Source (URL), description: "Privacy policy or imprint on the company's own website" }
     validations: { required: true }
   - type: input
     id: email
-    attributes: { label: Datenschutz-E-Mail, description: "Genau wie auf der Quelle angegeben" }
+    attributes: { label: Privacy email, description: "Exactly as stated on the source page" }
   - type: textarea
     id: postal
-    attributes: { label: Postanschrift }
+    attributes: { label: Postal address }
   - type: dropdown
     id: category
     attributes:
-      label: Kategorie
+      label: Category
       multiple: true
       options: [address-broker, credit-agency, lettershop, market-research, people-search, directory, data-marketplace, adtech]
   - type: textarea
     id: notes
-    attributes: { label: Erfahrungen (optional), description: "z. B. verlangt Ausweis, antwortet nicht – bitte sachlich, keine Personendaten" }
+    attributes: { label: Experience (optional), description: "e.g. demands ID, does not reply – please stay factual and include no personal data" }

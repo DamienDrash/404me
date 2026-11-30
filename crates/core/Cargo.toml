@@ -1,6 +1,7 @@
 [package]
 name = "four04me-core"
 version.workspace = true
+description = "Core of 404ME – Person not found: catalog, GDPR request letters, deadlines and encrypted local case database."
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
