@@ -1,6 +1,6 @@
 # ROADMAP · 404ME
 
-**Stand:** 2026-11-30 · **Fortschritt: 73 %** (gewichtet, belegt)
+**Stand:** 2026-11-30 · **Fortschritt: 70 %** (gewichtet, belegt)
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: signierte Installer für macOS/Windows/Linux, juristisch geprüfte Vorlagen, gepflegter Katalog, öffentlich im Einsatz.
 
@@ -34,7 +34,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [ ] S4 Release reproduzierbar, signiert, Prüfsummen veröffentlicht
 - [ ] S5 Nutzerdokumentation vollständig
 
-## M1 · Kernfunktionen · Gewicht 30 · erfüllt: 27
+## M1 · Kernfunktionen · Gewicht 30 · erfüllt: 24
 
 - [x] **M1.1 Katalog mit Validierung und Einbettung** — Beleg: `404me catalog validate` → 48 Broker, 28 Behörden gültig (2026-11-30)
 - [x] **M1.2 Antragsvorlagen de/en (Bündel, Auskunft, Erinnerung, Identität, Beschwerde, Vollmacht)** — Beleg: `templates/`, Test `all_templates_render_in_all_languages` grün
@@ -47,6 +47,14 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [ ] ⚙ **M1.8 IMAP-Abruf gegen echtes Postfach testen** — bisher nur Parser-Test
 - [x] **M1.9 Desktop-App komplett gegen echte (Test-)Datenbank durchgeklickt** — Beleg: Funktionslauf 2026-11-30 (Übersicht, Fall, Katalog → Antrag, Als versendet markieren, Profil bearbeiten, Sprachwechsel DE/FR, Hilfe, Neustart mit erhaltenen Daten)
 - [x] **M1.13 MCP-Server für eigene KI-Assistenten (lesen, Entwürfe, keine Sendung)** — Beleg: Tests `mcp::tests::*` 3/3 grün; Client-Lauf gegen Testdatenbank 2026-11-30 (Handshake, 11 Werkzeuge, Schutzregeln, `--read-only`)
+- [ ] ⚙ **M1.14 Dashboard: wo gelistet, Fortschritt, Verlauf** — Plan: [docs/DASHBOARD.md](docs/DASHBOARD.md) (2026-11-30); Arbeitspakete:
+  - [ ] ⚙ D1 Antwortklasse „keine Daten gespeichert“ (`NoData`) und Ergebnis `deleted`/`no_data` beim Abschluss, Muster in 8 Sprachen
+  - [ ] ⚙ D2 `ListingState` und `Engine::dashboard()` mit Verlauf aus Ereignissen (ohne neue Tabelle)
+  - [ ] ⚙ D3 `404me status [--json]` und `404me history`
+  - [ ] ⚙ D4 MCP-Werkzeug `get_dashboard` (auch `--read-only`)
+  - [ ] ⚙ D5 App-Bildschirm Dashboard (Kennzahlen, SVG-Verlauf mit Tabellenalternative, Broker-Tabelle, Verlauf)
+  - [ ] ⚙ D6 Nachprüf-Erinnerung nach Löschung (Intervall einstellbar)
+  - [ ] ⚙ D7 Dossier-Übersicht, optionaler HTML-Export, Doku, Funktionslauf
 - [ ] ⚙ **M1.11 Freigegebene Suchseiten im Katalog eintragen** — derzeit hat kein Broker `search`, `404me search` findet daher nichts (Meldung vorhanden)
 - [ ] 👤 **M1.12 Echter SMTP-Versand an eigenes Postfach** — lokal nicht prüfbar (TLS mit gültigem Zertifikat nötig); braucht ein Konto von Damien
 

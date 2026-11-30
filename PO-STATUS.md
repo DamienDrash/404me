@@ -1,7 +1,7 @@
 # PO-STATUS · 404ME
 
 **Phase:** 2 (Umsetzung)
-**Fortschritt:** 73 % (belegt, siehe ROADMAP.md)
+**Fortschritt:** 70 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
 **Version:** 0.1.0 (unveröffentlicht, kein Tag)
 **Reifegrad:** pre-alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
@@ -25,6 +25,9 @@
 4. **Markenprüfung „404ME“?** Vor öffentlicher Bewerbung Register (DPMA, EUIPO) und Domain prüfen. *Default:* vor v1.0 prüfen.
 5. **Juristisches Review der Vorlagen – wer?** CONTRIBUTING verlangt `legal-review` für `templates/`. Die Vorlagen in FR, ES, IT, RU, BG, TR sind maschinell übersetzt. Prüfpunkte: Vollmacht-Begriff (RU „доверенность“, TR „vekâletname“ klingen nach notarieller Vollmacht), RU „контролёр“ vs. „оператор“, Zitierweise RU/TR (keine amtliche Fassung), Vorbehalt Art. 21 Abs. 1 in FR/ES/IT nicht verengt. *Default:* Verbraucherzentrale oder Law Clinic für DE anfragen, für die übrigen Sprachen muttersprachliche Jurist:innen über die Community suchen; bis dahin als „ungeprüft“ kennzeichnen.
 6. **„Broker“ auf Deutsch?** Die deutsche Oberfläche sagt „Datenhändler“. *Default:* so lassen.
+7. **Dashboard – Nachprüf-Intervall?** Nach bestätigter Löschung erinnert 404ME ans erneute Suchen. *Default:* 6 Monate, einstellbar.
+8. **Dashboard als Startbildschirm?** Die bisherige Übersicht bliebe als „Fälle“. *Default:* ja.
+9. **Zählt „nicht gelistet“ als Fortschritt?** (Broker sagt: keine Daten gespeichert.) *Default:* ja, getrennt von „gelöscht“ ausgewiesen.
 
 ## ESKALIERT-Flags
 
@@ -49,6 +52,8 @@
 
 - Repo-Auftritt nachgezogen (Hinweis Damien): GitHub-Beschreibung englisch, Topics bereinigt (unpassendes „incogni-nordvpn-value“ entfernt), Wiki aus; CONTRIBUTING, SECURITY, Issue-/PR-Vorlagen, CHANGELOG, docs/CATALOG, VERSIONING, RELEASING, ORGANISATIONS (umbenannt) englisch; CODE_OF_CONDUCT neu; Sponsoring sichtbar (Badge im README, `404me --help`, Issue-Auswahl); Reifegrad-Badge wird von `check-version.sh` geprüft. Bewusst deutsch: ROADMAP, PO-STATUS.
 - Auf Wunsch auch Konzept und Rechtsrahmen englisch: docs/CONCEPT.md, docs/legal/LEGAL-FRAMEWORK.md, docs/legal/notes/* (umbenannt aus docs/KONZEPT.md, docs/recht/); alle Quellen-URLs unverändert (je Datei per Diff geprüft), Gesetzeszitate im Original mit englischer Wiedergabe. Deutsch geblieben: Musterbrief im Konzept (ist der echte Brieftext) und wörtliche Zitate. App-Link auf den Rechtsrahmen angepasst. Hinweis: englische Fassung ist eine Übersetzung, maßgeblich bleibt die juristische Prüfung (offene Frage 5).
+
+- Auf Wunsch geplant: Dashboard mit „wo gelistet“, Fortschritt und Verlauf (docs/DASHBOARD.md, ROADMAP M1.14 mit D1–D7). Grundsatz: Status „gelistet“, „gelöscht“, „nicht gelistet“ nur mit gespeichertem Beleg (Fund oder Broker-Antwort), sonst „unbekannt“. Lücke gefunden: „keine Daten gespeichert“ und „gelöscht“ enden heute beide als *Completed* → D1. Gehört vor alpha (alle 1.0-Funktionen). Fortschritt 73 % → 70 %, weil M1 um ein offenes Paket wächst.
 
 ## WORKER-ENDE
 
