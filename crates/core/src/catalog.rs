@@ -130,6 +130,12 @@ impl Broker {
     pub fn is_credit_agency(&self) -> bool {
         self.categories.contains(&Category::CreditAgency)
     }
+    /// Publishes personal data (people search, directories): letters then add Art. 17(2) GDPR.
+    pub fn publishes(&self) -> bool {
+        self.categories
+            .iter()
+            .any(|c| matches!(c, Category::PeopleSearch | Category::Directory))
+    }
     /// Preferred email channel: privacy contact, else DPO.
     pub fn email(&self) -> Option<&str> {
         self.contacts

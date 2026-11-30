@@ -2,16 +2,18 @@ Subject: RE: Identity verification – Ref. {{ parent.ref }}
 
 Dear Sir or Madam,
 
-Thank you for your reply. To match my request (Ref. {{ parent.ref }}) I provide the following details, which I understand you already hold:
+{% if mandate %}Thank you for your reply. I am acting on behalf of and with a mandate from {{ profile.full_name }}; the mandate was attached to the request. To match the request of the person I represent (Ref. {{ parent.ref }}) I provide the following details, which I understand you already hold:{% else %}Thank you for your reply. To match my request (Ref. {{ parent.ref }}) I provide the following details, which I understand you already hold:{% endif %}
 
 Name: {{ profile.full_name }}
 Address: {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Previous address: {{ a }}
-{% endfor %}{% if profile.birthdate %}Date of birth: {{ profile.birthdate }}
+{% endfor %}{% if profile.birthdate and "birthdate" in broker.matching_fields %}Date of birth: {{ profile.birthdate }}
 {% endif %}
 Under Art. 12(6) GDPR additional information may only be requested where there are reasonable doubts about identity. The European Data Protection Board considers a copy of an ID document generally inappropriate (EDPB Guidelines 01/2022, section 3.3). If you nevertheless have specific doubts, please state them.
 
-The time limit under Art. 12(3) GDPR continues to run.
+{% if mandate %}The person I represent can also confirm their identity through a confirmation link or code sent to one of their email addresses.{% else %}I am happy to confirm my identity through a confirmation link or code sent to the email address I am writing from.{% endif %} Should you nevertheless consider an ID document strictly necessary, a copy can be provided on which all details not needed for identification are redacted; in that case I ask that the copy be deleted immediately after verification.
 
-Kind regards
+With these details matching should, in my view, be possible. Please therefore process the request without further delay within the time limit of Art. 12(3) GDPR.
+
+Yours faithfully
 {{ sender.name }}

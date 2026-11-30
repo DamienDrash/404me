@@ -89,6 +89,12 @@ pub struct CreateOptions {
     /// Access-only request instead of the bundle.
     #[serde(default)]
     pub access_only: bool,
+    /// The person's own grounds relating to their particular situation (Art. 21(1) GDPR).
+    /// Only with them does the bundle add an objection under Art. 21(1) and ask for
+    /// restriction while it is assessed (Art. 18(1)(d)); without them it objects under
+    /// Art. 21(2) only, which needs no grounds.
+    #[serde(default)]
+    pub objection_reasons: Option<String>,
 }
 
 /// Created drafts and (broker id, reason) for skipped brokers.
@@ -320,6 +326,7 @@ impl Engine {
                 "name": b.name,
                 "postal": b.contacts.postal.clone().unwrap_or_default(),
                 "credit_agency": b.is_credit_agency(),
+                "publishes": b.publishes(),
                 "matching_fields": b.identity.matching_fields,
             },
             "mandate": p.agent.is_some(),
@@ -387,7 +394,15 @@ impl Engine {
             b,
             kind.as_str(),
             &lang,
-            json!({"request": {"ref": reference, "deadline": fmt_date(deadline, &lang)}, "with_access": opts.with_access}),
+            json!({
+                "request": {"ref": reference, "deadline": fmt_date(deadline, &lang)},
+                "with_access": opts.with_access,
+                "objection_reasons": opts
+                    .objection_reasons
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty()),
+            }),
         )?;
         let (channel, recipient) = Self::channel_for(b);
         let r = Request {
@@ -887,6 +902,8 @@ impl Engine {
             "ref": parent.reference,
             "sent_date": parent.sent_at.map(|d| fmt_date(d, lang)).unwrap_or_default(),
             "deadline": parent.effective_deadline().map(|d| fmt_date(d, lang)).unwrap_or_default(),
+            "extended": parent.extended_until.is_some(),
+            "kind": parent.kind.as_str(),
             "body": parent.body,
         }})
     }
@@ -989,6 +1006,12 @@ impl Engine {
             })
             .collect();
         let finding = self.store.findings(&p.id, &b.id)?.pop();
+        // "despite a reminder" only when one was actually sent.
+        let reminded = self
+            .store
+            .children(&parent.id)?
+            .iter()
+            .any(|c| c.kind == RequestKind::Reminder && c.sent_at.is_some());
         let letter = self.render(
             &p,
             b,
@@ -996,12 +1019,16 @@ impl Engine {
             lang,
             json!({
                 "authority": authority,
-                "broker": {"name": b.name, "postal": b.contacts.postal.clone().unwrap_or_default()},
+                "broker": {
+                    "name": b.name,
+                    "postal": b.contacts.postal.clone().unwrap_or_default(),
+                    "credit_agency": b.is_credit_agency(),
+                },
                 "timeline": timeline,
                 "reason": reason,
                 "attachments": attachments,
                 "finding": finding.map(|f| json!({"date": fmt_date(f.at, lang), "url": f.url})),
-                "parent": {"ref": parent.reference},
+                "parent": {"ref": parent.reference, "kind": parent.kind.as_str(), "reminded": reminded},
             }),
         )?;
         let (channel, recipient) = match (&authority.complaint_url, &authority.email) {

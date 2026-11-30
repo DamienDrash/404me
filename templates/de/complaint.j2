@@ -5,7 +5,7 @@ An: {{ authority.name }}
 
 Sehr geehrte Damen und Herren,
 
-hiermit lege ich Beschwerde nach Art. 77 DSGVO gegen den folgenden Verantwortlichen ein:
+hiermit lege ich{% if mandate %} im Namen und mit Vollmacht von {{ profile.full_name }} (Vollmacht als Anlage){% endif %} Beschwerde nach Art. 77 DSGVO gegen den folgenden Verantwortlichen ein:
 
 {{ broker.name }}
 {{ broker.postal }}
@@ -13,17 +13,27 @@ hiermit lege ich Beschwerde nach Art. 77 DSGVO gegen den folgenden Verantwortlic
 Sachverhalt:
 {% for e in timeline %}- {{ e.date }}: {{ e.text }}
 {% endfor %}
-{% if reason == "no_response" %}Der Verantwortliche hat auf meinen Antrag (Ref. {{ parent.ref }}) trotz Erinnerung nicht innerhalb der Frist des Art. 12 Abs. 3 DSGVO reagiert.{% elif reason == "rejected" %}Der Verantwortliche hat meinen Antrag (Ref. {{ parent.ref }}) abgelehnt. Ich halte die Ablehnung für unbegründet und bitte um Prüfung.{% elif reason == "obstruction" %}Der Verantwortliche erschwert die Ausübung meiner Rechte, indem er Anträge nur über ein Webformular bzw. nur nach Vorlage einer Ausweiskopie bearbeitet. Dies widerspricht Art. 12 Abs. 2 und 6 DSGVO.{% elif reason == "refound" %}Meine Daten wurden nach bestätigter Löschung am {{ finding.date }} erneut veröffentlicht bzw. verarbeitet ({{ finding.url }}).{% endif %}
+{% set antrag = "den Antrag" if mandate else "meinen Antrag" %}{% if reason == "no_response" %}Der Verantwortliche hat auf {{ antrag }} (Ref. {{ parent.ref }}){% if parent.reminded %} trotz Erinnerung{% endif %} nicht innerhalb der Frist des Art. 12 Abs. 3 DSGVO reagiert.{% elif reason == "rejected" %}Der Verantwortliche hat {{ antrag }} (Ref. {{ parent.ref }}) abgelehnt. Ich halte die Ablehnung für unbegründet und bitte um Prüfung.{% elif reason == "obstruction" %}Der Verantwortliche bearbeitet Anträge nur über ein Webformular bzw. nur nach Vorlage einer Ausweiskopie. Nach meinem Verständnis ist dies mit Art. 12 Abs. 2 und 6 DSGVO nicht vereinbar (vgl. EDSA-Leitlinien 01/2022).{% elif reason == "refound" %}{{ "Die Daten der vertretenen Person" if mandate else "Meine Daten" }} wurden nach bestätigter Löschung am {{ finding.date }} erneut veröffentlicht bzw. verarbeitet ({{ finding.url }}).{% endif %}
 
-Ich bitte Sie, den Vorgang zu prüfen, die erforderlichen Maßnahmen zu ergreifen und mich über den Fortgang zu unterrichten (Art. 77 Abs. 2 DSGVO).
+Ich bitte Sie, den Vorgang zu prüfen, die erforderlichen Maßnahmen zu ergreifen und mich über den Fortgang zu unterrichten (Art. 77 Abs. 2 DSGVO). Ich bitte insbesondere darum, darauf hinzuwirken, dass der Verantwortliche {% if parent.kind == "access" %}die Auskunft vollständig erteilt{% elif broker.credit_agency %}die Auskunft vollständig erteilt und über Widerspruch und Löschung entscheidet{% else %}den Widerspruch beachtet, die Daten löscht und die Empfänger benennt{% endif %}.
 
 Anlagen:
-{% for a in attachments %}- {{ a }}
+- Antrag (Ref. {{ parent.ref }}) und weiterer Schriftwechsel mit dem Verantwortlichen (Daten und Adressen siehe Sachverhalt)
+{% if mandate %}- Vollmacht
+{% endif %}{% for a in attachments %}- {{ a }}
 {% endfor %}
-Meine Kontaktdaten:
+{% if mandate %}Betroffene Person:
+{{ profile.full_name }}
+{{ profile.primary_address }}
+
+Vertreten durch:
+{{ agent.name }}
+{{ agent.address }}
+{{ sender.email }}
+{% else %}Meine Kontaktdaten:
 {{ profile.full_name }}
 {{ profile.primary_address }}
 {{ sender.email }}
-
+{% endif %}
 Mit freundlichen Grüßen
 {{ sender.name }}

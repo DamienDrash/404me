@@ -2,16 +2,18 @@ Oggetto: RE: Prova dell'identità – Rif. {{ parent.ref }}
 
 Gentili Signore e Signori,
 
-Vi ringrazio per il Vostro riscontro. Ai fini dell'abbinamento della mia richiesta (rif. {{ parent.ref }}), Vi fornisco i seguenti dati, di cui, per quanto mi risulta, disponete già:
+{% if mandate %}Vi ringrazio per il Vostro riscontro. Agisco in nome e per conto di {{ profile.full_name }}; la delega era allegata alla richiesta. Ai fini dell'abbinamento della richiesta della persona rappresentata (rif. {{ parent.ref }}), Vi fornisco i seguenti dati, di cui, per quanto mi risulta, disponete già:{% else %}Vi ringrazio per il Vostro riscontro. Ai fini dell'abbinamento della mia richiesta (rif. {{ parent.ref }}), Vi fornisco i seguenti dati, di cui, per quanto mi risulta, disponete già:{% endif %}
 
 Nome e cognome: {{ profile.full_name }}
 Indirizzo: {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Indirizzo precedente: {{ a }}
-{% endfor %}{% if profile.birthdate %}Data di nascita: {{ profile.birthdate }}
+{% endfor %}{% if profile.birthdate and "birthdate" in broker.matching_fields %}Data di nascita: {{ profile.birthdate }}
 {% endif %}
 Ai sensi dell'articolo 12, paragrafo 6, del GDPR, informazioni aggiuntive possono essere richieste solo in caso di ragionevoli dubbi circa l'identità. Secondo il Comitato europeo per la protezione dei dati (EDPB), una copia di un documento d'identità non è di norma adeguata (Linee guida 01/2022 dell'EDPB, sezione 3.3). Qualora abbiate comunque dubbi concreti, Vi prego di indicarli.
 
-Il termine di cui all'articolo 12, paragrafo 3, del GDPR continua a decorrere.
+{% if mandate %}La persona rappresentata può confermare la propria identità anche tramite un link o un codice di conferma inviato a uno dei suoi indirizzi e-mail.{% else %}Sono disponibile a confermare la mia identità anche tramite un link o un codice di conferma inviato all'indirizzo e-mail da cui Vi scrivo.{% endif %} Qualora riteniate comunque indispensabile un documento d'identità, potrà esserne fornita una copia in cui siano oscurati tutti i dati non necessari all'identificazione; in tal caso Vi chiedo di cancellare la copia subito dopo la verifica.
+
+A mio avviso questi dati consentono l'abbinamento. Vi chiedo pertanto di trattare la richiesta senza ulteriore ritardo entro il termine di cui all'articolo 12, paragrafo 3, del GDPR.
 
 Distinti saluti
 {{ sender.name }}

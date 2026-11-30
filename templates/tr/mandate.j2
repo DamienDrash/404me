@@ -16,9 +16,15 @@ nezdinde, AB Genel Veri Koruma Tüzüğü (GDPR) kapsamındaki aşağıdaki hakl
 
 [x] İtiraz (GDPR m. 21)
 [x] Silme (GDPR m. 17) ve alıcılara bildirim (GDPR m. 19)
+[x] İşlemenin kısıtlanması (GDPR m. 18)
+[x] Rızanın geri alınması (GDPR m. 7/3)
 [{{ "x" if with_access else " " }}] Erişim (GDPR m. 15)
 
 Bu vekâletname, yanıtların teslim alınmasını da kapsar. Veri sorumlusu bilgileri dilerse doğrudan bana da iletebilir.
+
+Vekil, eşleştirme amacıyla şu bilgileri iletebilir: ad soyad, adresler, e-posta adresleri, telefon numaraları{% if profile.birthdate and "birthdate" in broker.matching_fields %}, doğum tarihi{% endif %}. Bu vekâletname, kimlik belgesi kopyasının iletilmesini kapsamaz.
+
+Vekil, beni sürecin gidişatı, özellikle sürelerin uzatılması hakkında bilgilendirir. Vekâletnameyi geri almam halinde vekil bunu veri sorumlusuna bildirir.
 
 Amaç: kişisel verilerimin adres, pazarlama ve kişi arama veri tabanlarından kaldırılması.
 Geçerlilik: {{ valid_until }} tarihine kadar (veya daha önce geri alınması halinde geri alınana kadar).

@@ -5,7 +5,7 @@ To: {{ authority.name }}
 
 Dear Sir or Madam,
 
-I hereby lodge a complaint under Art. 77 GDPR against the following controller:
+I hereby lodge{% if mandate %} on behalf of and with a mandate from {{ profile.full_name }} (mandate attached){% endif %} a complaint under Art. 77 GDPR against the following controller:
 
 {{ broker.name }}
 {{ broker.postal }}
@@ -13,17 +13,27 @@ I hereby lodge a complaint under Art. 77 GDPR against the following controller:
 Facts:
 {% for e in timeline %}- {{ e.date }}: {{ e.text }}
 {% endfor %}
-{% if reason == "no_response" %}The controller did not respond to my request (Ref. {{ parent.ref }}) within the time limit of Art. 12(3) GDPR despite a reminder.{% elif reason == "rejected" %}The controller rejected my request (Ref. {{ parent.ref }}). I consider the rejection unfounded and ask you to review it.{% elif reason == "obstruction" %}The controller obstructs the exercise of my rights by only accepting requests through a web form or only after receiving a copy of an ID document, contrary to Art. 12(2) and (6) GDPR.{% elif reason == "refound" %}After confirmed erasure my data was published or processed again on {{ finding.date }} ({{ finding.url }}).{% endif %}
+{% set req = "the request" if mandate else "my request" %}{% if reason == "no_response" %}The controller did not respond to {{ req }} (Ref. {{ parent.ref }}) within the time limit of Art. 12(3) GDPR{% if parent.reminded %} despite a reminder{% endif %}.{% elif reason == "rejected" %}The controller rejected {{ req }} (Ref. {{ parent.ref }}). I consider the rejection unfounded and ask you to review it.{% elif reason == "obstruction" %}The controller only handles requests through a web form or only after receiving a copy of an ID document. In my understanding this is not compatible with Art. 12(2) and (6) GDPR (cf. EDPB Guidelines 01/2022).{% elif reason == "refound" %}After confirmed erasure, {{ "the data subject's data were" if mandate else "my data were" }} published or processed again on {{ finding.date }} ({{ finding.url }}).{% endif %}
 
-Please examine the matter, take the necessary measures and inform me of the progress (Art. 77(2) GDPR).
+Please examine the matter, take the necessary measures and inform me of the progress (Art. 77(2) GDPR). In particular, I ask you to ensure that the controller {% if parent.kind == "access" %}provides access in full{% elif broker.credit_agency %}provides access in full and decides on the objection and erasure{% else %}complies with the objection, erases the data and names the recipients{% endif %}.
 
 Attachments:
-{% for a in attachments %}- {{ a }}
+- Request (Ref. {{ parent.ref }}) and further correspondence with the controller (dates and addresses: see facts)
+{% if mandate %}- Mandate
+{% endif %}{% for a in attachments %}- {{ a }}
 {% endfor %}
-My contact details:
+{% if mandate %}Data subject:
+{{ profile.full_name }}
+{{ profile.primary_address }}
+
+Represented by:
+{{ agent.name }}
+{{ agent.address }}
+{{ sender.email }}
+{% else %}My contact details:
 {{ profile.full_name }}
 {{ profile.primary_address }}
 {{ sender.email }}
-
-Kind regards
+{% endif %}
+Yours faithfully
 {{ sender.name }}

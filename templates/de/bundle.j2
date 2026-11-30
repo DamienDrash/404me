@@ -2,28 +2,45 @@ Betreff: {% if broker.credit_agency %}Auskunft (Art. 15 DSGVO) und Widerspruch (
 
 Sehr geehrte Damen und Herren,
 
-{% set poss = "ihrer" if mandate else "meiner" %}{% if mandate %}ich handle im Namen und mit Vollmacht von {{ profile.full_name }}. Die Vollmacht liegt diesem Schreiben bei; das Original lege ich auf Verlangen vor. Bitte richten Sie Ihre Antwort an die unten genannte Adresse.
+{% set poss = "ihrer" if mandate else "meiner" %}{% set behalf = " im Namen der vertretenen Person" if mandate else "" %}{% if mandate %}ich handle im Namen und mit Vollmacht von {{ profile.full_name }}. Die Vollmacht liegt diesem Schreiben bei; das Original lege ich auf Verlangen vor. Bitte richten Sie Ihre Antwort an die unten genannte Adresse.
 
-{% endif %}{% if broker.credit_agency %}ich verlange hiermit{% if mandate %} im Namen der vertretenen Person{% endif %}:
+{% endif %}{% if broker.credit_agency %}{{ "Ich" if mandate else "ich" }} verlange hiermit{{ behalf }}:
 
-1. Auskunft nach Art. 15 DSGVO über alle zu {{ poss }} Person gespeicherten Daten, deren Herkunft, die Empfänger, die Speicherdauer sowie – sofern Sie Wahrscheinlichkeitswerte (Scores) berechnen – aussagekräftige Informationen über die involvierte Logik (Art. 15 Abs. 1 lit. h DSGVO).
+1. Auskunft nach Art. 15 DSGVO über alle zu {{ poss }} Person gespeicherten Daten einschließlich einer unentgeltlichen Kopie (Art. 15 Abs. 3 DSGVO), deren Herkunft, die Empfänger (einschließlich derer, denen Sie in den letzten zwölf Monaten Wahrscheinlichkeitswerte zu {{ poss }} Person übermittelt haben), die Speicherdauer sowie – sofern Sie Wahrscheinlichkeitswerte (Scores) berechnen – aussagekräftige Informationen über die involvierte Logik (Art. 15 Abs. 1 lit. h DSGVO).
 
-2. Widerspruch nach Art. 21 Abs. 2 DSGVO gegen jede Verarbeitung für Zwecke der Direktwerbung sowie nach Art. 21 Abs. 1 DSGVO gegen jede Verarbeitung auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO, soweit Sie keine zwingenden schutzwürdigen Gründe nachweisen.
+2. Widerspruch nach Art. 21 Abs. 2 DSGVO gegen jede Verarbeitung für Zwecke der Direktwerbung einschließlich eines damit verbundenen Profilings.
 
 3. Löschung aller Daten, für die keine Rechtsgrundlage (mehr) besteht oder deren Speicherfrist abgelaufen ist (Art. 17 Abs. 1 DSGVO), sowie Mitteilung an alle Empfänger (Art. 19 DSGVO).
-{% else %}ich widerspreche hiermit{% if mandate %} im Namen der vertretenen Person{% endif %}
-
-- der Verarbeitung {{ poss }} personenbezogenen Daten für Zwecke der Direktwerbung einschließlich des Adresshandels (Art. 21 Abs. 2 DSGVO) sowie
-- jeder sonstigen Verarbeitung auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (Art. 21 Abs. 1 DSGVO).
-
-Zugleich verlange ich die unverzügliche Löschung aller zu {{ poss }} Person gespeicherten Daten (Art. 17 Abs. 1 lit. c und d DSGVO).
-
-Soweit Sie die Daten an Dritte übermittelt haben, teilen Sie diesen die Löschung mit und nennen Sie mir die Empfänger (Art. 19 DSGVO).
-
-Damit der Widerspruch dauerhaft beachtet werden kann, bin ich damit einverstanden, dass Sie die hierfür zwingend erforderlichen Angaben (möglichst in gehashter Form) ausschließlich in einer Sperrliste führen.
-{% endif %}{% if with_access and not broker.credit_agency %}
-Außerdem bitte ich um Auskunft nach Art. 15 DSGVO, insbesondere über die Herkunft der Daten (Art. 15 Abs. 1 lit. g DSGVO).
+{% if objection_reasons %}
+Außerdem widerspreche ich{{ behalf }} nach Art. 21 Abs. 1 DSGVO jeder Verarbeitung {{ poss }} Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO, und zwar aus folgenden Gründen, die sich aus {{ poss }} besonderen Situation ergeben:
+{{ objection_reasons }}
+Bis zur Klärung, ob Ihre Gründe überwiegen, verlange ich die Einschränkung der Verarbeitung (Art. 18 Abs. 1 lit. d DSGVO).
 {% endif %}
+Soweit Sie sich auf eine Einwilligung stützen, widerrufe ich diese{{ behalf }} vorsorglich mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).
+
+Sollten Sie die Löschung ganz oder teilweise ablehnen, teilen Sie mir bitte die Gründe und die Rechtsgrundlage konkret mit (Art. 12 Abs. 4, Art. 17 Abs. 3 DSGVO).
+{% else %}{{ "Ich" if mandate else "ich" }} widerspreche hiermit{{ behalf }} der Verarbeitung {{ poss }} personenbezogenen Daten für Zwecke der Direktwerbung einschließlich des Adresshandels und eines damit verbundenen Profilings (Art. 21 Abs. 2 DSGVO). Der Widerspruch umfasst auch Spendenwerbung sowie Markt- und Meinungsforschung, soweit diese der Direktwerbung dienen. Nach Art. 21 Abs. 3 DSGVO dürfen die Daten für diese Zwecke nicht mehr verarbeitet werden.
+{% if objection_reasons %}
+Außerdem widerspreche ich{{ behalf }} nach Art. 21 Abs. 1 DSGVO jeder sonstigen Verarbeitung {{ poss }} Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO, und zwar aus folgenden Gründen, die sich aus {{ poss }} besonderen Situation ergeben:
+{{ objection_reasons }}
+Bis zur Klärung, ob Ihre Gründe überwiegen, verlange ich die Einschränkung der Verarbeitung (Art. 18 Abs. 1 lit. d DSGVO).
+{% endif %}
+Soweit Sie sich auf eine Einwilligung stützen, widerrufe ich diese{{ behalf }} vorsorglich mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).
+
+Zugleich verlange ich die unverzügliche Löschung aller zu {{ poss }} Person gespeicherten Daten (insbesondere Art. 17 Abs. 1 lit. c DSGVO; soweit Sie sich auf eine Einwilligung gestützt haben, auch lit. b).
+
+Soweit Sie die Daten an Dritte offengelegt haben, teilen Sie diesen Empfängern die Löschung mit (Art. 19 Satz 1 DSGVO) und nennen Sie mir die Empfänger (Art. 19 Satz 2 DSGVO).
+{% if broker.publishes %}
+Soweit Sie die Daten veröffentlicht haben, treffen Sie bitte nach Art. 17 Abs. 2 DSGVO angemessene Maßnahmen, um andere Verantwortliche, etwa Suchmaschinenbetreiber, darüber zu informieren, dass die Löschung aller Links zu diesen Daten sowie von Kopien oder Replikationen verlangt wird.
+{% endif %}
+Sollten Sie die Löschung ganz oder teilweise ablehnen, teilen Sie mir bitte die Gründe und die Rechtsgrundlage konkret mit (Art. 12 Abs. 4, Art. 17 Abs. 3 DSGVO). Für Zwecke der Direktwerbung, einschließlich der Weitergabe zu solchen Zwecken, dürfen die Daten auch dann nicht mehr verarbeitet werden (Art. 21 Abs. 3 DSGVO); bitte sperren Sie sie entsprechend.
+
+Gegen die Aufnahme der zwingend erforderlichen Angaben (möglichst in gehashter Form) in eine Sperrliste, die ausschließlich dazu dient, diesen Widerspruch dauerhaft zu beachten, erhebe ich{{ behalf }} keine Einwände.
+{% endif %}{% if with_access and not broker.credit_agency %}
+Außerdem bitte ich um Auskunft nach Art. 15 DSGVO einschließlich einer unentgeltlichen Kopie der Daten (Art. 15 Abs. 3 DSGVO), insbesondere über die Herkunft der Daten (Art. 15 Abs. 1 lit. g DSGVO).
+{% endif %}
+Der Antrag umfasst auch alle Marken und Angebote, für die Sie Verantwortlicher sind.
+
 Zur Identifizierung:
 Name: {{ profile.full_name }}
 Anschrift: {{ profile.primary_address }}
@@ -32,9 +49,9 @@ Anschrift: {{ profile.primary_address }}
 {% endif %}{% for e in profile.emails %}E-Mail: {{ e }}
 {% endfor %}{% for p in profile.phones %}Telefon: {{ p }}
 {% endfor %}
-Diese Angaben dienen ausschließlich der Zuordnung. Eine Ausweiskopie ist nach Art. 12 Abs. 6 DSGVO nur bei begründeten Zweifeln an der Identität erforderlich (vgl. EDSA-Leitlinien 01/2022, Abschn. 3.3).
+Diese Angaben dienen ausschließlich der Zuordnung. Zusätzliche Informationen zur Bestätigung der Identität dürfen nach Art. 12 Abs. 6 DSGVO nur bei begründeten Zweifeln angefordert werden; eine Ausweiskopie ist dafür in der Regel nicht angemessen (vgl. EDSA-Leitlinien 01/2022, Abschn. 3.3).
 
-Bitte bestätigen Sie die Umsetzung innerhalb der Frist des Art. 12 Abs. 3 DSGVO, also bis spätestens {{ request.deadline }}, an diese E-Mail-Adresse. Bitte geben Sie bei Rückfragen die Referenz {{ request.ref }} an.
+Bitte teilen Sie mir die ergriffenen Maßnahmen unverzüglich, spätestens innerhalb eines Monats nach Eingang (Art. 12 Abs. 3 DSGVO), also bis zum {{ request.deadline }}, an diese E-Mail-Adresse mit. Bitte geben Sie bei Rückfragen die Referenz {{ request.ref }} an.
 
 Mit freundlichen Grüßen
 {{ sender.name }}

@@ -2,28 +2,45 @@ Konu: {% if broker.credit_agency %}Erişim talebi (GDPR m. 15) ve itiraz (GDPR m
 
 Sayın Yetkili,
 
-{% set poss = "temsil ettiğim kişinin kişisel verilerinin" if mandate else "kişisel verilerimin" %}{% set about = "temsil ettiğim kişi hakkında" if mandate else "hakkımda" %}{% if mandate %}{{ profile.full_name }} adına ve yazılı vekâletnamesine dayanarak hareket ediyorum. Vekâletname bu yazının ekindedir; aslı talep halinde ibraz edilecektir. Yanıtınızı lütfen aşağıda belirtilen adrese gönderiniz.
+{% set poss = "temsil ettiğim kişinin kişisel verilerinin" if mandate else "kişisel verilerimin" %}{% set poss2 = "temsil ettiğim kişinin verilerinin" if mandate else "verilerimin" %}{% set about = "temsil ettiğim kişi hakkında" if mandate else "hakkımda" %}{% set sit = "temsil ettiğim kişinin özel durumundan" if mandate else "özel durumumdan" %}{% set behalf = " temsil ettiğim kişi adına" if mandate else "" %}{% if mandate %}{{ profile.full_name }} adına ve yazılı vekâletnamesine dayanarak hareket ediyorum. Vekâletname bu yazının ekindedir; aslı talep halinde ibraz edilecektir. Yanıtınızı lütfen aşağıda belirtilen adrese gönderiniz.
 
-{% endif %}{% if broker.credit_agency %}İşbu yazı ile{% if mandate %} temsil ettiğim kişi adına{% endif %}:
+{% endif %}{% if broker.credit_agency %}İşbu yazı ile{{ behalf }}:
 
-1. GDPR m. 15 uyarınca, {{ about }} sakladığınız tüm kişisel verilere, bunların kaynağına, alıcılarına ve saklama süresine ilişkin bilgilere ve – olasılık değerleri (skor) hesaplıyorsanız – ilgili mantık hakkında anlamlı bilgilere (GDPR m. 15/1-h) erişim talep ediyorum.
+1. GDPR m. 15 uyarınca, {{ about }} sakladığınız tüm kişisel verilere – ücretsiz bir kopyası dahil (GDPR m. 15/3) –, bunların kaynağına, alıcılarına (son on iki ay içinde {{ about }} olasılık değerleri ilettiğiniz alıcılar dahil) ve saklama süresine ilişkin bilgilere ve – olasılık değerleri (skor) hesaplıyorsanız – ilgili mantık hakkında anlamlı bilgilere (GDPR m. 15/1-h) erişim talep ediyorum.
 
-2. GDPR m. 21/2 uyarınca doğrudan pazarlama amaçlı her türlü işlemeye ve GDPR m. 21/1 uyarınca, zorlayıcı meşru gerekçeler ortaya koymadığınız sürece, GDPR m. 6/1-f'ye dayanan her türlü işlemeye itiraz ediyorum.
+2. GDPR m. 21/2 uyarınca, doğrudan pazarlamayla bağlantılı olduğu ölçüde profilleme dahil, doğrudan pazarlama amaçlı her türlü işlemeye itiraz ediyorum.
 
 3. Hukuki dayanağı bulunmayan (veya artık bulunmayan) ya da saklama süresi dolmuş tüm verilerin silinmesini (GDPR m. 17/1) ve silme işleminin tüm alıcılara bildirilmesini (GDPR m. 19) talep ediyorum.
-{% else %}İşbu yazı ile{% if mandate %} temsil ettiğim kişi adına{% endif %} aşağıdakilere itiraz ediyorum:
-
-- {{ poss }} adres ticareti dahil doğrudan pazarlama amacıyla işlenmesine (GDPR m. 21/2) ve
-- GDPR m. 6/1-f'ye dayanan diğer her türlü işlemeye (GDPR m. 21/1).
-
-Ayrıca {{ about }} sakladığınız tüm kişisel verilerin gecikmeksizin silinmesini talep ediyorum (GDPR m. 17/1-c ve d).
-
-Verileri üçüncü kişilere aktardıysanız, lütfen onları silme işleminden haberdar ediniz ve bu alıcıları bana bildiriniz (GDPR m. 19).
-
-İtirazın kalıcı olarak dikkate alınabilmesi için, bu amaçla zorunlu olarak gerekli bilgileri (mümkünse hash'lenmiş biçimde) yalnızca bir engelleme listesinde tutmanızı kabul ediyorum.
-{% endif %}{% if with_access and not broker.credit_agency %}
-Bunun yanı sıra GDPR m. 15 uyarınca, özellikle verilerin kaynağı (GDPR m. 15/1-g) hakkında bilgi verilmesini talep ediyorum.
+{% if objection_reasons %}
+Ayrıca{{ behalf }} GDPR m. 21/1 uyarınca, {{ sit }} kaynaklanan aşağıdaki gerekçelerle, {{ poss2 }} GDPR m. 6/1-f'ye dayanılarak işlenmesine itiraz ediyorum:
+{{ objection_reasons }}
+Meşru gerekçelerinizin ağır basıp basmadığı doğrulanana kadar işlemenin kısıtlanmasını talep ediyorum (GDPR m. 18/1-d).
 {% endif %}
+Bir rızaya dayanıyorsanız, bu rızayı{{ behalf }} ihtiyaten ve ileriye etkili olarak geri alıyorum (GDPR m. 7/3).
+
+Silme talebini kısmen veya tamamen reddetmeniz halinde, lütfen gerekçeleri ve hukuki dayanağı somut olarak bildiriniz (GDPR m. 12/4, m. 17/3).
+{% else %}İşbu yazı ile{{ behalf }}, {{ poss }} adres ticareti ve doğrudan pazarlamayla bağlantılı olduğu ölçüde profilleme dahil, doğrudan pazarlama amacıyla işlenmesine itiraz ediyorum (GDPR m. 21/2). İtiraz, doğrudan pazarlamaya hizmet ettikleri ölçüde bağış toplama ile pazar ve kamuoyu araştırmalarını da kapsar. GDPR m. 21/3 uyarınca veriler artık bu amaçlarla işlenemez.
+{% if objection_reasons %}
+Ayrıca{{ behalf }} GDPR m. 21/1 uyarınca, {{ sit }} kaynaklanan aşağıdaki gerekçelerle, {{ poss2 }} GDPR m. 6/1-f'ye dayanılarak başka herhangi bir şekilde işlenmesine itiraz ediyorum:
+{{ objection_reasons }}
+Meşru gerekçelerinizin ağır basıp basmadığı doğrulanana kadar işlemenin kısıtlanmasını talep ediyorum (GDPR m. 18/1-d).
+{% endif %}
+Bir rızaya dayanıyorsanız, bu rızayı{{ behalf }} ihtiyaten ve ileriye etkili olarak geri alıyorum (GDPR m. 7/3).
+
+Ayrıca {{ about }} sakladığınız tüm kişisel verilerin gecikmeksizin silinmesini talep ediyorum (özellikle GDPR m. 17/1-c; bir rızaya dayandıysanız ayrıca m. 17/1-b).
+
+Verileri alıcılara açıkladıysanız, lütfen silme işlemini onlara bildiriniz (GDPR m. 19 c. 1) ve bu alıcıları bana bildiriniz (GDPR m. 19 c. 2).
+{% if broker.publishes %}
+Verileri kamuya açık hale getirdiyseniz, lütfen GDPR m. 17/2 uyarınca, örneğin arama motoru işletmecileri gibi diğer veri sorumlularını, bu verilere yönelik tüm bağlantıların, kopyaların veya çoğaltmaların silinmesinin talep edildiği konusunda bilgilendirmek için makul tedbirleri alınız.
+{% endif %}
+Silme talebini kısmen veya tamamen reddetmeniz halinde, lütfen gerekçeleri ve hukuki dayanağı somut olarak bildiriniz (GDPR m. 12/4, m. 17/3). Bu durumda da veriler, bu amaçlarla aktarılmaları dahil, artık doğrudan pazarlama amacıyla işlenemez (GDPR m. 21/3); lütfen verileri buna göre engelleyiniz.
+
+Zorunlu olarak gerekli bilgilerin (mümkünse hash'lenmiş biçimde), yalnızca bu itirazın kalıcı olarak dikkate alınmasına hizmet eden bir engelleme listesine alınmasına{{ behalf }} itirazım yoktur.
+{% endif %}{% if with_access and not broker.credit_agency %}
+Bunun yanı sıra GDPR m. 15 uyarınca, verilerin ücretsiz bir kopyası (GDPR m. 15/3) dahil olmak üzere, özellikle verilerin kaynağına ilişkin mevcut tüm bilgilerin (GDPR m. 15/1-g) verilmesini talep ediyorum.
+{% endif %}
+Bu talep, veri sorumlusu olduğunuz tüm markaları ve hizmetleri de kapsar.
+
 Kimlik tespiti için:
 Ad soyad: {{ profile.full_name }}
 Adres: {{ profile.primary_address }}
@@ -32,9 +49,9 @@ Adres: {{ profile.primary_address }}
 {% endif %}{% for e in profile.emails %}E-posta: {{ e }}
 {% endfor %}{% for p in profile.phones %}Telefon: {{ p }}
 {% endfor %}
-Bu bilgiler yalnızca eşleştirme amacıyla verilmektedir. GDPR m. 12/6 uyarınca kimlik belgesi kopyası ancak kimlik konusunda makul şüpheler bulunması halinde istenebilir (bkz. EDPB'nin 01/2022 sayılı Rehberi, bölüm 3.3).
+Bu bilgiler yalnızca eşleştirme amacıyla verilmektedir. GDPR m. 12/6 uyarınca kimliğin teyidi için ek bilgi ancak makul şüpheler bulunması halinde istenebilir; kimlik belgesi kopyası bu amaçla kural olarak uygun değildir (bkz. EDPB'nin 01/2022 sayılı Rehberi, bölüm 3.3).
 
-Lütfen talebin yerine getirildiğini GDPR m. 12/3'te öngörülen süre içinde, yani en geç {{ request.deadline }} tarihine kadar, {{ request.ref }} referansını belirterek bu e-posta adresine teyit ediniz.
+Lütfen alınan önlemler hakkında gecikmeksizin ve her halükârda talebin alınmasından itibaren bir ay içinde (GDPR m. 12/3), yani en geç {{ request.deadline }} tarihine kadar, {{ request.ref }} referansını belirterek bu e-posta adresine bilgi veriniz.
 
 Saygılarımla,
 {{ sender.name }}

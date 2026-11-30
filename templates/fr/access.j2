@@ -6,18 +6,23 @@ Madame, Monsieur,
 
 {% endif %}Conformément à l'article 15 du RGPD, je vous prie de me confirmer si vous traitez des données à caractère personnel {{ "me concernant" if not mandate else "concernant la personne que je représente" }} et, dans l'affirmative, de me communiquer :
 
-- une copie de ces données (article 15, paragraphe 3, du RGPD),
-- les finalités et les bases juridiques du traitement,
-- la source des données (article 15, paragraphe 1, point g), du RGPD),
-- les destinataires ou catégories de destinataires,
-- la durée de conservation envisagée.
+- une copie gratuite de ces données (article 15, paragraphe 3, du RGPD),
+- les finalités du traitement et les catégories de données à caractère personnel concernées (article 15, paragraphe 1, points a) et b), du RGPD),
+- les destinataires auxquels les données ont été ou seront communiquées, si possible nommément (article 15, paragraphe 1, point c), du RGPD), et, pour les destinataires établis dans des pays tiers, les garanties appropriées (article 15, paragraphe 2, du RGPD),
+- la durée de conservation envisagée ou, lorsque ce n'est pas possible, les critères utilisés pour déterminer cette durée (article 15, paragraphe 1, point d), du RGPD),
+- toute information disponible quant à la source des données (article 15, paragraphe 1, point g), du RGPD),
+- l'existence ou non d'une prise de décision automatisée, y compris un profilage, et, le cas échéant, des informations utiles concernant la logique sous-jacente (article 15, paragraphe 1, point h), du RGPD).
+
+À titre facultatif, je vous prie également d'indiquer la base juridique sur laquelle vous fondez le traitement.
+
+La présente demande vise également l'ensemble des marques et services dont vous êtes responsable du traitement.
 
 Aux fins d'identification :
 Nom : {{ profile.full_name }}
 Adresse : {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Adresse précédente : {{ a }}
 {% endfor %}
-Je vous prie de répondre au plus tard le {{ request.deadline }} (article 12, paragraphe 3, du RGPD) en indiquant la référence {{ request.ref }}.
+Je vous prie de répondre dans les meilleurs délais et en tout état de cause dans un délai d'un mois à compter de la réception de la demande (article 12, paragraphe 3, du RGPD), soit au plus tard le {{ request.deadline }}, en indiquant la référence {{ request.ref }}.
 
 Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
 {{ sender.name }}

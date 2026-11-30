@@ -16,9 +16,15 @@ ejerza en mi nombre los siguientes derechos previstos en el Reglamento General d
 
 [x] Oposición (artículo 21 del RGPD)
 [x] Supresión (artículo 17 del RGPD) y comunicación a los destinatarios (artículo 19 del RGPD)
+[x] Limitación del tratamiento (artículo 18 del RGPD)
+[x] Retirada del consentimiento (artículo 7, apartado 3, del RGPD)
 [{{ "x" if with_access else " " }}] Acceso (artículo 15 del RGPD)
 
 El presente mandato incluye la recepción de las respuestas. El responsable del tratamiento podrá asimismo facilitarme la información directamente.
+
+A efectos de identificación, el mandatario podrá facilitar los siguientes datos: nombre, direcciones, direcciones de correo electrónico, números de teléfono{% if profile.birthdate and "birthdate" in broker.matching_fields %}, fecha de nacimiento{% endif %}. El presente mandato no comprende la entrega de una copia de un documento de identidad.
+
+El mandatario me mantendrá informado/a del curso de las gestiones, en particular de cualquier prórroga de plazos. Si revoco el presente mandato, el mandatario lo comunicará al responsable del tratamiento.
 
 Finalidad: eliminación de mis datos personales de bases de datos de direcciones, de marketing y de búsqueda de personas.
 Válido hasta: {{ valid_until }} (o hasta su revocación, si esta fuera anterior).

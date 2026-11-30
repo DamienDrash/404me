@@ -5,7 +5,7 @@ A la atención de: {{ authority.name }}
 
 Muy señores míos:
 
-Por la presente presento una reclamación conforme al artículo 77 del RGPD contra el siguiente responsable del tratamiento:
+Por la presente presento{% if mandate %}, en nombre y con mandato de {{ profile.full_name }} (se adjunta el mandato),{% endif %} una reclamación conforme al artículo 77 del RGPD contra el siguiente responsable del tratamiento:
 
 {{ broker.name }}
 {{ broker.postal }}
@@ -13,17 +13,27 @@ Por la presente presento una reclamación conforme al artículo 77 del RGPD cont
 Hechos:
 {% for e in timeline %}- {{ e.date }}: {{ e.text }}
 {% endfor %}
-{% if reason == "no_response" %}El responsable del tratamiento no ha respondido a mi solicitud (ref. {{ parent.ref }}) dentro del plazo previsto en el artículo 12, apartado 3, del RGPD, a pesar de un recordatorio.{% elif reason == "rejected" %}El responsable del tratamiento ha denegado mi solicitud (ref. {{ parent.ref }}). Considero que la denegación es infundada y les ruego que la examinen.{% elif reason == "obstruction" %}El responsable del tratamiento dificulta el ejercicio de mis derechos, ya que solo tramita las solicitudes a través de un formulario web o únicamente previa presentación de una copia de un documento de identidad. Ello es contrario al artículo 12, apartados 2 y 6, del RGPD.{% elif reason == "refound" %}Tras haberse confirmado su supresión, mis datos fueron publicados o tratados de nuevo el {{ finding.date }} ({{ finding.url }}).{% endif %}
+{% set sol = "la solicitud" if mandate else "mi solicitud" %}{% if reason == "no_response" %}El responsable del tratamiento no ha respondido a {{ sol }} (ref. {{ parent.ref }}) dentro del plazo previsto en el artículo 12, apartado 3, del RGPD{% if parent.reminded %}, a pesar de un recordatorio{% endif %}.{% elif reason == "rejected" %}El responsable del tratamiento ha denegado {{ sol }} (ref. {{ parent.ref }}). Considero que la denegación es infundada y les ruego que la examinen.{% elif reason == "obstruction" %}El responsable del tratamiento solo tramita las solicitudes a través de un formulario web o únicamente previa presentación de una copia de un documento de identidad. A mi entender, ello no es compatible con el artículo 12, apartados 2 y 6, del RGPD (véanse las Directrices 01/2022 del CEPD).{% elif reason == "refound" %}Tras haberse confirmado su supresión, {{ "los datos de la persona representada" if mandate else "mis datos" }} fueron publicados o tratados de nuevo el {{ finding.date }} ({{ finding.url }}).{% endif %}
 
-Les ruego que examinen el asunto, adopten las medidas necesarias y me informen sobre el curso de la reclamación (artículo 77, apartado 2, del RGPD).
+Les ruego que examinen el asunto, adopten las medidas necesarias y me informen sobre el curso de la reclamación (artículo 77, apartado 2, del RGPD). En particular, les ruego que procuren que el responsable del tratamiento {% if parent.kind == "access" %}facilite el acceso de forma completa{% elif broker.credit_agency %}facilite el acceso de forma completa y se pronuncie sobre la oposición y la supresión{% else %}respete la oposición, suprima los datos e indique los destinatarios{% endif %}.
 
 Documentos adjuntos:
-{% for a in attachments %}- {{ a }}
+- Solicitud (ref. {{ parent.ref }}) y demás correspondencia con el responsable del tratamiento (fechas y direcciones: véanse los hechos)
+{% if mandate %}- Mandato
+{% endif %}{% for a in attachments %}- {{ a }}
 {% endfor %}
-Mis datos de contacto:
+{% if mandate %}Interesado:
+{{ profile.full_name }}
+{{ profile.primary_address }}
+
+Representado por:
+{{ agent.name }}
+{{ agent.address }}
+{{ sender.email }}
+{% else %}Mis datos de contacto:
 {{ profile.full_name }}
 {{ profile.primary_address }}
 {{ sender.email }}
-
+{% endif %}
 Atentamente,
 {{ sender.name }}

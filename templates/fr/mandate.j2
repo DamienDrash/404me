@@ -16,9 +16,15 @@ les droits suivants prévus par le règlement général sur la protection des do
 
 [x] Opposition (article 21 du RGPD)
 [x] Effacement (article 17 du RGPD) et notification aux destinataires (article 19 du RGPD)
+[x] Limitation du traitement (article 18 du RGPD)
+[x] Retrait du consentement (article 7, paragraphe 3, du RGPD)
 [{{ "x" if with_access else " " }}] Accès (article 15 du RGPD)
 
 Le présent mandat comprend la réception des réponses. Le responsable du traitement peut également me communiquer directement les informations.
+
+Aux fins d'identification, le mandataire peut communiquer les informations suivantes : nom, adresses, adresses e-mail, numéros de téléphone{% if profile.birthdate and "birthdate" in broker.matching_fields %}, date de naissance{% endif %}. Le présent mandat ne couvre pas la transmission d'une copie d'une pièce d'identité.
+
+Le mandataire me tient informé(e) du déroulement, notamment de toute prolongation de délai. Si je révoque le présent mandat, le mandataire en informe le responsable du traitement.
 
 Finalité : suppression de mes données à caractère personnel des fichiers d'adresses, de marketing et de recherche de personnes.
 Valable jusqu'au : {{ valid_until }} (ou jusqu'à sa révocation, si celle-ci intervient plus tôt).

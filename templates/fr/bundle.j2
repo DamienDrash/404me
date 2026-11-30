@@ -2,28 +2,45 @@ Objet: {% if broker.credit_agency %}Demande d'accès (article 15 du RGPD) et opp
 
 Madame, Monsieur,
 
-{% set poss = "ses" if mandate else "mes" %}{% set about = "concernant la personne que je représente" if mandate else "me concernant" %}{% if mandate %}J'agis, en vertu d'un mandat écrit, au nom et pour le compte de la personne suivante : {{ profile.full_name }}. Le mandat est joint au présent courrier ; l'original peut vous être présenté sur demande. Je vous prie d'adresser votre réponse à l'adresse indiquée ci-dessous.
+{% set poss = "ses" if mandate else "mes" %}{% set about = "concernant la personne que je représente" if mandate else "me concernant" %}{% set sit = "sa" if mandate else "ma" %}{% set behalf = ", au nom de la personne que je représente," if mandate else "" %}{% if mandate %}J'agis, en vertu d'un mandat écrit, au nom et pour le compte de la personne suivante : {{ profile.full_name }}. Le mandat est joint au présent courrier ; l'original peut vous être présenté sur demande. Je vous prie d'adresser votre réponse à l'adresse indiquée ci-dessous.
 
 {% endif %}{% if broker.credit_agency %}Par la présente{% if mandate %}, au nom de la personne que je représente{% endif %} :
 
-1. Je demande l'accès, au titre de l'article 15 du RGPD, à toutes les données à caractère personnel que vous conservez {{ about }}, à leur source, à leurs destinataires et à leur durée de conservation ainsi que – dans la mesure où vous calculez des valeurs de probabilité (scores) – à des informations utiles concernant la logique sous-jacente (article 15, paragraphe 1, point h), du RGPD).
+1. Je demande l'accès, au titre de l'article 15 du RGPD, à toutes les données à caractère personnel que vous conservez {{ about }}, y compris une copie gratuite (article 15, paragraphe 3, du RGPD), à leur source, à leurs destinataires (y compris ceux auxquels vous avez transmis des valeurs de probabilité {{ about }} au cours des douze derniers mois), à leur durée de conservation ainsi que – dans la mesure où vous calculez des valeurs de probabilité (scores) – à des informations utiles concernant la logique sous-jacente (article 15, paragraphe 1, point h), du RGPD).
 
-2. Je m'oppose, au titre de l'article 21, paragraphe 2, du RGPD, à tout traitement à des fins de prospection ainsi que, au titre de l'article 21, paragraphe 1, du RGPD, à tout traitement fondé sur l'article 6, paragraphe 1, point f), du RGPD, à moins que vous ne démontriez l'existence de motifs légitimes et impérieux.
+2. Je m'oppose, au titre de l'article 21, paragraphe 2, du RGPD, à tout traitement à des fins de prospection, y compris au profilage dans la mesure où il est lié à une telle prospection.
 
 3. Je demande l'effacement de toutes les données pour lesquelles il n'existe pas (ou plus) de base juridique ou dont la durée de conservation a expiré (article 17, paragraphe 1, du RGPD), ainsi que la notification de cet effacement à tous les destinataires (article 19 du RGPD).
-{% else %}Par la présente, je m'oppose{% if mandate %}, au nom de la personne que je représente{% endif %} :
-
-- au traitement de {{ poss }} données à caractère personnel à des fins de prospection, y compris le commerce d'adresses (article 21, paragraphe 2, du RGPD), et
-- à tout autre traitement fondé sur l'article 6, paragraphe 1, point f), du RGPD (article 21, paragraphe 1, du RGPD).
-
-Je demande également l'effacement dans les meilleurs délais de toutes les données à caractère personnel que vous conservez {{ about }} (article 17, paragraphe 1, points c) et d), du RGPD).
-
-Si vous avez communiqué ces données à des tiers, veuillez les informer de l'effacement et m'indiquer qui sont ces destinataires (article 19 du RGPD).
-
-Afin que l'opposition puisse être respectée durablement, j'accepte que vous conserviez les seules données strictement nécessaires à cette fin (de préférence sous forme hachée), exclusivement dans une liste d'opposition.
-{% endif %}{% if with_access and not broker.credit_agency %}
-Je demande en outre l'accès au titre de l'article 15 du RGPD, notamment à la source des données (article 15, paragraphe 1, point g), du RGPD).
+{% if objection_reasons %}
+Je m'oppose en outre{{ behalf }} au titre de l'article 21, paragraphe 1, du RGPD, à tout traitement de {{ poss }} données fondé sur l'article 6, paragraphe 1, point f), du RGPD, pour les raisons suivantes tenant à {{ sit }} situation particulière :
+{{ objection_reasons }}
+Dans l'attente de la vérification portant sur le point de savoir si vos motifs légitimes prévalent, je demande la limitation du traitement (article 18, paragraphe 1, point d), du RGPD).
 {% endif %}
+Dans la mesure où vous vous fondez sur un consentement, je le retire{{ behalf }} à titre de précaution, avec effet pour l'avenir (article 7, paragraphe 3, du RGPD).
+
+Si vous refusez l'effacement en tout ou en partie, je vous prie de m'en indiquer concrètement les motifs et la base juridique (article 12, paragraphe 4, et article 17, paragraphe 3, du RGPD).
+{% else %}Par la présente, je m'oppose{{ behalf }} au traitement de {{ poss }} données à caractère personnel à des fins de prospection, y compris le commerce d'adresses et le profilage dans la mesure où il est lié à une telle prospection (article 21, paragraphe 2, du RGPD). L'opposition vise également la sollicitation de dons ainsi que les études de marché et sondages d'opinion, dans la mesure où ils servent la prospection. Conformément à l'article 21, paragraphe 3, du RGPD, les données ne peuvent plus être traitées à ces fins.
+{% if objection_reasons %}
+Je m'oppose en outre{{ behalf }} au titre de l'article 21, paragraphe 1, du RGPD, à tout autre traitement de {{ poss }} données fondé sur l'article 6, paragraphe 1, point f), du RGPD, pour les raisons suivantes tenant à {{ sit }} situation particulière :
+{{ objection_reasons }}
+Dans l'attente de la vérification portant sur le point de savoir si vos motifs légitimes prévalent, je demande la limitation du traitement (article 18, paragraphe 1, point d), du RGPD).
+{% endif %}
+Dans la mesure où vous vous fondez sur un consentement, je le retire{{ behalf }} à titre de précaution, avec effet pour l'avenir (article 7, paragraphe 3, du RGPD).
+
+Je demande également l'effacement dans les meilleurs délais de toutes les données à caractère personnel que vous conservez {{ about }} (notamment article 17, paragraphe 1, point c), du RGPD ; dans la mesure où vous vous êtes fondés sur un consentement, également point b)).
+
+Si vous avez communiqué ces données à des destinataires, veuillez leur notifier l'effacement (article 19, première phrase, du RGPD) et m'indiquer qui sont ces destinataires (article 19, deuxième phrase, du RGPD).
+{% if broker.publishes %}
+Si vous avez rendu ces données publiques, veuillez prendre, conformément à l'article 17, paragraphe 2, du RGPD, des mesures raisonnables pour informer les autres responsables du traitement, par exemple les exploitants de moteurs de recherche, que l'effacement de tout lien vers ces données, ou de toute copie ou reproduction de celles-ci, a été demandé.
+{% endif %}
+Si vous refusez l'effacement en tout ou en partie, je vous prie de m'en indiquer concrètement les motifs et la base juridique (article 12, paragraphe 4, et article 17, paragraphe 3, du RGPD). Même dans ce cas, les données ne peuvent plus être traitées à des fins de prospection, y compris leur communication à de telles fins (article 21, paragraphe 3, du RGPD) ; je vous prie de les bloquer en conséquence.
+
+Je ne m'oppose pas{{ behalf }} à ce que les seules données strictement nécessaires (de préférence sous forme hachée) soient inscrites dans une liste d'opposition servant exclusivement à respecter durablement la présente opposition.
+{% endif %}{% if with_access and not broker.credit_agency %}
+Je demande en outre l'accès au titre de l'article 15 du RGPD, y compris une copie gratuite des données (article 15, paragraphe 3, du RGPD), notamment à toute information disponible quant à leur source (article 15, paragraphe 1, point g), du RGPD).
+{% endif %}
+La présente demande vise également l'ensemble des marques et services dont vous êtes responsable du traitement.
+
 Aux fins d'identification :
 Nom : {{ profile.full_name }}
 Adresse : {{ profile.primary_address }}
@@ -32,9 +49,9 @@ Adresse : {{ profile.primary_address }}
 {% endif %}{% for e in profile.emails %}E-mail : {{ e }}
 {% endfor %}{% for p in profile.phones %}Téléphone : {{ p }}
 {% endfor %}
-Ces informations servent exclusivement à l'identification dans vos fichiers. Conformément à l'article 12, paragraphe 6, du RGPD, une copie d'une pièce d'identité ne peut être exigée qu'en cas de doutes raisonnables quant à l'identité (voir les lignes directrices 01/2022 du CEPD, section 3.3).
+Ces informations servent exclusivement à l'identification dans vos fichiers. Conformément à l'article 12, paragraphe 6, du RGPD, des informations supplémentaires nécessaires pour confirmer l'identité ne peuvent être demandées qu'en cas de doutes raisonnables ; une copie d'une pièce d'identité n'est en règle générale pas appropriée à cette fin (voir les lignes directrices 01/2022 du CEPD, section 3.3).
 
-Je vous prie de confirmer la mise en œuvre dans le délai prévu à l'article 12, paragraphe 3, du RGPD, soit au plus tard le {{ request.deadline }}, à cette adresse e-mail, en indiquant la référence {{ request.ref }}.
+Je vous prie de m'informer des mesures prises dans les meilleurs délais et en tout état de cause dans un délai d'un mois à compter de la réception de la demande (article 12, paragraphe 3, du RGPD), soit au plus tard le {{ request.deadline }}, à cette adresse e-mail, en indiquant la référence {{ request.ref }}.
 
 Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
 {{ sender.name }}

@@ -2,16 +2,18 @@ Objet: RE: Justificatif d'identité – Réf. {{ parent.ref }}
 
 Madame, Monsieur,
 
-Je vous remercie de votre réponse. Afin de permettre le rattachement de ma demande (réf. {{ parent.ref }}), je vous communique les informations suivantes, dont vous disposez déjà selon moi :
+{% if mandate %}Je vous remercie de votre réponse. J'agis au nom et pour le compte de {{ profile.full_name }} ; le mandat était joint à la demande. Afin de permettre le rattachement de la demande de la personne que je représente (réf. {{ parent.ref }}), je vous communique les informations suivantes, dont vous disposez déjà selon moi :{% else %}Je vous remercie de votre réponse. Afin de permettre le rattachement de ma demande (réf. {{ parent.ref }}), je vous communique les informations suivantes, dont vous disposez déjà selon moi :{% endif %}
 
 Nom : {{ profile.full_name }}
 Adresse : {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Adresse précédente : {{ a }}
-{% endfor %}{% if profile.birthdate %}Date de naissance : {{ profile.birthdate }}
+{% endfor %}{% if profile.birthdate and "birthdate" in broker.matching_fields %}Date de naissance : {{ profile.birthdate }}
 {% endif %}
 Conformément à l'article 12, paragraphe 6, du RGPD, des informations supplémentaires ne peuvent être demandées qu'en cas de doutes raisonnables quant à l'identité. Selon le comité européen de la protection des données (CEPD), une copie d'une pièce d'identité n'est en règle générale pas appropriée (lignes directrices 01/2022 du CEPD, section 3.3). Si vous avez néanmoins des doutes concrets, je vous prie de les préciser.
 
-Le délai prévu à l'article 12, paragraphe 3, du RGPD continue de courir.
+{% if mandate %}La personne que je représente peut également confirmer son identité au moyen d'un lien ou d'un code de confirmation envoyé à l'une de ses adresses e-mail.{% else %}Je suis disposé(e) à confirmer mon identité au moyen d'un lien ou d'un code de confirmation envoyé à l'adresse e-mail depuis laquelle je vous écris.{% endif %} Si vous estimez néanmoins qu'une pièce d'identité est indispensable, une copie peut être fournie sur laquelle toutes les mentions non nécessaires à l'identification sont masquées ; je vous prie dans ce cas de supprimer cette copie immédiatement après vérification.
+
+Ces informations devraient, selon moi, permettre le rattachement. Je vous prie donc de traiter la demande sans autre retard dans le délai prévu à l'article 12, paragraphe 3, du RGPD.
 
 Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
 {{ sender.name }}

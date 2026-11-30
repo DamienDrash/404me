@@ -2,7 +2,7 @@ Konu: Hatırlatma: {{ parent.sent_date }} tarihli talebim – Ref. {{ parent.ref
 
 Sayın Yetkili,
 
-{{ parent.sent_date }} tarihinde size AB Genel Veri Koruma Tüzüğü (GDPR) kapsamında bir talep (Ref. {{ parent.ref }}) gönderdim. GDPR m. 12/3'te öngörülen süre, tarafıma nihai bir yanıt verilmeksizin {{ parent.deadline }} tarihinde sona ermiştir.
+{{ parent.sent_date }} tarihinde size AB Genel Veri Koruma Tüzüğü (GDPR) kapsamında bir talep (Ref. {{ parent.ref }}) gönderdim. {% if parent.extended %}GDPR m. 12/3 c. 2 uyarınca tarafınızca uzatılan süre, tarafıma nihai bir yanıt verilmeksizin {{ parent.deadline }} tarihinde sona ermiştir.{% else %}GDPR m. 12/3'te öngörülen süre, tarafıma nihai bir yanıt verilmeksizin {{ parent.deadline }} tarihinde sona ermiştir. Sürenin GDPR m. 12/3 c. 2 uyarınca uzatıldığına dair tarafınızdan yapılmış bir bildirim kayıtlarımda bulunmamaktadır.{% endif %}
 
 Talebi 14 gün içinde yerine getirmenizi ve bunu bana teyit etmenizi rica ederim. Aksi takdirde yetkili denetim makamına şikâyette bulunacağım (GDPR m. 77).
 
