@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-reveal-evidence"
+description = "Enables the reveal_evidence command without any pre-configured scope."
+commands.allow = ["reveal_evidence"]
+
+[[permission]]
+identifier = "deny-reveal-evidence"
+description = "Denies the reveal_evidence command without any pre-configured scope."
+commands.deny = ["reveal_evidence"]

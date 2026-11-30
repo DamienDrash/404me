@@ -1,0 +1,14 @@
+id: beispiel-adress
+name: "Beispiel Adress GmbH"
+jurisdiction: DE
+categories: [address-broker]
+eu_establishment: true
+contacts:
+  privacy_email: "datenschutz@beispiel.example"
+  postal: "Beispiel Adress GmbH, Datenschutz, Musterstr. 1, 12345 Musterstadt"
+source:
+  url: "https://beispiel.example/datenschutz"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address]
+last_verified: 2026-11-30

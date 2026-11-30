@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-mail-config"
+description = "Enables the get_mail_config command without any pre-configured scope."
+commands.allow = ["get_mail_config"]
+
+[[permission]]
+identifier = "deny-get-mail-config"
+description = "Denies the get_mail_config command without any pre-configured scope."
+commands.deny = ["get_mail_config"]

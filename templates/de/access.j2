@@ -1,0 +1,23 @@
+Betreff: Auskunftsersuchen nach Art. 15 DSGVO – Ref. {{ request.ref }}
+
+Sehr geehrte Damen und Herren,
+
+{% if mandate %}ich handle im Namen und mit Vollmacht von {{ profile.full_name }} (Vollmacht anbei).
+
+{% endif %}ich bitte um Auskunft nach Art. 15 DSGVO, ob Sie personenbezogene Daten zu {{ "meiner" if not mandate else "ihrer" }} Person verarbeiten, und falls ja:
+
+- eine Kopie dieser Daten (Art. 15 Abs. 3 DSGVO),
+- die Verarbeitungszwecke und Rechtsgrundlagen,
+- die Herkunft der Daten (Art. 15 Abs. 1 lit. g DSGVO),
+- die Empfänger oder Kategorien von Empfängern,
+- die geplante Speicherdauer.
+
+Zur Identifizierung:
+Name: {{ profile.full_name }}
+Anschrift: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Frühere Anschrift: {{ a }}
+{% endfor %}
+Bitte antworten Sie bis spätestens {{ request.deadline }} (Art. 12 Abs. 3 DSGVO) und geben Sie die Referenz {{ request.ref }} an.
+
+Mit freundlichen Grüßen
+{{ sender.name }}

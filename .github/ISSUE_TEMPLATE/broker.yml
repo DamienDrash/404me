@@ -1,0 +1,27 @@
+name: Broker melden / korrigieren
+description: Ein Unternehmen, das Personendaten handelt, fehlt oder hat falsche Kontaktdaten.
+labels: [catalog]
+body:
+  - type: input
+    id: name
+    attributes: { label: Firmenname, description: "Vollständiger Name laut Impressum" }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Quelle (URL), description: "Datenschutzerklärung oder Impressum auf der Website des Unternehmens" }
+    validations: { required: true }
+  - type: input
+    id: email
+    attributes: { label: Datenschutz-E-Mail, description: "Genau wie auf der Quelle angegeben" }
+  - type: textarea
+    id: postal
+    attributes: { label: Postanschrift }
+  - type: dropdown
+    id: category
+    attributes:
+      label: Kategorie
+      multiple: true
+      options: [address-broker, credit-agency, lettershop, market-research, people-search, directory, data-marketplace, adtech]
+  - type: textarea
+    id: notes
+    attributes: { label: Erfahrungen (optional), description: "z. B. verlangt Ausweis, antwortet nicht – bitte sachlich, keine Personendaten" }

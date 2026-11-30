@@ -1,0 +1,29 @@
+Betreff: Beschwerde nach Art. 77 DSGVO gegen {{ broker.name }}
+
+An: {{ authority.name }}
+{{ authority.postal }}
+
+Sehr geehrte Damen und Herren,
+
+hiermit lege ich Beschwerde nach Art. 77 DSGVO gegen den folgenden Verantwortlichen ein:
+
+{{ broker.name }}
+{{ broker.postal }}
+
+Sachverhalt:
+{% for e in timeline %}- {{ e.date }}: {{ e.text }}
+{% endfor %}
+{% if reason == "no_response" %}Der Verantwortliche hat auf meinen Antrag (Ref. {{ parent.ref }}) trotz Erinnerung nicht innerhalb der Frist des Art. 12 Abs. 3 DSGVO reagiert.{% elif reason == "rejected" %}Der Verantwortliche hat meinen Antrag (Ref. {{ parent.ref }}) abgelehnt. Ich halte die Ablehnung für unbegründet und bitte um Prüfung.{% elif reason == "obstruction" %}Der Verantwortliche erschwert die Ausübung meiner Rechte, indem er Anträge nur über ein Webformular bzw. nur nach Vorlage einer Ausweiskopie bearbeitet. Dies widerspricht Art. 12 Abs. 2 und 6 DSGVO.{% elif reason == "refound" %}Meine Daten wurden nach bestätigter Löschung am {{ finding.date }} erneut veröffentlicht bzw. verarbeitet ({{ finding.url }}).{% endif %}
+
+Ich bitte Sie, den Vorgang zu prüfen, die erforderlichen Maßnahmen zu ergreifen und mich über den Fortgang zu unterrichten (Art. 77 Abs. 2 DSGVO).
+
+Anlagen:
+{% for a in attachments %}- {{ a }}
+{% endfor %}
+Meine Kontaktdaten:
+{{ profile.full_name }}
+{{ profile.primary_address }}
+{{ sender.email }}
+
+Mit freundlichen Grüßen
+{{ sender.name }}

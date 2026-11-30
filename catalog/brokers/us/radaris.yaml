@@ -1,0 +1,22 @@
+id: radaris
+name: "Radaris"
+jurisdiction: US
+categories: [people-search]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: null
+  dpo_email: null
+  postal: null
+  web_form: "https://radaris.de/data_privacy_center"
+source:
+  url: "https://radaris.de/page/privacy"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address, phone, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "People-search site operating a German-language domain (radaris.de); no privacy e-mail, postal address or EU representative is published."
+last_verified: 2026-11-30

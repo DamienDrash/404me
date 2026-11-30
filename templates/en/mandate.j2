@@ -1,0 +1,30 @@
+Subject: Mandate to exercise data subject rights under the GDPR
+
+MANDATE
+
+I, {{ profile.full_name }}, {{ profile.primary_address }}{% if profile.birthdate %}, born on {{ profile.birthdate }}{% endif %},
+
+hereby authorise
+
+{{ agent.name }}, {{ agent.address }}, {{ agent.email }},
+
+towards
+
+{{ broker.name }}, {{ broker.postal }},
+
+to exercise the following rights under the General Data Protection Regulation on my behalf:
+
+[x] Objection (Art. 21 GDPR)
+[x] Erasure (Art. 17 GDPR) and notification of recipients (Art. 19 GDPR)
+[{{ "x" if with_access else " " }}] Access (Art. 15 GDPR)
+
+This mandate includes receiving replies. The controller may instead reply directly to me.
+
+Purpose: removal of my personal data from address, marketing and people-search databases.
+Valid until: {{ valid_until }} (or until revoked).
+
+This mandate does not authorise claims for damages or any disclosure of my data to third parties.
+
+Place, date: ______________________
+
+Signature: ______________________

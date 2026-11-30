@@ -1,0 +1,14 @@
+version: 1
+retrieved: 2026-11-30
+authorities:
+  - id: de-nw
+    country: DE
+    region: NW
+    scope: both
+    name: "LDI NRW"
+    short_name: "LDI NRW"
+    postal: "Postfach 20 04 44, 40102 Düsseldorf"
+    email: "poststelle@ldi.nrw.de"
+    website: "https://www.ldi.nrw.de"
+    complaint_url: "https://www.ldi.nrw.de/beschwerde"
+    source: "https://www.ldi.nrw.de"

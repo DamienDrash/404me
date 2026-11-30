@@ -1,0 +1,22 @@
+id: peopleconnect
+name: "PeopleConnect, Inc."
+jurisdiction: US
+categories: [people-search]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "privacy@peopleconnect.us"
+  dpo_email: null
+  postal: "PeopleConnect, 2261 Market Street, STE 46169, San Francisco, CA 94114, USA"
+  web_form: null
+source:
+  url: "https://peopleconnect.us/privacy-policy/"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address, phone, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operator of US people-search brands including Intelius, TruthFinder, Instant Checkmate and US Search."
+last_verified: 2026-11-30

@@ -1,0 +1,22 @@
+id: dnb-de
+name: "Dun & Bradstreet Deutschland GmbH"
+jurisdiction: DE
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz.de@dnb.com"
+  dpo_email: null
+  postal: "Dun & Bradstreet Deutschland GmbH, z.H. Customerservice, Brüsseler Straße 1-3, 60327 Frankfurt am Main, Deutschland"
+  web_form: null
+source:
+  url: "https://www.dnb.com/de-de/warum-dnb/datenschutz/ihre-rechte-als-betroffener/selbstauskunft-widerspruch/selbstauskunft-privatperson.html"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Business information and credit agency (including the former Bisnode Deutschland) holding data on business-related persons. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion."
+last_verified: 2026-11-30

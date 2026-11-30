@@ -1,0 +1,22 @@
+id: bedirect
+name: "beDirect GmbH & Co. KG"
+jurisdiction: DE
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@bedirect.de"
+  dpo_email: "datenschutz@bedirect.de"
+  postal: "beDirect GmbH & Co. KG, Carl-Bertelsmann-Str. 161 S, 33311 Gütersloh, Deutschland"
+  web_form: null
+source:
+  url: "https://www.bedirect-online.de/datenschutz/"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Bertelsmann and Deutsche Post joint venture providing consumer address and target-group data for marketing."
+last_verified: 2026-11-30

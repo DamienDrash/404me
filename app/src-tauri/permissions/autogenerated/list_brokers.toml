@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-brokers"
+description = "Enables the list_brokers command without any pre-configured scope."
+commands.allow = ["list_brokers"]
+
+[[permission]]
+identifier = "deny-list-brokers"
+description = "Denies the list_brokers command without any pre-configured scope."
+commands.deny = ["list_brokers"]

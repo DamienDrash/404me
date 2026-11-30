@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-record-finding"
+description = "Enables the record_finding command without any pre-configured scope."
+commands.allow = ["record_finding"]
+
+[[permission]]
+identifier = "deny-record-finding"
+description = "Denies the record_finding command without any pre-configured scope."
+commands.deny = ["record_finding"]

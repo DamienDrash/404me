@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mark-sent-manually"
+description = "Enables the mark_sent_manually command without any pre-configured scope."
+commands.allow = ["mark_sent_manually"]
+
+[[permission]]
+identifier = "deny-mark-sent-manually"
+description = "Denies the mark_sent_manually command without any pre-configured scope."
+commands.deny = ["mark_sent_manually"]

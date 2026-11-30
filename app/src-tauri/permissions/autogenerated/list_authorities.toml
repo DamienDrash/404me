@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-authorities"
+description = "Enables the list_authorities command without any pre-configured scope."
+commands.allow = ["list_authorities"]
+
+[[permission]]
+identifier = "deny-list-authorities"
+description = "Denies the list_authorities command without any pre-configured scope."
+commands.deny = ["list_authorities"]

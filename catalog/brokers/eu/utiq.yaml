@@ -1,0 +1,22 @@
+id: utiq
+name: "Utiq SA/NV"
+jurisdiction: BE
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@utiq.com"
+  dpo_email: "privacy@utiq.com"
+  postal: "Utiq SA/NV, Rue aux Laines 70, 1000 Brussels, Belgium"
+  web_form: "https://consenthub.utiq.com/"
+source:
+  url: "https://utiq.com/privacy-policy"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Telco-backed consent-based advertising identifier derived from network data, active in Germany."
+last_verified: 2026-11-30

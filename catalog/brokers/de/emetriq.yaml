@@ -1,0 +1,22 @@
+id: emetriq
+name: "emetriq GmbH"
+jurisdiction: DE
+categories: [adtech, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@emetriq.com"
+  dpo_email: "datenschutz@telekom.de"
+  postal: "emetriq GmbH, Vorsetzen 35, 20459 Hamburg, Deutschland"
+  web_form: null
+source:
+  url: "https://www.emetriq.com/datenschutz/"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Deutsche Telekom subsidiary that builds and sells online audience segments for targeted advertising."
+last_verified: 2026-11-30

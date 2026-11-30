@@ -1,0 +1,22 @@
+id: infas360
+name: "infas 360 GmbH"
+jurisdiction: DE
+categories: [address-broker, market-research]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@infas360.de"
+  dpo_email: "datenschutz@infas360.de"
+  postal: "infas 360 GmbH, Kurt-Schumacher-Straße 24, 53113 Bonn, Deutschland"
+  web_form: null
+source:
+  url: "https://www.infas360.de/datenschutzhinweise/"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides address, building, socio-demographic and purchasing-power data for marketing and analysis."
+last_verified: 2026-11-30

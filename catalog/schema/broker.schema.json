@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DamienDrash/404me/catalog/schema/broker.schema.json",
+  "title": "404ME broker entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "jurisdiction", "categories", "contacts", "source", "last_verified"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "name": { "type": "string", "minLength": 2 },
+    "jurisdiction": { "type": "string", "pattern": "^[A-Z]{2}$" },
+    "categories": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "enum": ["address-broker", "credit-agency", "lettershop", "market-research", "people-search", "directory", "data-marketplace", "adtech"] }
+    },
+    "eu_establishment": { "type": "boolean" },
+    "art27_representative": { "type": ["string", "null"] },
+    "contacts": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "privacy_email": { "type": ["string", "null"], "format": "email" },
+        "dpo_email": { "type": ["string", "null"], "format": "email" },
+        "postal": { "type": ["string", "null"] },
+        "web_form": { "type": ["string", "null"], "pattern": "^https://" }
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["url", "retrieved"],
+      "properties": { "url": { "type": "string", "pattern": "^https://" }, "retrieved": { "type": "string", "format": "date" } }
+    },
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "matching_fields": { "type": "array", "items": { "enum": ["name", "address", "birthdate", "email", "phone"] } },
+        "known_id_demand": { "type": "boolean" }
+      }
+    },
+    "search": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["url_template"],
+      "properties": { "url_template": { "type": "string", "pattern": "^https://" }, "robots_ok": { "type": ["boolean", "null"] } }
+    },
+    "behaviour": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "known_tactics": { "type": "array", "items": { "type": "string" } }, "avg_response_days": { "type": ["integer", "null"] } }
+    },
+    "supervisory_authority": { "type": ["string", "null"] },
+    "notes": { "type": ["string", "null"] },
+    "last_verified": { "type": "string", "format": "date" }
+  }
+}

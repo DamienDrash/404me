@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config minisign
+      - run: cargo run -q -p four04me-cli -- catalog build catalog --out dist/catalog.json
+      - name: Sign catalog (if key configured)
+        env:
+          KEY: ${{ secrets.CATALOG_MINISIGN_KEY }}
+          PASS: ${{ secrets.CATALOG_MINISIGN_PASSWORD }}
+        if: env.KEY != ''
+        run: |
+          umask 077
+          printf '%s' "$KEY" > "$RUNNER_TEMP/catalog.key"
+          printf '%s\n' "$PASS" | minisign -S -s "$RUNNER_TEMP/catalog.key" -m dist/catalog.json
+          rm -f "$RUNNER_TEMP/catalog.key"
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: dist/catalog.json*
+
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-13, target: x86_64-apple-darwin }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - run: cargo build --release -p four04me-cli --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist
+          bin=target/${{ matrix.target }}/release/404me
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          cp "$bin" dist/
+          cd dist && tar czf ../404me-${{ github.ref_name }}-${{ matrix.target }}.tar.gz *
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: 404me-*.tar.gz
+
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, args: "--target universal-apple-darwin" }
+          - { os: ubuntu-22.04, args: "" }
+          - { os: windows-latest, args: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev pkg-config
+      - run: npm ci
+        working-directory: app
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_name }}
+          releaseName: "404ME ${{ github.ref_name }}"
+          releaseDraft: true
+          args: ${{ matrix.args }}

@@ -1,0 +1,133 @@
+//! Letter templates (Jinja syntax), embedded from `templates/<lang>/<kind>.j2`.
+
+use include_dir::{Dir, include_dir};
+use minijinja::Environment;
+use serde::Serialize;
+
+use crate::error::{Error, Result};
+
+static TEMPLATES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../../templates");
+
+pub const LANGUAGES: [&str; 2] = ["de", "en"];
+
+/// A rendered letter.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Letter {
+    pub subject: String,
+    pub body: String,
+}
+
+pub struct Templates {
+    env: Environment<'static>,
+}
+
+impl Templates {
+    pub fn new() -> Result<Self> {
+        let mut env = Environment::new();
+        for lang in TEMPLATES.dirs() {
+            for f in lang.files() {
+                let name = f.path().to_string_lossy().replace('\\', "/");
+                let src = f
+                    .contents_utf8()
+                    .ok_or_else(|| Error::Invalid(format!("template {name} is not UTF-8")))?;
+                env.add_template_owned(name, src.to_string())?;
+            }
+        }
+        Ok(Self { env })
+    }
+
+    pub fn names(&self) -> Vec<String> {
+        self.env.templates().map(|(n, _)| n.to_string()).collect()
+    }
+
+    /// Render `templates/<lang>/<kind>.j2`; the first line holds the subject.
+    pub fn render<S: Serialize>(&self, lang: &str, kind: &str, ctx: S) -> Result<Letter> {
+        let lang = if LANGUAGES.contains(&lang) { lang } else { "de" };
+        let tpl = self.env.get_template(&format!("{lang}/{kind}.j2"))?;
+        let text = tpl.render(minijinja::Value::from(minijinja::value::Serde(&ctx)))?;
+        Ok(split_subject(&text))
+    }
+}
+
+fn split_subject(text: &str) -> Letter {
+    let text = text.replace("\r\n", "\n");
+    let (first, rest) = text.split_once('\n').unwrap_or((&text, ""));
+    let subject = first
+        .strip_prefix("Betreff:")
+        .or_else(|| first.strip_prefix("Subject:"))
+        .unwrap_or(first)
+        .trim()
+        .to_string();
+    // Collapse runs of more than one blank line left by template control blocks.
+    let mut body = String::new();
+    let mut blank = 0;
+    for line in rest.trim_start_matches('\n').lines() {
+        let line = line.trim_end();
+        if line.is_empty() {
+            blank += 1;
+            if blank > 1 {
+                continue;
+            }
+        } else {
+            blank = 0;
+        }
+        body.push_str(line);
+        body.push('\n');
+    }
+    Letter {
+        subject,
+        body: body.trim_end().to_string() + "\n",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn ctx(credit: bool, mandate: bool) -> serde_json::Value {
+        json!({
+            "profile": {"full_name": "Erika Mustermann", "primary_address": "Musterstr. 1, 12345 Musterstadt",
+                        "previous_addresses": ["Altweg 2, 54321 Altstadt"], "emails": ["erika@example.org"],
+                        "phones": [], "birthdate": "1980-01-01"},
+            "broker": {"name": "Beispiel GmbH", "postal": "Weg 1", "credit_agency": credit, "matching_fields": ["name", "address"]},
+            "request": {"ref": "404ME-ABCDEF", "deadline": "31.12.2026"},
+            "sender": {"name": "Erika Mustermann", "email": "erika@example.org"},
+            "with_access": true,
+            "mandate": mandate,
+            "agent": {"name": "Verein X", "address": "Str 1", "email": "x@example.org"},
+            "valid_until": "31.12.2027",
+        })
+    }
+
+    #[test]
+    fn all_templates_render_in_all_languages() {
+        let t = Templates::new().unwrap();
+        for lang in LANGUAGES {
+            for kind in ["bundle", "access", "mandate"] {
+                for (c, m) in [(false, false), (true, false), (false, true)] {
+                    let l = t.render(lang, kind, ctx(c, m)).unwrap();
+                    assert!(!l.subject.is_empty(), "{lang}/{kind}");
+                    assert!(!l.body.contains("{{"), "{lang}/{kind}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn bundle_content_de() {
+        let t = Templates::new().unwrap();
+        let l = t.render("de", "bundle", ctx(false, false)).unwrap();
+        assert!(l.subject.contains("404ME-ABCDEF"));
+        assert!(l.body.contains("Art. 21 Abs. 2 DSGVO"));
+        assert!(l.body.contains("Art. 19 DSGVO"));
+        assert!(l.body.contains("meiner"));
+        // birthdate only when the broker holds it
+        assert!(!l.body.contains("1980-01-01"));
+        let m = t.render("de", "bundle", ctx(false, true)).unwrap();
+        assert!(m.body.contains("im Namen und mit Vollmacht"));
+        assert!(m.body.contains("ihrer"));
+        let c = t.render("de", "bundle", ctx(true, false)).unwrap();
+        assert!(c.body.contains("Art. 15 Abs. 1 lit. h"));
+    }
+}

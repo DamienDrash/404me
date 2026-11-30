@@ -1,0 +1,22 @@
+id: crif
+name: "CRIF GmbH"
+jurisdiction: DE
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz.de@crif.com"
+  dpo_email: "datenschutz.de@crif.com"
+  postal: "CRIF GmbH, Abteilung Datenschutz, Victor-Gollancz-Straße 5, 76137 Karlsruhe, Deutschland"
+  web_form: null
+source:
+  url: "https://www.crif.de/datenschutz"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Credit reference agency (formerly CRIF Bürgel) providing consumer credit and identity information. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion."
+last_verified: 2026-11-30

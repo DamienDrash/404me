@@ -1,0 +1,250 @@
+// Mirrors of the serde types from four04me-core and the app commands.
+
+export type Status =
+  | "draft"
+  | "sent"
+  | "query"
+  | "completed"
+  | "rejected"
+  | "overdue"
+  | "reminded"
+  | "complaint_drafted"
+  | "complaint_filed"
+  | "escalated"
+  | "refound";
+
+export type Channel = "smtp" | "draft" | "letter" | "web_form" | "portal";
+
+export type RequestKind = "bundle" | "access" | "reminder" | "identity_reply" | "complaint" | "mandate";
+
+export type ReplyClass = "confirmed" | "identity_query" | "extension" | "rejected" | "auto_reply" | "unknown";
+
+export type ComplaintReason = "no_response" | "rejected" | "obstruction" | "refound";
+
+export interface Agent {
+  name: string;
+  address: string;
+  email: string;
+}
+
+export interface Profile {
+  id: string;
+  full_name: string;
+  address: string;
+  previous_addresses: string[];
+  emails: string[];
+  phones: string[];
+  birthdate: string | null;
+  country: string;
+  region: string | null;
+  language: string;
+  agent: Agent | null;
+}
+
+export interface Request {
+  id: string;
+  reference: string;
+  profile_id: string;
+  broker_id: string;
+  kind: RequestKind;
+  channel: Channel;
+  status: Status;
+  subject: string;
+  body: string;
+  recipient: string | null;
+  created_at: string;
+  sent_at: string | null;
+  message_id: string | null;
+  deadline_at: string | null;
+  extended_until: string | null;
+  parent_id: string | null;
+  status_changed_at: string;
+}
+
+export interface CaseSummary {
+  case: Request;
+  broker_name: string;
+  next_step: string;
+  due: string | null;
+}
+
+export interface Contacts {
+  privacy_email: string | null;
+  dpo_email: string | null;
+  postal: string | null;
+  web_form: string | null;
+}
+
+export interface Broker {
+  id: string;
+  name: string;
+  jurisdiction: string;
+  categories: string[];
+  eu_establishment: boolean;
+  art27_representative: string | null;
+  contacts: Contacts;
+  source: { url: string; retrieved: string };
+  identity: { matching_fields: string[]; known_id_demand: boolean };
+  search: { url_template: string; robots_ok: boolean | null } | null;
+  behaviour: { known_tactics: string[]; avg_response_days: number | null };
+  supervisory_authority: string | null;
+  notes: string | null;
+  last_verified: string;
+  channel: "smtp" | "web_form" | "letter";
+  channel_address: string | null;
+  category_labels: string[];
+  stale: boolean;
+}
+
+export interface CategoryView {
+  id: string;
+  label: string;
+}
+
+export interface Authority {
+  id: string;
+  country: string;
+  region: string | null;
+  scope: string;
+  name: string;
+  short_name: string;
+  postal: string | null;
+  email: string | null;
+  website: string | null;
+  complaint_url: string | null;
+  source: string | null;
+}
+
+export interface CatalogInfo {
+  version: string;
+  brokers: number;
+  authorities: number;
+}
+
+export type Security = "tls" | "starttls";
+
+export interface MailConfig {
+  from_name: string;
+  from_email: string;
+  smtp_host: string;
+  smtp_port: number;
+  smtp_security: Security;
+  username: string;
+  imap_host: string | null;
+  imap_port: number;
+  max_per_hour: number;
+}
+
+export interface MailSettings {
+  config: MailConfig | null;
+  has_password: boolean;
+  has_imap_password: boolean;
+}
+
+export interface Event {
+  id: number;
+  request_id: string;
+  at: string;
+  kind: string;
+  payload: Record<string, unknown>;
+}
+
+export interface Evidence {
+  id: string;
+  request_id: string;
+  kind: string;
+  path: string;
+  sha256: string;
+  at: string;
+}
+
+export interface Finding {
+  id: string;
+  profile_id: string;
+  broker_id: string;
+  at: string;
+  url: string;
+  snippet_hash: string;
+  after_request_id: string | null;
+}
+
+export interface CaseDetail {
+  case: Request;
+  next_step: string;
+  due: string | null;
+  children: Request[];
+  events: Event[];
+  evidence: Evidence[];
+  findings: Finding[];
+  broker: Broker | null;
+  profile: Profile | null;
+  authority: Authority | null;
+  mail_configured: boolean;
+  transitions: Status[];
+}
+
+export interface AppStatus {
+  initialized: boolean;
+  db_exists: boolean;
+  data_dir: string | null;
+  open_error: string | null;
+  has_profiles: boolean;
+  mail_configured: boolean;
+  catalog_version: string | null;
+  version: string;
+}
+
+export interface Notices {
+  overdue: string[];
+  reminders: string[];
+  complaints: string[];
+  authority_silent: string[];
+  last_tick: string | null;
+  last_error: string | null;
+}
+
+export interface TickReport {
+  overdue: string[];
+  reminders_drafted: string[];
+  complaints_drafted: string[];
+  authority_silent: string[];
+}
+
+export interface CreateResult {
+  created: Request[];
+  skipped: { broker_id: string; broker_name: string; reason: string }[];
+}
+
+export interface DraftItem {
+  id: string;
+  reference: string;
+  kind: RequestKind;
+  broker_name: string;
+  recipient: string;
+}
+
+export interface SendResult {
+  id: string;
+  reference: string | null;
+  ok: boolean;
+  error: string | null;
+}
+
+export interface SyncedReply {
+  reference: string;
+  broker_id: string;
+  from: string;
+  subject: string;
+  suggestion: ReplyClass;
+}
+
+export type SearchView =
+  | { outcome: "found"; url: string }
+  | { outcome: "not_found"; url: string }
+  | { outcome: "not_allowed"; reason: string }
+  | { outcome: "blocked"; url: string; status: number };
+
+export interface Letter {
+  subject: string;
+  body: string;
+}

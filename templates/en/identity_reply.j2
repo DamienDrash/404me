@@ -1,0 +1,17 @@
+Subject: RE: Identity verification – Ref. {{ parent.ref }}
+
+Dear Sir or Madam,
+
+Thank you for your reply. To match my request (Ref. {{ parent.ref }}) I provide the following details, which I understand you already hold:
+
+Name: {{ profile.full_name }}
+Address: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Previous address: {{ a }}
+{% endfor %}{% if profile.birthdate %}Date of birth: {{ profile.birthdate }}
+{% endif %}
+Under Art. 12(6) GDPR additional information may only be requested where there are reasonable doubts about identity. The European Data Protection Board considers a copy of an ID document generally inappropriate (EDPB Guidelines 01/2022, section 3.3). If you nevertheless have specific doubts, please state them.
+
+The time limit under Art. 12(3) GDPR continues to run.
+
+Kind regards
+{{ sender.name }}

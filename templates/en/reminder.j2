@@ -1,0 +1,15 @@
+Subject: Reminder: my request of {{ parent.sent_date }} – Ref. {{ parent.ref }}
+
+Dear Sir or Madam,
+
+On {{ parent.sent_date }} I sent you a request under the GDPR (Ref. {{ parent.ref }}). The time limit under Art. 12(3) GDPR expired on {{ parent.deadline }} without a final reply.
+
+Please complete the request within 14 days and confirm this to me. Otherwise I will lodge a complaint with the competent supervisory authority (Art. 77 GDPR).
+
+The original request is quoted below.
+
+Kind regards
+{{ sender.name }}
+
+-------- Original request --------
+{{ parent.body }}

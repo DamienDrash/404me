@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tick-now"
+description = "Enables the tick_now command without any pre-configured scope."
+commands.allow = ["tick_now"]
+
+[[permission]]
+identifier = "deny-tick-now"
+description = "Denies the tick_now command without any pre-configured scope."
+commands.deny = ["tick_now"]

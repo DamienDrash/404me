@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-test-smtp"
+description = "Enables the test_smtp command without any pre-configured scope."
+commands.allow = ["test_smtp"]
+
+[[permission]]
+identifier = "deny-test-smtp"
+description = "Denies the test_smtp command without any pre-configured scope."
+commands.deny = ["test_smtp"]

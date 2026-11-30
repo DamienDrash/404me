@@ -1,0 +1,22 @@
+id: acxiom-de
+name: "Acxiom Deutschland GmbH"
+jurisdiction: DE
+categories: [address-broker, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@acxiom.com"
+  dpo_email: "datenschutz@acxiom.com"
+  postal: "Acxiom Deutschland GmbH, Speicherstraße 57-59, 60327 Frankfurt am Main, Deutschland"
+  web_form: "https://www.acxiom.de/datenschutzanfragen/"
+source:
+  url: "https://www.acxiom.de/datenschutz/datenschutzinformationen-fuer-verbraucher-und-firmendatenbank/"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates a consumer database (name, address, birth year, estimated household data) used for marketing and data services."
+last_verified: 2026-11-30

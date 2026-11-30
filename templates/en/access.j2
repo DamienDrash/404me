@@ -1,0 +1,23 @@
+Subject: Subject access request under Art. 15 GDPR – Ref. {{ request.ref }}
+
+Dear Sir or Madam,
+
+{% if mandate %}I am acting on behalf of {{ profile.full_name }} (mandate attached).
+
+{% endif %}Please confirm whether you process personal data about {{ "me" if not mandate else "them" }} and, if so, provide:
+
+- a copy of the data (Art. 15(3) GDPR),
+- the purposes and legal bases of processing,
+- the source of the data (Art. 15(1)(g) GDPR),
+- the recipients or categories of recipients,
+- the envisaged retention period.
+
+For identification:
+Name: {{ profile.full_name }}
+Address: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Previous address: {{ a }}
+{% endfor %}
+Please reply by {{ request.deadline }} (Art. 12(3) GDPR), quoting reference {{ request.ref }}.
+
+Kind regards
+{{ sender.name }}

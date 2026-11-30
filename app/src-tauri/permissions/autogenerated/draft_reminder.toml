@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-draft-reminder"
+description = "Enables the draft_reminder command without any pre-configured scope."
+commands.allow = ["draft_reminder"]
+
+[[permission]]
+identifier = "deny-draft-reminder"
+description = "Denies the draft_reminder command without any pre-configured scope."
+commands.deny = ["draft_reminder"]

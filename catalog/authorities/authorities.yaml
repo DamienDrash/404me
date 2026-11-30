@@ -1,0 +1,358 @@
+# Source-verified list of data protection supervisory authorities. License: CC0-1.0
+#
+# Every value below was checked against the authority's own website on the
+# retrieval date (page fetched, URL returned HTTP 200, address/email read from
+# the page). "source" names the page the postal address and email came from.
+# "postal" is the street address, unless the authority names a different
+# postal address (noted inline).
+# "complaint_url" is the authority's official complaint page. It holds the online
+# form or links to it. Where only a PDF form exists, this is noted inline.
+version: 1
+retrieved: 2026-11-30
+authorities:
+  # ---------------------------------------------------------------------------
+  # Germany: Länder authorities (scope "both" = public and non-public sector of
+  # the Land; Bavaria splits private (BayLDA) and public (BayLfD))
+  # ---------------------------------------------------------------------------
+  - id: de-bw
+    country: DE
+    region: BW
+    scope: both
+    name: "Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg"
+    short_name: "LfDI BW"
+    postal: "Heilbronner Straße 35, 70191 Stuttgart"   # Postanschrift: Postfach 10 29 32, 70025 Stuttgart
+    email: "poststelle@lfdi.bwl.de"
+    website: "https://www.baden-wuerttemberg.datenschutz.de"
+    complaint_url: "https://www.baden-wuerttemberg.datenschutz.de/beschwerde/"   # links to the online form on service-bw
+    source: "https://www.baden-wuerttemberg.datenschutz.de/kontakt-aufnehmen/"
+
+  - id: de-by-lda
+    country: DE
+    region: BY
+    scope: private
+    name: "Bayerisches Landesamt für Datenschutzaufsicht"
+    short_name: "BayLDA"
+    postal: "Promenade 18, 91522 Ansbach"   # Postanschrift: Postfach 1349, 91504 Ansbach
+    email: "poststelle@lda.bayern.de"
+    website: "https://www.lda.bayern.de"
+    complaint_url: "https://www.lda.bayern.de/de/beschwerde.html"
+    source: "https://www.lda.bayern.de/de/impressum.html"
+
+  - id: de-by
+    country: DE
+    region: BY
+    scope: public
+    name: "Der Bayerische Landesbeauftragte für den Datenschutz"
+    short_name: "BayLfD"
+    postal: "Wagmüllerstraße 18, 80538 München"   # Postanschrift: Postfach 22 12 19, 80502 München
+    email: "poststelle@datenschutz-bayern.de"
+    website: "https://www.datenschutz-bayern.de"
+    complaint_url: "https://www.datenschutz-bayern.de/service/complaint.html"
+    source: "https://www.datenschutz-bayern.de/vorstell/impressum.html"
+
+  - id: de-be
+    country: DE
+    region: BE
+    scope: both
+    name: "Berliner Beauftragte für Datenschutz und Informationsfreiheit"
+    short_name: "BlnBDI"
+    postal: "Alt-Moabit 59-61, 10555 Berlin"
+    email: "mailbox@datenschutz-berlin.de"
+    website: "https://www.datenschutz-berlin.de"
+    complaint_url: "https://www.datenschutz-berlin.de/buergerinnen-und-buerger/beschwerde/einreichen-einer-beschwerde/"
+    source: "https://www.datenschutz-berlin.de/impressum/"
+
+  - id: de-bb
+    country: DE
+    region: BB
+    scope: both
+    name: "Die Landesbeauftragte für den Datenschutz und für das Recht auf Akteneinsicht Brandenburg"
+    short_name: "LDA Brandenburg"
+    postal: "Stahnsdorfer Damm 77, 14532 Kleinmachnow"
+    email: "poststelle@lda.brandenburg.de"
+    website: "https://www.lda.brandenburg.de"
+    complaint_url: "https://www.lda.brandenburg.de/lda/de/service/formulare-und-musterschreiben/beschwerdeformular/"
+    source: "https://www.lda.brandenburg.de/lda/de/ueber-uns/kontaktanreise/"
+
+  - id: de-hb
+    country: DE
+    region: HB
+    scope: both
+    name: "Der Landesbeauftragte für Datenschutz und Informationsfreiheit"   # Land Bremen; the site gives the name without the Land suffix
+    short_name: "LfDI Bremen"
+    postal: "Georgstraße 122-124, 27570 Bremerhaven"
+    email: "office@datenschutz.bremen.de"
+    website: "https://www.datenschutz.bremen.de"
+    complaint_url: "https://www.datenschutz.bremen.de/wir-ueber-uns/online-meldungen/beschwerdeformular-15253"
+    source: "https://www.datenschutz.bremen.de/impressum-1478"
+
+  - id: de-hh
+    country: DE
+    region: HH
+    scope: both
+    name: "Der Hamburgische Beauftragte für Datenschutz und Informationsfreiheit"
+    short_name: "HmbBfDI"
+    postal: "Ludwig-Erhard-Str. 22, 20459 Hamburg"
+    email: "mailbox@datenschutz.hamburg.de"
+    website: "https://datenschutz-hamburg.de"
+    complaint_url: "https://datenschutz-hamburg.de/service-information/beschwerde-oder-hinweis-einreichen"
+    source: "https://datenschutz-hamburg.de/impressum"
+
+  - id: de-he
+    country: DE
+    region: HE
+    scope: both
+    name: "Der Hessische Beauftragte für Datenschutz und Informationsfreiheit"
+    short_name: "HBDI"
+    postal: "Wilhelmstraße 7, 65185 Wiesbaden"   # complaint page names Postfach 3163, 65021 Wiesbaden for complaints by post
+    email: "poststelle@datenschutz.hessen.de"
+    website: "https://datenschutz.hessen.de"
+    complaint_url: "https://datenschutz.hessen.de/service/beschwerde-uebermitteln"
+    source: "https://datenschutz.hessen.de/impressum"
+
+  - id: de-mv
+    country: DE
+    region: MV
+    scope: both
+    name: "Der Landesbeauftragte für Datenschutz und Informationsfreiheit Mecklenburg-Vorpommern"
+    short_name: "LfDI MV"
+    postal: "Schloss Schwerin, Lennéstraße 1, 19053 Schwerin"   # official Postanschrift; office: Werderstraße 74a, 19055 Schwerin
+    email: "info@datenschutz-mv.de"
+    website: "https://www.datenschutz-mv.de"
+    complaint_url: "https://www.datenschutz-mv.de/kontakt/online-beschwerdeformular-mitteilung-ueber-einen-datenschutzverstoss/"
+    source: "https://www.datenschutz-mv.de/kontakt/"
+
+  - id: de-ni
+    country: DE
+    region: NI
+    scope: both
+    name: "Der Landesbeauftragte für den Datenschutz Niedersachsen"
+    short_name: "LfD Niedersachsen"
+    postal: "Prinzenstraße 5, 30159 Hannover"
+    email: "poststelle@lfd.niedersachsen.de"
+    website: "https://www.lfd.niedersachsen.de"
+    complaint_url: "https://www.lfd.niedersachsen.de/beschwerde/beschwerdeformular-191364.html"
+    source: "https://www.lfd.niedersachsen.de/startseite/wir_uber_uns/impressum/impressum-56113.html"
+
+  - id: de-nw
+    country: DE
+    region: NW
+    scope: both
+    name: "Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen"
+    short_name: "LDI NRW"
+    postal: "Kavalleriestr. 2-4, 40213 Düsseldorf"
+    email: "poststelle@ldi.nrw.de"
+    website: "https://www.ldi.nrw.de"
+    complaint_url: "https://www.ldi.nrw.de/beschwerde"   # links to the form at https://ldi-extern.nrw.de/lip/formlinks/beschwerde
+    source: "https://www.ldi.nrw.de/impressum"
+
+  - id: de-rp
+    country: DE
+    region: RP
+    scope: both
+    name: "Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz"
+    short_name: "LfDI RLP"
+    postal: "Hintere Bleiche 34, 55116 Mainz"
+    email: "poststelle@datenschutz.rlp.de"
+    website: "https://www.datenschutz.rlp.de"
+    complaint_url: "https://www.datenschutz.rlp.de/themen/online-services/beschwerdeformular"
+    source: "https://www.datenschutz.rlp.de/ueber-den-lfdi/impressum"
+
+  - id: de-sl
+    country: DE
+    region: SL
+    scope: both
+    name: "Unabhängiges Datenschutzzentrum Saarland"
+    short_name: "UDZ Saarland"
+    postal: "Fritz-Dobisch-Straße 12, 66111 Saarbrücken"
+    email: "poststelle@datenschutz.saarland.de"
+    website: "https://www.datenschutz.saarland.de"
+    complaint_url: "https://www.datenschutz.saarland.de/online-dienste/beschwerde-kontrollanregung/beschwerdeformular"
+    source: "https://www.datenschutz.saarland.de/impressum"
+
+  - id: de-sn
+    country: DE
+    region: SN
+    scope: both
+    name: "Sächsische Datenschutz- und Transparenzbeauftragte"
+    short_name: "SDTB"
+    postal: "Maternistraße 17, 01067 Dresden"   # Postanschrift: Postfach 11 01 32, 01330 Dresden
+    email: "post@sdtb.sachsen.de"
+    website: "https://www.datenschutz.sachsen.de"
+    complaint_url: "https://www.datenschutz.sachsen.de/beschwerde-einreichen.html"
+    source: "https://www.datenschutz.sachsen.de/impressum.html"
+
+  - id: de-st
+    country: DE
+    region: ST
+    scope: both
+    name: "Landesbeauftragte für den Datenschutz Sachsen-Anhalt"
+    short_name: "LfD Sachsen-Anhalt"
+    postal: "Otto-von-Guericke-Straße 34a, 39104 Magdeburg"   # Postadresse: Postfach 1947, 39009 Magdeburg
+    email: "poststelle@lfd.sachsen-anhalt.de"
+    website: "https://datenschutz.sachsen-anhalt.de"
+    complaint_url: "https://datenschutz.sachsen-anhalt.de/service/online-formulare/beschwerde"
+    source: "https://datenschutz.sachsen-anhalt.de/landesbeauftragte/kontakt/wichtige-hinweise-zum-e-mail-versand"
+
+  - id: de-sh
+    country: DE
+    region: SH
+    scope: both
+    name: "Unabhängiges Landeszentrum für Datenschutz Schleswig-Holstein"
+    short_name: "ULD"
+    postal: "Postfach 71 16, 24171 Kiel"   # the site gives this Postadresse; street address not checked
+    email: "mail@datenschutzzentrum.de"
+    website: "https://www.datenschutzzentrum.de"
+    complaint_url: "https://form.datenschutzzentrum.de/beschwerde/"   # linked from https://www.datenschutzzentrum.de/meldungen/
+    source: "https://www.datenschutzzentrum.de/impressum/"
+
+  - id: de-th
+    country: DE
+    region: TH
+    scope: both
+    name: "Thüringer Landesbeauftragter für den Datenschutz und die Informationsfreiheit"
+    short_name: "TLfDI"
+    postal: "Häßlerstraße 8, 99096 Erfurt"   # Postanschrift: Postfach 90 04 55, 99107 Erfurt
+    email: "poststelle@datenschutz.thueringen.de"
+    website: "https://www.tlfdi.de"
+    complaint_url: "https://www.tlfdi.de/fileadmin/tlfdi/Infothek/Musterformulare/Beschwerdeformular_Stand_Dezember_2025.pdf"   # PDF form only (fill in, send by post or email); no online form
+    source: "https://www.tlfdi.de/impressum/"
+
+  # ---------------------------------------------------------------------------
+  # Germany: federal authority (telecommunications and postal companies)
+  # ---------------------------------------------------------------------------
+  - id: de-bfdi
+    country: DE
+    region: null
+    scope: telecom
+    name: "Der Bundesbeauftragte für den Datenschutz und die Informationsfreiheit"
+    short_name: "BfDI"
+    postal: "Graurheindorfer Str. 153, 53117 Bonn"
+    email: "poststelle@bfdi.bund.de"
+    website: "https://www.bfdi.bund.de"
+    complaint_url: "https://www.bfdi.bund.de/DE/Service/Formulare/Formulare_node.html"   # on 2026-11-30 the online form was disrupted; this page offers a fillable PDF instead
+    source: "https://www.bfdi.bund.de/DE/Service/Kontakt/kontakt_node.html"
+
+  # ---------------------------------------------------------------------------
+  # Other national authorities: website and complaint page only.
+  # postal and email were out of scope and not collected (null on purpose).
+  # ---------------------------------------------------------------------------
+  - id: at-dsb
+    country: AT
+    region: null
+    scope: both
+    name: "Österreichische Datenschutzbehörde"
+    short_name: "DSB"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://www.dsb.gv.at"
+    complaint_url: "https://www.dsb.gv.at/eingabe-an-die-dsb/beschwerde"
+    source: "https://www.dsb.gv.at/eingabe-an-die-dsb/beschwerde"
+
+  - id: ch-edoeb
+    country: CH
+    region: null
+    scope: both
+    name: "Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter"
+    short_name: "EDÖB / FDPIC"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://www.edoeb.admin.ch"
+    complaint_url: "https://www.edoeb.admin.ch/de/anzeige-einreichen"   # Swiss law uses "Anzeige" (report); CH is not in the EU and the GDPR does not apply
+    source: "https://www.edoeb.admin.ch/de/kontakt"
+
+  - id: nl-ap
+    country: NL
+    region: null
+    scope: both
+    name: "Autoriteit Persoonsgegevens"
+    short_name: "AP"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://www.autoriteitpersoonsgegevens.nl"
+    complaint_url: "https://www.autoriteitpersoonsgegevens.nl/een-tip-of-klacht-indienen-bij-de-ap"   # form at https://klachten.autoriteitpersoonsgegevens.nl
+    source: "https://www.autoriteitpersoonsgegevens.nl/een-tip-of-klacht-indienen-bij-de-ap"
+
+  - id: fr-cnil
+    country: FR
+    region: null
+    scope: both
+    name: "Commission nationale de l'informatique et des libertés"
+    short_name: "CNIL"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://www.cnil.fr"
+    complaint_url: "https://www.cnil.fr/fr/adresser-une-plainte"
+    source: "https://www.cnil.fr/fr/adresser-une-plainte"
+
+  - id: ie-dpc
+    country: IE
+    region: null
+    scope: both
+    name: "Data Protection Commission"
+    short_name: "DPC"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://www.dataprotection.ie"
+    complaint_url: "https://www.dataprotection.ie/en/individuals/exercising-your-rights/raising-concern-commission"   # webform at https://forms.dataprotection.ie/contact
+    source: "https://www.dataprotection.ie/en/individuals/exercising-your-rights/raising-concern-commission"
+
+  - id: lu-cnpd
+    country: LU
+    region: null
+    scope: both
+    name: "Commission nationale pour la protection des données"
+    short_name: "CNPD"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://cnpd.public.lu"
+    complaint_url: "https://cnpd.public.lu/fr/particuliers/faire-valoir/formulaire-plainte.html"
+    source: "https://cnpd.public.lu/fr/particuliers/faire-valoir/formulaire-plainte.html"
+
+  - id: be-apd
+    country: BE
+    region: null
+    scope: both
+    name: "Autorité de protection des données / Gegevensbeschermingsautoriteit"
+    short_name: "APD/GBA"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://www.autoriteprotectiondonnees.be"
+    complaint_url: "https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte"
+    source: "https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte"
+
+  - id: es-aepd
+    country: ES
+    region: null
+    scope: both
+    name: "Agencia Española de Protección de Datos"
+    short_name: "AEPD"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://www.aepd.es"
+    complaint_url: "https://www.aepd.es/preguntas-frecuentes/13-reclamaciones-ante-aepd-y-ante-otros-organismos-competentes/FAQ-1301-como-puedo-interponer-una-reclamacion-si-han-vulnerado-mis-datos-de-caracter-personal"   # official how-to; links to the forms on https://sedeaepd.gob.es/sede-electronica/home
+    source: "https://www.aepd.es/preguntas-frecuentes/13-reclamaciones-ante-aepd-y-ante-otros-organismos-competentes/FAQ-1301-como-puedo-interponer-una-reclamacion-si-han-vulnerado-mis-datos-de-caracter-personal"
+
+  - id: it-garante
+    country: IT
+    region: null
+    scope: both
+    name: "Garante per la protezione dei dati personali"
+    short_name: "Garante Privacy"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://www.garanteprivacy.it"
+    complaint_url: "https://www.garanteprivacy.it/diritti/come-agire-per-tutelare-i-tuoi-dati-personali/reclamo"   # template form; complaints go by registered mail or PEC, not a web form
+    source: "https://www.garanteprivacy.it/diritti/come-agire-per-tutelare-i-tuoi-dati-personali/reclamo"
+
+  - id: pl-uodo
+    country: PL
+    region: null
+    scope: both
+    name: "Urząd Ochrony Danych Osobowych"
+    short_name: "UODO"
+    postal: null   # not collected (out of scope)
+    email: null    # not collected (out of scope)
+    website: "https://uodo.gov.pl"
+    complaint_url: "https://uodo.gov.pl/pl/492/2464"   # page "Składanie skarg" (how to file a complaint)
+    source: "https://uodo.gov.pl/pl/492/2464"

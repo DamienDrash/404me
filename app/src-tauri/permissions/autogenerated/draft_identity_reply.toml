@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-draft-identity-reply"
+description = "Enables the draft_identity_reply command without any pre-configured scope."
+commands.allow = ["draft_identity_reply"]
+
+[[permission]]
+identifier = "deny-draft-identity-reply"
+description = "Denies the draft_identity_reply command without any pre-configured scope."
+commands.deny = ["draft_identity_reply"]

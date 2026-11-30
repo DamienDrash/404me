@@ -1,0 +1,22 @@
+id: schufa
+name: "SCHUFA Holding AG"
+jurisdiction: DE
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@schufa.de"
+  dpo_email: "datenschutz@schufa.de"
+  postal: "SCHUFA Holding AG, Abteilung Datenschutz, Kormoranweg 5, 65201 Wiesbaden, Deutschland"
+  web_form: null
+source:
+  url: "https://www.schufa.de/global/datenschutz/"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Germany's largest consumer credit reference agency, storing credit-related data and calculating scores. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion."
+last_verified: 2026-11-30

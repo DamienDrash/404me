@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-draft-complaint"
+description = "Enables the draft_complaint command without any pre-configured scope."
+commands.allow = ["draft_complaint"]
+
+[[permission]]
+identifier = "deny-draft-complaint"
+description = "Denies the draft_complaint command without any pre-configured scope."
+commands.deny = ["draft_complaint"]

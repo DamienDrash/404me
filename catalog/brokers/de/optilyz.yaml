@@ -1,0 +1,22 @@
+id: optilyz
+name: "optilyz GmbH"
+jurisdiction: DE
+categories: [lettershop]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@optilyz.com"
+  dpo_email: "datenschutz@optilyz.com"
+  postal: "optilyz GmbH, Neue Schönhauser Str. 19, 10178 Berlin, Deutschland"
+  web_form: null
+source:
+  url: "https://about.optilyz.com/datenschutzerklarung"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Platform for automated print mailings that processes recipient address data on behalf of advertisers."
+last_verified: 2026-11-30

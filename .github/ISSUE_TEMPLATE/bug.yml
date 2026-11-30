@@ -1,0 +1,11 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: Was ist passiert?, description: "Bitte KEINE persönlichen Daten, Mails oder Screenshots mit Namen/Adressen anhängen." }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version und Betriebssystem }

@@ -1,0 +1,795 @@
+//! Tauri commands. Errors are returned as plain strings for the UI.
+//!
+//! All commands are `async` so they run off the main thread (SMTP, IMAP and file
+//! dialogs block). The engine lock is never held while a dialog is open.
+
+use std::path::{Path, PathBuf};
+
+use chrono::{DateTime, NaiveDate, TimeZone, Utc};
+use four04me_core::catalog::{Authority, Broker, Category};
+use four04me_core::classify::ReplyClass;
+use four04me_core::engine::{CaseSummary, CreateOptions, SyncedReply, TickReport};
+use four04me_core::mail::{self, MailConfig};
+use four04me_core::model::{Channel, Profile, Request, Status};
+use four04me_core::search::SearchOutcome;
+use four04me_core::store::{Event, Evidence, Finding};
+use four04me_core::templates::Letter;
+use four04me_core::{Engine, secrets};
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_opener::OpenerExt;
+
+use crate::state::{self, Boot, Db, NoticeState, Notices, lock};
+
+type Res<T> = Result<T, String>;
+
+const NOT_READY: &str = "404ME ist noch nicht eingerichtet.";
+const FORM_WINDOW: &str = "form-assistant";
+/// Upper bound for files the user attaches (screenshots, PDFs, .eml).
+const MAX_ATTACHMENT: u64 = 50 * 1024 * 1024;
+
+fn err(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+
+/// Run `f` with the open engine.
+fn with<T>(db: &State<'_, Db>, f: impl FnOnce(&Engine) -> four04me_core::Result<T>) -> Res<T> {
+    let g = lock(&db.0);
+    let e = g.as_ref().ok_or(NOT_READY)?;
+    f(e).map_err(err)
+}
+
+fn parse_day(s: &str, hour: u32, min: u32) -> Res<DateTime<Utc>> {
+    let d = NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").map_err(|_| format!("Ungültiges Datum: {s}"))?;
+    Ok(Utc.from_utc_datetime(&d.and_hms_opt(hour, min, 0).ok_or("Ungültige Uhrzeit")?))
+}
+
+fn opt_day(s: Option<String>) -> Res<Option<DateTime<Utc>>> {
+    s.filter(|x| !x.trim().is_empty())
+        .map(|x| parse_day(&x, 12, 0))
+        .transpose()
+}
+
+fn https_url(s: &str) -> Res<tauri::Url> {
+    let u: tauri::Url = s.trim().parse().map_err(|_| format!("Ungültige Adresse: {s}"))?;
+    if u.scheme() != "https" {
+        return Err("Nur https-Adressen werden geöffnet.".into());
+    }
+    Ok(u)
+}
+
+// ------------------------------------------------------------------ status
+
+#[derive(Serialize)]
+pub struct AppStatus {
+    initialized: bool,
+    db_exists: bool,
+    data_dir: Option<String>,
+    open_error: Option<String>,
+    has_profiles: bool,
+    mail_configured: bool,
+    catalog_version: Option<String>,
+    version: &'static str,
+}
+
+#[tauri::command]
+pub async fn app_status(db: State<'_, Db>, boot: State<'_, Boot>) -> Res<AppStatus> {
+    let paths = four04me_core::paths::Paths::resolve().ok();
+    let g = lock(&db.0);
+    let (has_profiles, mail_configured, catalog_version) = match g.as_ref() {
+        Some(e) => (
+            !e.store.profiles().map_err(err)?.is_empty(),
+            e.mail_config().map_err(err)?.is_some(),
+            Some(e.catalog.version.clone()),
+        ),
+        None => (false, false, None),
+    };
+    Ok(AppStatus {
+        initialized: g.is_some(),
+        db_exists: paths.as_ref().is_some_and(|p| p.db().exists()),
+        data_dir: paths.map(|p| p.root.display().to_string()),
+        open_error: lock(&boot.0).clone(),
+        has_profiles,
+        mail_configured,
+        catalog_version,
+        version: env!("CARGO_PKG_VERSION"),
+    })
+}
+
+/// First run: create the encrypted database (key goes into the OS keychain).
+#[tauri::command]
+pub async fn init_app(app: AppHandle, db: State<'_, Db>, boot: State<'_, Boot>) -> Res<()> {
+    {
+        let mut g = lock(&db.0);
+        if g.is_none() {
+            *g = Some(Engine::open_default(true).map_err(err)?);
+        }
+    }
+    *lock(&boot.0) = None;
+    state::run_tick(&app);
+    Ok(())
+}
+
+/// Retry opening existing data (e.g. after the keychain prompt was denied).
+#[tauri::command]
+pub async fn retry_open(app: AppHandle) -> Res<()> {
+    state::open_existing(&app);
+    if let Some(e) = lock(&app.state::<Boot>().0).clone() {
+        return Err(e);
+    }
+    state::run_tick(&app);
+    Ok(())
+}
+
+// ------------------------------------------------------------------ profiles
+
+#[tauri::command]
+pub async fn list_profiles(db: State<'_, Db>) -> Res<Vec<Profile>> {
+    with(&db, |e| e.store.profiles())
+}
+
+/// Add (empty id) or update a profile.
+#[tauri::command]
+pub async fn save_profile(db: State<'_, Db>, profile: Profile) -> Res<Profile> {
+    profile.validate().map_err(err)?;
+    with(&db, |e| e.add_profile(profile))
+}
+
+/// Delete a profile with all cases; also removes the files that belong to them.
+#[tauri::command]
+pub async fn delete_profile(db: State<'_, Db>, id: String) -> Res<()> {
+    with(&db, |e| e.delete_profile(&id))
+}
+
+// ------------------------------------------------------------------ catalog
+
+#[derive(Serialize)]
+pub struct BrokerView {
+    #[serde(flatten)]
+    broker: Broker,
+    /// "smtp" | "web_form" | "letter" – the channel a new request would use.
+    channel: &'static str,
+    channel_address: Option<String>,
+    category_labels: Vec<&'static str>,
+    stale: bool,
+}
+
+fn broker_view(b: &Broker) -> BrokerView {
+    let (channel, channel_address) = match b.email() {
+        Some(e) => ("smtp", Some(e.to_string())),
+        None if b.contacts.web_form.is_some() => ("web_form", b.contacts.web_form.clone()),
+        None => ("letter", b.contacts.postal.clone()),
+    };
+    BrokerView {
+        broker: b.clone(),
+        channel,
+        channel_address,
+        category_labels: b.categories.iter().map(|c| c.label_de()).collect(),
+        stale: b.is_stale(Utc::now().date_naive()),
+    }
+}
+
+#[tauri::command]
+pub async fn list_brokers(db: State<'_, Db>) -> Res<Vec<BrokerView>> {
+    with(&db, |e| Ok(e.catalog.brokers.iter().map(broker_view).collect()))
+}
+
+#[derive(Serialize)]
+pub struct CategoryView {
+    id: Category,
+    label: &'static str,
+}
+
+#[tauri::command]
+pub async fn list_categories() -> Res<Vec<CategoryView>> {
+    use Category::*;
+    Ok([
+        AddressBroker,
+        CreditAgency,
+        Lettershop,
+        MarketResearch,
+        PeopleSearch,
+        Directory,
+        DataMarketplace,
+        Adtech,
+    ]
+    .into_iter()
+    .map(|c| CategoryView {
+        id: c,
+        label: c.label_de(),
+    })
+    .collect())
+}
+
+#[tauri::command]
+pub async fn list_authorities(db: State<'_, Db>) -> Res<Vec<Authority>> {
+    with(&db, |e| Ok(e.catalog.authorities.clone()))
+}
+
+#[derive(Serialize)]
+pub struct CatalogInfo {
+    version: String,
+    brokers: usize,
+    authorities: usize,
+}
+
+#[tauri::command]
+pub async fn catalog_info(db: State<'_, Db>) -> Res<CatalogInfo> {
+    with(&db, |e| {
+        Ok(CatalogInfo {
+            version: e.catalog.version.clone(),
+            brokers: e.catalog.brokers.len(),
+            authorities: e.catalog.authorities.len(),
+        })
+    })
+}
+
+/// Returns the new version, or `None` when the catalog is current.
+#[tauri::command]
+pub async fn update_catalog(db: State<'_, Db>) -> Res<Option<String>> {
+    let mut g = lock(&db.0);
+    let e = g.as_mut().ok_or(NOT_READY)?;
+    e.update_catalog().map_err(err)
+}
+
+// ------------------------------------------------------------------ mail
+
+#[derive(Serialize)]
+pub struct MailSettings {
+    config: Option<MailConfig>,
+    has_password: bool,
+    has_imap_password: bool,
+}
+
+#[tauri::command]
+pub async fn get_mail_config(db: State<'_, Db>) -> Res<MailSettings> {
+    let config = with(&db, |e| e.mail_config())?;
+    let (has_password, has_imap_password) = match &config {
+        Some(c) => (
+            secrets::get(&secrets::smtp_password_name(&c.username))
+                .ok()
+                .flatten()
+                .is_some(),
+            secrets::get(&secrets::imap_password_name(&c.username))
+                .ok()
+                .flatten()
+                .is_some(),
+        ),
+        None => (false, false),
+    };
+    Ok(MailSettings {
+        config,
+        has_password,
+        has_imap_password,
+    })
+}
+
+/// Store the account; passwords go to the OS keychain, never into the database.
+#[tauri::command]
+pub async fn set_mail_config(
+    db: State<'_, Db>,
+    config: MailConfig,
+    password: Option<String>,
+    imap_password: Option<String>,
+) -> Res<()> {
+    let pw = password.filter(|p| !p.is_empty());
+    with(&db, |e| e.set_mail_config(&config, pw.as_deref()))?;
+    if let Some(ip) = imap_password.filter(|p| !p.is_empty()) {
+        secrets::set(&secrets::imap_password_name(&config.username), &ip).map_err(err)?;
+    }
+    Ok(())
+}
+
+/// Test the SMTP login. Uses the given password or the one in the keychain.
+#[tauri::command]
+pub async fn test_smtp(config: MailConfig, password: Option<String>) -> Res<()> {
+    let pw = match password.filter(|p| !p.is_empty()) {
+        Some(p) => p,
+        None => secrets::get(&secrets::smtp_password_name(&config.username))
+            .map_err(err)?
+            .ok_or("Kein Passwort gespeichert.")?,
+    };
+    mail::test_smtp(&config, &pw).map_err(err)
+}
+
+// ------------------------------------------------------------------ requests
+
+#[derive(Serialize)]
+pub struct Skipped {
+    broker_id: String,
+    broker_name: String,
+    reason: String,
+}
+
+#[derive(Serialize)]
+pub struct CreateResult {
+    created: Vec<Request>,
+    skipped: Vec<Skipped>,
+}
+
+#[tauri::command]
+pub async fn create_requests(
+    db: State<'_, Db>,
+    profile_id: String,
+    broker_ids: Vec<String>,
+    options: CreateOptions,
+) -> Res<CreateResult> {
+    with(&db, |e| {
+        let (created, skipped) = e.create_many(&profile_id, &broker_ids, &options)?;
+        let skipped = skipped
+            .into_iter()
+            .map(|(id, reason)| Skipped {
+                broker_name: e.catalog.broker(&id).map(|b| b.name.clone()).unwrap_or(id.clone()),
+                broker_id: id,
+                reason,
+            })
+            .collect();
+        Ok(CreateResult { created, skipped })
+    })
+}
+
+#[tauri::command]
+pub async fn list_cases(db: State<'_, Db>, profile_id: Option<String>) -> Res<Vec<CaseSummary>> {
+    with(&db, |e| e.summaries(profile_id.as_deref()))
+}
+
+#[derive(Serialize)]
+pub struct CaseDetail {
+    case: Request,
+    next_step: String,
+    due: Option<DateTime<Utc>>,
+    children: Vec<Request>,
+    events: Vec<Event>,
+    evidence: Vec<Evidence>,
+    findings: Vec<Finding>,
+    broker: Option<BrokerView>,
+    profile: Option<Profile>,
+    authority: Option<Authority>,
+    mail_configured: bool,
+    /// Statuses the case may move to from here (core status machine).
+    transitions: Vec<Status>,
+}
+
+/// A case with everything belonging to it. Accepts a child id and resolves its parent.
+#[tauri::command]
+pub async fn get_case(db: State<'_, Db>, id: String) -> Res<CaseDetail> {
+    with(&db, |e| {
+        let mut case = e.store.request(&id)?;
+        if let Some(pid) = case.parent_id.clone() {
+            case = e.store.request(&pid)?;
+        }
+        let children = e.store.children(&case.id)?;
+        let events = e.store.events(&case.id)?;
+        let mut evidence = e.store.evidence(&case.id)?;
+        for c in &children {
+            evidence.extend(e.store.evidence(&c.id)?);
+        }
+        evidence.sort_by_key(|x| x.at);
+        let profile = e.store.profile(&case.profile_id).ok();
+        let authority = profile
+            .as_ref()
+            .and_then(|p| e.catalog.authority_for(&p.country, p.region.as_deref()).cloned());
+        let summary = e.summaries(None)?.into_iter().find(|s| s.case.id == case.id);
+        let transitions = Status::ALL
+            .into_iter()
+            .filter(|s| case.status.can_transition(*s))
+            .collect();
+        Ok(CaseDetail {
+            next_step: summary.as_ref().map(|s| s.next_step.clone()).unwrap_or_default(),
+            due: summary.and_then(|s| s.due),
+            findings: e.store.findings(&case.profile_id, &case.broker_id)?,
+            broker: e.catalog.broker(&case.broker_id).map(broker_view),
+            mail_configured: e.mail_config()?.is_some(),
+            children,
+            events,
+            evidence,
+            profile,
+            authority,
+            transitions,
+            case,
+        })
+    })
+}
+
+#[tauri::command]
+pub async fn get_request(db: State<'_, Db>, id: String) -> Res<Request> {
+    with(&db, |e| e.store.request(&id))
+}
+
+#[derive(Serialize)]
+pub struct DraftItem {
+    id: String,
+    reference: String,
+    kind: String,
+    broker_name: String,
+    recipient: String,
+}
+
+/// Drafts that can go out by SMTP in one batch. Complaints are excluded – the
+/// user files those themselves after reading them.
+#[tauri::command]
+pub async fn sendable_drafts(db: State<'_, Db>) -> Res<Vec<DraftItem>> {
+    with(&db, |e| {
+        Ok(e.sendable_drafts()?
+            .into_iter()
+            .map(|r| DraftItem {
+                broker_name: e
+                    .catalog
+                    .broker(&r.broker_id)
+                    .map(|b| b.name.clone())
+                    .unwrap_or(r.broker_id.clone()),
+                id: r.id,
+                reference: r.reference,
+                kind: r.kind.as_str().into(),
+                recipient: r.recipient.unwrap_or_default(),
+            })
+            .collect())
+    })
+}
+
+#[tauri::command]
+pub async fn send_request(db: State<'_, Db>, id: String) -> Res<Request> {
+    with(&db, |e| {
+        let r = e.send(&id)?;
+        e.after_child_sent(&r.id)?;
+        Ok(r)
+    })
+}
+
+#[derive(Serialize)]
+pub struct SendResult {
+    id: String,
+    reference: Option<String>,
+    ok: bool,
+    error: Option<String>,
+}
+
+/// Send several drafts one by one (the engine enforces the hourly limit).
+#[tauri::command]
+pub async fn send_requests(db: State<'_, Db>, ids: Vec<String>) -> Res<Vec<SendResult>> {
+    let mut out = Vec::new();
+    for id in ids {
+        // Lock per mail so the UI stays responsive between sends.
+        let res = with(&db, |e| {
+            let r = e.send(&id)?;
+            e.after_child_sent(&r.id)?;
+            Ok(r)
+        });
+        out.push(match res {
+            Ok(r) => SendResult {
+                id,
+                reference: Some(r.reference),
+                ok: true,
+                error: None,
+            },
+            Err(m) => SendResult {
+                id,
+                reference: None,
+                ok: false,
+                error: Some(m),
+            },
+        });
+    }
+    Ok(out)
+}
+
+/// Write the draft as .eml and show it in the file manager.
+#[tauri::command]
+pub async fn export_eml(app: AppHandle, db: State<'_, Db>, id: String) -> Res<String> {
+    let path = with(&db, |e| e.export_eml(&id))?;
+    let _ = app.opener().reveal_item_in_dir(&path);
+    Ok(path.display().to_string())
+}
+
+#[tauri::command]
+pub async fn mark_sent_manually(
+    db: State<'_, Db>,
+    id: String,
+    channel: Channel,
+    date: Option<String>,
+    note: Option<String>,
+) -> Res<Request> {
+    let at = opt_day(date)?;
+    let note = note.filter(|n| !n.trim().is_empty());
+    with(&db, |e| {
+        let r = e.mark_sent_manually(&id, channel, at, note.as_deref())?;
+        e.after_child_sent(&r.id)?;
+        Ok(r)
+    })
+}
+
+#[tauri::command]
+pub async fn set_status(db: State<'_, Db>, id: String, status: Status, note: Option<String>) -> Res<Request> {
+    let note = note.filter(|n| !n.trim().is_empty());
+    with(&db, |e| e.set_status(&id, status, note.as_deref()))
+}
+
+/// `until`: YYYY-MM-DD. The engine caps it at three months after sending.
+#[tauri::command]
+pub async fn record_extension(db: State<'_, Db>, id: String, until: String) -> Res<Request> {
+    let until = parse_day(&until, 23, 59)?;
+    with(&db, |e| e.record_extension(&id, until))
+}
+
+#[tauri::command]
+pub async fn draft_reminder(db: State<'_, Db>, id: String) -> Res<Request> {
+    with(&db, |e| e.draft_reminder(&id))
+}
+
+#[tauri::command]
+pub async fn draft_identity_reply(db: State<'_, Db>, id: String) -> Res<Request> {
+    with(&db, |e| e.draft_identity_reply(&id))
+}
+
+/// `reason`: no_response | rejected | obstruction | refound
+#[tauri::command]
+pub async fn draft_complaint(db: State<'_, Db>, id: String, reason: String) -> Res<Request> {
+    with(&db, |e| e.draft_complaint(&id, &reason))
+}
+
+#[tauri::command]
+pub async fn mark_complaint_filed(db: State<'_, Db>, complaint_id: String, date: Option<String>) -> Res<Request> {
+    let at = opt_day(date)?;
+    with(&db, |e| e.mark_complaint_filed(&complaint_id, at))
+}
+
+#[tauri::command]
+pub async fn escalate(db: State<'_, Db>, id: String, to: String) -> Res<Request> {
+    if to.trim().is_empty() {
+        return Err("Bitte angeben, an wen der Vorgang übergeben wird.".into());
+    }
+    with(&db, |e| e.escalate(&id, to.trim()))
+}
+
+#[tauri::command]
+pub async fn record_finding(db: State<'_, Db>, profile_id: String, broker_id: String, url: String) -> Res<Finding> {
+    let url = https_or_http(&url)?;
+    with(&db, |e| e.record_finding(&profile_id, &broker_id, &url, "manual"))
+}
+
+fn https_or_http(s: &str) -> Res<String> {
+    let u: tauri::Url = s.trim().parse().map_err(|_| format!("Ungültige Adresse: {s}"))?;
+    if !matches!(u.scheme(), "https" | "http") {
+        return Err("Bitte eine Web-Adresse (https://…) angeben.".into());
+    }
+    Ok(u.to_string())
+}
+
+#[derive(Serialize)]
+#[serde(tag = "outcome", rename_all = "snake_case")]
+pub enum SearchView {
+    Found { url: String },
+    NotFound { url: String },
+    NotAllowed { reason: String },
+    Blocked { url: String, status: u16 },
+}
+
+#[tauri::command]
+pub async fn run_search(db: State<'_, Db>, profile_id: String, broker_id: String) -> Res<SearchView> {
+    let out = with(&db, |e| e.run_search(&profile_id, &broker_id))?;
+    Ok(match out {
+        SearchOutcome::Found { url, .. } => SearchView::Found { url },
+        SearchOutcome::NotFound { url } => SearchView::NotFound { url },
+        SearchOutcome::NotAllowed { reason } => SearchView::NotAllowed { reason },
+        SearchOutcome::Blocked { url, status } => SearchView::Blocked { url, status },
+    })
+}
+
+// ------------------------------------------------------------------ deadlines
+
+#[tauri::command]
+pub async fn tick_now(app: AppHandle, db: State<'_, Db>) -> Res<TickReport> {
+    if lock(&db.0).is_none() {
+        return Err(NOT_READY.into());
+    }
+    match state::run_tick(&app) {
+        Some(r) => Ok(r),
+        None => Err(lock(&app.state::<NoticeState>().0)
+            .last_error
+            .clone()
+            .unwrap_or_else(|| "Fristen konnten nicht geprüft werden.".into())),
+    }
+}
+
+#[tauri::command]
+pub async fn get_notices(ns: State<'_, NoticeState>) -> Res<Notices> {
+    Ok(lock(&ns.0).clone())
+}
+
+/// The user has seen the notices: clear the badge.
+#[tauri::command]
+pub async fn ack_notices(app: AppHandle, ns: State<'_, NoticeState>) -> Res<Notices> {
+    let n = {
+        let mut n = lock(&ns.0);
+        n.overdue.clear();
+        n.reminders.clear();
+        n.complaints.clear();
+        n.authority_silent.clear();
+        n.clone()
+    };
+    state::publish(&app, &n);
+    Ok(n)
+}
+
+// ------------------------------------------------------------------ evidence
+
+#[tauri::command]
+pub async fn export_dossier(app: AppHandle, db: State<'_, Db>, id: String) -> Res<String> {
+    let path = with(&db, |e| {
+        let r = e.store.request(&id)?;
+        e.export_dossier(r.parent_id.as_deref().unwrap_or(&r.id))
+    })?;
+    let _ = app.opener().reveal_item_in_dir(&path);
+    Ok(path.display().to_string())
+}
+
+fn read_picked(path: &Path) -> Res<(String, Vec<u8>)> {
+    let meta = std::fs::metadata(path).map_err(err)?;
+    if meta.len() > MAX_ATTACHMENT {
+        return Err("Die Datei ist größer als 50 MB.".into());
+    }
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().replace(['/', '\\'], "_"))
+        .unwrap_or_else(|| "datei".into());
+    Ok((name, std::fs::read(path).map_err(err)?))
+}
+
+fn pick_file(app: &AppHandle, title: &str, filter_name: &str, ext: &[&str]) -> Res<Option<PathBuf>> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title(title)
+        .add_filter(filter_name, ext)
+        .blocking_pick_file();
+    picked.map(|p| p.into_path().map_err(err)).transpose()
+}
+
+/// Let the user pick a screenshot/PDF and store it as evidence. `None` if cancelled.
+#[tauri::command]
+pub async fn attach_file(app: AppHandle, db: State<'_, Db>, id: String, kind: Option<String>) -> Res<Option<Evidence>> {
+    let Some(path) = pick_file(
+        &app,
+        "Nachweis anhängen",
+        "Bilder und PDF",
+        &["png", "jpg", "jpeg", "webp", "heic", "gif", "pdf"],
+    )?
+    else {
+        return Ok(None);
+    };
+    let (name, bytes) = read_picked(&path)?;
+    let kind = match kind.as_deref() {
+        Some("screenshot") => "screenshot",
+        Some("letter_receipt") => "letter_receipt",
+        _ => "attachment",
+    };
+    with(&db, |e| e.attach_file(&id, kind, &name, &bytes)).map(Some)
+}
+
+/// Let the user pick a reply saved as .eml. Returns the suggested classification.
+#[tauri::command]
+pub async fn add_reply_manually(app: AppHandle, db: State<'_, Db>, id: String) -> Res<Option<ReplyClass>> {
+    let Some(path) = pick_file(&app, "Antwort als .eml-Datei wählen", "E-Mail", &["eml"])? else {
+        return Ok(None);
+    };
+    let (_, bytes) = read_picked(&path)?;
+    with(&db, |e| e.add_reply_manually(&id, &bytes)).map(Some)
+}
+
+#[tauri::command]
+pub async fn sync_replies(db: State<'_, Db>) -> Res<Vec<SyncedReply>> {
+    with(&db, |e| e.sync_replies())
+}
+
+#[tauri::command]
+pub async fn mandate_text(
+    db: State<'_, Db>,
+    profile_id: String,
+    broker_id: String,
+    with_access: bool,
+    valid_until: String,
+) -> Res<Letter> {
+    let d = NaiveDate::parse_from_str(valid_until.trim(), "%Y-%m-%d")
+        .map_err(|_| format!("Ungültiges Datum: {valid_until}"))?;
+    with(&db, |e| {
+        e.mandate_text(&profile_id, &broker_id, with_access, &d.format("%d.%m.%Y").to_string())
+    })
+}
+
+/// Save a text (letter, mandate) where the user chooses. Returns the path or `None`.
+#[tauri::command]
+pub async fn save_text_file(app: AppHandle, file_name: String, content: String) -> Res<Option<String>> {
+    let safe: String = file_name
+        .chars()
+        .map(|c| {
+            if c.is_alphanumeric() || "-_. ".contains(c) {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Speichern unter")
+        .set_file_name(&safe)
+        .add_filter("Text", &["txt"])
+        .blocking_save_file();
+    let Some(p) = picked else { return Ok(None) };
+    let path = p.into_path().map_err(err)?;
+    std::fs::write(&path, content).map_err(err)?;
+    Ok(Some(path.display().to_string()))
+}
+
+// ------------------------------------------------------------------ windows & links
+
+#[derive(Deserialize)]
+pub struct FormWindowArgs {
+    url: String,
+    title: Option<String>,
+}
+
+/// Open a broker's web form in a separate window. That window loads a remote
+/// page, so it gets no IPC access (no capability is granted to it) and may only
+/// navigate to https pages. The user fills in and submits the form themselves.
+#[tauri::command]
+pub async fn open_form_assistant(app: AppHandle, args: FormWindowArgs) -> Res<()> {
+    let url = https_url(&args.url)?;
+    let title = format!(
+        "Formular – {}",
+        args.title
+            .unwrap_or_else(|| url.host_str().unwrap_or_default().to_string())
+    );
+    if let Some(w) = app.get_webview_window(FORM_WINDOW) {
+        w.navigate(url).map_err(err)?;
+        let _ = w.set_title(&title);
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    WebviewWindowBuilder::new(&app, FORM_WINDOW, WebviewUrl::External(url))
+        .title(title)
+        .inner_size(1000.0, 820.0)
+        .min_inner_size(600.0, 400.0)
+        .on_navigation(|u| u.scheme() == "https")
+        .build()
+        .map_err(err)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn close_form_assistant(app: AppHandle) -> Res<()> {
+    if let Some(w) = app.get_webview_window(FORM_WINDOW) {
+        w.close().map_err(err)?;
+    }
+    Ok(())
+}
+
+/// Open an https link (documentation, authority portal) in the default browser.
+#[tauri::command]
+pub async fn open_external(app: AppHandle, url: String) -> Res<()> {
+    let u = https_url(&url)?;
+    app.opener().open_url(u.as_str(), None::<&str>).map_err(err)
+}
+
+#[tauri::command]
+pub async fn open_data_dir(app: AppHandle) -> Res<()> {
+    let root = four04me_core::paths::Paths::resolve().map_err(err)?.root;
+    app.opener()
+        .open_path(root.display().to_string(), None::<&str>)
+        .map_err(err)
+}
+
+/// Write an evidence item from the encrypted database to the export folder and show it.
+#[tauri::command]
+pub async fn reveal_evidence(app: AppHandle, db: State<'_, Db>, request_id: String, evidence_id: String) -> Res<()> {
+    let path = with(&db, |e| e.export_evidence(&request_id, &evidence_id))?;
+    app.opener().reveal_item_in_dir(&path).map_err(err)
+}
+
+/// Delete a draft that has not been sent.
+#[tauri::command]
+pub async fn discard_draft(db: State<'_, Db>, id: String) -> Res<()> {
+    with(&db, |e| e.discard_draft(&id))
+}

@@ -1,0 +1,22 @@
+id: yougov
+name: "YouGov plc"
+jurisdiction: GB
+categories: [market-research]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dataprotection@yougov.com"
+  dpo_email: "dataprotection@yougov.com"
+  postal: "Der Datenschutzbeauftragte, YouGov Plc, 50 Featherstone Street, London EC1Y 8RT, Vereinigtes Königreich"
+  web_form: null
+source:
+  url: "https://yougov.com/de-de/uber/bedingungen/datenschutz"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, email, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Online research company operating a survey panel in Germany and processing panelist profile data."
+last_verified: 2026-11-30

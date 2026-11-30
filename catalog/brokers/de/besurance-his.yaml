@@ -1,0 +1,22 @@
+id: besurance-his
+name: "Besurance HIS GmbH"
+jurisdiction: DE
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@besurance-his.de"
+  dpo_email: "datenschutz@besurance-his.de"
+  postal: "Besurance HIS GmbH, Daimlerring 4, 65205 Wiesbaden, Deutschland"
+  web_form: null
+source:
+  url: "https://besurance-his.de/datenschutz"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the insurance industry's Hinweis- und Informationssystem (HIS) used in underwriting and claims checks. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion."
+last_verified: 2026-11-30

@@ -1,0 +1,29 @@
+Subject: Complaint under Art. 77 GDPR against {{ broker.name }}
+
+To: {{ authority.name }}
+{{ authority.postal }}
+
+Dear Sir or Madam,
+
+I hereby lodge a complaint under Art. 77 GDPR against the following controller:
+
+{{ broker.name }}
+{{ broker.postal }}
+
+Facts:
+{% for e in timeline %}- {{ e.date }}: {{ e.text }}
+{% endfor %}
+{% if reason == "no_response" %}The controller did not respond to my request (Ref. {{ parent.ref }}) within the time limit of Art. 12(3) GDPR despite a reminder.{% elif reason == "rejected" %}The controller rejected my request (Ref. {{ parent.ref }}). I consider the rejection unfounded and ask you to review it.{% elif reason == "obstruction" %}The controller obstructs the exercise of my rights by only accepting requests through a web form or only after receiving a copy of an ID document, contrary to Art. 12(2) and (6) GDPR.{% elif reason == "refound" %}After confirmed erasure my data was published or processed again on {{ finding.date }} ({{ finding.url }}).{% endif %}
+
+Please examine the matter, take the necessary measures and inform me of the progress (Art. 77(2) GDPR).
+
+Attachments:
+{% for a in attachments %}- {{ a }}
+{% endfor %}
+My contact details:
+{{ profile.full_name }}
+{{ profile.primary_address }}
+{{ sender.email }}
+
+Kind regards
+{{ sender.name }}

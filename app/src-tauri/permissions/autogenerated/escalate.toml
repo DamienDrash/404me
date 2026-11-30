@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-escalate"
+description = "Enables the escalate command without any pre-configured scope."
+commands.allow = ["escalate"]
+
+[[permission]]
+identifier = "deny-escalate"
+description = "Denies the escalate command without any pre-configured scope."
+commands.deny = ["escalate"]

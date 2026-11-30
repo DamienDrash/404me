@@ -1,0 +1,40 @@
+Subject: {% if broker.credit_agency %}Access request (Art. 15 GDPR) and objection (Art. 21 GDPR){% else %}Objection (Art. 21 GDPR) and erasure request (Art. 17 GDPR){% endif %} – Ref. {{ request.ref }}
+
+Dear Sir or Madam,
+
+{% set poss = "their" if mandate else "my" %}{% if mandate %}I am acting on behalf of and with a written mandate from {{ profile.full_name }}. The mandate is attached; the original is available on request. Please send your reply to the address below.
+
+{% endif %}{% if broker.credit_agency %}I hereby request{% if mandate %} on behalf of the data subject{% endif %}:
+
+1. Access under Art. 15 GDPR to all personal data you hold about {{ "me" if not mandate else "them" }}, including its source, recipients, retention period and – where you compute scores – meaningful information about the logic involved (Art. 15(1)(h) GDPR).
+
+2. I object under Art. 21(2) GDPR to any processing for direct marketing and under Art. 21(1) GDPR to any processing based on Art. 6(1)(f) GDPR unless you demonstrate compelling legitimate grounds.
+
+3. Erasure of all data for which no legal basis exists or whose retention period has expired (Art. 17(1) GDPR), and notification of all recipients (Art. 19 GDPR).
+{% else %}I hereby object{% if mandate %} on behalf of the data subject{% endif %}
+
+- to the processing of {{ poss }} personal data for direct marketing, including address trading (Art. 21(2) GDPR), and
+- to any other processing based on Art. 6(1)(f) GDPR (Art. 21(1) GDPR).
+
+I also request the erasure without undue delay of all personal data you hold about {{ "me" if not mandate else "them" }} (Art. 17(1)(c) and (d) GDPR).
+
+Where you have disclosed the data to third parties, please inform them of the erasure and tell me who they are (Art. 19 GDPR).
+
+So that the objection can be honoured permanently, I agree that you keep the minimum data strictly necessary for that purpose (preferably hashed) in a suppression list only.
+{% endif %}{% if with_access and not broker.credit_agency %}
+I also request access under Art. 15 GDPR, in particular to the source of the data (Art. 15(1)(g) GDPR).
+{% endif %}
+For identification:
+Name: {{ profile.full_name }}
+Address: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Previous address: {{ a }}
+{% endfor %}{% if profile.birthdate and "birthdate" in broker.matching_fields %}Date of birth: {{ profile.birthdate }}
+{% endif %}{% for e in profile.emails %}Email: {{ e }}
+{% endfor %}{% for p in profile.phones %}Phone: {{ p }}
+{% endfor %}
+These details are provided for matching only. A copy of an ID document may only be requested where there are reasonable doubts about my identity (Art. 12(6) GDPR; EDPB Guidelines 01/2022, section 3.3).
+
+Please confirm completion within the time limit of Art. 12(3) GDPR, i.e. by {{ request.deadline }}, to this email address, quoting reference {{ request.ref }}.
+
+Kind regards
+{{ sender.name }}

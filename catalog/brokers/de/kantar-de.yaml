@@ -1,0 +1,22 @@
+id: kantar-de
+name: "Kantar GmbH"
+jurisdiction: DE
+categories: [market-research]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@kantar.com"
+  dpo_email: null
+  postal: "Kantar GmbH, Landsberger Str. 346, 80687 München, Deutschland"
+  web_form: null
+source:
+  url: "https://www.kantar.com/de/impressum"
+  retrieved: 2026-11-30
+identity:
+  matching_fields: [name, email, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Market research company processing survey, panel and media-measurement participant data."
+last_verified: 2026-11-30

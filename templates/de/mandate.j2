@@ -1,0 +1,30 @@
+Betreff: Vollmacht zur Ausübung von Betroffenenrechten nach der DSGVO
+
+VOLLMACHT
+
+Ich, {{ profile.full_name }}, {{ profile.primary_address }}{% if profile.birthdate %}, geboren am {{ profile.birthdate }}{% endif %},
+
+bevollmächtige hiermit
+
+{{ agent.name }}, {{ agent.address }}, {{ agent.email }},
+
+gegenüber
+
+{{ broker.name }}, {{ broker.postal }},
+
+in meinem Namen folgende Rechte nach der Datenschutz-Grundverordnung geltend zu machen:
+
+[x] Widerspruch (Art. 21 DSGVO)
+[x] Löschung (Art. 17 DSGVO) und Mitteilung an Empfänger (Art. 19 DSGVO)
+[{{ "x" if with_access else " " }}] Auskunft (Art. 15 DSGVO)
+
+Die Vollmacht umfasst die Entgegennahme von Antworten. Der Verantwortliche darf Auskünfte stattdessen auch direkt an mich übermitteln.
+
+Zweck: Entfernung meiner personenbezogenen Daten aus Adress-, Marketing- und Personensuchbeständen.
+Gültig bis: {{ valid_until }} (längstens bis zum Widerruf).
+
+Die Vollmacht berechtigt nicht zur Geltendmachung von Schadensersatz und nicht zur Weitergabe meiner Daten an Dritte.
+
+Ort, Datum: ______________________
+
+Unterschrift: ______________________

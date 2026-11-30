@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mark-complaint-filed"
+description = "Enables the mark_complaint_filed command without any pre-configured scope."
+commands.allow = ["mark_complaint_filed"]
+
+[[permission]]
+identifier = "deny-mark-complaint-filed"
+description = "Denies the mark_complaint_filed command without any pre-configured scope."
+commands.deny = ["mark_complaint_filed"]

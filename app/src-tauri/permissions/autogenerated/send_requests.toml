@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-send-requests"
+description = "Enables the send_requests command without any pre-configured scope."
+commands.allow = ["send_requests"]
+
+[[permission]]
+identifier = "deny-send-requests"
+description = "Denies the send_requests command without any pre-configured scope."
+commands.deny = ["send_requests"]

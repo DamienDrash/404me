@@ -1,0 +1,13 @@
+/target
+/dist
+node_modules/
+app/dist/
+app/src-tauri/target/
+app/src-tauri/gen/
+.DS_Store
+*.db
+*.db-wal
+*.db-shm
+*.minisign.key
+*.key
+.env

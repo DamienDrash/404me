@@ -1,0 +1,64 @@
+# ROADMAP · 404ME
+
+**Stand:** 2026-11-30 · **Fortschritt: 64 %** (gewichtet, belegt)
+
+404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: signierte Installer für macOS/Windows/Linux, juristisch geprüfte Vorlagen, gepflegter Katalog, öffentlich im Einsatz.
+
+Referenzdokumente: [Konzept](docs/KONZEPT.md) · [Rechtsrahmen](docs/recht/Rechtsrahmen.md) · [Katalog-Leitfaden](docs/CATALOG.md) · [Organisationen](docs/ORGANISATIONEN.md) · [Release](docs/RELEASING.md)
+
+## M1 · Kernfunktionen · Gewicht 30 · erfüllt: 27
+
+- [x] **M1.1 Katalog mit Validierung und Einbettung** — Beleg: `404me catalog validate` → 48 Broker, 28 Behörden gültig (2026-11-30)
+- [x] **M1.2 Antragsvorlagen de/en (Bündel, Auskunft, Erinnerung, Identität, Beschwerde, Vollmacht)** — Beleg: `templates/`, Test `all_templates_render_in_all_languages` grün
+- [x] **M1.3 Verschlüsselte lokale Datenbank inkl. Beweisen** — Beleg: SQLCipher, falscher Schlüssel wird abgewiesen (manueller Test 2026-11-30); Test `evidence_lives_in_the_database_and_exports` grün
+- [x] **M1.4 Versand SMTP, .eml-Entwurf, Brief, Formular** — Beleg: `crates/core/src/mail.rs`, Test `builds_message_with_umlauts` grün; E2E-CLI-Lauf mit `.eml` (2026-11-30)
+- [x] **M1.5 Fristen, Erinnerung, Beschwerde, Wiederfund** — Beleg: Test `full_case_lifecycle` grün
+- [x] **M1.6 Kommandozeile `404me`** — Beleg: E2E-Lauf Profil-Import → 11 Entwürfe → Frist → Erinnerung (2026-11-30)
+- [x] **M1.7 Desktop-App (Tauri 2 + Svelte), alle Kernabläufe** — Beleg: `npm run build` 0 Fehler/0 Warnungen, `cargo build -p four04me-app` grün, `404ME.app` gebaut
+- [ ] ⚙ **M1.8 IMAP-Abruf gegen echtes Postfach testen** — bisher nur Parser-Test
+- [ ] ⚙ **M1.9 Desktop-App einmal komplett gegen echte Datenbank durchklicken** — bisher nur Browser-Mock und 8-s-Start
+
+## M2 · Stabilität und Qualität · Gewicht 15 · erfüllt: 9
+
+- [x] **M2.1 Rechtliche Leitplanken im Kern erzwungen** — Beleg: Tests `full_case_lifecycle`, `invalid_transitions_are_rejected`, `drafts_can_be_discarded_but_sent_letters_stay` grün
+- [x] **M2.2 Migrationen der Datenbank** — Beleg: `store.rs` Schema v2 (Beweise in DB)
+- [ ] ⚙ **M2.3 Netzwerkaufrufe ohne gehaltene DB-Sperre (App)** — Empfehlung aus App-Review
+- [ ] ⚙ **M2.4 Fehlercodes statt englischer Fehlertexte im Kern** — erleichtert Übersetzung in der App
+- [ ] ⚙ **M2.5 Ersatz für `imap` 2.4 (Future-Incompat-Warnung imap-proto)**
+
+## M3 · Sicherheit und Datenschutz · Gewicht 15 · erfüllt: 11
+
+- [x] **M3.1 Schlüssel im OS-Schlüsselbund, Passwörter nie in Dateien** — Beleg: `crates/core/src/secrets.rs`
+- [x] **M3.2 Formular-Fenster ohne IPC, strikte CSP** — Beleg: `app/src-tauri/capabilities/main.json`, `tauri.conf.json`
+- [x] **M3.3 Keine Telemetrie, Suche nur mit robots.txt und Freigabe** — Beleg: `crates/core/src/search.rs`
+- [ ] 👤 **M3.4 Katalog-Signaturschlüssel erzeugen und hinterlegen** — Entscheidung/Handlung Damien (siehe Offene Frage 2)
+- [ ] **M3.5 Externes Sicherheits-Review**
+
+## M4 · Tests und CI · Gewicht 10 · erfüllt: 7
+
+- [x] **M4.1 Unit- und Integrationstests** — Beleg: `cargo test` 20/20 grün (2026-11-30)
+- [x] **M4.2 CI-Workflow (Katalog, Tests 3 OS, Clippy, App-Build)** — Beleg: `.github/workflows/ci.yml`
+- [ ] ⚙ **M4.3 Erster grüner CI-Lauf auf GitHub** — nach erstem Push prüfen
+
+## M5 · Release und Vertrieb · Gewicht 15 · erfüllt: 3
+
+- [x] **M5.1 Release-Workflow (CLI-Binaries, Installer, Katalog)** — Beleg: `.github/workflows/release.yml`
+- [ ] 👤 **M5.2 Apple-/Windows-Code-Signing-Zertifikate** — Entscheidung Damien (Offene Frage 3)
+- [ ] **M5.3 Erstes Release v0.1.0** — nach M4.3 und GO-1
+- [ ] 👤 **M5.4 Markenprüfung „404ME“ (DPMA/EUIPO) und Domain** — Offene Frage 4
+
+## M6 · Barrierefreiheit und Gestaltung · Gewicht 10 · erfüllt: 6
+
+- [x] **M6.1 Logo/App-Icon aus Vorlage in 1024 px** — Beleg: `assets/app-icon.png`, `assets/logo-*.png`
+- [x] **M6.2 Tastaturbedienung, Fokus, Kontrast, Hell/Dunkel** — Beleg: App-Bericht, `app/src/app.css`
+- [ ] **M6.3 Test mit Screenreader (VoiceOver/NVDA)**
+
+## M7 · Dokumentation · Gewicht 5 · erfüllt: 5
+
+- [x] **M7.1 README, CONTRIBUTING, SECURITY, Katalog-, Organisations- und Release-Doku** — Beleg: Dateien im Repo
+- [x] **M7.2 Rechtsrahmen mit Quellen** — Beleg: `docs/recht/`
+
+## Bewusst nicht im Umfang
+
+- CAPTCHA-Automatik, automatische Rechtsbewertung von Ablehnungen, Ausweis-Speicherung, Schadensersatzforderungen, zentraler Server (siehe Rechtsrahmen).
+- PDF-Erzeugung (Briefe werden als Text gespeichert oder gedruckt).

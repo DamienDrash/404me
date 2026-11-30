@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-add-reply-manually"
+description = "Enables the add_reply_manually command without any pre-configured scope."
+commands.allow = ["add_reply_manually"]
+
+[[permission]]
+identifier = "deny-add-reply-manually"
+description = "Denies the add_reply_manually command without any pre-configured scope."
+commands.deny = ["add_reply_manually"]

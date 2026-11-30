@@ -1,0 +1,17 @@
+Betreff: AW: Identitätsnachweis – Ref. {{ parent.ref }}
+
+Sehr geehrte Damen und Herren,
+
+vielen Dank für Ihre Rückmeldung. Zur Zuordnung meines Antrags (Ref. {{ parent.ref }}) stelle ich Ihnen folgende Angaben zur Verfügung, die Ihnen nach meinem Verständnis bereits vorliegen:
+
+Name: {{ profile.full_name }}
+Anschrift: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Frühere Anschrift: {{ a }}
+{% endfor %}{% if profile.birthdate %}Geburtsdatum: {{ profile.birthdate }}
+{% endif %}
+Nach Art. 12 Abs. 6 DSGVO dürfen zusätzliche Informationen nur bei begründeten Zweifeln an der Identität verlangt werden. Eine Ausweiskopie ist nach Auffassung des Europäischen Datenschutzausschusses in der Regel nicht angemessen (EDSA-Leitlinien 01/2022, Abschn. 3.3). Sollten Sie dennoch konkrete Zweifel haben, bitte ich Sie, diese zu benennen.
+
+Die Frist des Art. 12 Abs. 3 DSGVO läuft unverändert.
+
+Mit freundlichen Grüßen
+{{ sender.name }}
