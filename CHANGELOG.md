@@ -20,6 +20,10 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 ### Changed (sponsoring)
 - README section "Support 404ME" (what sponsoring pays for, that it unlocks nothing); the app's support text says where the money goes, in all eight languages.
 
+### Added (distribution)
+- **MCP Bundle** `404me-mcp-<version>.mcpb` for one-step installation in Claude Desktop and other MCPB clients (macOS universal, Windows, Linux x86_64), built after each release from the release's own verified CLI archives, with its own provenance, and published to the official **MCP Registry** as `io.github.DamienDrash/404me` (`.github/workflows/mcp-bundle.yml`, `scripts/mcpb/build.py`).
+- OpenSSF Scorecard and CodeQL (Rust, TypeScript, workflows); REUSE compliance (`REUSE.toml`, `LICENSES/`, CI check); `glama.json`; more README badges.
+
 ### Changed (README and CLI output)
 - **Own grounds for the objection in the app and over MCP:** the broker catalog has an optional field *Add your own reasons*; the MCP tool `create_requests` takes `objection_reasons`. As with `--objection-reasons`, only then does the letter add the Art. 21(1) objection.
 - When a search site is off because its terms are unclear, the app says why and where to switch it on.

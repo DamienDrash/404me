@@ -1,0 +1,8 @@
+European Data Protection Board – copyright and reuse notice (summary)
+
+The EDPB authorises reuse of its documents for commercial and non-commercial purposes,
+provided that the source is acknowledged and the original meaning or message of the
+document is not distorted. The EDPB is not liable for any consequence of the reuse.
+
+Source: the EDPB's legal notice on copyright, https://www.edpb.europa.eu/copyright_en
+(retrieval and exact wording: docs/legal/sources/README.md).

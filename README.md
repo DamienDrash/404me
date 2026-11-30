@@ -1,3 +1,4 @@
+<!-- mcp-name: io.github.DamienDrash/404me -->
 <p align="center">
   <img src="assets/banner.svg" width="100%" alt="404ME – Person not found. Get your data deleted by data brokers – for free. 48 brokers, 28 authorities, 8 languages, your own mailbox, no subscription.">
 </p>
@@ -9,7 +10,16 @@
 
 <p align="center">
   <a href="https://github.com/DamienDrash/404me/actions/workflows/ci.yml"><img src="https://github.com/DamienDrash/404me/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/stage-alpha-yellow" alt="Stage: alpha">
+  <a href="https://github.com/DamienDrash/404me/releases"><img src="https://img.shields.io/github/v/release/DamienDrash/404me?include_prereleases&label=release&color=66d9bc" alt="Latest release"></a>
+  <a href="docs/VERSIONING.md"><img src="https://img.shields.io/badge/stage-alpha-yellow" alt="Stage: alpha"></a>
+  <a href="https://github.com/DamienDrash/404me/releases"><img src="https://img.shields.io/github/downloads/DamienDrash/404me/total?label=downloads&color=66d9bc" alt="Downloads"></a>
+  <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-server-7c5cff" alt="MCP server"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-0b1020" alt="Platforms: macOS, Windows, Linux"></a>
+  <a href="#desktop-app"><img src="https://img.shields.io/badge/languages-8-66d9bc" alt="8 languages"></a>
+  <br>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/DamienDrash/404me"><img src="https://api.scorecard.dev/projects/github.com/DamienDrash/404me/badge" alt="OpenSSF Scorecard"></a>
+  <a href="REUSE.toml"><img src="https://img.shields.io/badge/REUSE-compliant-66d9bc" alt="REUSE compliant"></a>
+  <a href="docs/RELEASING.md"><img src="https://img.shields.io/badge/builds-reproducible%20%C2%B7%20attested-66d9bc" alt="Reproducible, attested builds"></a>
   <img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License: MIT OR Apache-2.0">
   <a href="https://github.com/sponsors/DamienDrash"><img src="https://img.shields.io/github/sponsors/DamienDrash?label=Sponsor&logo=GitHub" alt="Sponsor"></a>
 </p>
@@ -89,6 +99,9 @@ Step by step: [docs/USER-GUIDE.md](docs/USER-GUIDE.md). More commands: `404me --
 </p>
 
 `404me mcp` lets an AI assistant you already use (Claude Desktop, Claude Code or any MCP client) read your cases and prepare drafts. It cannot send, delete or give legal assessments; sending stays with you. Setup and privacy notes: [docs/MCP.md](docs/MCP.md).
+
+- **Claude Desktop:** download `404me-mcp-<version>.mcpb` from the [releases](https://github.com/DamienDrash/404me/releases) (from the next release on) and open it – Claude Desktop installs the server in one step (MCP Bundle).
+- **Any MCP client:** run `404me mcp` (stdio), e.g. `claude mcp add 404me -- 404me mcp`. Add `--read-only` to allow reading only.
 
 *Tool calls and results in the recording are real output of `404me mcp` on a test database; the assistant's wording is an example.*
 

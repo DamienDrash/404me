@@ -39,6 +39,8 @@ First set up 404ME normally (`404me init`, a profile). The server uses the same 
 claude mcp add 404me -- 404me mcp
 ```
 
+**Claude Desktop, one step** – download `404me-mcp-<version>.mcpb` from the [releases](https://github.com/DamienDrash/404me/releases) and open it. The MCP Bundle contains the command line program for macOS (Apple silicon and Intel), Windows and Linux (x86_64) and starts `404me mcp`. Set up 404ME first (app or `404me init`). The bundle is built from the release's own, checksum- and provenance-verified archives (`.github/workflows/mcp-bundle.yml`) and has its own provenance: `gh attestation verify 404me-mcp-<version>.mcpb -R DamienDrash/404me`. With each release it is published to the official MCP Registry as `io.github.DamienDrash/404me`.
+
 **Claude Desktop and other clients** – add to the client's MCP configuration (for Claude Desktop: Settings → Developer → Edit Config):
 
 ```json
