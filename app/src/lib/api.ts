@@ -4,6 +4,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { i18n } from "./i18n.svelte";
 import type {
+  AppError,
   AppStatus,
   Authority,
   Broker,
@@ -108,9 +109,15 @@ export const api = {
   discardDraft: (id: string) => invoke<void>("discard_draft", { id }),
 };
 
-/** Tauri rejects with the error string from Rust; normalise anything else. */
+/** Is this a structured error from a Tauri command (see `AppError` in commands.rs)? */
+export function isAppError(e: unknown): e is AppError {
+  return typeof e === "object" && e !== null && "message" in e && "kind" in e && "args" in e;
+}
+
+/** The English message of any rejection (Tauri error object, Error or string). */
 export function errorText(e: unknown): string {
   if (typeof e === "string") return e;
+  if (isAppError(e)) return e.message;
   if (e instanceof Error) return e.message;
   return String(e);
 }

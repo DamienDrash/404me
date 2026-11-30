@@ -5,9 +5,10 @@
 // - plural entries ({"one": …, "other": …}) cover every plural category the
 //   locale needs (Intl.PluralRules) and use only valid categories
 // - placeholders like {name} match those of de.json
+// - every error code used in the Rust sources (M2.4) has a text errors.<code>
 // No dependencies. Exit code 1 on any problem.
 
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -101,8 +102,25 @@ for (const code of codes) {
   report(code, msgs);
 }
 
+// Error codes (M2.4): Msg::new("code", …), Msg::code("code", …), AppError::coded("code", …).
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const rustFiles = (d) =>
+  readdirSync(d).flatMap((f) => {
+    const p = join(d, f);
+    if (statSync(p).isDirectory()) return f === "target" ? [] : rustFiles(p);
+    return f.endsWith(".rs") ? [p] : [];
+  });
+const errorCodes = new Set();
+for (const f of [...rustFiles(join(root, "crates")), ...rustFiles(join(root, "app", "src-tauri", "src"))]) {
+  for (const m of readFileSync(f, "utf8").matchAll(/(?:Msg::new|Msg::code|AppError::coded)\(\s*"(\w+)"/g)) errorCodes.add(m[1]);
+}
+report(
+  "error codes",
+  [...errorCodes].filter((c) => !source.map.has(`errors.${c}`)).map((c) => `errors.${c}: missing in ${SOURCE}.json`),
+);
+
 if (failed) {
   console.error("\ncheck:i18n failed.");
   process.exit(1);
 }
-console.log(`check:i18n ok – ${codes.length} locales, ${source.map.size} keys each.`);
+console.log(`check:i18n ok – ${codes.length} locales, ${source.map.size} keys each, ${errorCodes.size} error codes.`);

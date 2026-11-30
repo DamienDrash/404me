@@ -189,7 +189,7 @@
   {/each}
 </div>
 
-<div class="filters" role="search">
+<div class="filters" role="search" aria-label={t("overview.caption")}>
   <div>
     <label for="ov-q">{t("common.search")}</label>
     <input id="ov-q" type="search" bind:value={query} placeholder={t("overview.searchPlaceholder")} />
@@ -274,7 +274,7 @@
         {@const d = drafts.find((x) => x.id === r.id)}
         <li>
           <span class="mono">{r.ok ? "✓" : "✗"}</span>
-          {d?.broker_name} ({d?.reference}) – {r.ok ? t("overview.sent") : localizeError(r.error ?? "")}
+          {d?.broker_name} ({d?.reference}) – {r.ok ? t("overview.sent") : localizeError(r.error)}
         </li>
       {/each}
     </ul>

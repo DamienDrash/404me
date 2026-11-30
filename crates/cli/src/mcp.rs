@@ -441,7 +441,7 @@ impl Server {
                 let (ok, skipped) = e.create_many(&profile, &ids, &opts).map_err(err)?;
                 Ok(json!({
                     "drafts": ok.iter().map(|r| json!({"reference": r.reference, "broker": r.broker_id, "channel": r.channel.as_str()})).collect::<Vec<_>>(),
-                    "skipped": skipped.iter().map(|(id, why)| json!({"broker": id, "reason": why})).collect::<Vec<_>>(),
+                    "skipped": skipped.iter().map(|(id, why)| json!({"broker": id, "reason": why.to_string()})).collect::<Vec<_>>(),
                     "note": "Drafts only. The person reviews and sends them in the 404ME app or with `404me send`.",
                 }))
             }

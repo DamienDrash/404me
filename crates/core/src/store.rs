@@ -159,9 +159,9 @@ impl Store {
     fn migrate(&self) -> Result<()> {
         let v: i64 = self.conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
         if v > SCHEMA_VERSION {
-            return Err(Error::Invalid(format!(
-                "database schema v{v} is newer than this 404ME (v{SCHEMA_VERSION}) – update 404ME"
-            )));
+            return Err(Error::Invalid(
+                format!("database schema v{v} is newer than this 404ME (v{SCHEMA_VERSION}) – update 404ME").into(),
+            ));
         }
         for (i, sql) in MIGRATIONS.iter().enumerate().skip(v.max(0) as usize) {
             let tx = self.conn.unchecked_transaction()?;
@@ -211,7 +211,7 @@ impl Store {
             .conn
             .query_row("SELECT data FROM profiles WHERE id = ?1", [id], |r| r.get(0))
             .optional()?
-            .ok_or_else(|| Error::NotFound(format!("profile {id}")))?;
+            .ok_or_else(|| Error::NotFound(format!("profile {id}").into()))?;
         Ok(serde_json::from_str(&s)?)
     }
     /// Deletes the profile and everything linked to it (right to be forgotten locally).
@@ -268,7 +268,7 @@ impl Store {
             ],
         )?;
         if n == 0 {
-            return Err(Error::NotFound(format!("request {}", r.id)));
+            return Err(Error::NotFound(format!("request {}", r.id).into()));
         }
         Ok(())
     }
@@ -304,7 +304,7 @@ impl Store {
     pub fn request(&self, id: &str) -> Result<Request> {
         self.query_requests("SELECT * FROM requests WHERE id = ?1 OR reference = ?1", [id])?
             .pop()
-            .ok_or_else(|| Error::NotFound(format!("request {id}")))
+            .ok_or_else(|| Error::NotFound(format!("request {id}").into()))
     }
     pub fn requests(&self) -> Result<Vec<Request>> {
         self.query_requests("SELECT * FROM requests ORDER BY created_at", [])

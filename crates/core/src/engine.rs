@@ -15,7 +15,7 @@ use crate::catalog::{Broker, Catalog};
 use crate::classify::{ReplyClass, classify};
 use crate::dashboard::{self, BrokerRow, Dashboard, FeedItem, HistoryPoint, ListingState, Outcome};
 use crate::dossier;
-use crate::error::{Error, Result};
+use crate::error::{Error, Msg, Result};
 use crate::i18n::{fmt_date, t, tf};
 use crate::mail::{self, MailConfig, OutgoingMail};
 use crate::model::{Channel, Profile, Request, RequestKind, Status, deadlines, new_id, new_reference};
@@ -78,7 +78,7 @@ pub struct CreateOptions {
 }
 
 /// Created drafts and (broker id, reason) for skipped brokers.
-pub type CreateManyResult = (Vec<Request>, Vec<(String, String)>);
+pub type CreateManyResult = (Vec<Request>, Vec<(String, Msg)>);
 
 /// What `tick` did.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -118,7 +118,10 @@ impl Engine {
 
     pub fn open(paths: Paths, create: bool) -> Result<Self> {
         if !create && !paths.db().exists() {
-            return Err(Error::NotFound("no 404ME data found – run `404me init` first".into()));
+            return Err(Error::NotFound(Msg::code(
+                "notReady",
+                "no 404ME data found – run `404me init` first",
+            )));
         }
         paths.ensure()?;
         let key = secrets::database_key(create)?;
@@ -169,8 +172,12 @@ impl Engine {
         if let Ok(pw) = std::env::var("FOUR04ME_SMTP_PASSWORD") {
             return Ok(pw);
         }
-        secrets::get(&secrets::smtp_password_name(&cfg.username))?
-            .ok_or_else(|| Error::Secret("no mail password stored – run `404me mail setup`".into()))
+        secrets::get(&secrets::smtp_password_name(&cfg.username))?.ok_or_else(|| {
+            Error::Secret(Msg::code(
+                "noMailPassword",
+                "no mail password stored – run `404me mail setup`",
+            ))
+        })
     }
 
     // ------------------------------------------------------------ profiles
@@ -190,7 +197,7 @@ impl Engine {
     pub fn broker(&self, id: &str) -> Result<&Broker> {
         self.catalog
             .broker(id)
-            .ok_or_else(|| Error::NotFound(format!("broker {id}")))
+            .ok_or_else(|| Error::NotFound(format!("broker {id}").into()))
     }
 
     /// Anti-abuse rule: one open case per person and broker; a new case only after
@@ -202,18 +209,30 @@ impl Engine {
         };
         match last.status {
             Status::Refound => Ok(()),
-            Status::Escalated => Err(Error::Policy(format!(
-                "case {} was handed over for individual advice; open a new case only after that has concluded",
-                last.reference
+            Status::Escalated => Err(Error::Policy(Msg::new(
+                "caseEscalated",
+                [last.reference.clone()],
+                format!(
+                    "case {} was handed over for individual advice; open a new case only after that has concluded",
+                    last.reference
+                ),
             ))),
-            s if s.is_open() => Err(Error::Policy(format!(
-                "case {} with this broker is still open ({}) – no duplicate requests",
-                last.reference,
-                s.label("en")
+            s if s.is_open() => Err(Error::Policy(Msg::new(
+                "caseStillOpen",
+                [last.reference.clone(), s.as_str().to_string()],
+                format!(
+                    "case {} with this broker is still open ({}) – no duplicate requests",
+                    last.reference,
+                    s.label("en")
+                ),
             ))),
-            _ => Err(Error::Policy(format!(
-                "case {} was completed; a new request is only allowed after the data has been found again (`404me found`)",
-                last.reference
+            _ => Err(Error::Policy(Msg::new(
+                "caseCompleted",
+                [last.reference.clone()],
+                format!(
+                    "case {} was completed; a new request is only allowed after the data has been found again (`404me found`)",
+                    last.reference
+                ),
             ))),
         }
     }
@@ -344,7 +363,7 @@ impl Engine {
                 Ok(r) => ok.push(r),
                 Err(Error::Policy(m)) => skipped.push((id.clone(), m)),
                 Err(Error::NotFound(_)) if self.catalog.broker(id).is_none() => {
-                    skipped.push((id.clone(), format!("unknown broker id {id} – see the catalog")))
+                    skipped.push((id.clone(), format!("unknown broker id {id} – see the catalog").into()))
                 }
                 Err(Error::NotFound(m)) => skipped.push((id.clone(), m)),
                 Err(e) => return Err(e),
@@ -363,7 +382,10 @@ impl Engine {
     ) -> Result<Letter> {
         let p = self.store.profile(profile_id)?;
         if p.agent.is_none() {
-            return Err(Error::Invalid("this profile has no agent – no mandate needed".into()));
+            return Err(Error::Invalid(Msg::code(
+                "noAgent",
+                "this profile has no agent – no mandate needed",
+            )));
         }
         let b = self.broker(broker_id)?;
         let lang = self.letter_language(&p, b);
@@ -467,26 +489,39 @@ impl Engine {
     pub fn prepare_send(&self, request_id: &str) -> Result<PreparedSend> {
         let mut r = self.store.request(request_id)?;
         if r.status != Status::Draft {
-            return Err(Error::Policy(format!("{} was already sent", r.reference)));
+            return Err(Error::Policy(Msg::new(
+                "alreadySent",
+                [r.reference.clone()],
+                format!("{} was already sent", r.reference),
+            )));
         }
         let key = format!("send:{}", r.id);
         if self.busy().contains(&key) {
-            return Err(Error::Policy(format!("{} is being sent", r.reference)));
+            return Err(Error::Policy(Msg::new(
+                "beingSent",
+                [r.reference.clone()],
+                format!("{} is being sent", r.reference),
+            )));
         }
-        let cfg = self
-            .mail_config()?
-            .ok_or_else(|| Error::Invalid("no mail account configured – run `404me mail setup`".into()))?;
+        let cfg = self.mail_config()?.ok_or_else(|| {
+            Error::Invalid(Msg::code(
+                "noMailAccount",
+                "no mail account configured – run `404me mail setup`",
+            ))
+        })?;
         let in_flight = self.busy().iter().filter(|k| k.starts_with("send:")).count();
         if self.sent_count_last_hour()? + in_flight >= cfg.max_per_hour as usize {
-            return Err(Error::Policy(format!(
-                "hourly limit of {} mails reached – try again later",
-                cfg.max_per_hour
+            return Err(Error::Policy(Msg::new(
+                "hourlyLimit",
+                [cfg.max_per_hour.to_string()],
+                format!("hourly limit of {} mails reached – try again later", cfg.max_per_hour),
             )));
         }
         let to = r.recipient.clone().filter(|t| t.contains('@')).ok_or_else(|| {
-            Error::Invalid(format!(
-                "{} has no email recipient – use a letter or the web form",
-                r.reference
+            Error::Invalid(Msg::new(
+                "noRecipient",
+                [r.reference.clone()],
+                format!("{} has no email recipient – use a letter or the web form", r.reference),
             ))
         })?;
         self.refresh_deadline_text(&mut r, Utc::now())?;
@@ -507,7 +542,11 @@ impl Engine {
         )?;
         let password = self.mail_password(&cfg)?;
         if !self.busy().insert(key) {
-            return Err(Error::Policy(format!("{} is being sent", r.reference)));
+            return Err(Error::Policy(Msg::new(
+                "beingSent",
+                [r.reference.clone()],
+                format!("{} is being sent", r.reference),
+            )));
         }
         Ok(PreparedSend {
             request: r,
@@ -558,7 +597,7 @@ impl Engine {
             .recipient
             .clone()
             .filter(|t| t.contains('@'))
-            .ok_or_else(|| Error::Invalid("no email recipient".into()))?;
+            .ok_or_else(|| Error::Invalid(Msg::code("noRecipientPlain", "no email recipient")))?;
         self.refresh_deadline_text(&mut r, Utc::now())?;
         self.store.update_request(&r)?;
         let mid = r
@@ -595,7 +634,11 @@ impl Engine {
     ) -> Result<Request> {
         let mut r = self.store.request(request_id)?;
         if r.status != Status::Draft {
-            return Err(Error::Policy(format!("{} was already sent", r.reference)));
+            return Err(Error::Policy(Msg::new(
+                "alreadySent",
+                [r.reference.clone()],
+                format!("{} was already sent", r.reference),
+            )));
         }
         self.mark_sent(&mut r, channel, at.unwrap_or_else(Utc::now))?;
         // Keep the .eml the user sent from their own mail program as evidence.
@@ -615,11 +658,19 @@ impl Engine {
             return Ok(());
         }
         if !r.status.can_transition(to) {
-            return Err(Error::Policy(format!(
-                "cannot change {} from {} to {}",
-                r.reference,
-                r.status.label("en"),
-                to.label("en")
+            return Err(Error::Policy(Msg::new(
+                "cannotChange",
+                [
+                    r.reference.clone(),
+                    r.status.as_str().to_string(),
+                    to.as_str().to_string(),
+                ],
+                format!(
+                    "cannot change {} from {} to {}",
+                    r.reference,
+                    r.status.label("en"),
+                    to.label("en")
+                ),
             )));
         }
         let from = r.status;
@@ -651,7 +702,10 @@ impl Engine {
     pub fn set_outcome(&self, case_id: &str, outcome: Outcome) -> Result<Request> {
         let r = self.store.request(case_id)?;
         if !r.kind.is_primary() || r.status != Status::Completed {
-            return Err(Error::Invalid("the outcome can only be set on a completed case".into()));
+            return Err(Error::Invalid(Msg::code(
+                "outcomeOnCompleted",
+                "the outcome can only be set on a completed case",
+            )));
         }
         self.store
             .log(&r.id, "outcome", json!({"outcome": outcome.as_str(), "source": "user"}))?;
@@ -670,7 +724,10 @@ impl Engine {
 
     pub fn set_recheck_months(&self, months: u32) -> Result<()> {
         if !(1..=24).contains(&months) {
-            return Err(Error::Invalid("re-check interval must be 1 to 24 months".into()));
+            return Err(Error::Invalid(Msg::code(
+                "recheckRange",
+                "re-check interval must be 1 to 24 months",
+            )));
         }
         self.store.set_setting("recheck-months", &months.to_string())
     }
@@ -679,7 +736,10 @@ impl Engine {
     pub fn set_status(&self, request_id: &str, to: Status, note: Option<&str>) -> Result<Request> {
         let mut r = self.store.request(request_id)?;
         if !r.kind.is_primary() {
-            return Err(Error::Invalid("status is tracked on the main request of a case".into()));
+            return Err(Error::Invalid(Msg::code(
+                "statusOnMain",
+                "status is tracked on the main request of a case",
+            )));
         }
         self.set_status_inner(&mut r, to)?;
         self.store.update_request(&r)?;
@@ -692,7 +752,9 @@ impl Engine {
     /// Broker announced an extension (Art. 12(3) sentence 2) — capped at three months.
     pub fn record_extension(&self, request_id: &str, until: DateTime<Utc>) -> Result<Request> {
         let mut r = self.store.request(request_id)?;
-        let sent = r.sent_at.ok_or_else(|| Error::Invalid("request not sent yet".into()))?;
+        let sent = r
+            .sent_at
+            .ok_or_else(|| Error::Invalid(Msg::code("notSentYet", "request not sent yet")))?;
         let max = deadlines::max_extension(sent);
         r.extended_until = Some(until.min(max));
         self.store.update_request(&r)?;
@@ -809,7 +871,7 @@ impl Engine {
     /// `reason`: no_response | rejected | obstruction | refound
     pub fn draft_complaint(&self, case_id: &str, reason: &str) -> Result<Request> {
         if !matches!(reason, "no_response" | "rejected" | "obstruction" | "refound") {
-            return Err(Error::Invalid(format!("unknown complaint reason {reason}")));
+            return Err(Error::Invalid(format!("unknown complaint reason {reason}").into()));
         }
         let mut parent = self.store.request(case_id)?;
         let p = self.store.profile(&parent.profile_id)?;
@@ -817,7 +879,13 @@ impl Engine {
         let authority = self
             .catalog
             .authority_for(&p.country, p.region.as_deref())
-            .ok_or_else(|| Error::NotFound(format!("no supervisory authority in catalog for {}", p.country)))?
+            .ok_or_else(|| {
+                Error::NotFound(Msg::new(
+                    "noAuthority",
+                    [p.country.clone()],
+                    format!("no supervisory authority in catalog for {}", p.country),
+                ))
+            })?
             .clone();
         // The complaint goes to the authority of the person's own country.
         let lang_owned = p.letter_language_for(&p.country);
@@ -933,9 +1001,10 @@ impl Engine {
             .and_then(|s| DateTime::parse_from_rfc3339(&s).ok())
             && Utc::now() - last.with_timezone(&Utc) < Duration::minutes(1)
         {
-            return Err(Error::Policy(
-                "rate limit: at most one search per broker and minute".into(),
-            ));
+            return Err(Error::Policy(Msg::code(
+                "searchRateLimit",
+                "rate limit: at most one search per broker and minute",
+            )));
         }
         self.store.set_setting(&key, &Utc::now().to_rfc3339())?;
         Ok(PreparedSearch { profile, broker })
@@ -1095,7 +1164,7 @@ impl Engine {
     pub fn prepare_sync(&self) -> Result<Option<PreparedSync>> {
         let cfg = self
             .mail_config()?
-            .ok_or_else(|| Error::Invalid("no mail account configured".into()))?;
+            .ok_or_else(|| Error::Invalid(Msg::code("noMailAccount", "no mail account configured")))?;
         let password = match std::env::var("FOUR04ME_IMAP_PASSWORD") {
             Ok(p) => p,
             Err(_) => secrets::get(&secrets::imap_password_name(&cfg.username))?
@@ -1112,7 +1181,10 @@ impl Engine {
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
         if !self.busy().insert("sync".into()) {
-            return Err(Error::Policy("replies are already being fetched".into()));
+            return Err(Error::Policy(Msg::code(
+                "syncBusy",
+                "replies are already being fetched",
+            )));
         }
         Ok(Some(PreparedSync {
             cfg,
@@ -1459,7 +1531,7 @@ impl Engine {
             .evidence(request_id)?
             .into_iter()
             .find(|e| e.id == evidence_id)
-            .ok_or_else(|| Error::NotFound(format!("evidence {evidence_id}")))?;
+            .ok_or_else(|| Error::NotFound(format!("evidence {evidence_id}").into()))?;
         let name = std::path::Path::new(&e.path)
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
@@ -1475,9 +1547,10 @@ impl Engine {
     pub fn discard_draft(&self, request_id: &str) -> Result<()> {
         let r = self.store.request(request_id)?;
         if r.status != Status::Draft {
-            return Err(Error::Policy(format!(
-                "{} was already sent and stays in the record",
-                r.reference
+            return Err(Error::Policy(Msg::new(
+                "alreadySentStays",
+                [r.reference.clone()],
+                format!("{} was already sent and stays in the record", r.reference),
             )));
         }
         if let Some(pid) = &r.parent_id {
@@ -1532,7 +1605,7 @@ impl Engine {
     pub fn test_mail(&self) -> Result<()> {
         let cfg = self
             .mail_config()?
-            .ok_or_else(|| Error::Invalid("no mail account configured".into()))?;
+            .ok_or_else(|| Error::Invalid(Msg::code("noMailAccount", "no mail account configured")))?;
         mail::test_smtp(&cfg, &self.mail_password(&cfg)?)
     }
 
@@ -1545,9 +1618,10 @@ impl Engine {
     /// Network part of the catalog update: download and verify the signature.
     pub fn fetch_catalog() -> Result<FetchedCatalog> {
         let Some(pk) = crate::catalog::CATALOG_PUBLIC_KEY else {
-            return Err(Error::Signature(
-                "online catalog updates are disabled in this build (no signing key configured)".into(),
-            ));
+            return Err(Error::Signature(Msg::code(
+                "catalogUpdatesDisabled",
+                "online catalog updates are disabled in this build (no signing key configured)",
+            )));
         };
         let base = "https://github.com/DamienDrash/404me/releases/latest/download";
         let client = reqwest::blocking::Client::builder()
@@ -1565,9 +1639,11 @@ impl Engine {
             Ok(r.bytes().map_err(|e| Error::Net(e.to_string()))?.to_vec())
         };
         let json = get("catalog.json")?;
-        let sig = String::from_utf8(get("catalog.json.minisig")?).map_err(|e| Error::Signature(e.to_string()))?;
+        let sig =
+            String::from_utf8(get("catalog.json.minisig")?).map_err(|e| Error::Signature(e.to_string().into()))?;
         crate::catalog::verify_signed(&json, &sig, pk)?;
-        let catalog = Catalog::from_json(std::str::from_utf8(&json).map_err(|e| Error::Invalid(e.to_string()))?)?;
+        let catalog =
+            Catalog::from_json(std::str::from_utf8(&json).map_err(|e| Error::Invalid(e.to_string().into()))?)?;
         Ok(FetchedCatalog { json, sig, catalog })
     }
 

@@ -20,4 +20,4 @@ pub mod templates;
 pub mod version;
 
 pub use engine::Engine;
-pub use error::{Error, Result};
+pub use error::{Error, Msg, Result};

@@ -7,7 +7,6 @@
   import { t } from "../lib/i18n.svelte";
   import { SPONSORS_URL } from "../lib/links";
   import LocaleSwitcher from "../components/LocaleSwitcher.svelte";
-  import { errorText } from "../lib/api";
   import type { CatalogInfo, MailSettings, SyncedReply } from "../lib/types";
   import MailForm from "../components/MailForm.svelte";
 
@@ -61,7 +60,7 @@
       catalog = await api.catalogInfo();
       await app.refreshStatus();
     } catch (e) {
-      updateMsg = localizeError(errorText(e));
+      updateMsg = localizeError(e);
     } finally {
       updating = false;
     }

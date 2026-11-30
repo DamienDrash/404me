@@ -223,7 +223,7 @@ export interface TickReport {
 
 export interface CreateResult {
   created: Request[];
-  skipped: { broker_id: string; broker_name: string; reason: string }[];
+  skipped: { broker_id: string; broker_name: string; reason: string; code: string | null; args: string[] }[];
 }
 
 export interface DraftItem {
@@ -238,7 +238,19 @@ export interface SendResult {
   id: string;
   reference: string | null;
   ok: boolean;
-  error: string | null;
+  error: AppError | null;
+}
+
+/**
+ * An error from a Tauri command (M2.4). `code` is the key `errors.<code>`,
+ * `kind` the error kind for the prefix, `args` fill {a}, {b}, {c};
+ * `message` is the English text used when there is no translation.
+ */
+export interface AppError {
+  code: string | null;
+  kind: string;
+  args: string[];
+  message: string;
 }
 
 export interface SyncedReply {

@@ -106,7 +106,7 @@
   {/each}
 </div>
 
-<div class="filters" role="search">
+<div class="filters" role="search" aria-label={t("catalog.caption")}>
   <div class="grow">
     <label for="cat-q">{t("common.search")}</label>
     <input id="cat-q" type="search" bind:value={query} placeholder={t("catalog.searchPlaceholder")} />
@@ -204,7 +204,7 @@
       <h3>{t("catalog.result.skipped", { count: result.skipped.length })}</h3>
       <ul>
         {#each result.skipped as s (s.broker_id)}
-          <li><strong>{s.broker_name}</strong>: {localizeError(s.reason)}</li>
+          <li><strong>{s.broker_name}</strong>: {localizeError({ code: s.code, args: s.args, message: s.reason })}</li>
         {/each}
       </ul>
     {/if}

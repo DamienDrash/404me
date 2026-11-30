@@ -84,7 +84,7 @@ fn client() -> Result<reqwest::blocking::Client> {
 }
 
 fn robots_allows(client: &reqwest::blocking::Client, url: &str) -> Result<bool> {
-    let parsed = reqwest::Url::parse(url).map_err(|e| Error::Invalid(e.to_string()))?;
+    let parsed = reqwest::Url::parse(url).map_err(|e| Error::Invalid(e.to_string().into()))?;
     let robots_url = format!(
         "{}://{}/robots.txt",
         parsed.scheme(),

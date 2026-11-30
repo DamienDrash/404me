@@ -191,7 +191,7 @@
         <span class="tip" aria-hidden="true">{t("nav.search")} <kbd>⌘K</kbd></span>
       </button>
     {:else}
-      <form class="search" role="search" onsubmit={submitSearch}>
+      <form class="search" role="search" aria-label={t("nav.search")} onsubmit={submitSearch}>
         <Search size={16} aria-hidden="true" />
         <label class="sr-only" for="nav-search">{t("nav.search")}</label>
         <input id="nav-search" bind:this={searchInput} bind:value={search} type="text" placeholder={t("nav.searchPlaceholder")} autocomplete="off" />

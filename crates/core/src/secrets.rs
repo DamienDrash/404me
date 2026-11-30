@@ -7,27 +7,27 @@ use crate::error::{Error, Result};
 const SERVICE: &str = "404ME";
 
 fn entry(name: &str) -> Result<keyring::Entry> {
-    keyring::Entry::new(SERVICE, name).map_err(|e| Error::Secret(e.to_string()))
+    keyring::Entry::new(SERVICE, name).map_err(|e| Error::Secret(e.to_string().into()))
 }
 
 pub fn get(name: &str) -> Result<Option<String>> {
     match entry(name)?.get_password() {
         Ok(v) => Ok(Some(v)),
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(e) => Err(Error::Secret(e.to_string())),
+        Err(e) => Err(Error::Secret(e.to_string().into())),
     }
 }
 
 pub fn set(name: &str, value: &str) -> Result<()> {
     entry(name)?
         .set_password(value)
-        .map_err(|e| Error::Secret(e.to_string()))
+        .map_err(|e| Error::Secret(e.to_string().into()))
 }
 
 pub fn delete(name: &str) -> Result<()> {
     match entry(name)?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(Error::Secret(e.to_string())),
+        Err(e) => Err(Error::Secret(e.to_string().into())),
     }
 }
 
@@ -43,7 +43,7 @@ pub fn database_key(create: bool) -> Result<[u8; 32]> {
         return Err(Error::Secret("no database key found – run `404me init` first".into()));
     }
     let mut key = [0u8; 32];
-    getrandom::fill(&mut key).map_err(|e| Error::Secret(e.to_string()))?;
+    getrandom::fill(&mut key).map_err(|e| Error::Secret(e.to_string().into()))?;
     set("database-key", &hex::encode(key))?;
     Ok(key)
 }

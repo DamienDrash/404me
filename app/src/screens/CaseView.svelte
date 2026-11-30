@@ -256,7 +256,7 @@
     const { profile_id, broker_id } = c;
     const r = await act(() => api.createRequests(profile_id, [broker_id], { with_access: false, access_only: false }));
     if (r?.created[0]) app.go({ name: "case", id: r.created[0].id });
-    else if (r?.skipped[0]) app.toast(localizeError(r.skipped[0].reason), "error");
+    else if (r?.skipped[0]) app.toast(localizeError({ code: r.skipped[0].code, args: r.skipped[0].args, message: r.skipped[0].reason }), "error");
   }
 
   async function attach(kind: "screenshot" | "attachment" | "letter_receipt") {

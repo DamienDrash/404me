@@ -3,7 +3,6 @@
   import { app } from "../lib/app.svelte";
   import { localizeError } from "../lib/format";
   import { t } from "../lib/i18n.svelte";
-  import { errorText } from "../lib/api";
   import type { MailSettings, Security } from "../lib/types";
 
   interface Props {
@@ -59,7 +58,7 @@
       await api.testSmtp(config(), password || null);
       testResult = { ok: true, text: t("mail.testOk") };
     } catch (e) {
-      testResult = { ok: false, text: localizeError(errorText(e)) };
+      testResult = { ok: false, text: localizeError(e) };
     } finally {
       testing = false;
     }

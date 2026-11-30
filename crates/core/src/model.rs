@@ -3,7 +3,7 @@
 use chrono::{DateTime, Days, Months, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::error::{Error, Result};
+use crate::error::{Error, Msg, Result};
 
 /// A person whose data should be removed. Organisations and families can keep several.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -53,22 +53,34 @@ pub struct Agent {
 impl Profile {
     pub fn validate(&self) -> Result<()> {
         if self.full_name.trim().len() < 3 {
-            return Err(Error::Invalid("full name is required".into()));
+            return Err(Error::Invalid(Msg::code("fullNameRequired", "full name is required")));
         }
         if self.address.trim().len() < 5 {
-            return Err(Error::Invalid("postal address is required".into()));
+            return Err(Error::Invalid(Msg::code(
+                "addressRequired",
+                "postal address is required",
+            )));
         }
         if self.country.len() != 2 {
-            return Err(Error::Invalid("country must be a 2-letter code".into()));
+            return Err(Error::Invalid(Msg::code(
+                "countryCode",
+                "country must be a 2-letter code",
+            )));
         }
         let langs = crate::i18n::LANGUAGES.join(", ");
         if !crate::i18n::is_supported(&self.language) {
-            return Err(Error::Invalid(format!("language must be one of {langs}")));
+            return Err(Error::Invalid(Msg::code(
+                "language",
+                format!("language must be one of {langs}"),
+            )));
         }
         if let Some(l) = &self.letter_language
             && !crate::i18n::is_supported(l)
         {
-            return Err(Error::Invalid(format!("letter language must be one of {langs}")));
+            return Err(Error::Invalid(Msg::code(
+                "language",
+                format!("letter language must be one of {langs}"),
+            )));
         }
         Ok(())
     }
@@ -113,7 +125,7 @@ impl RequestKind {
             "identity_reply" => Self::IdentityReply,
             "complaint" => Self::Complaint,
             "mandate" => Self::Mandate,
-            o => return Err(Error::Invalid(format!("unknown request kind {o}"))),
+            o => return Err(Error::Invalid(format!("unknown request kind {o}").into())),
         })
     }
     /// Main requests start a case with its own deadline.
@@ -154,7 +166,7 @@ impl Channel {
             "letter" => Self::Letter,
             "web_form" => Self::WebForm,
             "portal" => Self::Portal,
-            o => return Err(Error::Invalid(format!("unknown channel {o}"))),
+            o => return Err(Error::Invalid(format!("unknown channel {o}").into())),
         })
     }
 }
@@ -212,7 +224,7 @@ impl Status {
         Self::ALL
             .into_iter()
             .find(|x| x.as_str() == s)
-            .ok_or_else(|| Error::Invalid(format!("unknown status {s}")))
+            .ok_or_else(|| Error::Invalid(format!("unknown status {s}").into()))
     }
     /// Human-readable name in `lang`.
     pub fn label(self, lang: &str) -> String {

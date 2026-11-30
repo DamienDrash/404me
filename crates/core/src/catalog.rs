@@ -381,8 +381,8 @@ pub const CATALOG_PUBLIC_KEY: Option<&str> = None;
 
 /// Verify a catalog JSON document against a minisign signature.
 pub fn verify_signed(json: &[u8], signature: &str, public_key: &str) -> Result<()> {
-    let pk = minisign_verify::PublicKey::from_base64(public_key).map_err(|e| Error::Signature(e.to_string()))?;
-    let sig = minisign_verify::Signature::decode(signature).map_err(|e| Error::Signature(e.to_string()))?;
+    let pk = minisign_verify::PublicKey::from_base64(public_key).map_err(|e| Error::Signature(e.to_string().into()))?;
+    let sig = minisign_verify::Signature::decode(signature).map_err(|e| Error::Signature(e.to_string().into()))?;
     pk.verify(json, &sig, false)
-        .map_err(|e| Error::Signature(e.to_string()))
+        .map_err(|e| Error::Signature(e.to_string().into()))
 }

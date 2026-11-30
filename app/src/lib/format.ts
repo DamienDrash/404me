@@ -140,116 +140,87 @@ export function describeEvent(e: Event): string {
 
 // ------------------------------------------------------------------ errors
 
-/** Error prefixes of the core (thiserror) → i18n key. */
-const PREFIXES: [string, string][] = [
-  ["not allowed: ", "errors.prefix.notAllowed"],
-  ["invalid input: ", "errors.prefix.invalid"],
-  ["not found: ", "errors.prefix.notFound"],
-  ["mail error: ", "errors.prefix.mail"],
-  ["network error: ", "errors.prefix.network"],
-  ["secret store error: ", "errors.prefix.secret"],
-  ["signature check failed: ", "errors.prefix.signature"],
-  ["database error: ", "errors.prefix.database"],
-  ["I/O error: ", "errors.prefix.io"],
-];
+/** Error kinds of the core (`Error::kind`) → i18n key of the prefix. */
+const KIND_PREFIX: Record<string, string> = {
+  notAllowed: "errors.prefix.notAllowed",
+  invalid: "errors.prefix.invalid",
+  notFound: "errors.prefix.notFound",
+  mail: "errors.prefix.mail",
+  network: "errors.prefix.network",
+  secret: "errors.prefix.secret",
+  signature: "errors.prefix.signature",
+  database: "errors.prefix.database",
+  io: "errors.prefix.io",
+};
+
+/** Codes whose arguments name a status (`Status::as_str`): position → translate. */
+const STATUS_ARGS: Record<string, number[]> = {
+  caseStillOpen: [1],
+  cannotChange: [1, 2],
+};
 
 /**
- * Known messages (from the core and from src-tauri/src/commands.rs) → i18n key.
- * Capture groups are passed as {a}, {b}, {c}.
+ * Plain-text messages that are not errors with a code: search refusals of the
+ * core (`SearchOutcome::NotAllowed`) and the text of a failed deadline check.
  */
 const KNOWN: [RegExp, string][] = [
-  [/online catalog updates are disabled in this build.*/, "errors.catalogUpdatesDisabled"],
-  [/no mail account configured.*/, "errors.noMailAccount"],
-  [/no mail password stored.*/, "errors.noMailPassword"],
-  [/^no password stored.*/, "errors.noPassword"],
-  [/hourly limit of (\d+) mails reached.*/, "errors.hourlyLimit"],
-  [/rate limit: at most one search per broker and minute/, "errors.searchRateLimit"],
-  [/(\S+) was already sent and stays in the record/, "errors.alreadySentStays"],
-  [/(\S+) was already sent/, "errors.alreadySent"],
-  [/(\S+) has no email recipient.*/, "errors.noRecipient"],
-  [/^no email recipient$/, "errors.noRecipientPlain"],
-  [/case (\S+) with this broker is still open \((.+)\).*/, "errors.caseStillOpen"],
-  [/case (\S+) was completed; a new request is only allowed after.*/, "errors.caseCompleted"],
-  [/case (\S+) was handed over for individual advice.*/, "errors.caseEscalated"],
-  [/cannot change (\S+) from (.+) to (.+)/, "errors.cannotChange"],
-  [/no supervisory authority in catalog for (\S+)/, "errors.noAuthority"],
-  [/this profile has no agent.*/, "errors.noAgent"],
-  [/request not sent yet/, "errors.notSentYet"],
-  [/status is tracked on the main request of a case/, "errors.statusOnMain"],
-  [/full name is required/, "errors.fullNameRequired"],
-  [/postal address is required/, "errors.addressRequired"],
-  [/country must be a 2-letter code/, "errors.countryCode"],
-  [/^language must be .*/, "errors.language"],
-  [/^letter language must be .*/, "errors.language"],
   [/no search configured for this broker/, "errors.searchNotConfigured"],
   [/search not cleared by catalog maintainers/, "errors.searchNotCleared"],
   [/robots\.txt disallows this page/, "errors.robotsDisallow"],
-  [/no IMAP host configured/, "errors.noImap"],
-  [/IMAP login failed: (.+)/, "errors.imapLogin"],
-  [/^404ME is not set up yet.*/, "errors.notReady"],
-  [/^invalid date: (.*)/, "errors.invalidDate"],
-  [/^invalid time.*/, "errors.invalidTime"],
-  [/^invalid address: (.*)/, "errors.invalidAddress"],
-  [/^only https addresses can be opened.*/, "errors.httpsOnly"],
-  [/^please enter a web address.*/, "errors.webAddress"],
-  [/^please state who the case is handed over to.*/, "errors.escalateTo"],
-  [/^deadlines could not be checked.*/, "errors.tickFailed"],
-  [/^the file is larger than 50 MB.*/, "errors.fileTooLarge"],
 ];
 
-/** Some core messages name statuses (English, older builds German); map them back. */
-const NAMED_STATUS: Record<string, Status> = {
-  Draft: "draft",
-  Sent: "sent",
-  Query: "query",
-  Completed: "completed",
-  Rejected: "rejected",
-  Overdue: "overdue",
-  Reminded: "reminded",
-  "Complaint prepared": "complaint_drafted",
-  "Complaint filed": "complaint_filed",
-  "Handed over": "escalated",
-  "Found again": "refound",
-  Entwurf: "draft",
-  Versendet: "sent",
-  Rückfrage: "query",
-  Erledigt: "completed",
-  Abgelehnt: "rejected",
-  Überfällig: "overdue",
-  Erinnert: "reminded",
-  "Beschwerde vorbereitet": "complaint_drafted",
-  "Beschwerde eingereicht": "complaint_filed",
-  Übergeben: "escalated",
-  Wiedergefunden: "refound",
-};
+/** English prefixes in plain-text core messages (thiserror) → kind. */
+const TEXT_PREFIX: [string, string][] = [
+  ["not allowed: ", "notAllowed"],
+  ["invalid input: ", "invalid"],
+  ["not found: ", "notFound"],
+  ["mail error: ", "mail"],
+  ["network error: ", "network"],
+  ["secret store error: ", "secret"],
+  ["signature check failed: ", "signature"],
+  ["database error: ", "database"],
+  ["I/O error: ", "io"],
+];
 
-function statusArg(v: string): string {
-  const st = NAMED_STATUS[v.trim()];
-  if (st) return statusLabel(st);
-  return has(`status.${v.trim()}`) ? statusLabel(v.trim()) : v;
+interface Coded {
+  code: string | null;
+  kind?: string;
+  args: string[];
+  message: string;
 }
 
-/** Translate core error messages (English) into the UI language. */
-export function localizeError(msg: string): string {
-  let out = msg.trim();
-  let prefix = "";
-  for (const [en, key] of PREFIXES) {
+function isCoded(e: unknown): e is Coded {
+  return typeof e === "object" && e !== null && "message" in e && "args" in e && "code" in e;
+}
+
+function fromCode(e: Coded): string {
+  if (e.code && has(`errors.${e.code}`)) {
+    const st = STATUS_ARGS[e.code] ?? [];
+    const v = e.args.map((x, i) => (st.includes(i) && has(`status.${x}`) ? statusLabel(x as Status) : x));
+    return t(`errors.${e.code}`, { a: v[0] ?? "", b: v[1] ?? "", c: v[2] ?? "" });
+  }
+  const prefix = e.kind ? KIND_PREFIX[e.kind] : undefined;
+  return prefix ? `${t(prefix)}: ${e.message}` : e.message;
+}
+
+/**
+ * Translate an error into the UI language (M2.4). Errors from Tauri commands
+ * carry a stable code; plain strings (search refusals, the deadline check)
+ * are matched by their English text.
+ */
+export function localizeError(e: unknown): string {
+  if (isCoded(e)) return fromCode(e);
+  let out = (typeof e === "string" ? e : e instanceof Error ? e.message : String(e)).trim();
+  let kind = "";
+  for (const [en, k] of TEXT_PREFIX) {
     if (out.startsWith(en)) {
-      prefix = key;
+      kind = k;
       out = out.slice(en.length);
       break;
     }
   }
-  for (const [re, key] of KNOWN) {
-    const m = out.match(re);
-    if (m) {
-      const [, a = "", b = "", c = ""] = m;
-      if (key === "errors.caseStillOpen") return t(key, { a, b: statusArg(b) });
-      if (key === "errors.cannotChange") return t(key, { a, b: statusArg(b), c: statusArg(c) });
-      return t(key, { a, b, c });
-    }
-  }
-  return prefix ? `${t(prefix)}: ${out}` : out;
+  for (const [re, key] of KNOWN) if (re.test(out)) return t(key);
+  return fromCode({ code: null, kind, args: [], message: out });
 }
 
 /** "3 days ago" / "in 2 weeks" in the UI language (mono metadata, R2). */

@@ -4,6 +4,7 @@
   import { api } from "./lib/api";
   import { app, attempt } from "./lib/app.svelte";
   import { t } from "./lib/i18n.svelte";
+  import { localizeError } from "./lib/format";
   import type { Notices } from "./lib/types";
   import Toasts from "./components/Toasts.svelte";
   import Sidebar from "./components/Sidebar.svelte";
@@ -21,7 +22,7 @@
   let retrying = $state(false);
 
   onMount(() => {
-    app.refreshStatus().catch((e) => (loadError = String(e)));
+    app.refreshStatus().catch((e) => (loadError = localizeError(e)));
     const unlisten = listen<Notices>("notices", (ev) => {
       app.notices = ev.payload;
     });

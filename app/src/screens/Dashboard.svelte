@@ -359,7 +359,7 @@
     <div class="card-head">
       <h2 id="db-brokers">{t("dashboard.brokersTitle")}</h2>
       {#if data.brokers.length > 0}
-        <div class="filters" role="search">
+        <div class="filters" role="search" aria-label={t("dashboard.brokersTitle")}>
           <label class="sr-only" for="db-q">{t("common.search")}</label>
           <input id="db-q" type="search" bind:value={query} placeholder={t("common.search")} />
           <label class="sr-only" for="db-state">{t("dashboard.filterState")}</label>

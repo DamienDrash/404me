@@ -9,7 +9,7 @@ use lettre::transport::smtp::authentication::Credentials;
 use lettre::{Message, SmtpTransport, Transport};
 use serde::{Deserialize, Serialize};
 
-use crate::error::{Error, Result};
+use crate::error::{Error, Msg, Result};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -57,7 +57,7 @@ fn mailbox(name: &str, email: &str) -> Result<Mailbox> {
     format!("{name} <{email}>")
         .parse()
         .or_else(|_| email.parse())
-        .map_err(|e: lettre::address::AddressError| Error::Mail(format!("invalid address {email}: {e}")))
+        .map_err(|e: lettre::address::AddressError| Error::Mail(format!("invalid address {email}: {e}").into()))
 }
 
 /// Build an RFC 5322 message.
@@ -67,14 +67,15 @@ pub fn build(cfg: &MailConfig, m: &OutgoingMail<'_>) -> Result<Message> {
         .to(m
             .to
             .parse()
-            .map_err(|e| Error::Mail(format!("invalid recipient {}: {e}", m.to)))?)
+            .map_err(|e| Error::Mail(format!("invalid recipient {}: {e}", m.to).into()))?)
         .subject(m.subject)
         .message_id(Some(m.message_id.to_string()))
         .header(ContentType::TEXT_PLAIN);
     if let Some(r) = m.in_reply_to {
         b = b.in_reply_to(r.to_string()).references(r.to_string());
     }
-    b.body(m.body.to_string()).map_err(|e| Error::Mail(e.to_string()))
+    b.body(m.body.to_string())
+        .map_err(|e| Error::Mail(e.to_string().into()))
 }
 
 /// Generate a Message-ID in the sender's domain.
@@ -94,9 +95,9 @@ pub fn send_smtp(cfg: &MailConfig, password: &str, msg: &Message) -> Result<()> 
         Security::Tls => SmtpTransport::relay(&cfg.smtp_host),
         Security::Starttls => SmtpTransport::starttls_relay(&cfg.smtp_host),
     }
-    .map_err(|e| Error::Mail(e.to_string()))?;
+    .map_err(|e| Error::Mail(e.to_string().into()))?;
     let transport = builder.port(cfg.smtp_port).credentials(creds).build();
-    transport.send(msg).map_err(|e| Error::Mail(e.to_string()))?;
+    transport.send(msg).map_err(|e| Error::Mail(e.to_string().into()))?;
     Ok(())
 }
 
@@ -106,13 +107,13 @@ pub fn test_smtp(cfg: &MailConfig, password: &str) -> Result<()> {
         Security::Tls => SmtpTransport::relay(&cfg.smtp_host),
         Security::Starttls => SmtpTransport::starttls_relay(&cfg.smtp_host),
     }
-    .map_err(|e| Error::Mail(e.to_string()))?;
+    .map_err(|e| Error::Mail(e.to_string().into()))?;
     let ok = builder
         .port(cfg.smtp_port)
         .credentials(creds)
         .build()
         .test_connection()
-        .map_err(|e| Error::Mail(e.to_string()))?;
+        .map_err(|e| Error::Mail(e.to_string().into()))?;
     if ok {
         Ok(())
     } else {
@@ -143,15 +144,23 @@ pub fn fetch_imap(
     let host = cfg
         .imap_host
         .as_deref()
-        .ok_or_else(|| Error::Invalid("no IMAP host configured".into()))?;
+        .ok_or_else(|| Error::Invalid(Msg::code("noImap", "no IMAP host configured")))?;
     let mut client = imap::Client::new(tls_stream(host, cfg.imap_port)?);
-    client.read_greeting().map_err(|e| Error::Mail(e.to_string()))?;
-    let mut session = client
-        .login(&cfg.username, password)
-        .map_err(|(e, _)| Error::Mail(format!("IMAP login failed: {e}")))?;
-    session.examine("INBOX").map_err(|e| Error::Mail(e.to_string()))?;
+    client.read_greeting().map_err(|e| Error::Mail(e.to_string().into()))?;
+    let mut session = client.login(&cfg.username, password).map_err(|(e, _)| {
+        Error::Mail(Msg::new(
+            "imapLogin",
+            [e.to_string()],
+            format!("IMAP login failed: {e}"),
+        ))
+    })?;
+    session
+        .examine("INBOX")
+        .map_err(|e| Error::Mail(e.to_string().into()))?;
     let query = format!("SINCE {}", since.format("%d-%b-%Y"));
-    let uids = session.uid_search(query).map_err(|e| Error::Mail(e.to_string()))?;
+    let uids = session
+        .uid_search(query)
+        .map_err(|e| Error::Mail(e.to_string().into()))?;
     let mut wanted: Vec<u32> = uids.into_iter().filter(|u| !skip_uids.contains(u)).collect();
     wanted.sort_unstable();
     let mut out = Vec::new();
@@ -159,7 +168,7 @@ pub fn fetch_imap(
         let set = chunk.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
         let fetches = session
             .uid_fetch(set, "(UID BODY.PEEK[])")
-            .map_err(|e| Error::Mail(e.to_string()))?;
+            .map_err(|e| Error::Mail(e.to_string().into()))?;
         for f in fetches.iter() {
             if let (Some(uid), Some(body)) = (f.uid, f.body())
                 && let Ok(m) = parse_incoming(uid, body)
@@ -176,7 +185,7 @@ pub fn fetch_imap(
 /// operating system's trust store (same trust as the system mail client).
 fn tls_stream(host: &str, port: u16) -> Result<rustls::StreamOwned<rustls::ClientConnection, std::net::TcpStream>> {
     use rustls_platform_verifier::BuilderVerifierExt;
-    let mail_err = |e: &dyn std::fmt::Display| Error::Mail(format!("IMAP TLS: {e}"));
+    let mail_err = |e: &dyn std::fmt::Display| Error::Mail(format!("IMAP TLS: {e}").into());
     let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
@@ -199,7 +208,7 @@ fn split_ids(v: &str) -> Vec<String> {
 
 pub fn parse_incoming(uid: u32, raw: &[u8]) -> Result<IncomingMail> {
     use mailparse::MailHeaderMap;
-    let parsed = mailparse::parse_mail(raw).map_err(|e| Error::Mail(e.to_string()))?;
+    let parsed = mailparse::parse_mail(raw).map_err(|e| Error::Mail(e.to_string().into()))?;
     let h = &parsed.headers;
     let mut refs = Vec::new();
     for name in ["In-Reply-To", "References"] {

@@ -49,7 +49,7 @@ impl Templates {
                 let name = f.path().to_string_lossy().replace('\\', "/");
                 let src = f
                     .contents_utf8()
-                    .ok_or_else(|| Error::Invalid(format!("template {name} is not UTF-8")))?;
+                    .ok_or_else(|| Error::Invalid(format!("template {name} is not UTF-8").into()))?;
                 env.add_template_owned(name, src.to_string())?;
             }
         }

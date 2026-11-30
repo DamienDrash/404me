@@ -1,4 +1,5 @@
-//! Tauri commands. Errors are returned as plain strings for the UI.
+//! Tauri commands. Errors are returned as [`AppError`] (code, arguments and the
+//! English message) so the UI can translate them (M2.4).
 //!
 //! All commands are `async` so they run off the main thread (SMTP, IMAP and file
 //! dialogs block). The engine lock is never held while a dialog is open.
@@ -22,9 +23,68 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::state::{self, Boot, Db, NoticeState, Notices, lock};
 
-type Res<T> = Result<T, String>;
+type Res<T> = Result<T, AppError>;
 
-const NOT_READY: &str = "404ME is not set up yet";
+/// An error as the UI receives it. `code` is the stable message code (the key
+/// `errors.<code>` in the app's locales) or `None`; `kind` is the error kind for
+/// the translated prefix; `args` fill `{a}`, `{b}`, `{c}`; `message` is the
+/// English text, used when the UI has no translation for the code.
+#[derive(Debug, Serialize)]
+pub struct AppError {
+    code: Option<&'static str>,
+    kind: &'static str,
+    args: Vec<String>,
+    message: String,
+}
+
+impl AppError {
+    fn coded<const N: usize>(code: &'static str, args: [String; N], message: impl Into<String>) -> Self {
+        AppError {
+            code: Some(code),
+            kind: "app",
+            args: args.into(),
+            message: message.into(),
+        }
+    }
+}
+
+impl std::fmt::Display for AppError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl From<four04me_core::Error> for AppError {
+    fn from(e: four04me_core::Error) -> Self {
+        AppError {
+            code: e.code(),
+            kind: e.kind(),
+            args: e.args().to_vec(),
+            message: e.detail(),
+        }
+    }
+}
+
+impl From<String> for AppError {
+    fn from(message: String) -> Self {
+        AppError {
+            code: None,
+            kind: "app",
+            args: Vec::new(),
+            message,
+        }
+    }
+}
+
+impl From<&str> for AppError {
+    fn from(message: &str) -> Self {
+        message.to_string().into()
+    }
+}
+
+fn not_ready() -> AppError {
+    AppError::coded("notReady", [], "404ME is not set up yet")
+}
 const FORM_WINDOW: &str = "form-assistant";
 /// Upper bound for files the user attaches (screenshots, PDFs, .eml).
 const MAX_ATTACHMENT: u64 = 50 * 1024 * 1024;
@@ -34,15 +94,16 @@ fn ui_lang(lang: Option<String>) -> &'static str {
     i18n::normalize(lang.as_deref().unwrap_or("en"))
 }
 
-fn err(e: impl std::fmt::Display) -> String {
-    e.to_string()
+/// Plain errors from libraries (I/O, dialogs, threads) carry no code.
+fn err(e: impl std::fmt::Display) -> AppError {
+    e.to_string().into()
 }
 
 /// Run `f` with the open engine.
 fn with<T>(db: &State<'_, Db>, f: impl FnOnce(&Engine) -> four04me_core::Result<T>) -> Res<T> {
     let g = lock(&db.0);
-    let e = g.as_ref().ok_or(NOT_READY)?;
-    f(e).map_err(err)
+    let e = g.as_ref().ok_or_else(not_ready)?;
+    f(e).map_err(AppError::from)
 }
 
 /// Run network work off the async runtime and without the database lock,
@@ -67,8 +128,12 @@ async fn send_one(db: &State<'_, Db>, id: &str) -> Res<Request> {
 }
 
 fn parse_day(s: &str, hour: u32, min: u32) -> Res<DateTime<Utc>> {
-    let d = NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").map_err(|_| format!("invalid date: {s}"))?;
-    Ok(Utc.from_utc_datetime(&d.and_hms_opt(hour, min, 0).ok_or("invalid time")?))
+    let d = NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d")
+        .map_err(|_| AppError::coded("invalidDate", [s.to_string()], format!("invalid date: {s}")))?;
+    let t = d
+        .and_hms_opt(hour, min, 0)
+        .ok_or_else(|| AppError::coded("invalidTime", [], "invalid time"))?;
+    Ok(Utc.from_utc_datetime(&t))
 }
 
 fn opt_day(s: Option<String>) -> Res<Option<DateTime<Utc>>> {
@@ -78,9 +143,12 @@ fn opt_day(s: Option<String>) -> Res<Option<DateTime<Utc>>> {
 }
 
 fn https_url(s: &str) -> Res<tauri::Url> {
-    let u: tauri::Url = s.trim().parse().map_err(|_| format!("invalid address: {s}"))?;
+    let u: tauri::Url = s
+        .trim()
+        .parse()
+        .map_err(|_| AppError::coded("invalidAddress", [s.to_string()], format!("invalid address: {s}")))?;
     if u.scheme() != "https" {
-        return Err("only https addresses can be opened".into());
+        return Err(AppError::coded("httpsOnly", [], "only https addresses can be opened"));
     }
     Ok(u)
 }
@@ -145,7 +213,7 @@ pub async fn init_app(app: AppHandle, db: State<'_, Db>, boot: State<'_, Boot>) 
 pub async fn retry_open(app: AppHandle) -> Res<()> {
     state::open_existing(&app);
     if let Some(e) = lock(&app.state::<Boot>().0).clone() {
-        return Err(e);
+        return Err(e.into());
     }
     state::run_tick(&app);
     Ok(())
@@ -263,11 +331,11 @@ pub async fn catalog_info(db: State<'_, Db>) -> Res<CatalogInfo> {
 #[tauri::command]
 pub async fn update_catalog(db: State<'_, Db>) -> Res<Option<String>> {
     if lock(&db.0).is_none() {
-        return Err(NOT_READY.into());
+        return Err(not_ready());
     }
     let fetched = offline(Engine::fetch_catalog).await?.map_err(err)?;
     let mut g = lock(&db.0);
-    let e = g.as_mut().ok_or(NOT_READY)?;
+    let e = g.as_mut().ok_or_else(not_ready)?;
     e.apply_catalog(fetched).map_err(err)
 }
 
@@ -326,7 +394,7 @@ pub async fn test_smtp(config: MailConfig, password: Option<String>) -> Res<()> 
         Some(p) => p,
         None => secrets::get(&secrets::smtp_password_name(&config.username))
             .map_err(err)?
-            .ok_or("no password stored")?,
+            .ok_or_else(|| AppError::coded("noPassword", [], "no password stored"))?,
     };
     mail::test_smtp(&config, &pw).map_err(err)
 }
@@ -338,6 +406,9 @@ pub struct Skipped {
     broker_id: String,
     broker_name: String,
     reason: String,
+    /// Message code and arguments of the reason (M2.4), see [`AppError`].
+    code: Option<&'static str>,
+    args: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -360,7 +431,9 @@ pub async fn create_requests(
             .map(|(id, reason)| Skipped {
                 broker_name: e.catalog.broker(&id).map(|b| b.name.clone()).unwrap_or(id.clone()),
                 broker_id: id,
-                reason,
+                code: Some(reason.code).filter(|c| !c.is_empty()),
+                args: reason.args,
+                reason: reason.text,
             })
             .collect();
         Ok(CreateResult { created, skipped })
@@ -519,7 +592,7 @@ pub struct SendResult {
     id: String,
     reference: Option<String>,
     ok: bool,
-    error: Option<String>,
+    error: Option<AppError>,
 }
 
 /// Send several drafts one by one (the engine enforces the hourly limit).
@@ -610,7 +683,11 @@ pub async fn mark_complaint_filed(db: State<'_, Db>, complaint_id: String, date:
 #[tauri::command]
 pub async fn escalate(db: State<'_, Db>, id: String, to: String) -> Res<Request> {
     if to.trim().is_empty() {
-        return Err("please state who the case is handed over to".into());
+        return Err(AppError::coded(
+            "escalateTo",
+            [],
+            "please state who the case is handed over to",
+        ));
     }
     with(&db, |e| e.escalate(&id, to.trim()))
 }
@@ -622,9 +699,16 @@ pub async fn record_finding(db: State<'_, Db>, profile_id: String, broker_id: St
 }
 
 fn https_or_http(s: &str) -> Res<String> {
-    let u: tauri::Url = s.trim().parse().map_err(|_| format!("invalid address: {s}"))?;
+    let u: tauri::Url = s
+        .trim()
+        .parse()
+        .map_err(|_| AppError::coded("invalidAddress", [s.to_string()], format!("invalid address: {s}")))?;
     if !matches!(u.scheme(), "https" | "http") {
-        return Err("please enter a web address (https://…)".into());
+        return Err(AppError::coded(
+            "webAddress",
+            [],
+            "please enter a web address (https://…)",
+        ));
     }
     Ok(u.to_string())
 }
@@ -660,14 +744,14 @@ pub async fn run_search(db: State<'_, Db>, profile_id: String, broker_id: String
 #[tauri::command]
 pub async fn tick_now(app: AppHandle, db: State<'_, Db>) -> Res<TickReport> {
     if lock(&db.0).is_none() {
-        return Err(NOT_READY.into());
+        return Err(not_ready());
     }
     match state::run_tick(&app) {
         Some(r) => Ok(r),
-        None => Err(lock(&app.state::<NoticeState>().0)
-            .last_error
-            .clone()
-            .unwrap_or_else(|| "deadlines could not be checked".into())),
+        None => Err(match lock(&app.state::<NoticeState>().0).last_error.clone() {
+            Some(m) => m.into(),
+            None => AppError::coded("tickFailed", [], "deadlines could not be checked"),
+        }),
     }
 }
 
@@ -707,7 +791,7 @@ pub async fn export_dossier(app: AppHandle, db: State<'_, Db>, id: String) -> Re
 fn read_picked(path: &Path) -> Res<(String, Vec<u8>)> {
     let meta = std::fs::metadata(path).map_err(err)?;
     if meta.len() > MAX_ATTACHMENT {
-        return Err("the file is larger than 50 MB".into());
+        return Err(AppError::coded("fileTooLarge", [], "the file is larger than 50 MB"));
     }
     let name = path
         .file_name()

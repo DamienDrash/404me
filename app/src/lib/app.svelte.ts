@@ -1,6 +1,6 @@
 // Global UI state (Svelte 5 runes).
 
-import { api, errorText } from "./api";
+import { api } from "./api";
 import { localizeError } from "./format";
 import type { Component } from "svelte";
 import type { AppStatus, Notices, Profile, Totals } from "./types";
@@ -72,7 +72,7 @@ class AppState {
   }
 
   error(e: unknown) {
-    this.toast(localizeError(errorText(e)), "error");
+    this.toast(localizeError(e), "error");
   }
 
   async refreshStatus() {
