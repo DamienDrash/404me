@@ -74,13 +74,49 @@ pub fn zip_city(address: &str) -> (String, String) {
         .unwrap_or_default()
 }
 
+/// Largest page or robots.txt a search reads (security review L2).
+const MAX_PAGE_BYTES: u64 = 5 * 1024 * 1024;
+
+/// Redirects stay on https and on the host the catalog named, at most three
+/// (security review L2): a cleared site cannot send the search to another
+/// host, plain http or a device in the local network.
 fn client() -> Result<reqwest::blocking::Client> {
+    let policy = reqwest::redirect::Policy::custom(|attempt| {
+        let first_host = attempt
+            .previous()
+            .first()
+            .and_then(|u| u.host_str())
+            .map(str::to_string);
+        if attempt.previous().len() > 3 {
+            attempt.error("too many redirects")
+        } else if attempt.url().scheme() != "https" || attempt.url().host_str().map(str::to_string) != first_host {
+            attempt.error("redirect leaves the site")
+        } else {
+            attempt.follow()
+        }
+    });
     reqwest::blocking::Client::builder()
         .user_agent(USER_AGENT)
         .timeout(Duration::from_secs(20))
-        .redirect(reqwest::redirect::Policy::limited(3))
+        .redirect(policy)
         .build()
         .map_err(|e| Error::Net(e.to_string()))
+}
+
+/// Read a response body, but at most `max` bytes (larger bodies are an error).
+pub(crate) fn read_capped(resp: reqwest::blocking::Response, max: u64) -> Result<Vec<u8>> {
+    use std::io::Read;
+    if resp.content_length().is_some_and(|n| n > max) {
+        return Err(Error::Net(format!("response larger than {} MB", max / 1024 / 1024)));
+    }
+    let mut buf = Vec::new();
+    resp.take(max + 1)
+        .read_to_end(&mut buf)
+        .map_err(|e| Error::Net(e.to_string()))?;
+    if buf.len() as u64 > max {
+        return Err(Error::Net(format!("response larger than {} MB", max / 1024 / 1024)));
+    }
+    Ok(buf)
 }
 
 fn robots_allows(client: &reqwest::blocking::Client, url: &str) -> Result<bool> {
@@ -97,7 +133,7 @@ fn robots_allows(client: &reqwest::blocking::Client, url: &str) -> Result<bool> 
     if !resp.status().is_success() {
         return Ok(false); // be conservative on server errors
     }
-    let body = resp.bytes().map_err(|e| Error::Net(e.to_string()))?;
+    let body = read_capped(resp, MAX_PAGE_BYTES)?;
     let robot = texting_robots::Robot::new("404ME", &body).map_err(|e| Error::Net(e.to_string()))?;
     Ok(robot.allowed(url))
 }
@@ -147,7 +183,7 @@ pub fn search(broker: &Broker, profile: &Profile) -> Result<SearchOutcome> {
     if matches!(status, 401 | 403 | 429 | 503) {
         return Ok(SearchOutcome::Blocked { url, status });
     }
-    let html = resp.text().map_err(|e| Error::Net(e.to_string()))?;
+    let html = String::from_utf8_lossy(&read_capped(resp, MAX_PAGE_BYTES)?).into_owned();
     let lower = html.to_lowercase();
     if lower.contains("captcha") || lower.contains("cf-challenge") || lower.contains("are you a robot") {
         return Ok(SearchOutcome::Blocked { url, status });

@@ -51,6 +51,8 @@ pub struct PreparedSync {
     password: String,
     since: DateTime<Utc>,
     seen: HashSet<u32>,
+    uid_validity: Option<u32>,
+    filter: mail::ReplyFilter,
 }
 
 /// A search ready to run without the database.
@@ -159,6 +161,34 @@ impl Engine {
             .setting("mail")?
             .map(|s| Ok(serde_json::from_str(&s)?))
             .transpose()
+    }
+
+    /// A stored password is only used for the server it was entered for: when
+    /// the SMTP or IMAP host changes, the matching password must be entered
+    /// again, so a changed setting cannot send it elsewhere (security review L6).
+    pub fn check_host_change(
+        &self,
+        cfg: &MailConfig,
+        smtp_password_given: bool,
+        imap_password_given: bool,
+    ) -> Result<()> {
+        let Some(old) = self.mail_config()? else {
+            return Ok(());
+        };
+        let same = |a: &str, b: &str| a.trim().eq_ignore_ascii_case(b.trim());
+        let smtp_moved = !same(&old.smtp_host, &cfg.smtp_host) || !same(&old.username, &cfg.username);
+        let imap_moved = match (&old.imap_host, &cfg.imap_host) {
+            (Some(a), Some(b)) => !same(a, b) || !same(&old.username, &cfg.username),
+            (None, Some(_)) => true,
+            _ => false,
+        };
+        if (smtp_moved && !smtp_password_given) || (imap_moved && !imap_password_given) {
+            return Err(Error::Invalid(Msg::code(
+                "passwordForNewHost",
+                "the mail server or user name changed – please enter the password again",
+            )));
+        }
+        Ok(())
     }
 
     pub fn set_mail_config(&self, cfg: &MailConfig, password: Option<&str>) -> Result<()> {
@@ -741,6 +771,16 @@ impl Engine {
                 "status is tracked on the main request of a case",
             )));
         }
+        if r.status == Status::Draft && to == Status::Sent {
+            return Err(Error::Policy(Msg::new(
+                "draftNotSent",
+                [r.reference.clone()],
+                format!(
+                    "{} is a draft – send it or record that you sent it yourself (`404me mark-sent`)",
+                    r.reference
+                ),
+            )));
+        }
         self.set_status_inner(&mut r, to)?;
         self.store.update_request(&r)?;
         if let Some(n) = note {
@@ -962,6 +1002,17 @@ impl Engine {
 
     /// Record that the person's data was found again after completion.
     pub fn record_finding(&self, profile_id: &str, broker_id: &str, url: &str, snippet_hash: &str) -> Result<Finding> {
+        // Every caller (app, CLI, MCP, search) gets the same check (security review L5).
+        let parsed = reqwest::Url::parse(url.trim())
+            .ok()
+            .filter(|u| matches!(u.scheme(), "https" | "http"));
+        if parsed.is_none() {
+            return Err(Error::Invalid(Msg::code(
+                "webAddress",
+                "please enter a web address (https://…)",
+            )));
+        }
+        let url = url.trim();
         let cases = self.store.cases(profile_id, broker_id)?;
         let last = cases.into_iter().rfind(|c| c.kind.is_primary());
         let f = Finding {
@@ -1180,6 +1231,11 @@ impl Engine {
             .setting("imap-seen")?
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
+        let uid_validity = self.store.setting("imap-uidvalidity")?.and_then(|s| s.parse().ok());
+        let filter = mail::ReplyFilter {
+            message_ids: requests.iter().filter_map(|r| r.message_id.clone()).collect(),
+            references: requests.iter().map(|r| r.reference.clone()).collect(),
+        };
         if !self.busy().insert("sync".into()) {
             return Err(Error::Policy(Msg::code(
                 "syncBusy",
@@ -1191,23 +1247,30 @@ impl Engine {
             password,
             since: oldest - Duration::days(1),
             seen,
+            uid_validity,
+            filter,
         }))
     }
 
     /// Network part of the sync; needs no database. Read-only on the server.
-    pub fn fetch_replies(p: &PreparedSync) -> Result<Vec<mail::IncomingMail>> {
-        mail::fetch_imap(&p.cfg, &p.password, p.since, &p.seen)
+    pub fn fetch_replies(p: &PreparedSync) -> Result<mail::ImapFetch> {
+        mail::fetch_imap(&p.cfg, &p.password, p.since, &p.seen, p.uid_validity, &p.filter)
     }
 
     /// Attach fetched replies to their cases.
-    pub fn finish_sync(&self, p: PreparedSync, fetched: Result<Vec<mail::IncomingMail>>) -> Result<Vec<SyncedReply>> {
+    pub fn finish_sync(&self, p: PreparedSync, fetched: Result<mail::ImapFetch>) -> Result<Vec<SyncedReply>> {
         self.busy().remove("sync");
-        let mails = fetched?;
-        let mut seen = p.seen;
+        let fetched = fetched?;
+        // A new UIDVALIDITY means the server renumbered INBOX: old UIDs are void.
+        let mut seen = if p.uid_validity.is_some() && fetched.uid_validity != p.uid_validity {
+            HashSet::new()
+        } else {
+            p.seen
+        };
+        seen.extend(fetched.scanned.iter().copied());
         let mut out = Vec::new();
         let ref_re = regex::Regex::new(r"404ME-[2-9A-HJ-NP-Z]{6}").expect("valid regex");
-        for m in mails {
-            seen.insert(m.uid);
+        for m in fetched.mails {
             let mut target = None;
             for id in &m.in_reply_to {
                 if let Some(r) = self.store.by_message_id(id)? {
@@ -1239,6 +1302,9 @@ impl Engine {
             });
         }
         self.store.set_setting("imap-seen", &serde_json::to_string(&seen)?)?;
+        if let Some(v) = fetched.uid_validity {
+            self.store.set_setting("imap-uidvalidity", &v.to_string())?;
+        }
         Ok(out)
     }
 
@@ -1617,6 +1683,7 @@ impl Engine {
 
     /// Network part of the catalog update: download and verify the signature.
     pub fn fetch_catalog() -> Result<FetchedCatalog> {
+        const MAX_CATALOG_BYTES: u64 = 10 * 1024 * 1024;
         let Some(pk) = crate::catalog::CATALOG_PUBLIC_KEY else {
             return Err(Error::Signature(Msg::code(
                 "catalogUpdatesDisabled",
@@ -1624,8 +1691,20 @@ impl Engine {
             )));
         };
         let base = "https://github.com/DamienDrash/404me/releases/latest/download";
+        // Timeout, size cap and https-only redirects (security review L7); the
+        // release download redirects to GitHub's file host, so hosts may change.
         let client = reqwest::blocking::Client::builder()
             .user_agent(search::USER_AGENT)
+            .timeout(std::time::Duration::from_secs(30))
+            .redirect(reqwest::redirect::Policy::custom(|a| {
+                if a.previous().len() > 5 {
+                    a.error("too many redirects")
+                } else if a.url().scheme() != "https" {
+                    a.error("redirect to plain http")
+                } else {
+                    a.follow()
+                }
+            }))
             .build()
             .map_err(|e| Error::Net(e.to_string()))?;
         let get = |name: &str| -> Result<Vec<u8>> {
@@ -1636,7 +1715,7 @@ impl Engine {
             if !r.status().is_success() {
                 return Err(Error::Net(format!("{name}: HTTP {}", r.status())));
             }
-            Ok(r.bytes().map_err(|e| Error::Net(e.to_string()))?.to_vec())
+            search::read_capped(r, MAX_CATALOG_BYTES)
         };
         let json = get("catalog.json")?;
         let sig =
@@ -1644,6 +1723,11 @@ impl Engine {
         crate::catalog::verify_signed(&json, &sig, pk)?;
         let catalog =
             Catalog::from_json(std::str::from_utf8(&json).map_err(|e| Error::Invalid(e.to_string().into()))?)?;
+        // Signed is not the same as well-formed: run the same checks as CI.
+        let issues = catalog.validate();
+        if !issues.is_empty() {
+            return Err(Error::CatalogInvalid(issues.join("\n")));
+        }
         Ok(FetchedCatalog { json, sig, catalog })
     }
 

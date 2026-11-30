@@ -45,7 +45,7 @@ pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
         t(l, "dossier.col_event")
     );
     for (at, text) in d.timeline {
-        s.push_str(&format!("| {} | {} |\n", fmt_date(*at, l), text.replace('|', "\\|")));
+        s.push_str(&format!("| {} | {} |\n", fmt_date(*at, l), cell(text)));
     }
     s.push_str(&format!(
         "\n## {}\n\n| {} | {} | {} |\n|---|---|---|\n",
@@ -55,7 +55,7 @@ pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
         t(l, "dossier.col_details")
     ));
     for e in d.events {
-        let details = e.payload.to_string().replace('|', "\\|");
+        let details = cell(&e.payload.to_string());
         s.push_str(&format!(
             "| {} | {} | {} |\n",
             e.at.format("%Y-%m-%d %H:%M"),
@@ -102,14 +102,28 @@ pub fn export(d: &DossierInput<'_>, out_dir: &Path) -> Result<PathBuf> {
             .as_bytes(),
         )?;
     }
+    // Two attachments may share a file name (e.g. two "screenshot.png"); the
+    // ZIP refuses duplicates, so later ones get a counter (security review L1).
+    let mut used = std::collections::HashSet::new();
     for (e, bytes) in d.evidence {
         let name = Path::new(&e.path)
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_else(|| e.id.clone());
-        zip.start_file(format!("evidence/{name}"), opt).map_err(z)?;
+        let mut entry = format!("evidence/{name}");
+        let mut n = 2;
+        while !used.insert(entry.clone()) {
+            entry = format!("evidence/{n}-{name}");
+            n += 1;
+        }
+        zip.start_file(entry, opt).map_err(z)?;
         zip.write_all(bytes)?;
     }
     zip.finish().map_err(z)?;
     Ok(path)
+}
+
+/// Text for a Markdown table cell: one line, `|` escaped.
+fn cell(v: &str) -> String {
+    v.replace(['\r', '\n'], " ").replace('|', "\\|")
 }

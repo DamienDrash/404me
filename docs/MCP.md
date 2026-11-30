@@ -17,7 +17,15 @@ With `404me mcp --read-only` only the five reading tools are offered (`list_case
 
 ## Privacy
 
-The server runs on your device and opens no network connection. But **whatever a tool returns goes to the AI provider your assistant uses** – for example the letter text of a case, which contains your name and address. Profile listings deliberately leave out address and birth date. Use `--read-only`, or don't connect 404ME to an assistant, if that is too much.
+The server runs on your device and opens no network connection. But **whatever a tool returns goes to the AI provider your assistant uses**:
+
+- `get_case` returns the full letter texts of a case. They contain your name, postal address, email address and – when the broker identifies people by it, and in an identity reply – your **birth date**. This is also true with `--read-only`.
+- Replies from brokers appear in the case history with sender and subject (cut to one line of at most 200 characters).
+- Profile listings deliberately leave out address and birth date.
+
+If that is too much, don't connect 404ME to an assistant. `--read-only` prevents changes by the assistant; it does not limit what it can read. One technical detail: when `get_case` is called on a draft, 404ME brings the deadline date in the letter up to date and saves it, exactly as opening the case in the app does.
+
+Status changes by the assistant follow the same rules as in the app. In particular a draft never becomes "sent" by a status change: only sending it, or you recording that you sent it yourself, does that.
 
 ## Setup
 

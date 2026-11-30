@@ -380,8 +380,12 @@ pub async fn set_mail_config(
     imap_password: Option<String>,
 ) -> Res<()> {
     let pw = password.filter(|p| !p.is_empty());
-    with(&db, |e| e.set_mail_config(&config, pw.as_deref()))?;
-    if let Some(ip) = imap_password.filter(|p| !p.is_empty()) {
+    let ip = imap_password.filter(|p| !p.is_empty());
+    with(&db, |e| {
+        e.check_host_change(&config, pw.is_some(), ip.is_some())?;
+        e.set_mail_config(&config, pw.as_deref())
+    })?;
+    if let Some(ip) = ip {
         secrets::set(&secrets::imap_password_name(&config.username), &ip).map_err(err)?;
     }
     Ok(())
@@ -389,12 +393,18 @@ pub async fn set_mail_config(
 
 /// Test the SMTP login. Uses the given password or the one in the keychain.
 #[tauri::command]
-pub async fn test_smtp(config: MailConfig, password: Option<String>) -> Res<()> {
+pub async fn test_smtp(db: State<'_, Db>, config: MailConfig, password: Option<String>) -> Res<()> {
     let pw = match password.filter(|p| !p.is_empty()) {
         Some(p) => p,
-        None => secrets::get(&secrets::smtp_password_name(&config.username))
-            .map_err(err)?
-            .ok_or_else(|| AppError::coded("noPassword", [], "no password stored"))?,
+        None => {
+            // The stored password only goes to the host it was saved for (L6).
+            if lock(&db.0).is_some() {
+                with(&db, |e| e.check_host_change(&config, false, true))?;
+            }
+            secrets::get(&secrets::smtp_password_name(&config.username))
+                .map_err(err)?
+                .ok_or_else(|| AppError::coded("noPassword", [], "no password stored"))?
+        }
     };
     mail::test_smtp(&config, &pw).map_err(err)
 }
@@ -526,7 +536,7 @@ pub async fn get_case(db: State<'_, Db>, id: String, lang: Option<String>) -> Re
         }
         let transitions = Status::ALL
             .into_iter()
-            .filter(|s| case.status.can_transition(*s))
+            .filter(|s| case.status.can_set_manually(*s))
             .collect();
         Ok(CaseDetail {
             next_step: summary.as_ref().map(|s| s.next_step.clone()).unwrap_or_default(),
@@ -972,6 +982,17 @@ pub async fn open_form_assistant(app: AppHandle, args: FormWindowArgs) -> Res<()
         .inner_size(1000.0, 820.0)
         .min_inner_size(600.0, 400.0)
         .on_navigation(|u| u.scheme() == "https")
+        // Pop-ups (target=_blank, window.open) never become app windows: https
+        // links open in the system browser, everything else is refused.
+        .on_new_window({
+            let app = app.clone();
+            move |u, _| {
+                if u.scheme() == "https" {
+                    let _ = app.opener().open_url(u.as_str(), None::<&str>);
+                }
+                tauri::webview::NewWindowResponse::Deny
+            }
+        })
         .build()
         .map_err(err)?;
     Ok(())

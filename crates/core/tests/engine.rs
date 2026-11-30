@@ -161,6 +161,24 @@ fn invalid_transitions_are_rejected() {
     ));
 }
 
+/// Security review M1: a draft must not become "sent" by a status change alone
+/// (e.g. through the MCP assistant) – only by sending or `mark_sent_manually`.
+#[test]
+fn draft_cannot_be_marked_sent_by_status_change() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    let err = e.set_status(&r.id, Status::Sent, None).unwrap_err();
+    assert_eq!(err.code(), Some("draftNotSent"));
+    let r = e.store.request(&r.id).unwrap();
+    assert_eq!(r.status, Status::Draft);
+    assert!(r.sent_at.is_none());
+    assert!(!Status::Draft.can_set_manually(Status::Sent));
+    assert!(Status::Query.can_set_manually(Status::Sent));
+}
+
 #[test]
 fn mandate_requires_agent() {
     let (e, _d) = engine();
@@ -209,8 +227,17 @@ fn evidence_lives_in_the_database_and_exports() {
     assert!(!d.path().join("evidence").join(&r.id).join("beleg.png").exists());
     let out = e.export_evidence(&r.id, &ev.id).unwrap();
     assert_eq!(std::fs::read(out).unwrap(), b"PNGDATA");
+    // Security review L1: a second file with the same name must not break the export.
+    e.attach_file(&r.id, "screenshot", "beleg.png", b"PNGDATA2").unwrap();
     let zip = e.export_dossier(&r.id).unwrap();
     assert!(std::fs::metadata(zip).unwrap().len() > 0);
+    // Security review L5: findings take web addresses only, from every caller.
+    let bad = e.record_finding(&p.id, "beispiel-adress", "javascript:alert(1)", "manual");
+    assert_eq!(bad.unwrap_err().code(), Some("webAddress"));
+    assert!(
+        e.record_finding(&p.id, "beispiel-adress", "https://example.org/x", "manual")
+            .is_ok()
+    );
     e.delete_profile(&p.id).unwrap();
     assert!(e.store.requests().unwrap().is_empty());
 }
@@ -472,4 +499,40 @@ fn send_is_split_and_guarded() {
     assert_eq!(sent.status, Status::Sent);
     assert!(sent.message_id.is_some());
     assert!(matches!(e.prepare_send(&r.id), Err(Error::Policy(_))));
+}
+
+/// Security review L6: a stored password does not follow a changed server.
+#[test]
+fn stored_password_does_not_follow_a_new_host() {
+    use four04me_core::mail::{MailConfig, Security};
+    let (e, _d) = engine();
+    let cfg = MailConfig {
+        from_name: "Erika Beispiel".into(),
+        from_email: "erika@example.org".into(),
+        smtp_host: "smtp.example.org".into(),
+        smtp_port: 587,
+        smtp_security: Security::Starttls,
+        username: "erika".into(),
+        imap_host: Some("imap.example.org".into()),
+        imap_port: 993,
+        max_per_hour: 20,
+    };
+    // First setup: nothing stored yet, nothing to protect.
+    e.check_host_change(&cfg, false, false).unwrap();
+    e.set_mail_config(&cfg, None).unwrap();
+    // Same hosts (case does not matter): the stored passwords may be kept.
+    let mut same = cfg.clone();
+    same.smtp_host = "SMTP.example.org".into();
+    e.check_host_change(&same, false, false).unwrap();
+    // New SMTP host without a new password: refused.
+    let mut moved = cfg.clone();
+    moved.smtp_host = "smtp.attacker.example".into();
+    let err = e.check_host_change(&moved, false, true).unwrap_err();
+    assert_eq!(err.code(), Some("passwordForNewHost"));
+    e.check_host_change(&moved, true, false).unwrap();
+    // New IMAP host without a new IMAP password: refused.
+    let mut imap = cfg.clone();
+    imap.imap_host = Some("imap.attacker.example".into());
+    assert!(e.check_host_change(&imap, true, false).is_err());
+    e.check_host_change(&imap, false, true).unwrap();
 }

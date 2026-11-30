@@ -134,13 +134,59 @@ pub struct IncomingMail {
     pub raw: Vec<u8>,
 }
 
-/// Fetch messages received since `since` from INBOX (read-only, nothing is changed).
+/// Largest message downloaded in full; bigger ones are read as headers only
+/// (security review M2). Replies from brokers are rarely larger.
+pub const MAX_MAIL_BYTES: u32 = 25 * 1024 * 1024;
+
+/// What the sync looks for: Message-IDs and references of our own requests.
+#[derive(Debug, Clone, Default)]
+pub struct ReplyFilter {
+    pub message_ids: HashSet<String>,
+    pub references: HashSet<String>,
+}
+
+impl ReplyFilter {
+    /// Does this mail answer one of our requests? Same rules as the matching
+    /// after the download: a known Message-ID in In-Reply-To/References, or a
+    /// known `404ME-XXXXXX` reference in subject or text.
+    pub fn matches(&self, m: &IncomingMail) -> bool {
+        if m.in_reply_to.iter().any(|id| self.message_ids.contains(id)) {
+            return true;
+        }
+        static REF: once_cell::sync::Lazy<regex::Regex> =
+            once_cell::sync::Lazy::new(|| regex::Regex::new(r"404ME-[2-9A-HJ-NP-Z]{6}").expect("valid regex"));
+        REF.find_iter(&m.subject)
+            .chain(REF.find_iter(&m.text))
+            .any(|r| self.references.contains(r.as_str()))
+    }
+}
+
+/// Result of one IMAP pass.
+#[derive(Debug, Default)]
+pub struct ImapFetch {
+    /// UIDVALIDITY of INBOX; when it changes, earlier UIDs mean nothing.
+    pub uid_validity: Option<u32>,
+    /// Every UID looked at (kept or not), so the next sync skips them.
+    pub scanned: Vec<u32>,
+    /// Only the mails that answer one of our requests.
+    pub mails: Vec<IncomingMail>,
+}
+
+/// Fetch replies received since `since` from INBOX (read-only, nothing is changed).
+///
+/// Memory stays bounded (security review M2): first only the sizes are fetched;
+/// messages above [`MAX_MAIL_BYTES`] are read as headers only; every message
+/// is checked against `filter` right away and dropped unless it is a reply.
+/// `skip_uids` are ignored when the mailbox's UIDVALIDITY differs from
+/// `known_validity`.
 pub fn fetch_imap(
     cfg: &MailConfig,
     password: &str,
     since: DateTime<Utc>,
     skip_uids: &HashSet<u32>,
-) -> Result<Vec<IncomingMail>> {
+    known_validity: Option<u32>,
+    filter: &ReplyFilter,
+) -> Result<ImapFetch> {
     let host = cfg
         .imap_host
         .as_deref()
@@ -154,28 +200,64 @@ pub fn fetch_imap(
             format!("IMAP login failed: {e}"),
         ))
     })?;
-    session
+    let mailbox = session
         .examine("INBOX")
         .map_err(|e| Error::Mail(e.to_string().into()))?;
+    let reset = known_validity.is_some() && mailbox.uid_validity != known_validity;
     let query = format!("SINCE {}", since.format("%d-%b-%Y"));
     let uids = session
         .uid_search(query)
         .map_err(|e| Error::Mail(e.to_string().into()))?;
-    let mut wanted: Vec<u32> = uids.into_iter().filter(|u| !skip_uids.contains(u)).collect();
+    let mut wanted: Vec<u32> = uids.into_iter().filter(|u| reset || !skip_uids.contains(u)).collect();
     wanted.sort_unstable();
-    let mut out = Vec::new();
-    for chunk in wanted.chunks(50) {
-        let set = chunk.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
-        let fetches = session
-            .uid_fetch(set, "(UID BODY.PEEK[])")
+    let mut out = ImapFetch {
+        uid_validity: mailbox.uid_validity,
+        ..ImapFetch::default()
+    };
+    let uid_set = |uids: &[u32]| uids.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
+    for chunk in wanted.chunks(200) {
+        let sizes = session
+            .uid_fetch(uid_set(chunk), "(UID RFC822.SIZE)")
             .map_err(|e| Error::Mail(e.to_string().into()))?;
-        for f in fetches.iter() {
-            if let (Some(uid), Some(body)) = (f.uid, f.body())
-                && let Ok(m) = parse_incoming(uid, body)
-            {
-                out.push(m);
+        let (mut small, mut large) = (Vec::new(), Vec::new());
+        for f in sizes.iter() {
+            if let Some(uid) = f.uid {
+                if f.size.is_some_and(|n| n > MAX_MAIL_BYTES) {
+                    large.push(uid);
+                } else {
+                    small.push(uid);
+                }
             }
         }
+        drop(sizes);
+        // Full messages in small batches, so at most a few are in memory at once.
+        for part in small.chunks(10) {
+            let fetches = session
+                .uid_fetch(uid_set(part), "(UID BODY.PEEK[])")
+                .map_err(|e| Error::Mail(e.to_string().into()))?;
+            for f in fetches.iter() {
+                if let (Some(uid), Some(body)) = (f.uid, f.body())
+                    && let Ok(m) = parse_incoming(uid, body)
+                    && filter.matches(&m)
+                {
+                    out.mails.push(m);
+                }
+            }
+        }
+        if !large.is_empty() {
+            let fetches = session
+                .uid_fetch(uid_set(&large), "(UID BODY.PEEK[HEADER])")
+                .map_err(|e| Error::Mail(e.to_string().into()))?;
+            for f in fetches.iter() {
+                if let (Some(uid), Some(head)) = (f.uid, f.header())
+                    && let Ok(m) = parse_incoming(uid, head)
+                    && filter.matches(&m)
+                {
+                    out.mails.push(m);
+                }
+            }
+        }
+        out.scanned.extend_from_slice(chunk);
     }
     let _ = session.logout();
     Ok(out)
@@ -195,8 +277,38 @@ fn tls_stream(host: &str, port: u16) -> Result<rustls::StreamOwned<rustls::Clien
         .with_no_client_auth();
     let name = rustls::pki_types::ServerName::try_from(host.to_string()).map_err(|e| mail_err(&e))?;
     let conn = rustls::ClientConnection::new(std::sync::Arc::new(config), name).map_err(|e| mail_err(&e))?;
-    let tcp = std::net::TcpStream::connect((host, port)).map_err(|e| mail_err(&e))?;
+    // Timeouts so a stalled server cannot block the sync forever (security review M2).
+    let timeout = std::time::Duration::from_secs(60);
+    let addr = std::net::ToSocketAddrs::to_socket_addrs(&(host, port))
+        .map_err(|e| mail_err(&e))?
+        .next()
+        .ok_or_else(|| mail_err(&"host not found"))?;
+    let tcp =
+        std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_secs(20)).map_err(|e| mail_err(&e))?;
+    tcp.set_read_timeout(Some(timeout)).map_err(|e| mail_err(&e))?;
+    tcp.set_write_timeout(Some(timeout)).map_err(|e| mail_err(&e))?;
     Ok(rustls::StreamOwned::new(conn, tcp))
+}
+
+/// Longest header text kept from incoming mail (From, Subject).
+const MAX_HEADER_CHARS: usize = 200;
+
+/// Untrusted header text as a single short line: control characters (also
+/// decoded line breaks from encoded words) become spaces and the text is cut
+/// to [`MAX_HEADER_CHARS`]. It ends up in the complaint timeline, the dossier
+/// and the MCP, where line breaks could inject content (security review L3).
+pub fn one_line(v: &str) -> String {
+    let mut s: String = v
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    if s.chars().count() > MAX_HEADER_CHARS {
+        s = s.chars().take(MAX_HEADER_CHARS - 1).collect::<String>() + "…";
+    }
+    s
 }
 
 fn split_ids(v: &str) -> Vec<String> {
@@ -224,8 +336,8 @@ pub fn parse_incoming(uid: u32, raw: &[u8]) -> Result<IncomingMail> {
         uid,
         message_id: h.get_first_value("Message-ID").map(|s| s.trim().to_string()),
         in_reply_to: refs,
-        from: h.get_first_value("From").unwrap_or_default(),
-        subject: h.get_first_value("Subject").unwrap_or_default(),
+        from: one_line(&h.get_first_value("From").unwrap_or_default()),
+        subject: one_line(&h.get_first_value("Subject").unwrap_or_default()),
         date,
         text: text_of(&parsed),
         raw: raw.to_vec(),
@@ -262,6 +374,50 @@ pub fn strip_html(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reply_filter_keeps_only_answers_to_our_requests() {
+        let f = ReplyFilter {
+            message_ids: ["<abc@404me>".to_string()].into(),
+            references: ["404ME-AB2CDE".to_string()].into(),
+        };
+        let mail = |irt: &[&str], subject: &str, text: &str| IncomingMail {
+            uid: 1,
+            message_id: None,
+            in_reply_to: irt.iter().map(|s| s.to_string()).collect(),
+            from: String::new(),
+            subject: subject.into(),
+            date: None,
+            text: text.into(),
+            raw: Vec::new(),
+        };
+        assert!(f.matches(&mail(&["<abc@404me>"], "Re: hello", "")));
+        assert!(f.matches(&mail(&[], "Ihre Anfrage 404ME-AB2CDE", "")));
+        assert!(f.matches(&mail(&[], "Antwort", "Bezug: 404ME-AB2CDE")));
+        // Newsletters and private mail are dropped, also unknown references.
+        assert!(!f.matches(&mail(&["<other@x>"], "Newsletter", "Angebot")));
+        assert!(!f.matches(&mail(&[], "Re: 404ME-ZZZZZZ", "")));
+    }
+
+    #[test]
+    fn header_text_becomes_one_short_line() {
+        assert_eq!(
+            one_line("Re: 404ME-AB12CD\r\n| injected | row |"),
+            "Re: 404ME-AB12CD | injected | row |"
+        );
+        assert_eq!(one_line("a\tb\u{0}c"), "a b c");
+        let long = "x".repeat(500);
+        assert_eq!(one_line(&long).chars().count(), MAX_HEADER_CHARS);
+    }
+
+    #[test]
+    fn encoded_word_line_breaks_are_removed() {
+        // "Subject: =?utf-8?q?Hallo=0A## Injected?=" decodes to a line break.
+        let raw = b"From: a@example.org\r\nSubject: =?utf-8?q?Hallo=0A##_Injected?=\r\n\r\nText";
+        let m = parse_incoming(1, raw).unwrap();
+        assert!(!m.subject.contains('\n'), "{:?}", m.subject);
+        assert!(m.subject.starts_with("Hallo"));
+    }
 
     fn cfg() -> MailConfig {
         MailConfig {

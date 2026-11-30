@@ -239,6 +239,14 @@ impl Status {
         !matches!(self, Self::Completed | Self::Refound | Self::Escalated)
     }
 
+    /// Transitions a user (or the MCP assistant) may set by hand. A draft
+    /// becomes "sent" only by sending it or recording that it was sent
+    /// (`mark_sent`), never by a bare status change: otherwise the record
+    /// would show a request as sent that never left (security review M1).
+    pub fn can_set_manually(self, to: Status) -> bool {
+        self.can_transition(to) && !(self == Status::Draft && to == Status::Sent)
+    }
+
     /// Allowed manual/automatic transitions.
     pub fn can_transition(self, to: Status) -> bool {
         use Status::*;

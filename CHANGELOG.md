@@ -31,6 +31,22 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - The dashboard history starts at the recorded send date, also when the send was recorded later.
 - CLI: reply suggestions are translated, and `tick` prints readable lists.
 
+### Security (internal review 2026-11-30)
+- A draft can no longer be marked as sent by a status change (also not by an AI assistant via MCP); only sending or recording a self-sent letter does that.
+- Fetching replies keeps memory bounded: sizes first, messages over 25 MB as headers only, unrelated mail dropped right away; socket timeouts; a renumbered mailbox (UIDVALIDITY) is detected.
+- Sender and subject of replies become a single short line before they reach the complaint, dossier or MCP.
+- A stored mail password is not used for a changed server or user name; it must be entered again.
+- Search and catalog downloads have size caps, timeouts and https-only redirects (search stays on its host); a downloaded catalog is validated after its signature check.
+- Two evidence files with the same name no longer break the dossier export; findings accept web addresses only.
+- Pop-ups in the form assistant open in the system browser (https only).
+- [docs/MCP.md](docs/MCP.md) now says which personal data the assistant can read (letter texts incl. birth date where used).
+
+### Changed (translation)
+- Errors carry stable codes; the app translates them instead of matching English sentences (M2.4). `check:i18n` fails if a code has no text.
+
+### Added (development)
+- `npm run preview:mock` shows the interface in a browser with invented sample data, for UI and accessibility tests without the backend.
+
 ### Fixed (functional run 2026-11-30)
 - Sent letters are no longer rewritten afterwards; drafts state the deadline from the day the text leaves 404ME.
 - Complaint and dossier date the deadline expiry and replies with the actual date; attachments use the same file names as in the dossier.
