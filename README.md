@@ -14,6 +14,7 @@
   <a href="docs/VERSIONING.md"><img src="https://img.shields.io/badge/stage-alpha-yellow" alt="Stage: alpha"></a>
   <a href="https://github.com/DamienDrash/404me/releases"><img src="https://img.shields.io/github/downloads/DamienDrash/404me/total?label=downloads&color=66d9bc" alt="Downloads"></a>
   <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-server-7c5cff" alt="MCP server"></a>
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.DamienDrash/404me"><img src="https://img.shields.io/badge/MCP%20Registry-io.github.DamienDrash%2F404me-7c5cff" alt="Official MCP Registry"></a>
   <a href="#installation"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-0b1020" alt="Platforms: macOS, Windows, Linux"></a>
   <a href="#desktop-app"><img src="https://img.shields.io/badge/languages-8-66d9bc" alt="8 languages"></a>
   <br>
@@ -100,8 +101,9 @@ Step by step: [docs/USER-GUIDE.md](docs/USER-GUIDE.md). More commands: `404me --
 
 `404me mcp` lets an AI assistant you already use (Claude Desktop, Claude Code or any MCP client) read your cases and prepare drafts. It cannot send, delete or give legal assessments; sending stays with you. Setup and privacy notes: [docs/MCP.md](docs/MCP.md).
 
-- **Claude Desktop:** download `404me-mcp-<version>.mcpb` from the [releases](https://github.com/DamienDrash/404me/releases) (from the next release on) and open it – Claude Desktop installs the server in one step (MCP Bundle).
+- **Claude Desktop:** download `404me-mcp-<version>.mcpb` from the [releases](https://github.com/DamienDrash/404me/releases) and open it – Claude Desktop installs the server in one step (MCP Bundle).
 - **Any MCP client:** run `404me mcp` (stdio), e.g. `claude mcp add 404me -- 404me mcp`. Add `--read-only` to allow reading only.
+- Listed in the official [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.DamienDrash/404me) as `io.github.DamienDrash/404me`.
 
 *Tool calls and results in the recording are real output of `404me mcp` on a test database; the assistant's wording is an example.*
 
