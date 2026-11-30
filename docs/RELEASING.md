@@ -12,6 +12,10 @@
    - after all of the above: `SHA256SUMS` over every asset of the release, plus GitHub build-provenance attestations for every asset.
 6. Check that `SHA256SUMS` is attached and lists every asset (a re-run of a single build job does **not** refresh it – re-run the *Checksums and provenance* job afterwards). Then review and publish the draft release. Everything before 1.0.0 and every `-alpha`/`-beta`/`-rc` version is marked as a pre-release automatically.
 
+## Dry run (no release)
+
+Before the first tag – and whenever the release workflow changes – start it by hand: **Actions → Release → Run workflow** (or `gh workflow run release.yml --ref main`). A dry run builds exactly what a tag would build, with the same reproducibility settings, but publishes nothing: no draft release, no attestation. The installers, CLI tarballs, buildinfo files, `catalog.json` and a `SHA256SUMS` over all of them are attached to the run as artifacts; file names carry `dryrun-<commit>` instead of a tag. The version check runs without a tag. Download the installer for your system from the run, install it and start it once – that is the A3 check without a release.
+
 ## Setting up catalog signing (once, maintainers)
 
 Online catalog updates are disabled until a public key is in the code.

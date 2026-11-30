@@ -1,7 +1,7 @@
 # PO-STATUS · 404ME
 
 **Phase:** 2 (Umsetzung)
-**Fortschritt:** 73 % (belegt, siehe ROADMAP.md)
+**Fortschritt:** 76 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
 **Version:** 0.1.0 (unveröffentlicht, kein Tag)
 **Reifegrad:** pre-alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
@@ -80,6 +80,14 @@
 
 - Designsprache aus vier Referenzaufnahmen festgelegt ([docs/DESIGN-LANGUAGE.md](docs/DESIGN-LANGUAGE.md), verbindlich) und die App umgebaut: Glas-Seitenleiste mit flüssigem Tab, Kontextleiste und ⌘B-Icon-Leiste; Seitenkopf mit Mono-Breadcrumb; Status-Pillen, Fristbalken, Tabs mit Zählern, „Braucht dich“-Warteschlange, Schritt-Zeitleisten; Glas-Dialoge, -Toasts und -Einrichtung; Erfolgs-Animation nach Versand/Anlegen. Schriften Manrope + JetBrains Mono lokal (Kyrillisch für RU/BG), Icons Lucide; Lizenztexte in `app/public/licenses/`. Kontraste und Diagrammpalette gegen die neuen Flächen geprüft (Validator grün). `npm run build` ohne Fehler/Warnungen von svelte-check, Sichtprüfung im Dunkelmodus mit Testdatenbank. Nicht geprüft: heller Modus und erzwungene Farben in der echten App, Screenreader (B6).
 - B5 abgehakt: CI-Lauf 46439388440 komplett grün (der ältere Lauf 46434130314 scheiterte nur am fehlenden macOS-Runner).
+- „Alles bis stable, inkl. Handtests ohne Damien“:
+  - **UI-Handtests** in einer Browser-Vorschau mit erfundenen Beispieldaten (`npm run preview:mock`, nicht im Produktiv-Build): axe-core 0 Verstöße auf allen Bildschirmen, Fallansicht und Dialog, hell und dunkel (behoben: gleichnamige Such-Landmarks); Tastaturdurchlauf ohne Befund; schmale Breite 900 px geprüft. Nicht emulierbar: erzwungene Farben, reduzierte Bewegung – Regeln vorhanden, Sichtprüfung am echten System offen.
+  - **M2.4 erledigt:** Fehler tragen stabile Codes; die App übersetzt per Code statt englische Sätze per Regex zu erkennen. `check:i18n` prüft alle 39 Codes in 8 Sprachen.
+  - **Internes Sicherheits-Review** (Vorstufe zu M3.5): kein Befund „hoch“, 2 mittel (Entwurf per Statuswechsel als „versendet“ markierbar – auch durch einen KI-Assistenten; IMAP lud das ganze Postfach in den Speicher), 7 niedrig. Alle behoben mit Regressionstests, Übersicht in docs/THREAT-MODEL.md Abschnitt 4a.
+  - **Ende-zu-Ende-Mailtest** gegen lokale SMTP-/IMAP-Server mit eigenem Zertifikat: Versand mit STARTTLS und Anmeldung, Antwortabruf, Zuordnung zum Fall, Newsletter verworfen, Übergroßes nur als Kopf. Fand eine eigene Regression (IMAP versuchte nur die erste Adresse, z. B. nur IPv6) – behoben. Der Lauf mit echtem Konto (A2/M1.8/M1.12) bleibt bei Damien.
+  - `sha2 0.11.2` wurde zurückgezogen (yanked) und hätte das CI-Audit rot gemacht → 0.11.3.
+  - **Release-Probelauf** vorbereitet: `release.yml` lässt sich von Hand starten, baut alles wie beim Tag, veröffentlicht nichts (Artefakte am Lauf). Intel-macOS-CLI wird jetzt auf dem Apple-Silicon-Runner gebaut (macos-13 eingestellt).
+  - Stand: `cargo test --workspace` 51/51 grün, Clippy `-D warnings` sauber, svelte-check 0/0, `check:i18n` ok, `cargo audit` ohne Fehler.
 
 ## WORKER-ENDE
 

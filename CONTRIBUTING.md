@@ -26,6 +26,10 @@ cargo fmt --all
 cd app && npm install && npm run build
 ```
 
+To look at or test the interface without the Rust backend, `cd app && npm run preview:mock` serves it at http://localhost:1430 with invented sample data (`app/src/mock/`). It is meant for layout, accessibility (e.g. axe-core) and keyboard checks; actions that need the backend report that they are not available. The mock is not part of production builds.
+
+App errors carry a stable code (`errors.<code>` in `app/src/locales/`). A new error that users can see gets a code in Rust (`Msg::new`/`Msg::code` in the core, `AppError::coded` in the app) and a text in all languages; `npm run check:i18n` fails otherwise.
+
 The rules from the legal framework (no CAPTCHA solving, no automatic legal assessment, no storage of ID documents, no central server) are **not negotiable** – they live in the core (`crates/core/src/engine.rs`) and apply to every interface, including the MCP server.
 
 ## Conduct

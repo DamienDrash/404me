@@ -1,6 +1,6 @@
 # ROADMAP · 404ME
 
-**Stand:** 2026-11-30 · **Fortschritt: 73 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
+**Stand:** 2026-11-30 · **Fortschritt: 76 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: signierte Installer für macOS/Windows/Linux, juristisch geprüfte Vorlagen, gepflegter Katalog, öffentlich im Einsatz.
 
@@ -12,7 +12,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 
 **Kriterien alpha**
 - [x] **A1 Kernabläufe Ende zu Ende in CLI und App** — Beleg: Funktionslauf 2026-11-30 (PO-STATUS Tageslog), M1.9
-- [ ] 👤 **A2 Echter SMTP-Versand und IMAP-Abruf mit echtem Postfach** — M1.8, M1.12
+- [ ] 👤 **A2 Echter SMTP-Versand und IMAP-Abruf mit echtem Postfach** — M1.8, M1.12; vorbereitet: Ende-zu-Ende-Test gegen lokale TLS-Server (`crates/core/src/e2e_tests.rs`), offen ist nur der Lauf mit einem echten Konto
 - [ ] ⚙ **A3 Installer macOS/Windows/Linux vom Release-Workflow gebaut und gestartet** — erst nach erstem Tag möglich
 - [x] **A4 Automatischer Migrationstest der Datenbank** — Beleg: `crates/core/tests/migrations.rs` 6/6 grün (leere DB, v1→aktuell mit Daten, Abbruch mitten in Migration, neuere DB wird abgewiesen); jede Migration läuft in einer Transaktion (`crates/core/src/store.rs`)
 - [x] **A5 Ungeprüfte Vorlagen in App und CLI gekennzeichnet** — Beleg: `templates/reviews.json` (leer = keine Sprache geprüft), Test `reviews_file_parses_and_lists_only_known_languages`; Hinweis in `404me show/draft/request` und in der Fallansicht über Entwürfen (Funktionslauf 2026-11-30)
@@ -25,7 +25,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [ ] 👤 B4 macOS- und Windows-Installer signiert — M5.2
 - [x] ⚙ **B5 Bedrohungsmodell dokumentiert, `cargo audit` in CI ohne Funde** — Beleg: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), CI-Job „Security audit“ grün in Lauf 46439388440 (Commit 2418a83, alle Jobs grün); eine begründete Ausnahme in `.cargo/audit.toml` (RUSTSEC-2024-0429, glib über Tauri/GTK, nur Linux-App)
 - [ ] B6 Screenreader-Test (VoiceOver, NVDA) — M6.3; vorbereitet: Prüfprotokoll [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md), braucht Testende mit Screenreader
-- [ ] B7 Kein offener Fehler mit Schweregrad „hoch“
+- [~] B7 Kein offener Fehler mit Schweregrad „hoch“ — Stand 2026-11-30: keine offenen Issues, internes Sicherheits-Review ohne Befund „hoch“ (2 mittel, 7 niedrig – alle behoben, [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Abschnitt 4a). Beim Wechsel zu beta erneut prüfen, dann mit Testenden (B2)
 
 **Kriterien stable 1.0.0** (zusätzlich zu beta)
 - [ ] 👤 S1 Vorlagen aller angebotenen Briefsprachen juristisch geprüft (sonst Sprache für Schreiben abschalten) — M5.5
@@ -44,7 +44,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **M1.6 Kommandozeile `404me`** — Beleg: E2E-Lauf Profil-Import → 11 Entwürfe → Frist → Erinnerung (2026-11-30)
 - [x] **M1.7 Desktop-App (Tauri 2 + Svelte), alle Kernabläufe** — Beleg: `npm run build` 0 Fehler/0 Warnungen, `cargo build -p four04me-app` grün, `404ME.app` gebaut
 - [x] **M1.10 Mehrsprachig: Oberfläche, Kommandozeile und Schreiben in DE, EN, FR, ES, IT, RU, BG, TR; Briefsprache nach Sitzland des Empfängers** — Beleg: Tests `all_templates_render_in_all_languages`, `all_locales_complete_and_consistent`, `letter_language_follows_broker_country_unless_chosen` grün; `npm run check:i18n` 8×594 Schlüssel (2026-11-30)
-- [ ] 👤 **M1.8 IMAP-Abruf gegen echtes Postfach testen** — bisher Parser-Test; IMAP jetzt über rustls (M2.5), echter Login braucht ein Konto von Damien
+- [ ] 👤 **M1.8 IMAP-Abruf gegen echtes Postfach testen** — Protokollablauf belegt durch Test `e2e_tests::send_and_fetch_reply_end_to_end` (IMAPS gegen lokalen Server: Login, EXAMINE, Größen zuerst, nur Antworten behalten, keine Doppelabrufe, UIDVALIDITY); echter Login braucht ein Konto von Damien
 - [x] **M1.9 Desktop-App komplett gegen echte (Test-)Datenbank durchgeklickt** — Beleg: Funktionslauf 2026-11-30 (Übersicht, Fall, Katalog → Antrag, Als versendet markieren, Profil bearbeiten, Sprachwechsel DE/FR, Hilfe, Neustart mit erhaltenen Daten)
 - [x] **M1.13 MCP-Server für eigene KI-Assistenten (lesen, Entwürfe, keine Sendung)** — Beleg: Tests `mcp::tests::*` 3/3 grün; Client-Lauf gegen Testdatenbank 2026-11-30 (Handshake, 11 Werkzeuge, Schutzregeln, `--read-only`)
 - [x] **M1.14 Dashboard: wo gelistet, Fortschritt, Verlauf** — Beleg: [docs/DASHBOARD.md](docs/DASHBOARD.md), Test `dashboard_shows_only_evidenced_states` grün, Funktionslauf CLI und App 2026-11-30
@@ -56,14 +56,14 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
   - [x] D6 Nachprüf-Erinnerung nach Löschung, Intervall 1–24 Monate (Standard 6) — `tick` meldet fällige Nachprüfungen; Einstellungen und `404me recheck`
   - [x] D7 Zustandszeile im Dossier, Doku, Funktionslauf (HTML-Export bewusst gestrichen, siehe docs/DASHBOARD.md)
 - [ ] ⚙ **M1.11 Freigegebene Suchseiten im Katalog eintragen** — derzeit hat kein Broker `search`, `404me search` findet daher nichts (Meldung vorhanden)
-- [ ] 👤 **M1.12 Echter SMTP-Versand an eigenes Postfach** — lokal nicht prüfbar (TLS mit gültigem Zertifikat nötig); braucht ein Konto von Damien
+- [ ] 👤 **M1.12 Echter SMTP-Versand an eigenes Postfach** — Protokollablauf belegt durch Test `e2e_tests::send_and_fetch_reply_end_to_end` (STARTTLS, AUTH erst nach TLS, Message-ID) und `smtp_refuses_a_certificate_for_another_host`; echter Versand braucht ein Konto von Damien
 
-## M2 · Stabilität und Qualität · Gewicht 15 · erfüllt: 12
+## M2 · Stabilität und Qualität · Gewicht 15 · erfüllt: 15
 
 - [x] **M2.1 Rechtliche Leitplanken im Kern erzwungen** — Beleg: Tests `full_case_lifecycle`, `invalid_transitions_are_rejected`, `drafts_can_be_discarded_but_sent_letters_stay` grün
 - [x] **M2.2 Migrationen der Datenbank** — Beleg: `store.rs` Migrationsliste mit Transaktion je Schritt, Tests `crates/core/tests/migrations.rs` (A4)
 - [x] **M2.3 Netzwerkaufrufe ohne gehaltene DB-Sperre (App)** — Beleg: Versand, Antwortabruf, Suche und Katalog-Update in Vorbereiten/Netz/Abschluss geteilt (`Engine::prepare_send`/`deliver`/`finish_send` u. a.), Netzteil per `spawn_blocking` ohne Sperre (`app/src-tauri/src/commands.rs`); Schutz gegen Doppelversand, Test `send_is_split_and_guarded` grün
-- [ ] ⚙ **M2.4 Fehlercodes statt englischer Fehlertexte im Kern** — erleichtert Übersetzung in der App
+- [x] **M2.4 Fehlercodes statt englischer Fehlertexte im Kern** — Beleg: `Msg { code, args, text }` in `crates/core/src/error.rs` (Tests `display_keeps_the_english_text`, `uncoded_messages_have_only_a_kind`), App-Befehle liefern `{code, kind, args, message}`, Übersetzung über `errors.<code>` (`app/src/lib/format.ts`); `npm run check:i18n` prüft, dass jeder im Rust-Code verwendete Code einen Text hat (39 Codes, 8 Sprachen); Gegenprobe in der Vorschau 2026-11-30
 - [x] **M2.5 Ersatz für `imap` 2.4 (Future-Incompat-Warnung imap-proto)** — Beleg: `imap` 3.0.0-alpha.15 mit rustls 0.23 und Zertifikatsprüfung über den System-Truststore (`rustls-platform-verifier`), native-tls entfernt; Build ohne Future-Incompat-Warnung. Restrisiko: `imap` 3 ist eine Vorabversion (offene Frage 7)
 
 ## M3 · Sicherheit und Datenschutz · Gewicht 15 · erfüllt: 10
@@ -72,12 +72,12 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **M3.2 Formular-Fenster ohne IPC, strikte CSP** — Beleg: `app/src-tauri/capabilities/main.json`, `tauri.conf.json`
 - [x] **M3.3 Keine Telemetrie, Suche nur mit robots.txt und Freigabe** — Beleg: `crates/core/src/search.rs`
 - [ ] 👤 **M3.4 Katalog-Signaturschlüssel erzeugen und hinterlegen** — Entscheidung/Handlung Damien (siehe Offene Frage 2)
-- [ ] **M3.5 Externes Sicherheits-Review**
+- [ ] **M3.5 Externes Sicherheits-Review** — vorbereitet: internes Review 2026-11-30, alle Befunde behoben mit Regressionstests ([docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Abschnitt 4a); das unabhängige Review steht aus
 - [x] **M3.6 Bedrohungsmodell und Abhängigkeitsprüfung** — Beleg: docs/THREAT-MODEL.md (STRIDE mit Dateiverweisen), CI-Job „Security audit“ (`cargo audit`), SECURITY.md
 
 ## M4 · Tests und CI · Gewicht 10 · erfüllt: 10
 
-- [x] **M4.1 Unit- und Integrationstests** — Beleg: `cargo test --workspace` 42/42 grün (2026-11-30)
+- [x] **M4.1 Unit- und Integrationstests** — Beleg: `cargo test --workspace` 51/51 grün (2026-11-30), darunter Ende-zu-Ende-Mailtest gegen lokale SMTP/IMAP-Server
 - [x] **M4.2 CI-Workflow (Katalog, Tests 3 OS, Clippy, App-Build)** — Beleg: `.github/workflows/ci.yml`
 - [x] **M4.3 Erster grüner CI-Lauf auf GitHub** — Beleg: Katalog, Tests macOS/Windows/Ubuntu, App-Build grün (2026-11-30)
 - [x] **M4.4 Rechte-Test für App-Befehle** — Beleg: Test `every_command_is_permitted` (jeder registrierte Befehl steht in `build.rs` und `capabilities/main.json`), läuft in CI; gefunden durch den Funktionslauf (Dashboard-Befehle fehlten)
@@ -96,7 +96,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] **M6.1 Logo/App-Icon aus Vorlage in 1024 px** — Beleg: `assets/app-icon.png`, `assets/logo-*.png`
 - [x] **M6.2 Tastaturbedienung, Fokus, Kontrast, Hell/Dunkel** — Beleg: App-Bericht, `app/src/app.css`
 - [ ] **M6.3 Test mit Screenreader (VoiceOver/NVDA)** — Protokoll in docs/ACCESSIBILITY.md
-- [x] **M6.4 Barrierefreiheit vorbereitet** — Beleg: Fokus auf Überschrift bei Bildschirmwechsel, Diagramm als Wochen-Regler per Pfeiltasten (Funktionslauf 2026-11-30), Farbfelder unter `forced-colors`, `svelte-check --fail-on-warnings` 0 Warnungen; docs/ACCESSIBILITY.md
+- [x] **M6.4 Barrierefreiheit vorbereitet** — Beleg: Fokus auf Überschrift bei Bildschirmwechsel, Diagramm als Wochen-Regler per Pfeiltasten (Funktionslauf 2026-11-30), Farbfelder unter `forced-colors`, `svelte-check --fail-on-warnings` 0 Warnungen; axe-core 4: 0 Verstöße auf allen 6 Bildschirmen, Fallansicht und Dialog in hell und dunkel; Tastaturdurchlauf (Skip-Link, Tab-Reihenfolge, sichtbarer Fokus überall, ⌘1–6/⌘B/⌘K, Esc schließt Dialog) – Vorschau `npm run preview:mock`, 2026-11-30; docs/ACCESSIBILITY.md
 
 ## M7 · Dokumentation · Gewicht 5 · erfüllt: 5
 

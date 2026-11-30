@@ -3,12 +3,19 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Dry run (roadmap A3 preparation): builds every artefact exactly like a tag
+  # run, but publishes nothing – no release, no attestation. The files are
+  # attached to the workflow run as artifacts instead.
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 env:
   CARGO_TERM_COLOR: always
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' }}
+  # Name in file names: the tag, or "dryrun-<commit>" for a dry run.
+  LABEL: ${{ github.event_name == 'workflow_dispatch' && format('dryrun-{0}', github.sha) || github.ref_name }}
 
 jobs:
   version:
@@ -18,11 +25,14 @@ jobs:
       prerelease: ${{ steps.stage.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
-      - run: scripts/check-version.sh "${{ github.ref_name }}"
+      - if: env.DRY_RUN != 'true'
+        run: scripts/check-version.sh "${{ github.ref_name }}"
+      - if: env.DRY_RUN == 'true'
+        run: scripts/check-version.sh
       - id: stage
         # Everything before 1.0.0 and every -alpha/-beta/-rc is published as a pre-release.
         run: |
-          case "${{ github.ref_name }}" in
+          case "${{ github.event_name == 'workflow_dispatch' && 'v0-dry' || github.ref_name }}" in
             v0.*|*-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
             *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
           esac
@@ -45,11 +55,17 @@ jobs:
           printf '%s' "$KEY" > "$RUNNER_TEMP/catalog.key"
           printf '%s\n' "$PASS" | minisign -S -s "$RUNNER_TEMP/catalog.key" -m dist/catalog.json
           rm -f "$RUNNER_TEMP/catalog.key"
-      - uses: softprops/action-gh-release@v2
+      - if: env.DRY_RUN != 'true'
+        uses: softprops/action-gh-release@v2
         with:
           draft: true
           prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           files: dist/catalog.json*
+      - if: env.DRY_RUN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog
+          path: dist/catalog.json*
 
   cli:
     needs: version
@@ -58,7 +74,8 @@ jobs:
       matrix:
         include:
           - { os: macos-latest, target: aarch64-apple-darwin }
-          - { os: macos-13, target: x86_64-apple-darwin }
+          # Intel build on an Apple Silicon runner (the macos-13 Intel image is retired).
+          - { os: macos-latest, target: x86_64-apple-darwin }
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
@@ -86,7 +103,7 @@ jobs:
           bin=target/${{ matrix.target }}/release/404me
           [ -f "$bin.exe" ] && bin="$bin.exe"
           cp "$bin" dist/
-          name=404me-${{ github.ref_name }}-${{ matrix.target }}
+          name=404me-${LABEL}-${{ matrix.target }}
           # Deterministic archive: fixed order, owner and mtime (SOURCE_DATE_EPOCH), no gzip timestamp.
           py=$(command -v python3 || command -v python)
           "$py" - "$name.tar.gz" dist <<'PY'
@@ -103,7 +120,7 @@ jobs:
                           tar.addfile(info, fh)
           PY
           {
-            echo "tag: ${{ github.ref_name }}"
+            echo "tag: ${LABEL}"
             echo "commit: $(git rev-parse HEAD)"
             echo "target: ${{ matrix.target }}"
             echo "runner: ${{ matrix.os }} ($ImageOS $ImageVersion)"
@@ -113,11 +130,19 @@ jobs:
             rustc -Vv
             cargo -V
           } > "$name.buildinfo.txt"
-      - uses: softprops/action-gh-release@v2
+      - if: env.DRY_RUN != 'true'
+        uses: softprops/action-gh-release@v2
         with:
           draft: true
           prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           files: |
+            404me-*.tar.gz
+            404me-*.buildinfo.txt
+      - if: env.DRY_RUN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.target }}
+          path: |
             404me-*.tar.gz
             404me-*.buildinfo.txt
 
@@ -165,7 +190,8 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           projectPath: app
-          tagName: ${{ github.ref_name }}
+          # Without a tag name the action only builds (dry run).
+          tagName: ${{ env.DRY_RUN != 'true' && github.ref_name || '' }}
           releaseName: "404ME ${{ github.ref_name }}"
           releaseDraft: true
           prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
@@ -173,6 +199,18 @@ jobs:
       - name: Lock file unchanged by the build
         shell: bash
         run: git diff --exit-code -- Cargo.lock
+      - if: env.DRY_RUN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            target/release/bundle/dmg/*.dmg
+            target/release/bundle/msi/*.msi
+            target/release/bundle/nsis/*.exe
+            target/release/bundle/appimage/*.AppImage
+            target/release/bundle/deb/*.deb
+            target/universal-apple-darwin/release/bundle/dmg/*.dmg
 
   checksums:
     name: Checksums and provenance
@@ -183,7 +221,13 @@ jobs:
       id-token: write
       attestations: write
     steps:
+      - if: env.DRY_RUN == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
       - name: Download all release assets
+        if: env.DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -196,12 +240,19 @@ jobs:
         run: |
           find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort | xargs -d '\n' sha256sum > ../SHA256SUMS
           cat ../SHA256SUMS
-      - uses: actions/attest-build-provenance@v2
+      - if: env.DRY_RUN != 'true'
+        uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
             assets/*
             SHA256SUMS
+      - if: env.DRY_RUN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS
+          path: SHA256SUMS
       - name: Upload SHA256SUMS
+        if: env.DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "${{ github.ref_name }}" SHA256SUMS --clobber --repo "${{ github.repository }}"
