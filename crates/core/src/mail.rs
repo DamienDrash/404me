@@ -162,6 +162,56 @@ pub struct IncomingMail {
     pub date: Option<DateTime<Utc>>,
     pub text: String,
     pub raw: Vec<u8>,
+    /// What the receiving mail provider found when it checked the sender (security review R19).
+    #[serde(default)]
+    pub auth: SenderAuth,
+}
+
+/// Sender checks from the receiving provider's `Authentication-Results` header (RFC 8601).
+/// `None`: the provider did not report that check. Only the topmost header counts: it is the
+/// one the user's own provider added on receipt; lower ones could come from the sender.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct SenderAuth {
+    pub dkim: Option<bool>,
+    pub spf: Option<bool>,
+    pub dmarc: Option<bool>,
+}
+
+impl SenderAuth {
+    pub fn parse(header: &str) -> Self {
+        let result = |method: &str| -> Option<bool> {
+            let re = regex::Regex::new(&format!(r"(?i)(?:^|[;\s]){method}\s*=\s*([a-z]+)")).ok()?;
+            // A message can carry several signatures: one pass is enough for DKIM.
+            let verdicts: Vec<String> = re.captures_iter(header).map(|c| c[1].to_ascii_lowercase()).collect();
+            if verdicts.is_empty() {
+                None
+            } else if verdicts.iter().any(|v| v == "pass") {
+                Some(true)
+            } else if verdicts
+                .iter()
+                .any(|v| matches!(v.as_str(), "fail" | "softfail" | "permerror"))
+            {
+                Some(false)
+            } else {
+                None
+            }
+        };
+        Self {
+            dkim: result("dkim"),
+            spf: result("spf"),
+            dmarc: result("dmarc"),
+        }
+    }
+}
+
+/// The address part of a `From` value: `Name <a@b.c>` → `a@b.c`.
+pub fn address_of(from: &str) -> Option<String> {
+    let inner = match (from.rfind('<'), from.rfind('>')) {
+        (Some(a), Some(b)) if a < b => &from[a + 1..b],
+        _ => from,
+    };
+    let addr = inner.trim().trim_matches('"').to_ascii_lowercase();
+    (addr.contains('@') && !addr.contains(char::is_whitespace)).then_some(addr)
 }
 
 /// Largest message downloaded in full; bigger ones are read as headers only
@@ -449,6 +499,10 @@ pub fn parse_incoming(uid: u32, raw: &[u8]) -> Result<IncomingMail> {
         date,
         text: text_of(&parsed),
         raw: raw.to_vec(),
+        auth: h
+            .get_first_value("Authentication-Results")
+            .map(|v| SenderAuth::parse(&v))
+            .unwrap_or_default(),
     })
 }
 
@@ -498,6 +552,7 @@ mod tests {
             subject: subject.into(),
             date: None,
             text: text.into(),
+            auth: SenderAuth::default(),
             raw: Vec::new(),
         };
         assert!(f.matches(&mail(&["<abc@404me>"], "Re: hello", "")));

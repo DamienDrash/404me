@@ -190,5 +190,7 @@
   "reply.auto_reply": "otomatik alındı bildirimi",
   "reply.unknown": "belirsiz",
   "reply.no_data": "\"veri yok\" gibi görünüyor",
-  "cli.none": "yok"
+  "cli.none": "yok",
+  "sender.senderUnknown": "gönderen açıkça aracıya ait görünmüyor – güvenmeden önce kontrol edin",
+  "sender.senderUnverified": "gönderen doğrulanmadı (DKIM/DMARC başarısız) – sahte olabilir"
 }

@@ -190,5 +190,7 @@
   "reply.auto_reply": "conferma automatica di ricezione",
   "reply.unknown": "non chiaro",
   "reply.no_data": "sembra «nessun dato detenuto»",
-  "cli.none": "nessuno"
+  "cli.none": "nessuno",
+  "sender.senderUnknown": "il mittente non appartiene chiaramente al broker – verificare prima di farvi affidamento",
+  "sender.senderUnverified": "mittente non verificato (DKIM/DMARC non superati) – forse contraffatto"
 }

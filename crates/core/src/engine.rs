@@ -101,6 +101,10 @@ pub struct SyncedReply {
     pub from: String,
     pub subject: String,
     pub suggestion: ReplyClass,
+    /// `Some("senderUnknown")` or `Some("senderUnverified")` when the sender check failed
+    /// (security review R19). A hint only: the reply is kept, the user decides.
+    #[serde(default)]
+    pub sender_warning: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1325,11 +1329,17 @@ impl Engine {
                 continue;
             }
             let suggestion = classify(&m.subject, &m.text);
+            let sender_warning = self
+                .catalog
+                .broker(&case.broker_id)
+                .and_then(|b| sender_warning(b, &m.from, &m.auth))
+                .map(str::to_string);
             self.store_evidence(&case.id, "mail_received", &format!("reply-{}.eml", m.uid), &m.raw)?;
             self.store.log(
                 &case.id,
                 "reply",
-                json!({"from": m.from, "subject": m.subject, "suggestion": suggestion, "date": m.date}),
+                json!({"from": m.from, "subject": m.subject, "suggestion": suggestion, "date": m.date,
+                       "sender_warning": sender_warning, "auth": m.auth}),
             )?;
             out.push(SyncedReply {
                 reference: case.reference.clone(),
@@ -1337,6 +1347,7 @@ impl Engine {
                 from: m.from,
                 subject: m.subject,
                 suggestion,
+                sender_warning,
             });
         }
         self.store.set_setting("imap-seen", &serde_json::to_string(&seen)?)?;
@@ -1728,7 +1739,10 @@ impl Engine {
                 "online catalog updates are disabled in this build (no signing key configured)",
             )));
         };
-        let base = "https://github.com/DamienDrash/404me/releases/latest/download";
+        // `releases/latest` skips pre-releases, so alpha/beta users would never get an update:
+        // ask the API for the newest published release that carries a signed catalog. The
+        // download is still accepted only with a valid signature, whatever the API says.
+        const REPO: &str = "DamienDrash/404me";
         // Timeout, size cap and https-only redirects (security review L7); the
         // release download redirects to GitHub's file host, so hosts may change.
         let client = reqwest::blocking::Client::builder()
@@ -1745,6 +1759,21 @@ impl Engine {
             }))
             .build()
             .map_err(|e| Error::Net(e.to_string()))?;
+        let releases: Vec<serde_json::Value> = {
+            let r = client
+                .get(format!("https://api.github.com/repos/{REPO}/releases?per_page=20"))
+                .header("Accept", "application/vnd.github+json")
+                .send()
+                .map_err(|e| Error::Net(e.to_string()))?;
+            if !r.status().is_success() {
+                return Err(Error::Net(format!("release list: HTTP {}", r.status())));
+            }
+            serde_json::from_slice(&search::read_capped(r, MAX_CATALOG_BYTES)?)
+                .map_err(|e| Error::Net(format!("release list: {e}")))?
+        };
+        let tag = newest_catalog_release(&releases)
+            .ok_or_else(|| Error::Net("no published release carries a signed catalog yet".into()))?;
+        let base = format!("https://github.com/{REPO}/releases/download/{tag}");
         let get = |name: &str| -> Result<Vec<u8>> {
             let r = client
                 .get(format!("{base}/{name}"))
@@ -1779,6 +1808,169 @@ impl Engine {
         let v = f.catalog.version.clone();
         self.catalog = f.catalog;
         Ok(Some(v))
+    }
+}
+
+/// Domains a broker writes from: its privacy and DPO addresses, its web form and its source page.
+fn broker_domains(b: &Broker) -> Vec<String> {
+    let host = |u: &str| {
+        u.split("://")
+            .nth(1)
+            .and_then(|r| r.split(['/', '?', '#', ':']).next())
+            .map(|h| h.to_ascii_lowercase())
+    };
+    let mut out: Vec<String> = [&b.contacts.privacy_email, &b.contacts.dpo_email]
+        .into_iter()
+        .flatten()
+        .filter_map(|e| e.rsplit_once('@').map(|(_, d)| d.to_ascii_lowercase()))
+        .chain([&b.contacts.web_form].into_iter().flatten().filter_map(|u| host(u)))
+        .chain(host(&b.source.url))
+        .map(|d| base_domain(&d))
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// Registrable part of a host name, roughly: the last two labels, or three under the
+/// usual second-level suffixes (`co.uk`, `com.au`, …). Good enough for a hint.
+fn base_domain(host: &str) -> String {
+    let host = host.trim_start_matches("www.").trim_end_matches('.');
+    let labels: Vec<&str> = host.split('.').collect();
+    let n = labels.len();
+    if n <= 2 {
+        return host.to_string();
+    }
+    let keep = if matches!(labels[n - 2], "co" | "com" | "org" | "net" | "gov" | "ac" | "or" | "ne") {
+        3
+    } else {
+        2
+    };
+    labels[n.saturating_sub(keep)..].join(".")
+}
+
+/// R19: does a reply plausibly come from the broker? `None` = no warning.
+/// "senderUnknown": the sender's domain is none of the broker's (e.g. a processor or a
+/// forger – check before relying on it). "senderUnverified": the domain fits, but the
+/// user's provider reports that DMARC (or, without DMARC, DKIM) failed.
+fn sender_warning(b: &Broker, from: &str, auth: &mail::SenderAuth) -> Option<&'static str> {
+    let domain = mail::address_of(from).and_then(|a| a.rsplit_once('@').map(|(_, d)| base_domain(d)));
+    let Some(domain) = domain else {
+        return Some("senderUnknown");
+    };
+    if !broker_domains(b).contains(&domain) {
+        return Some("senderUnknown");
+    }
+    let failed = match auth.dmarc {
+        Some(ok) => !ok,
+        None => auth.dkim == Some(false),
+    };
+    failed.then_some("senderUnverified")
+}
+
+#[cfg(test)]
+mod sender_tests {
+    use super::*;
+    use crate::mail::SenderAuth;
+
+    fn broker() -> Broker {
+        serde_yaml::from_str(
+            "id: b\nname: B\njurisdiction: DE\ncategories: [address-broker]\n\
+             contacts: {privacy_email: datenschutz@beispiel.de, web_form: 'https://service.beispiel-gruppe.co.uk/form'}\n\
+             source: {url: 'https://www.beispiel.de/datenschutz', retrieved: 2026-11-30}\nlast_verified: 2026-11-30\n",
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn sender_domain_must_belong_to_the_broker() {
+        let b = broker();
+        let ok = SenderAuth::default();
+        assert_eq!(sender_warning(&b, "Datenschutz <datenschutz@beispiel.de>", &ok), None);
+        assert_eq!(sender_warning(&b, "noreply@mail.beispiel.de", &ok), None, "subdomain");
+        assert_eq!(
+            sender_warning(&b, "x@beispiel-gruppe.co.uk", &ok),
+            None,
+            "web form host"
+        );
+        assert_eq!(
+            sender_warning(&b, "datenschutz@beispiel.de.evil.example", &ok),
+            Some("senderUnknown")
+        );
+        assert_eq!(sender_warning(&b, "impulscheck@frigew.ski", &ok), Some("senderUnknown"));
+        assert_eq!(sender_warning(&b, "no address", &ok), Some("senderUnknown"));
+    }
+
+    #[test]
+    fn failed_authentication_is_reported() {
+        let b = broker();
+        let from = "datenschutz@beispiel.de";
+        let parse = SenderAuth::parse;
+        let pass = parse(
+            "mx.google.com; dkim=pass header.i=@beispiel.de; spf=pass smtp.mailfrom=beispiel.de; dmarc=pass (p=REJECT) header.from=beispiel.de",
+        );
+        assert_eq!(
+            pass,
+            SenderAuth {
+                dkim: Some(true),
+                spf: Some(true),
+                dmarc: Some(true)
+            }
+        );
+        assert_eq!(sender_warning(&b, from, &pass), None);
+        let dmarc_fail = parse("mx.google.com; dkim=none; spf=softfail; dmarc=fail (p=NONE) header.from=beispiel.de");
+        assert_eq!(sender_warning(&b, from, &dmarc_fail), Some("senderUnverified"));
+        let dkim_fail = parse("mx.example; dkim=fail reason=\"bad signature\"");
+        assert_eq!(dkim_fail.dmarc, None);
+        assert_eq!(sender_warning(&b, from, &dkim_fail), Some("senderUnverified"));
+        // One valid signature among several is enough.
+        let two = parse("mx; dkim=fail header.d=x.example; dkim=pass header.d=beispiel.de");
+        assert_eq!(two.dkim, Some(true));
+        assert_eq!(parse("mx; none"), SenderAuth::default());
+    }
+}
+
+/// Tag of the newest published (not draft) release with `catalog.json` and its signature.
+/// The API lists releases newest first; pre-releases count, so alpha and beta users are
+/// served too.
+fn newest_catalog_release(releases: &[serde_json::Value]) -> Option<String> {
+    releases.iter().find_map(|r| {
+        if r["draft"].as_bool() != Some(false) {
+            return None;
+        }
+        let names: Vec<&str> = r["assets"]
+            .as_array()?
+            .iter()
+            .filter_map(|a| a["name"].as_str())
+            .collect();
+        (names.contains(&"catalog.json") && names.contains(&"catalog.json.minisig"))
+            .then(|| r["tag_name"].as_str().map(str::to_string))
+            .flatten()
+            .filter(|t| t.chars().all(|c| c.is_ascii_alphanumeric() || ".-_".contains(c)))
+    })
+}
+
+#[cfg(test)]
+mod catalog_release_tests {
+    use super::newest_catalog_release;
+    use serde_json::json;
+
+    #[test]
+    fn picks_newest_published_release_with_signed_catalog() {
+        let list = json!([
+            {"tag_name": "v1.0.0-beta.1", "draft": true,
+             "assets": [{"name": "catalog.json"}, {"name": "catalog.json.minisig"}]},
+            {"tag_name": "v1.0.0-alpha.2", "draft": false, "prerelease": true,
+             "assets": [{"name": "catalog.json"}]},
+            {"tag_name": "v1.0.0-alpha.1", "draft": false, "prerelease": true,
+             "assets": [{"name": "catalog.json"}, {"name": "catalog.json.minisig"}]},
+        ]);
+        let list = list.as_array().unwrap();
+        assert_eq!(newest_catalog_release(list).as_deref(), Some("v1.0.0-alpha.1"));
+        assert_eq!(newest_catalog_release(&list[..2]), None);
+        let odd = json!([{"tag_name": "v1/../x", "draft": false,
+            "assets": [{"name": "catalog.json"}, {"name": "catalog.json.minisig"}]}]);
+        assert_eq!(newest_catalog_release(odd.as_array().unwrap()), None);
     }
 }
 
@@ -1836,7 +2028,15 @@ fn describe_event(e: &crate::store::Event, lang: &str) -> Option<String> {
     let p = &e.payload;
     let s = |k: &str| p.get(k).and_then(|v| v.as_str()).unwrap_or_default().to_string();
     Some(match e.kind.as_str() {
-        "reply" => tf(lang, "event.reply", &[("from", &s("from")), ("subject", &s("subject"))]),
+        "reply" => {
+            let text = tf(lang, "event.reply", &[("from", &s("from")), ("subject", &s("subject"))]);
+            match p.get("sender_warning").and_then(|v| v.as_str()) {
+                Some(w @ ("senderUnknown" | "senderUnverified")) => {
+                    format!("{text} – {}", t(lang, &format!("sender.{w}")))
+                }
+                _ => text,
+            }
+        }
         "status" => match Status::parse(&s("to")).ok()? {
             to @ (Status::Query | Status::Rejected | Status::Overdue | Status::Completed) => {
                 t(lang, &format!("event.{}", to.as_str()))

@@ -190,5 +190,7 @@
   "reply.auto_reply": "acuse de recibo automático",
   "reply.unknown": "no está claro",
   "reply.no_data": "parece «no tenemos datos»",
-  "cli.none": "ninguno"
+  "cli.none": "ninguno",
+  "sender.senderUnknown": "el remitente no pertenece claramente al intermediario – compruébelo antes de confiar en ello",
+  "sender.senderUnverified": "remitente no verificado (DKIM/DMARC fallido) – posiblemente falsificado"
 }

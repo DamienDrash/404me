@@ -190,5 +190,7 @@
   "reply.auto_reply": "automatische Eingangsbestätigung",
   "reply.unknown": "nicht eindeutig",
   "reply.no_data": "klingt nach „keine Daten gespeichert“",
-  "cli.none": "keine"
+  "cli.none": "keine",
+  "sender.senderUnknown": "Absender gehört nicht erkennbar zum Broker – bitte prüfen, bevor Sie sich darauf verlassen",
+  "sender.senderUnverified": "Absender nicht bestätigt (DKIM/DMARC fehlgeschlagen) – möglicherweise gefälscht"
 }

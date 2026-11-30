@@ -1017,6 +1017,9 @@ fn run() -> Result<()> {
                         ]
                     )
                 );
+                if let Some(w) = &r.sender_warning {
+                    println!("  ⚠ {}", t(&format!("sender.{w}")));
+                }
             }
             println!("{}", tf("cli.replies_done", &[("count", &replies.len().to_string())]));
         }

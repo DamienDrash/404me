@@ -190,5 +190,7 @@
   "reply.auto_reply": "accusé de réception automatique",
   "reply.unknown": "pas clair",
   "reply.no_data": "ressemble à « aucune donnée détenue »",
-  "cli.none": "aucun"
+  "cli.none": "aucun",
+  "sender.senderUnknown": "l'expéditeur n'appartient pas manifestement au courtier – vérifiez avant de vous y fier",
+  "sender.senderUnverified": "expéditeur non vérifié (échec DKIM/DMARC) – peut-être falsifié"
 }

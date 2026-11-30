@@ -190,5 +190,7 @@
   "reply.auto_reply": "automatic acknowledgement",
   "reply.unknown": "unclear",
   "reply.no_data": "looks like \"no data held\"",
-  "cli.none": "none"
+  "cli.none": "none",
+  "sender.senderUnknown": "sender does not visibly belong to the broker – check before relying on it",
+  "sender.senderUnverified": "sender not verified (DKIM/DMARC failed) – possibly forged"
 }

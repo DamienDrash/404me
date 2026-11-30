@@ -375,9 +375,10 @@ fn walk(dir: &Path, f: &mut dyn FnMut(&Path, &str) -> Result<()>) -> Result<()> 
     Ok(())
 }
 
-/// Minisign public key used to verify downloaded catalog updates.
-/// `None` disables online updates until the maintainers publish a key (see docs/RELEASING.md).
-pub const CATALOG_PUBLIC_KEY: Option<&str> = None;
+/// Minisign public key used to verify downloaded catalog updates (created 2026-11-30; the
+/// secret key is a GitHub secret of the release workflow, see docs/RELEASING.md).
+/// `None` would disable online updates.
+pub const CATALOG_PUBLIC_KEY: Option<&str> = Some("RWR5g/lEkPswbGRyHHYV4Sbgmrpm6peXb52b+JfLkoA6xK/TyKYiI9al");
 
 /// Verify a catalog JSON document against a minisign signature.
 pub fn verify_signed(json: &[u8], signature: &str, public_key: &str) -> Result<()> {
