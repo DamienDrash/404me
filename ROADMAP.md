@@ -1,6 +1,6 @@
 # ROADMAP · 404ME
 
-**Stand:** 2026-11-30 · **Fortschritt: 71 %** (gewichtet, belegt)
+**Stand:** 2026-11-30 · **Fortschritt: 73 %** (gewichtet, belegt)
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: signierte Installer für macOS/Windows/Linux, juristisch geprüfte Vorlagen, gepflegter Katalog, öffentlich im Einsatz.
 
@@ -17,7 +17,9 @@ Referenzdokumente: [Konzept](docs/KONZEPT.md) · [Rechtsrahmen](docs/recht/Recht
 - [x] **M1.7 Desktop-App (Tauri 2 + Svelte), alle Kernabläufe** — Beleg: `npm run build` 0 Fehler/0 Warnungen, `cargo build -p four04me-app` grün, `404ME.app` gebaut
 - [x] **M1.10 Mehrsprachig: Oberfläche, Kommandozeile und Schreiben in DE, EN, FR, ES, IT, RU, BG, TR; Briefsprache nach Sitzland des Empfängers** — Beleg: Tests `all_templates_render_in_all_languages`, `all_locales_complete_and_consistent`, `letter_language_follows_broker_country_unless_chosen` grün; `npm run check:i18n` 8×594 Schlüssel (2026-11-30)
 - [ ] ⚙ **M1.8 IMAP-Abruf gegen echtes Postfach testen** — bisher nur Parser-Test
-- [ ] ⚙ **M1.9 Desktop-App einmal komplett gegen echte Datenbank durchklicken** — bisher nur Browser-Mock und 8-s-Start
+- [x] **M1.9 Desktop-App komplett gegen echte (Test-)Datenbank durchgeklickt** — Beleg: Funktionslauf 2026-11-30 (Übersicht, Fall, Katalog → Antrag, Als versendet markieren, Profil bearbeiten, Sprachwechsel DE/FR, Hilfe, Neustart mit erhaltenen Daten)
+- [ ] ⚙ **M1.11 Freigegebene Suchseiten im Katalog eintragen** — derzeit hat kein Broker `search`, `404me search` findet daher nichts (Meldung vorhanden)
+- [ ] 👤 **M1.12 Echter SMTP-Versand an eigenes Postfach** — lokal nicht prüfbar (TLS mit gültigem Zertifikat nötig); braucht ein Konto von Damien
 
 ## M2 · Stabilität und Qualität · Gewicht 15 · erfüllt: 9
 

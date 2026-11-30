@@ -371,6 +371,8 @@ pub async fn get_case(db: State<'_, Db>, id: String, lang: Option<String>) -> Re
         if let Some(pid) = case.parent_id.clone() {
             case = e.store.request(&pid)?;
         }
+        // A draft shown here may be printed or copied: state the deadline from today.
+        let case = e.refresh_draft(&case.id)?;
         let children = e.store.children(&case.id)?;
         let events = e.store.events(&case.id)?;
         let mut evidence = e.store.evidence(&case.id)?;

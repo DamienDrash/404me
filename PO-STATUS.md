@@ -1,7 +1,7 @@
 # PO-STATUS · 404ME
 
 **Phase:** 2 (Umsetzung)
-**Fortschritt:** 71 % (belegt, siehe ROADMAP.md)
+**Fortschritt:** 73 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
 **Version:** 0.1.0 (unveröffentlicht)
 **Vertrieb:** in Entwicklung
@@ -38,6 +38,8 @@
 - Rechtsrecherche (EU/DE) und Konzept erstellt; Projekt angelegt: Rust-Kern, CLI, Tauri-App, Katalog (48 Broker, 28 Behörden, quellengeprüft), Vorlagen de/en, Doku, CI/Release-Workflows. `cargo test` 20/20 grün, Clippy ohne Warnungen, App-Build grün.
 
 - Mehrsprachigkeit: Kern (`crates/core/src/i18n.rs`, `locales/`), Kommandozeile (`--lang`, `FOUR04ME_LANG`), Vorlagen und App in 8 Sprachen; Briefsprache automatisch nach Sitzland des Empfängers, je Profil wählbar. README englisch, Lizenz mit Klarnamen, GitHub Sponsors. `cargo test` 23/23 grün, Clippy ohne Warnungen, `npm run build` und App-Build grün. Offen: Sichtprüfung der App in allen Sprachen (M1.9).
+
+- Kompletter Funktionslauf (CLI und Desktop-App gegen isolierte Testdatenbank). Behoben: (1) nachträgliches „als versendet markieren“ schrieb den Brieftext um – Nachweis wich vom verschickten Schreiben ab; jetzt bleibt versendeter Text eingefroren, Entwürfe nennen die Frist ab Anzeige/Export; (2) Beschwerde-Zeitstrahl datierte Fristablauf und Antworten auf den Erfassungstag statt aufs echte Datum; (3) Anlagen in der Beschwerde mit internen Pfaden; (4) Dossier-Zeitstrahl war technisches JSON-Protokoll, jetzt lesbar plus Protokoll im Anhang; (5) selbst verschickte .eml fehlte als Nachweis; (6) `found` versprach neuen Antrag trotz offenem Fall; (7) `--profile` akzeptierte die angezeigte Kurz-ID nicht; (8) `search` ohne jede Ausgabe; (9) gesperrte Hauptknöpfe sahen aktiv aus. 24 Tests grün, Clippy sauber. Offen: echter SMTP/IMAP-Test (M1.8, M1.12), Suchseiten im Katalog (M1.11).
 
 ## WORKER-ENDE
 

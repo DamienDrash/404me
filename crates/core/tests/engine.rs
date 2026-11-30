@@ -225,29 +225,68 @@ fn complaint_timeline_is_readable() {
     e.mark_sent_manually(&r.id, Channel::Draft, Some(Utc::now() - Duration::days(40)), None)
         .unwrap();
     e.tick(Utc::now()).unwrap();
+    let mail_date = Utc::now() - Duration::days(5);
+    let reply = format!(
+        "From: dsb@beispiel.example\r\nSubject: AW: {}\r\nDate: {}\r\n\r\nWir lehnen ab.\r\n",
+        r.reference,
+        mail_date.to_rfc2822()
+    );
+    e.add_reply_manually(&r.id, reply.as_bytes()).unwrap();
     let c = e.draft_complaint(&r.id, "no_response").unwrap();
+    let de = |d| four04me_core::i18n::fmt_date(d, "de");
     assert!(
         c.body.contains(&four04me_core::i18n::t("de", "letter.bundle")),
         "{}",
         c.body
     );
-    assert!(c.body.contains("Frist nach Art. 12 Abs. 3 DSGVO abgelaufen"));
+    // Dated when it happened, not when 404ME noticed it.
+    let expiry = four04me_core::model::deadlines::response_deadline(Utc::now() - Duration::days(40));
+    assert!(
+        c.body
+            .contains(&format!("{}: Frist nach Art. 12 Abs. 3 DSGVO abgelaufen", de(expiry))),
+        "{}",
+        c.body
+    );
+    assert!(c.body.contains(&format!("{}: Antwort", de(mail_date))), "{}", c.body);
+    // Attachments carry the file names used in the dossier, not internal paths.
+    assert!(c.body.contains("- reply-"), "{}", c.body);
+    assert!(!c.body.contains(&format!("{}/", r.id)), "{}", c.body);
     assert!(!c.body.contains("{\""));
 }
 
 #[test]
-fn deadline_in_letter_counts_from_sending() {
+fn draft_deadline_is_refreshed_until_sent_then_frozen() {
+    use four04me_core::model::deadlines::response_deadline;
+    let fmt = |d| four04me_core::i18n::fmt_date(d, "de");
     let (e, _d) = engine();
     let p = profile(&e);
-    let r = e
+    let mut r = e
         .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
         .unwrap();
-    let sent = Utc::now() + Duration::days(10);
-    let r = e.mark_sent_manually(&r.id, Channel::Letter, Some(sent), None).unwrap();
-    let expected = four04me_core::model::deadlines::response_deadline(sent)
-        .format("%d.%m.%Y")
-        .to_string();
-    assert!(r.body.contains(&expected), "{}", r.body);
+    // Simulate a draft written 10 days ago.
+    let created = Utc::now() - Duration::days(10);
+    r.body = r
+        .body
+        .replace(&fmt(response_deadline(Utc::now())), &fmt(response_deadline(created)));
+    r.created_at = created;
+    e.store.delete_request(&r.id).unwrap();
+    e.store.insert_request(&r).unwrap();
+
+    // Viewing/printing/exporting restates the deadline from today.
+    let r = e.refresh_draft(&r.id).unwrap();
+    let today = fmt(response_deadline(Utc::now()));
+    assert!(r.body.contains(&today), "{}", r.body);
+    e.export_eml(&r.id).unwrap();
+
+    // Marking it as sent (even with an earlier date) keeps the text that went out,
+    // while the legal deadline counts from the sending date.
+    let sent = Utc::now() - Duration::days(3);
+    let r = e.mark_sent_manually(&r.id, Channel::Draft, Some(sent), None).unwrap();
+    assert!(r.body.contains(&today), "{}", r.body);
+    assert_eq!(r.deadline_at, Some(response_deadline(sent)));
+    // Sent letters are never rewritten.
+    let again = e.refresh_draft(&r.id).unwrap();
+    assert_eq!(again.body, r.body);
 }
 
 #[test]

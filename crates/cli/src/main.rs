@@ -288,10 +288,16 @@ fn engine() -> Result<Engine> {
 }
 
 fn pick_profile(e: &Engine, id: Option<String>) -> Result<Profile> {
-    if let Some(id) = id {
-        return Ok(e.store.profile(&id)?);
-    }
     let mut ps = e.store.profiles()?;
+    if let Some(id) = id {
+        // Accept the short id shown by `404me profile list`.
+        let mut hits: Vec<_> = ps.into_iter().filter(|p| p.id.starts_with(&id)).collect();
+        return match hits.len() {
+            1 => Ok(hits.remove(0)),
+            0 => bail!(tf("cli.profile_not_found", &[("id", &id)])),
+            _ => bail!(tf("cli.profile_ambiguous", &[("id", &id)])),
+        };
+    }
     match ps.len() {
         0 => bail!(t("cli.no_profile")),
         1 => Ok(ps.remove(0)),
@@ -644,7 +650,8 @@ fn run() -> Result<()> {
         }
         Cmd::Show { reference } => {
             let e = engine()?;
-            let r = e.store.request(&reference)?;
+            // A draft shown here may be copied: state the deadline from today.
+            let r = e.refresh_draft(&e.store.request(&reference)?.id)?;
             println!(
                 "{} · {} · {} · {}",
                 r.reference,
@@ -874,7 +881,20 @@ fn run() -> Result<()> {
             let e = engine()?;
             let p = pick_profile(&e, profile)?;
             e.record_finding(&p.id, &broker, &url, "manual")?;
-            println!("{}", tf("cli.found_saved", &[("broker", &broker)]));
+            if e.check_may_create(&p.id, &broker).is_ok() {
+                println!("{}", tf("cli.found_saved", &[("broker", &broker)]));
+            } else if let Some(c) = e
+                .store
+                .cases(&p.id, &broker)?
+                .into_iter()
+                .rfind(|c| c.kind.is_primary())
+            {
+                let status = c.status.label(lang());
+                println!(
+                    "{}",
+                    tf("cli.found_logged", &[("ref", &c.reference), ("status", &status)])
+                );
+            }
         }
         Cmd::Search { profile, brokers } => {
             let e = engine()?;
@@ -889,6 +909,9 @@ fn run() -> Result<()> {
             } else {
                 brokers
             };
+            if ids.is_empty() {
+                println!("{}", t("cli.no_search"));
+            }
             for id in ids {
                 match e.run_search(&p.id, &id) {
                     Ok(o) => println!("{id}: {o:?}"),

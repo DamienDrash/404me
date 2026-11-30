@@ -346,23 +346,42 @@ impl Engine {
         Ok(e)
     }
 
-    /// The letter states the deadline counted from creation; restate it from the real sending date.
-    fn refresh_deadline_text(&self, r: &mut Request, at: DateTime<Utc>) -> Result<()> {
-        if !r.kind.is_primary() {
-            return Ok(());
+    /// A draft states the deadline counted from the day its text leaves 404ME
+    /// (shown, exported, sent). Restate it for `at`. Sent letters are never changed.
+    fn refresh_deadline_text(&self, r: &mut Request, at: DateTime<Utc>) -> Result<bool> {
+        if !r.kind.is_primary() || r.status != Status::Draft {
+            return Ok(false);
         }
         let p = self.store.profile(&r.profile_id)?;
         let lang = self.letter_language(&p, self.broker(&r.broker_id)?);
-        let old = fmt_date(deadlines::response_deadline(r.created_at), &lang);
         let new = fmt_date(deadlines::response_deadline(at), &lang);
-        if old != new {
-            r.body = r.body.replace(&old, &new);
+        if r.body.contains(&new) {
+            return Ok(false);
         }
-        Ok(())
+        // The text states the deadline as of the last refresh, some day since creation.
+        let mut day = at;
+        while day >= r.created_at - Duration::days(1) {
+            let old = fmt_date(deadlines::response_deadline(day), &lang);
+            if r.body.contains(&old) {
+                r.body = r.body.replace(&old, &new);
+                return Ok(true);
+            }
+            day -= Duration::days(1);
+        }
+        Ok(false)
     }
 
+    /// Bring a draft's deadline text up to today before it is shown, printed or copied.
+    pub fn refresh_draft(&self, request_id: &str) -> Result<Request> {
+        let mut r = self.store.request(request_id)?;
+        if self.refresh_deadline_text(&mut r, Utc::now())? {
+            self.store.update_request(&r)?;
+        }
+        Ok(r)
+    }
+
+    /// Record sending. The letter text stays exactly as it was sent or handed out.
     fn mark_sent(&self, r: &mut Request, channel: Channel, at: DateTime<Utc>) -> Result<()> {
-        self.refresh_deadline_text(r, at)?;
         r.channel = channel;
         r.sent_at = Some(at);
         if r.kind.is_primary() {
@@ -487,6 +506,12 @@ impl Engine {
             return Err(Error::Policy(format!("{} was already sent", r.reference)));
         }
         self.mark_sent(&mut r, channel, at.unwrap_or_else(Utc::now))?;
+        // Keep the .eml the user sent from their own mail program as evidence.
+        let eml = self.paths.outbox_dir().join(format!("{}.eml", r.reference));
+        if channel == Channel::Draft && eml.exists() {
+            let bytes = std::fs::read(&eml)?;
+            self.store_evidence(&r.id, "mail_sent", &format!("{}.eml", r.reference), &bytes)?;
+        }
         if let Some(n) = note {
             self.store.log(&r.id, "note", json!({"text": n}))?;
         }
@@ -618,6 +643,31 @@ impl Engine {
         )
     }
 
+    /// Readable, dated history of a case for complaints and dossiers.
+    pub fn case_timeline(&self, parent: &Request, lang: &str) -> Result<Vec<(DateTime<Utc>, String)>> {
+        let mut entries: Vec<(DateTime<Utc>, String)> = Vec::new();
+        for r in std::iter::once(parent.clone()).chain(self.store.children(&parent.id)?) {
+            if let (Some(t), Some(label)) = (r.sent_at, letter_label(r.kind, lang)) {
+                let to = r.recipient.clone().unwrap_or_default();
+                entries.push((
+                    t,
+                    tf(
+                        lang,
+                        "timeline.sent",
+                        &[("label", &label), ("ref", &r.reference), ("to", &to)],
+                    ),
+                ));
+            }
+        }
+        for e in self.store.events(&parent.id)? {
+            if let Some(text) = describe_event(&e, lang) {
+                entries.push((event_date(&e, parent), text));
+            }
+        }
+        entries.sort_by_key(|(t, _)| *t);
+        Ok(entries)
+    }
+
     /// Prepare an Art. 77 complaint to the authority at the user's residence.
     /// `reason`: no_response | rejected | obstruction | refound
     pub fn draft_complaint(&self, case_id: &str, reason: &str) -> Result<Request> {
@@ -635,35 +685,24 @@ impl Engine {
         // The complaint goes to the authority of the person's own country.
         let lang_owned = p.letter_language_for(&p.country);
         let lang = lang_owned.as_str();
-        let mut entries: Vec<(DateTime<Utc>, String)> = Vec::new();
-        for r in std::iter::once(parent.clone()).chain(self.store.children(&parent.id)?) {
-            if let (Some(t), Some(label)) = (r.sent_at, letter_label(r.kind, lang)) {
-                let to = r.recipient.clone().unwrap_or_default();
-                entries.push((
-                    t,
-                    tf(
-                        lang,
-                        "timeline.sent",
-                        &[("label", &label), ("ref", &r.reference), ("to", &to)],
-                    ),
-                ));
-            }
-        }
-        for e in self.store.events(&parent.id)? {
-            if let Some(text) = describe_event(&e, lang) {
-                entries.push((e.at, text));
-            }
-        }
-        entries.sort_by_key(|(t, _)| *t);
+        let entries = self.case_timeline(&parent, lang)?;
         let timeline: Vec<_> = entries
             .into_iter()
             .map(|(t, text)| json!({"date": fmt_date(t, lang), "text": text}))
             .collect();
-        let attachments: Vec<String> = self
-            .store
-            .evidence(&parent.id)?
+        // Named as in the dossier (`evidence/<file name>`).
+        let mut evidence = self.store.evidence(&parent.id)?;
+        for c in self.store.children(&parent.id)? {
+            evidence.extend(self.store.evidence(&c.id)?);
+        }
+        let attachments: Vec<String> = evidence
             .iter()
-            .map(|e| e.path.clone())
+            .map(|e| {
+                std::path::Path::new(&e.path)
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_string())
+                    .unwrap_or_else(|| e.id.clone())
+            })
             .collect();
         let finding = self.store.findings(&p.id, &b.id)?.pop();
         let letter = self.render(
@@ -913,7 +952,7 @@ impl Engine {
             self.store.log(
                 &case.id,
                 "reply",
-                json!({"from": m.from, "subject": m.subject, "suggestion": suggestion}),
+                json!({"from": m.from, "subject": m.subject, "suggestion": suggestion, "date": m.date}),
             )?;
             out.push(SyncedReply {
                 reference: case.reference.clone(),
@@ -941,7 +980,7 @@ impl Engine {
         self.store.log(
             &case.id,
             "reply",
-            json!({"from": m.from, "subject": m.subject, "suggestion": suggestion}),
+            json!({"from": m.from, "subject": m.subject, "suggestion": suggestion, "date": m.date}),
         )?;
         Ok(suggestion)
     }
@@ -1003,6 +1042,7 @@ impl Engine {
         // The dossier accompanies a complaint to the authority of the person's country.
         let p = self.store.profile(&case.profile_id)?;
         let lang = p.letter_language_for(&p.country);
+        let timeline = self.case_timeline(&case, &lang)?;
         dossier::export(
             &dossier::DossierInput {
                 case: &case,
@@ -1011,6 +1051,7 @@ impl Engine {
                 evidence: &evidence,
                 broker_name: &broker_name,
                 lang: &lang,
+                timeline: &timeline,
             },
             &self.paths.export_dir(),
         )
@@ -1169,6 +1210,25 @@ fn letter_label(kind: RequestKind, lang: &str) -> Option<String> {
             Some(t(lang, &format!("letter.{}", kind.as_str())))
         }
         RequestKind::Complaint | RequestKind::Mandate => None,
+    }
+}
+
+/// When something actually happened: the mail's own date for replies, the expiry date
+/// for an overdue deadline – not the moment 404ME noticed it.
+fn event_date(e: &crate::store::Event, case: &Request) -> DateTime<Utc> {
+    let p = &e.payload;
+    match e.kind.as_str() {
+        "reply" => p
+            .get("date")
+            .and_then(|v| v.as_str())
+            .and_then(|v| DateTime::parse_from_rfc3339(v).ok())
+            .map(|d| d.with_timezone(&Utc))
+            .filter(|d| *d <= e.at)
+            .unwrap_or(e.at),
+        "status" if p.get("to").and_then(|v| v.as_str()) == Some(Status::Overdue.as_str()) => {
+            case.effective_deadline().filter(|d| *d <= e.at).unwrap_or(e.at)
+        }
+        _ => e.at,
     }
 }
 

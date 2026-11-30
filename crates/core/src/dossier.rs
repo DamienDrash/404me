@@ -6,7 +6,9 @@ use std::path::{Path, PathBuf};
 use zip::write::SimpleFileOptions;
 
 use crate::error::{Error, Result};
-use crate::i18n::{t, tf};
+use chrono::{DateTime, Utc};
+
+use crate::i18n::{fmt_date, t, tf};
 use crate::model::Request;
 use crate::store::{Event, Evidence};
 
@@ -19,21 +21,32 @@ pub struct DossierInput<'a> {
     pub broker_name: &'a str,
     /// Language of the timeline and letter headers.
     pub lang: &'a str,
+    /// Readable, dated history (see `Engine::case_timeline`).
+    pub timeline: &'a [(DateTime<Utc>, String)],
 }
 
 pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
     let l = d.lang;
+    let title = tf(
+        l,
+        "dossier.title",
+        &[("ref", &d.case.reference), ("broker", d.broker_name)],
+    );
     let mut s = format!(
-        "# {}\n\n| {} | {} | {} |\n|---|---|---|\n",
-        tf(
-            l,
-            "dossier.title",
-            &[("ref", &d.case.reference), ("broker", d.broker_name)]
-        ),
+        "# {title}\n\n| {} | {} |\n|---|---|\n",
+        t(l, "dossier.col_date"),
+        t(l, "dossier.col_event")
+    );
+    for (at, text) in d.timeline {
+        s.push_str(&format!("| {} | {} |\n", fmt_date(*at, l), text.replace('|', "\\|")));
+    }
+    s.push_str(&format!(
+        "\n## {}\n\n| {} | {} | {} |\n|---|---|---|\n",
+        t(l, "dossier.log"),
         t(l, "dossier.col_time"),
         t(l, "dossier.col_event"),
         t(l, "dossier.col_details")
-    );
+    ));
     for e in d.events {
         let details = e.payload.to_string().replace('|', "\\|");
         s.push_str(&format!(
