@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::{NaiveDate, TimeZone, Utc};
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{CommandFactory, FromArgMatches, Parser, Subcommand, ValueEnum};
 use comfy_table::Table;
 use dialoguer::{Confirm, Input, Password, Select};
 use four04me_core::catalog::{Catalog, Category};
@@ -36,7 +36,6 @@ fn day(d: chrono::DateTime<Utc>) -> String {
 #[derive(Parser)]
 #[command(
     name = "404me",
-    version,
     about = "404ME – Person not found. Ask data brokers to delete your data, track deadlines, prepare complaints."
 )]
 struct Cli {
@@ -326,7 +325,9 @@ fn list_input(prompt: &str) -> Result<Vec<String>> {
 }
 
 fn run() -> Result<()> {
-    let cli = Cli::parse();
+    // Version with release stage, e.g. "0.1.0 (pre-alpha)" (docs/VERSIONING.md).
+    let version: &'static str = Box::leak(four04me_core::version::display().into_boxed_str());
+    let cli = Cli::from_arg_matches(&Cli::command().version(version).get_matches())?;
     let chosen = cli
         .lang
         .clone()

@@ -18,6 +18,8 @@
   <a href="#support">Support</a>
 </p>
 
+> Status: **pre-alpha** · version 0.1.0 · not yet released. Features and data format may still change; the translated letter templates have not been legally reviewed. What is needed for alpha, beta and stable (1.0.0) is listed in [docs/VERSIONING.md](docs/VERSIONING.md), progress with evidence in [ROADMAP.md](ROADMAP.md).
+
 ---
 
 ## What 404ME does

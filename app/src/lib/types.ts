@@ -198,6 +198,7 @@ export interface AppStatus {
   mail_configured: boolean;
   catalog_version: string | null;
   version: string;
+  stage: string;
 }
 
 export interface Notices {

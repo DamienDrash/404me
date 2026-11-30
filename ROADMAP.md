@@ -6,6 +6,34 @@
 
 Referenzdokumente: [Konzept](docs/KONZEPT.md) · [Rechtsrahmen](docs/recht/Rechtsrahmen.md) · [Katalog-Leitfaden](docs/CATALOG.md) · [Organisationen](docs/ORGANISATIONEN.md) · [Release](docs/RELEASING.md)
 
+## Reifegrad
+
+**Aktuell: pre-alpha (0.1.0).** Nächste Stufe: alpha (`1.0.0-alpha.1`). Schema und Kriterien: [docs/VERSIONING.md](docs/VERSIONING.md). Ein Stufenwechsel braucht alle Haken der Zielstufe mit Beleg.
+
+**Kriterien alpha**
+- [x] **A1 Kernabläufe Ende zu Ende in CLI und App** — Beleg: Funktionslauf 2026-11-30 (PO-STATUS Tageslog), M1.9
+- [ ] 👤 **A2 Echter SMTP-Versand und IMAP-Abruf mit echtem Postfach** — M1.8, M1.12
+- [ ] ⚙ **A3 Installer macOS/Windows/Linux vom Release-Workflow gebaut und gestartet** — erst nach erstem Tag möglich
+- [ ] ⚙ **A4 Automatischer Migrationstest der Datenbank**
+- [ ] ⚙ **A5 Ungeprüfte Vorlagen in App und CLI gekennzeichnet**
+- [x] **A6 Versionsprüfung in CI** — Beleg: `scripts/check-version.sh`, Job „Version und Reifegrad prüfen“ in `.github/workflows/ci.yml`
+
+**Kriterien beta** (zusätzlich zu alpha)
+- [ ] 👤 B1 Deutsche Vorlagen juristisch geprüft (schriftlich) — Offene Frage 5
+- [ ] B2 ≥ 10 echte Fälle von Testenden abgeschlossen, Rückmeldungen als Issues
+- [ ] 👤 B3 Katalog ≤ 6 Monate geprüft, Signaturschlüssel erzeugt, Online-Updates aktiv — M3.4
+- [ ] 👤 B4 macOS- und Windows-Installer signiert — M5.2
+- [ ] ⚙ B5 Bedrohungsmodell dokumentiert, `cargo audit` in CI ohne Funde
+- [ ] B6 Screenreader-Test (VoiceOver, NVDA) — M6.3
+- [ ] B7 Kein offener Fehler mit Schweregrad „hoch“
+
+**Kriterien stable 1.0.0** (zusätzlich zu beta)
+- [ ] 👤 S1 Vorlagen aller angebotenen Briefsprachen juristisch geprüft (sonst Sprache für Schreiben abschalten) — M5.5
+- [ ] S2 ≥ 4 Wochen beta/rc ohne kritischen Fehler
+- [ ] 👤 S3 Markenprüfung „404ME“ — M5.4
+- [ ] S4 Release reproduzierbar, signiert, Prüfsummen veröffentlicht
+- [ ] S5 Nutzerdokumentation vollständig
+
 ## M1 · Kernfunktionen · Gewicht 30 · erfüllt: 27
 
 - [x] **M1.1 Katalog mit Validierung und Einbettung** — Beleg: `404me catalog validate` → 48 Broker, 28 Behörden gültig (2026-11-30)

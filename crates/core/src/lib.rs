@@ -16,6 +16,7 @@ pub mod search;
 pub mod secrets;
 pub mod store;
 pub mod templates;
+pub mod version;
 
 pub use engine::Engine;
 pub use error::{Error, Result};

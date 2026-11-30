@@ -3,7 +3,8 @@
 **Phase:** 2 (Umsetzung)
 **Fortschritt:** 73 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
-**Version:** 0.1.0 (unveröffentlicht)
+**Version:** 0.1.0 (unveröffentlicht, kein Tag)
+**Reifegrad:** pre-alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
 **Vertrieb:** in Entwicklung
 **Plattformen:** macOS, Windows, Linux (Desktop + CLI)
 
@@ -12,6 +13,8 @@
 ## Freigaben und Entscheidungen von Damien
 
 - 2026-11-30: Name „404ME – Person not found“, eigenes Logo; kostenlos nutz- und veränderbar für alle → Code MIT OR Apache-2.0, Katalog CC0; Repo sofort öffentlich; Ordner `~/Projects/404me`; Ziel „production ready“.
+- 2026-11-30: Versionierung nach SemVer mit Reifegrad (pre-alpha → alpha → beta → stable); Ziel stable ab 1.0.0, jeder Stufenwechsel nur mit Beleg.
+- 2026-11-30: MCP-Server (`404me mcp`) bauen – ja; keine eingebauten LLM-Anbieter, kein ACP.
 - 2026-11-30: README komplett englisch; Lizenzhinweis „© 2026 Damien Frigewski and the 404ME contributors“; Sponsoring über GitHub Sponsors (DamienDrash); Software in 8 Sprachen: DE, EN, FR, ES, IT, RU, BG, TR.
 
 ## Offene Fragen

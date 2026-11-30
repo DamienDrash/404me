@@ -8,7 +8,24 @@ permissions:
   contents: write
 
 jobs:
+  version:
+    name: Version, Tag und Reifegrad prüfen
+    runs-on: ubuntu-latest
+    outputs:
+      prerelease: ${{ steps.stage.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-version.sh "${{ github.ref_name }}"
+      - id: stage
+        # Everything before 1.0.0 and every -alpha/-beta/-rc is published as a pre-release.
+        run: |
+          case "${{ github.ref_name }}" in
+            v0.*|*-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
   catalog:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,9 +45,11 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           draft: true
+          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           files: dist/catalog.json*
 
   cli:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -59,9 +78,11 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           draft: true
+          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           files: 404me-*.tar.gz
 
   app:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -98,4 +119,5 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: "404ME ${{ github.ref_name }}"
           releaseDraft: true
+          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           args: ${{ matrix.args }}

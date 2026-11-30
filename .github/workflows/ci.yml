@@ -12,6 +12,13 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  version:
+    name: Version und Reifegrad prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-version.sh
+
   catalog:
     name: Katalog prüfen
     runs-on: ubuntu-latest

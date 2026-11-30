@@ -76,6 +76,8 @@ pub struct AppStatus {
     mail_configured: bool,
     catalog_version: Option<String>,
     version: &'static str,
+    /// Release stage derived from the version (docs/VERSIONING.md).
+    stage: &'static str,
 }
 
 #[tauri::command]
@@ -98,7 +100,8 @@ pub async fn app_status(db: State<'_, Db>, boot: State<'_, Boot>) -> Res<AppStat
         has_profiles,
         mail_configured,
         catalog_version,
-        version: env!("CARGO_PKG_VERSION"),
+        version: four04me_core::version::VERSION,
+        stage: four04me_core::version::stage().as_str(),
     })
 }
 

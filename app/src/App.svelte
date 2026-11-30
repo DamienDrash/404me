@@ -115,7 +115,7 @@
       </ul>
       <div class="foot small muted">
         <p>{t("nav.localOnly")}</p>
-        <p class="mono">v{app.status.version}{app.status.catalog_version ? ` · ${t("nav.catalogVersion", { version: app.status.catalog_version })}` : ""}</p>
+        <p class="mono">v{app.status.version} · {app.status.stage}{app.status.catalog_version ? ` · ${t("nav.catalogVersion", { version: app.status.catalog_version })}` : ""}</p>
       </div>
     </nav>
     <main id="main">
