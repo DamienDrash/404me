@@ -20,4 +20,7 @@ pub mod templates;
 pub mod version;
 
 pub use engine::Engine;
+
+#[cfg(test)]
+mod e2e_tests;
 pub use error::{Error, Msg, Result};

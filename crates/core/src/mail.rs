@@ -89,29 +89,48 @@ pub fn message_id(from_email: &str, reference: &str) -> String {
     )
 }
 
-pub fn send_smtp(cfg: &MailConfig, password: &str, msg: &Message) -> Result<()> {
+/// Certificate (DER) the end-to-end tests trust in addition to nothing else;
+/// only compiled into test builds (see `e2e_tests.rs`).
+#[cfg(test)]
+pub(crate) static TEST_ROOT: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+
+fn smtp_transport(cfg: &MailConfig, password: &str) -> Result<SmtpTransport> {
     let creds = Credentials::new(cfg.username.clone(), password.to_string());
+    #[cfg(test)]
+    if let Some(der) = TEST_ROOT.get() {
+        use lettre::transport::smtp::client::{Certificate, Tls, TlsParameters};
+        let mail_err = |e: lettre::transport::smtp::Error| Error::Mail(e.to_string().into());
+        let params = TlsParameters::builder(cfg.smtp_host.clone())
+            .add_root_certificate(Certificate::from_der(der.clone()).map_err(mail_err)?)
+            .build_rustls()
+            .map_err(mail_err)?;
+        let tls = match cfg.smtp_security {
+            Security::Tls => Tls::Wrapper(params),
+            Security::Starttls => Tls::Required(params),
+        };
+        return Ok(SmtpTransport::builder_dangerous(&cfg.smtp_host)
+            .port(cfg.smtp_port)
+            .tls(tls)
+            .credentials(creds)
+            .build());
+    }
     let builder = match cfg.smtp_security {
         Security::Tls => SmtpTransport::relay(&cfg.smtp_host),
         Security::Starttls => SmtpTransport::starttls_relay(&cfg.smtp_host),
     }
     .map_err(|e| Error::Mail(e.to_string().into()))?;
-    let transport = builder.port(cfg.smtp_port).credentials(creds).build();
-    transport.send(msg).map_err(|e| Error::Mail(e.to_string().into()))?;
+    Ok(builder.port(cfg.smtp_port).credentials(creds).build())
+}
+
+pub fn send_smtp(cfg: &MailConfig, password: &str, msg: &Message) -> Result<()> {
+    smtp_transport(cfg, password)?
+        .send(msg)
+        .map_err(|e| Error::Mail(e.to_string().into()))?;
     Ok(())
 }
 
 pub fn test_smtp(cfg: &MailConfig, password: &str) -> Result<()> {
-    let creds = Credentials::new(cfg.username.clone(), password.to_string());
-    let builder = match cfg.smtp_security {
-        Security::Tls => SmtpTransport::relay(&cfg.smtp_host),
-        Security::Starttls => SmtpTransport::starttls_relay(&cfg.smtp_host),
-    }
-    .map_err(|e| Error::Mail(e.to_string().into()))?;
-    let ok = builder
-        .port(cfg.smtp_port)
-        .credentials(creds)
-        .build()
+    let ok = smtp_transport(cfg, password)?
         .test_connection()
         .map_err(|e| Error::Mail(e.to_string().into()))?;
     if ok {
@@ -269,9 +288,25 @@ fn tls_stream(host: &str, port: u16) -> Result<rustls::StreamOwned<rustls::Clien
     use rustls_platform_verifier::BuilderVerifierExt;
     let mail_err = |e: &dyn std::fmt::Display| Error::Mail(format!("IMAP TLS: {e}").into());
     let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
-    let config = rustls::ClientConfig::builder_with_provider(provider)
+    let builder = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
-        .map_err(|e| mail_err(&e))?
+        .map_err(|e| mail_err(&e))?;
+    #[cfg(test)]
+    let config = match TEST_ROOT.get() {
+        Some(der) => {
+            let mut roots = rustls::RootCertStore::empty();
+            roots
+                .add(rustls::pki_types::CertificateDer::from(der.clone()))
+                .map_err(|e| mail_err(&e))?;
+            builder.with_root_certificates(roots).with_no_client_auth()
+        }
+        None => builder
+            .with_platform_verifier()
+            .map_err(|e| mail_err(&e))?
+            .with_no_client_auth(),
+    };
+    #[cfg(not(test))]
+    let config = builder
         .with_platform_verifier()
         .map_err(|e| mail_err(&e))?
         .with_no_client_auth();
@@ -279,12 +314,23 @@ fn tls_stream(host: &str, port: u16) -> Result<rustls::StreamOwned<rustls::Clien
     let conn = rustls::ClientConnection::new(std::sync::Arc::new(config), name).map_err(|e| mail_err(&e))?;
     // Timeouts so a stalled server cannot block the sync forever (security review M2).
     let timeout = std::time::Duration::from_secs(60);
-    let addr = std::net::ToSocketAddrs::to_socket_addrs(&(host, port))
-        .map_err(|e| mail_err(&e))?
-        .next()
-        .ok_or_else(|| mail_err(&"host not found"))?;
-    let tcp =
-        std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_secs(20)).map_err(|e| mail_err(&e))?;
+    // Try every address of the host (IPv6 and IPv4), like TcpStream::connect.
+    let mut last = None;
+    let mut tcp = None;
+    for addr in std::net::ToSocketAddrs::to_socket_addrs(&(host, port)).map_err(|e| mail_err(&e))? {
+        match std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_secs(20)) {
+            Ok(s) => {
+                tcp = Some(s);
+                break;
+            }
+            Err(e) => last = Some(e),
+        }
+    }
+    let tcp = match (tcp, last) {
+        (Some(s), _) => s,
+        (None, Some(e)) => return Err(mail_err(&e)),
+        (None, None) => return Err(mail_err(&"host not found")),
+    };
     tcp.set_read_timeout(Some(timeout)).map_err(|e| mail_err(&e))?;
     tcp.set_write_timeout(Some(timeout)).map_err(|e| mail_err(&e))?;
     Ok(rustls::StreamOwned::new(conn, tcp))
