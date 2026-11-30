@@ -1,5 +1,7 @@
 //! `404me` – command-line front end for 404ME.
 
+mod mcp;
+
 use std::path::PathBuf;
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -222,6 +224,13 @@ enum Cmd {
     /// Catalog maintenance.
     #[command(subcommand)]
     Catalog(CatalogCmd),
+    /// Run a local MCP server (stdio) for your own AI assistant. It reads cases and
+    /// prepares drafts; it never sends, deletes or assesses anything legally.
+    Mcp {
+        /// Offer only the reading tools.
+        #[arg(long)]
+        read_only: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -1002,6 +1011,7 @@ fn run() -> Result<()> {
                 )
             );
         }
+        Cmd::Mcp { read_only } => mcp::serve(read_only, lang())?,
         Cmd::Catalog(CatalogCmd::Update) => {
             let mut e = engine()?;
             match e.update_catalog()? {

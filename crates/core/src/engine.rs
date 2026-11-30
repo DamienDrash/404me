@@ -292,7 +292,11 @@ impl Engine {
         for id in broker_ids {
             match self.create_request(profile_id, id, opts) {
                 Ok(r) => ok.push(r),
-                Err(Error::Policy(m)) | Err(Error::NotFound(m)) => skipped.push((id.clone(), m)),
+                Err(Error::Policy(m)) => skipped.push((id.clone(), m)),
+                Err(Error::NotFound(_)) if self.catalog.broker(id).is_none() => {
+                    skipped.push((id.clone(), format!("unknown broker id {id} – see the catalog")))
+                }
+                Err(Error::NotFound(m)) => skipped.push((id.clone(), m)),
                 Err(e) => return Err(e),
             }
         }

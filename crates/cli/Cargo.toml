@@ -20,3 +20,6 @@ dialoguer = "0.12.0"
 four04me-core = { version = "0.1.0", path = "../core" }
 serde_json = "1.0.154"
 serde_yaml = "0.9.34"
+
+[dev-dependencies]
+tempfile = "3.27.0"

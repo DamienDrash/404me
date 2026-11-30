@@ -67,9 +67,14 @@ cargo install --git https://github.com/DamienDrash/404me four04me-cli
 404me send --all-drafts                      # send through your mailbox
 404me status                                 # overview, deadlines, next steps
 404me tick                                   # check deadlines, prepare reminders/complaints
+404me mcp                                    # local MCP server for your AI assistant
 ```
 
 More commands: `404me --help`. Without a mail account: `404me draft <ref>` writes an `.eml` file, then `404me mark-sent <ref> --channel draft`.
+
+## With your AI assistant (MCP)
+
+`404me mcp` lets an AI assistant you already use (Claude Desktop, Claude Code or any MCP client) read your cases and prepare drafts. It cannot send, delete or give legal assessments; sending stays with you. Setup and privacy notes: [docs/MCP.md](docs/MCP.md).
 
 ## For organisations
 

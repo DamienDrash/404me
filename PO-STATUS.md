@@ -44,6 +44,9 @@
 
 - Kompletter Funktionslauf (CLI und Desktop-App gegen isolierte Testdatenbank). Behoben: (1) nachträgliches „als versendet markieren“ schrieb den Brieftext um – Nachweis wich vom verschickten Schreiben ab; jetzt bleibt versendeter Text eingefroren, Entwürfe nennen die Frist ab Anzeige/Export; (2) Beschwerde-Zeitstrahl datierte Fristablauf und Antworten auf den Erfassungstag statt aufs echte Datum; (3) Anlagen in der Beschwerde mit internen Pfaden; (4) Dossier-Zeitstrahl war technisches JSON-Protokoll, jetzt lesbar plus Protokoll im Anhang; (5) selbst verschickte .eml fehlte als Nachweis; (6) `found` versprach neuen Antrag trotz offenem Fall; (7) `--profile` akzeptierte die angezeigte Kurz-ID nicht; (8) `search` ohne jede Ausgabe; (9) gesperrte Hauptknöpfe sahen aktiv aus. 24 Tests grün, Clippy sauber. Offen: echter SMTP/IMAP-Test (M1.8, M1.12), Suchseiten im Katalog (M1.11).
 
+- Versionierung mit Reifegrad eingeführt (docs/VERSIONING.md, `scripts/check-version.sh` in CI); Stand: 0.1.0 pre-alpha, unveröffentlicht – neue Funktionen bleiben in `[Unreleased]`, da 0.1.0 nie getaggt wurde.
+- MCP-Server `404me mcp`: 11 Werkzeuge (4 lesend), kein Versand/Löschen/Rechtsbewertung, Profile ohne Anschrift und Geburtsdatum; per Skript-Client und 3 Tests geprüft. Nicht geprüft: Anbindung an einen echten Client (Claude Desktop/Code) – braucht Eintrag in dessen Konfiguration.
+
 ## WORKER-ENDE
 
 - *(kein Watchdog — App-Projekt)*

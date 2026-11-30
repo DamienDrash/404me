@@ -46,6 +46,7 @@ Referenzdokumente: [Konzept](docs/KONZEPT.md) · [Rechtsrahmen](docs/recht/Recht
 - [x] **M1.10 Mehrsprachig: Oberfläche, Kommandozeile und Schreiben in DE, EN, FR, ES, IT, RU, BG, TR; Briefsprache nach Sitzland des Empfängers** — Beleg: Tests `all_templates_render_in_all_languages`, `all_locales_complete_and_consistent`, `letter_language_follows_broker_country_unless_chosen` grün; `npm run check:i18n` 8×594 Schlüssel (2026-11-30)
 - [ ] ⚙ **M1.8 IMAP-Abruf gegen echtes Postfach testen** — bisher nur Parser-Test
 - [x] **M1.9 Desktop-App komplett gegen echte (Test-)Datenbank durchgeklickt** — Beleg: Funktionslauf 2026-11-30 (Übersicht, Fall, Katalog → Antrag, Als versendet markieren, Profil bearbeiten, Sprachwechsel DE/FR, Hilfe, Neustart mit erhaltenen Daten)
+- [x] **M1.13 MCP-Server für eigene KI-Assistenten (lesen, Entwürfe, keine Sendung)** — Beleg: Tests `mcp::tests::*` 3/3 grün; Client-Lauf gegen Testdatenbank 2026-11-30 (Handshake, 11 Werkzeuge, Schutzregeln, `--read-only`)
 - [ ] ⚙ **M1.11 Freigegebene Suchseiten im Katalog eintragen** — derzeit hat kein Broker `search`, `404me search` findet daher nichts (Meldung vorhanden)
 - [ ] 👤 **M1.12 Echter SMTP-Versand an eigenes Postfach** — lokal nicht prüfbar (TLS mit gültigem Zertifikat nötig); braucht ein Konto von Damien
 

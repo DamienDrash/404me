@@ -1524,6 +1524,7 @@ dependencies = [
  "four04me-core",
  "serde_json",
  "serde_yaml",
+ "tempfile",
 ]
 
 [[package]]
