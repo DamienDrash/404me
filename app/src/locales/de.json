@@ -1,0 +1,792 @@
+{
+  "common": {
+    "apply": "Übernehmen",
+    "cancel": "Abbrechen",
+    "change": "Ändern",
+    "close": "Schließen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "lastCheck": "Letzte Prüfung: {date}",
+    "later": "Später",
+    "loading": "lädt",
+    "print": "Drucken",
+    "save": "Speichern",
+    "saveAsFile": "Als Datei speichern",
+    "savedAt": "Gespeichert: {path}",
+    "saving": "Speichert …",
+    "search": "Suche",
+    "send": "Senden"
+  },
+  "locale": {
+    "label": "Sprache der App"
+  },
+  "app": {
+    "startFailed": "404ME konnte nicht starten",
+    "starting": "404ME startet",
+    "openErrorTitle": "Daten können nicht geöffnet werden",
+    "openErrorBefore": "Die verschlüsselte Datenbank unter",
+    "openErrorAfter": "ist vorhanden, aber der Schlüssel aus dem Schlüsselbund des Betriebssystems konnte nicht gelesen werden.",
+    "openErrorHint": "Erlaube 404ME den Zugriff auf den Schlüsselbund-Eintrag „{entry}“ und versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "skipToContent": "Zum Inhalt springen"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "overview": "Übersicht",
+    "catalog": "Broker-Katalog",
+    "profiles": "Profile",
+    "settings": "Einstellungen",
+    "help": "Rechtliches & Hilfe",
+    "newNotices": {
+      "one": "{count} neuer Hinweis",
+      "other": "{count} neue Hinweise"
+    },
+    "localOnly": "Alle Daten bleiben auf diesem Gerät.",
+    "catalogVersion": "Katalog {version}"
+  },
+  "toast": {
+    "errorPrefix": "Fehler:",
+    "dismiss": "Meldung schließen"
+  },
+  "copy": {
+    "copy": "kopieren",
+    "copied": "kopiert",
+    "copyLabel": "{label} kopieren",
+    "labelCopied": "{label} kopiert",
+    "failed": "Kopieren nicht möglich – bitte Text markieren und manuell kopieren."
+  },
+  "dialog": {
+    "saveAs": "Speichern unter",
+    "textFilter": "Text",
+    "attachEvidence": "Nachweis anhängen",
+    "imagesPdf": "Bilder und PDF",
+    "chooseReply": "Antwort als .eml-Datei wählen",
+    "emailFilter": "E-Mail"
+  },
+  "status": {
+    "draft": "Entwurf",
+    "sent": "Versendet",
+    "query": "Rückfrage",
+    "completed": "Erledigt",
+    "rejected": "Abgelehnt",
+    "overdue": "Überfällig",
+    "reminded": "Erinnert",
+    "complaint_drafted": "Beschwerde vorbereitet",
+    "complaint_filed": "Beschwerde eingereicht",
+    "escalated": "Übergeben",
+    "refound": "Wiedergefunden"
+  },
+  "nextStep": {
+    "draft": "Versenden",
+    "sent": "Auf Antwort warten",
+    "query": "Rückfrage beantworten",
+    "overdue": "Erinnerung senden",
+    "reminded": "Auf Antwort warten, sonst Beschwerde",
+    "rejected": "Prüfen lassen oder Beschwerde",
+    "complaint_drafted": "Beschwerde einreichen",
+    "complaint_filed": "Auf Aufsichtsbehörde warten",
+    "completed": "Erledigt – gelegentlich erneut prüfen",
+    "escalated": "Bei Beratung",
+    "refound": "Neuen Antrag stellen"
+  },
+  "channel": {
+    "smtp": "E-Mail",
+    "draft": "E-Mail (selbst versendet)",
+    "letter": "Brief",
+    "web_form": "Formular",
+    "portal": "Portal der Behörde"
+  },
+  "brokerChannel": {
+    "smtp": "E-Mail",
+    "web_form": "Formular",
+    "letter": "Brief"
+  },
+  "kind": {
+    "bundle": "Widerspruch + Löschung",
+    "access": "Auskunft (Art. 15)",
+    "reminder": "Erinnerung",
+    "identity_reply": "Antwort auf Rückfrage",
+    "complaint": "Beschwerde",
+    "mandate": "Vollmacht"
+  },
+  "reply": {
+    "confirmed": "klingt nach Bestätigung",
+    "identity_query": "klingt nach Rückfrage zur Identität",
+    "extension": "klingt nach Fristverlängerung",
+    "rejected": "klingt nach Ablehnung",
+    "auto_reply": "automatische Eingangsbestätigung",
+    "unknown": "nicht eindeutig"
+  },
+  "reason": {
+    "no_response": "Keine Antwort innerhalb der Frist",
+    "rejected": "Antrag abgelehnt",
+    "obstruction": "Rechtsausübung erschwert (z. B. nur Formular mit Hürden)",
+    "refound": "Daten nach Erledigung wieder aufgetaucht"
+  },
+  "category": {
+    "address-broker": "Adresshandel",
+    "credit-agency": "Auskunftei",
+    "lettershop": "Lettershop",
+    "market-research": "Marktforschung",
+    "people-search": "Personensuche",
+    "directory": "Verzeichnis",
+    "data-marketplace": "Datenmarktplatz",
+    "adtech": "Werbetechnik"
+  },
+  "evidenceKind": {
+    "mail_sent": "gesendete Mail",
+    "mail_received": "erhaltene Mail",
+    "screenshot": "Screenshot",
+    "attachment": "Anhang",
+    "letter_receipt": "Einlieferungsbeleg"
+  },
+  "event": {
+    "created": "Entwurf erstellt ({kind}, {channel})",
+    "sent": "Versendet per {channel}",
+    "sentTo": "Versendet per {channel} an {to}",
+    "status": "Status: {from} → {to}",
+    "note": "Notiz: {text}",
+    "extension": "Fristverlängerung bis {date}",
+    "extensionCapped": "Fristverlängerung bis {date} (auf 3 Monate begrenzt)",
+    "drafted": "{kind} vorbereitet ({reference})",
+    "reply": "Antwort von {from}: „{subject}“ – {suggestion}",
+    "replyUnclassified": "nicht eingeordnet",
+    "found": "Wiedergefunden: {url}",
+    "authoritySilent": "Aufsichtsbehörde seit 3 Monaten ohne Rückmeldung (Hinweis auf Art. 78 Abs. 2 DSGVO)"
+  },
+  "errors": {
+    "prefix": {
+      "notAllowed": "Nicht erlaubt",
+      "invalid": "Ungültige Eingabe",
+      "notFound": "Nicht gefunden",
+      "mail": "Mail-Fehler",
+      "network": "Netzwerkfehler",
+      "secret": "Schlüsselbund",
+      "signature": "Signaturprüfung fehlgeschlagen",
+      "database": "Datenbankfehler",
+      "io": "Dateifehler"
+    },
+    "catalogUpdatesDisabled": "Online-Updates des Katalogs sind in dieser Version abgeschaltet (kein Signaturschlüssel hinterlegt).",
+    "noMailAccount": "Kein Mailkonto eingerichtet. Unter Einstellungen einrichten oder Entwürfe selbst versenden.",
+    "noMailPassword": "Kein Mail-Passwort im Schlüsselbund. Unter Einstellungen erneut eingeben.",
+    "noPassword": "Kein Passwort gespeichert. Bitte das Passwort eingeben.",
+    "hourlyLimit": "Stundenlimit von {a} Mails erreicht – bitte später erneut senden.",
+    "searchRateLimit": "Höchstens eine Suche je Broker und Minute.",
+    "alreadySent": "{a} wurde bereits versendet.",
+    "alreadySentStays": "{a} wurde bereits versendet und bleibt in der Akte.",
+    "noRecipient": "{a} hat keine E-Mail-Adresse – bitte Brief oder Formular nutzen.",
+    "noRecipientPlain": "Keine E-Mail-Adresse als Empfänger.",
+    "caseStillOpen": "Vorgang {a} bei diesem Broker ist noch offen ({b}) – keine doppelten Anträge.",
+    "caseCompleted": "Vorgang {a} ist erledigt. Ein neuer Antrag ist erst nach einem festgehaltenen Wiederfund möglich.",
+    "caseEscalated": "Vorgang {a} wurde zur Beratung übergeben. Ein neuer Antrag erst, wenn diese abgeschlossen ist.",
+    "cannotChange": "{a} kann nicht von „{b}“ auf „{c}“ wechseln.",
+    "noAuthority": "Für {a} ist keine Aufsichtsbehörde im Katalog.",
+    "noAgent": "Dieses Profil hat keine Vertretung – keine Vollmacht nötig.",
+    "notSentYet": "Der Antrag ist noch nicht versendet.",
+    "statusOnMain": "Der Status gehört zum Hauptantrag des Vorgangs.",
+    "fullNameRequired": "Bitte den vollständigen Namen angeben.",
+    "addressRequired": "Bitte die Anschrift angeben.",
+    "countryCode": "Land bitte als 2-Buchstaben-Code (z. B. DE).",
+    "language": "Bitte eine der angebotenen Sprachen wählen.",
+    "searchNotConfigured": "Für diesen Broker ist keine Suche hinterlegt.",
+    "searchNotCleared": "Die Suche bei diesem Broker ist von den Katalog-Betreuern noch nicht freigegeben.",
+    "robotsDisallow": "Die Seite erlaubt laut robots.txt keine automatischen Abrufe.",
+    "noImap": "Kein IMAP-Server eingerichtet.",
+    "imapLogin": "IMAP-Anmeldung fehlgeschlagen: {a}",
+    "notReady": "404ME ist noch nicht eingerichtet.",
+    "invalidDate": "Ungültiges Datum: {a}",
+    "invalidTime": "Ungültige Uhrzeit.",
+    "invalidAddress": "Ungültige Adresse: {a}",
+    "httpsOnly": "Nur https-Adressen werden geöffnet.",
+    "webAddress": "Bitte eine Web-Adresse (https://…) angeben.",
+    "escalateTo": "Bitte angeben, an wen der Vorgang übergeben wird.",
+    "tickFailed": "Fristen konnten nicht geprüft werden.",
+    "fileTooLarge": "Die Datei ist größer als 50 MB."
+  },
+  "onboarding": {
+    "stepsLabel": "Schritte",
+    "steps": {
+      "intro": "Einrichten",
+      "profile": "Profil",
+      "mail": "Versand"
+    },
+    "intro": {
+      "lead": "404ME hilft dir, Datenbroker aufzufordern, deine Daten nicht mehr für Werbung zu nutzen und zu löschen – mit Widerspruch und Löschantrag nach der DSGVO. Die App behält die Fristen im Blick, erinnert nach, und bereitet am Ende eine Beschwerde bei der Datenschutz-Aufsichtsbehörde vor.",
+      "promiseTitle": "Dein Versprechen von 404ME",
+      "accept": "Ich habe verstanden: 404ME ist ein Werkzeug, keine Rechtsberatung. Ich versende die Anträge selbst und in meinem eigenen Namen (oder mit Vollmacht).",
+      "setup": "Einrichten",
+      "settingUp": "Richtet ein …",
+      "setupHint": "Legt die verschlüsselte Datenbank an. Dein Betriebssystem fragt evtl. nach dem Zugriff auf den Schlüsselbund."
+    },
+    "promise": {
+      "local": {
+        "title": "Alles bleibt auf diesem Gerät.",
+        "text": "Profil, Schreiben, Antworten und Nachweise liegen in einer verschlüsselten Datenbank. Der Schlüssel liegt im Schlüsselbund deines Betriebssystems."
+      },
+      "sender": {
+        "title": "Du bist Absender.",
+        "text": "Anträge gehen aus deinem eigenen Postfach raus – oder du versendest Entwürfe selbst. Es gibt keinen 404ME-Server."
+      },
+      "noId": {
+        "title": "Keine Ausweiskopien.",
+        "text": "404ME speichert und verschickt keine Ausweisdokumente."
+      },
+      "noTricks": {
+        "title": "Keine Tricks.",
+        "text": "Kein automatisches Lösen von CAPTCHAs, keine Formular-Bots. Formulare füllst du selbst aus."
+      },
+      "noAdvice": {
+        "title": "Keine Rechtsberatung.",
+        "text": "404ME bewertet Ablehnungen nicht rechtlich und fordert keinen Schadensersatz. Bei Streit hilft die Verbraucherzentrale oder eine Anwältin/ein Anwalt."
+      },
+      "noTelemetry": {
+        "title": "Keine Telemetrie.",
+        "text": "Die App sendet nichts über dich an Dritte."
+      }
+    },
+    "profile": {
+      "title": "Für wen sollen Daten gelöscht werden?",
+      "lead": "Lege das erste Profil an. Diese Angaben kommen in die Schreiben, damit der Broker dich finden kann – mehr braucht er nicht. Weitere Profile (z. B. Familienmitglieder) kannst du später hinzufügen.",
+      "submit": "Profil anlegen & weiter"
+    },
+    "mail": {
+      "title": "Wie sollen Anträge verschickt werden?",
+      "lead": "Am bequemsten versendet 404ME direkt über dein Mailkonto (SMTP). Das Passwort liegt dann im Schlüsselbund des Betriebssystems. Du kannst auch ohne Mailkonto arbeiten und jeden Entwurf selbst aus deinem Mailprogramm senden.",
+      "withAccount": "Mit Mailkonto",
+      "submit": "Speichern & los geht's",
+      "withoutAccount": "Ohne Mailkonto – Entwürfe selbst versenden",
+      "withoutText": "404ME speichert jeden Antrag als .eml-Datei, die du in deinem Mailprogramm öffnest und abschickst. Danach markierst du ihn als versendet – ab dann läuft die Frist.",
+      "continueWithout": "Ohne Mailkonto weiter"
+    }
+  },
+  "mail": {
+    "fromName": "Absendername",
+    "fromEmail": "Absender-E-Mail",
+    "smtpHost": "SMTP-Server",
+    "smtpPort": "SMTP-Port",
+    "security": "Verschlüsselung",
+    "starttls": "STARTTLS (meist Port 587)",
+    "tls": "TLS (meist Port 465)",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "passwordKept": "(gespeichert – leer lassen zum Behalten)",
+    "passwordHint": "Am besten ein App-Passwort. Es liegt im Schlüsselbund des Betriebssystems, nicht in 404ME.",
+    "imapSummary": "Antworten automatisch zuordnen (IMAP, optional)",
+    "imapHost": "IMAP-Server",
+    "imapPort": "IMAP-Port",
+    "imapPassword": "IMAP-Passwort (nur falls abweichend)",
+    "maxPerHour": "Höchstens Mails pro Stunde",
+    "maxPerHourHint": "Schützt vor Sperren durch den Mail-Anbieter.",
+    "test": "Verbindung testen",
+    "testing": "Teste …",
+    "testOk": "Verbindung erfolgreich.",
+    "passwordMissing": "Bitte das Passwort eingeben (am besten ein App-Passwort).",
+    "saved": "Mailkonto gespeichert."
+  },
+  "profileForm": {
+    "fullName": "Vollständiger Name",
+    "address": "Aktuelle Anschrift",
+    "addressPlaceholder": "Musterstraße 1, 12345 Musterstadt",
+    "addressHint": "In einer Zeile: Straße Nr, PLZ Ort.",
+    "previousAddresses": "Frühere Anschriften",
+    "previousHint": "Eine pro Zeile. Hilft Brokern, alte Datensätze zu finden.",
+    "emails": "E-Mail-Adressen",
+    "phones": "Telefonnummern",
+    "onePerLine": "Eine pro Zeile.",
+    "birthdate": "Geburtsdatum (optional)",
+    "birthdateHint": "Wird nur Brokern genannt, die es zum Abgleich nutzen (z. B. Auskunfteien).",
+    "language": "Bevorzugte Sprache",
+    "languageHint": "Die Sprache, die diese Person spricht.",
+    "letterLanguage": "Sprache der Schreiben",
+    "letterLanguageAuto": "Automatisch: Sprache des Landes, in dem der Broker sitzt",
+    "letterLanguageHint": "Schreiben an deutsche Unternehmen gehen am besten auf Deutsch hinaus – das klappt mit „Automatisch“ von selbst.",
+    "country": "Land (ISO-Code)",
+    "state": "Bundesland",
+    "region": "Region (optional)",
+    "pleaseChoose": "– bitte wählen –",
+    "regionHint": "Bestimmt die zuständige Datenschutz-Aufsichtsbehörde für Beschwerden.",
+    "agent": "Vertretung",
+    "agentCheck": "Jemand anderes handelt mit schriftlicher Vollmacht für diese Person (z. B. in der Familie).",
+    "rdgTitle": "Hinweis zum Rechtsdienstleistungsgesetz (RDG):",
+    "rdgText": "Unentgeltliche Hilfe im Familien- und Freundeskreis ist erlaubt (§ 6 Abs. 1 RDG). Wer für Fremde oder gegen Geld handelt, braucht eine eigene rechtliche Grundlage. Für jeden Broker ist eine schriftliche Vollmacht nötig – 404ME erstellt sie im Profil.",
+    "agentName": "Name der bevollmächtigten Person",
+    "agentAddress": "Anschrift",
+    "agentEmail": "E-Mail für Antworten",
+    "agentIncomplete": "Für die Vertretung bitte Name, Anschrift und E-Mail angeben.",
+    "storageHint": "Gespeichert wird nur auf diesem Gerät, verschlüsselt. Kein Ausweis, keine Ausweisnummer.",
+    "submit": "Profil speichern"
+  },
+  "overview": {
+    "title": "Übersicht",
+    "caseCount": {
+      "one": "{count} Vorgang",
+      "other": "{count} Vorgänge"
+    },
+    "attentionCount": {
+      "one": "{count} braucht deine Aufmerksamkeit",
+      "other": "{count} brauchen deine Aufmerksamkeit"
+    },
+    "tick": "Fristen prüfen",
+    "ticking": "Prüft …",
+    "tickNews": "Fristen geprüft – es gibt Neuigkeiten.",
+    "tickNothing": "Fristen geprüft – nichts Neues.",
+    "tickError": "Fristen konnten nicht geprüft werden: {error}",
+    "sendAll": "Alle Entwürfe senden",
+    "noDrafts": "Keine E-Mail-Entwürfe zum Senden. Formular- und Brief-Anträge versendest du im jeweiligen Vorgang.",
+    "sentCount": "{ok} von {count} gesendet.",
+    "noMailBefore": "Kein Mailkonto eingerichtet: Öffne einen Entwurf und speichere ihn als .eml, um ihn aus deinem Mailprogramm zu senden – oder richte unter",
+    "noMailAfter": " ein Konto ein.",
+    "notices": {
+      "title": "Neu seit deinem letzten Blick",
+      "overdue": "Frist abgelaufen:",
+      "reminder": "Erinnerung vorbereitet ({ref}) – bitte prüfen und senden.",
+      "complaint": "Beschwerde an die Aufsichtsbehörde vorbereitet ({ref}) – bitte prüfen und einreichen.",
+      "authoritySilent": "Behörde seit 3 Monaten ohne Rückmeldung:",
+      "authoritySilentHint": "– Hinweis auf Art. 78 Abs. 2 DSGVO, bitte beraten lassen.",
+      "ack": "Gesehen"
+    },
+    "searchPlaceholder": "Broker oder Referenz",
+    "filterAll": "Alle ({count})",
+    "filterAttention": "Braucht Aufmerksamkeit ({count})",
+    "allProfiles": "Alle Profile",
+    "empty": {
+      "title": "Noch keine Vorgänge",
+      "text": "Wähle im Broker-Katalog aus, an wen 404ME Anträge vorbereiten soll.",
+      "button": "Zum Broker-Katalog"
+    },
+    "noMatch": "Keine Vorgänge für diesen Filter.",
+    "caption": "Vorgänge",
+    "col": {
+      "broker": "Broker",
+      "status": "Status",
+      "nextStep": "Nächster Schritt",
+      "due": "Fällig",
+      "profile": "Profil",
+      "channel": "Kanal"
+    },
+    "sent": "gesendet",
+    "sendIntro": {
+      "one": "Diese E-Mail geht jetzt über dein Mailkonto an den Broker. Ab dem Versand läuft die Monatsfrist. Bitte prüfe vorher den Text.",
+      "other": "Diese {count} E-Mails gehen jetzt über dein Mailkonto an die Broker. Ab dem Versand läuft jeweils die Monatsfrist. Bitte prüfe vorher stichprobenartig die Texte."
+    },
+    "sendLimitHint": "Das Stundenlimit deines Kontos wird eingehalten; was darüber liegt, wird nicht gesendet und bleibt Entwurf.",
+    "sending": "Sendet …",
+    "sendNow": {
+      "one": "{count} E-Mail jetzt senden",
+      "other": "{count} E-Mails jetzt senden"
+    }
+  },
+  "catalog": {
+    "title": "Broker-Katalog",
+    "intro": {
+      "one": "{count} Datenbroker mit geprüfter Datenschutz-Adresse und Quelle. Wähle aus, an wen 404ME Anträge vorbereiten soll – du siehst jeden Entwurf, bevor er verschickt wird.",
+      "other": "{count} Datenbroker mit geprüfter Datenschutz-Adresse und Quelle. Wähle aus, an wen 404ME Anträge vorbereiten soll – du siehst jeden Entwurf, bevor er verschickt wird."
+    },
+    "searchPlaceholder": "Name oder Stichwort",
+    "category": "Kategorie",
+    "allCategories": "Alle Kategorien",
+    "channel": "Kanal",
+    "allChannels": "Alle Kanäle",
+    "createLabel": "Anträge erstellen",
+    "for": "Für",
+    "request": "Antrag",
+    "modeBundle": "Widerspruch + Löschung",
+    "modeWithAccess": "… plus Auskunft (Art. 15)",
+    "modeAccessOnly": "Nur Auskunft",
+    "create": "Anträge erstellen ({count})",
+    "creating": "Erstellt …",
+    "needProfile": "Bitte zuerst ein Profil anlegen.",
+    "oneOpenRule": "Je Person und Broker gibt es nur einen offenen Antrag. Ein neuer Antrag ist erst möglich, wenn die Daten nach Erledigung wieder auftauchen.",
+    "caption": "Broker",
+    "selectAllVisible": "Alle angezeigten auswählen",
+    "col": {
+      "broker": "Broker",
+      "seat": "Sitz"
+    },
+    "details": "Details",
+    "facts": {
+      "privacy": "Datenschutz",
+      "dpo": "DSB",
+      "form": "Formular",
+      "postal": "Post",
+      "note": "Notiz",
+      "warning": "Achtung",
+      "idDemand": "Verlangt erfahrungsgemäß einen Ausweis. 404ME schickt keinen – ein Abgleich mit Name und Anschrift genügt in der Regel.",
+      "tactics": "Bekannte Taktiken",
+      "source": "Quelle",
+      "verified": "Geprüft",
+      "stale": "älter als 12 Monate, Angaben evtl. veraltet"
+    },
+    "noEuSeat": "ohne EU-Sitz",
+    "noMatch": "Kein Broker passt zu diesem Filter.",
+    "result": {
+      "title": "Anträge erstellt",
+      "created": {
+        "one": "{count} Entwurf erstellt.",
+        "other": "{count} Entwürfe erstellt."
+      },
+      "skipped": "Übersprungen ({count})",
+      "hint": "Die Entwürfe findest du in der Übersicht. E-Mail-Anträge kannst du dort gesammelt senden; Formular- und Brief-Anträge erledigst du im jeweiligen Vorgang.",
+      "continue": "Weiter auswählen",
+      "toOverview": "Zur Übersicht"
+    }
+  },
+  "profiles": {
+    "title": "Profile",
+    "add": "Profil hinzufügen",
+    "intro": "Personen, für die 404ME Anträge stellt – du selbst und, mit schriftlicher Vollmacht, zum Beispiel Angehörige.",
+    "new": "Neues Profil",
+    "created": "Profil angelegt.",
+    "edit": "Profil bearbeiten",
+    "editHint": "Änderungen gelten für neue Schreiben. Bereits erstellte Entwürfe bleiben unverändert.",
+    "saved": "Profil gespeichert.",
+    "deleted": "Profil mit allen Vorgängen gelöscht.",
+    "none": "Noch kein Profil.",
+    "facts": {
+      "address": "Anschrift",
+      "previous": "Früher",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "birthdate": "Geburtsdatum",
+      "country": "Land",
+      "language": "Sprache",
+      "letters": "Schreiben: {language}",
+      "lettersAuto": "automatisch",
+      "agent": "Vertreten durch"
+    },
+    "delete": {
+      "title": "Profil löschen?",
+      "text": "{name} wird mit allen Vorgängen, Schreiben, Antworten und Nachweisen von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen. Bereits verschickte Anträge bei den Brokern bleiben davon unberührt.",
+      "confirmLabel": "Zur Bestätigung „{word}“ eingeben",
+      "confirmWord": "löschen",
+      "confirm": "Endgültig löschen"
+    },
+    "mandate": {
+      "create": "Vollmacht erstellen",
+      "fileName": "Vollmacht",
+      "intro": "Eine Vollmacht gilt je Broker. Die vertretene Person ({name}) unterschreibt sie; du legst sie dem Antrag bei.",
+      "rdgTitle": "RDG-Hinweis:",
+      "rdgText": "Unentgeltliche Vertretung im Familien- und Freundeskreis ist erlaubt; für Fremde oder gegen Entgelt gelten strengere Regeln.",
+      "broker": "Broker",
+      "validUntil": "Gültig bis",
+      "withAccess": "Auch für Auskunft nach Art. 15 DSGVO",
+      "generate": "Vollmacht erzeugen",
+      "label": "Vollmacht"
+    }
+  },
+  "case": {
+    "toast": {
+      "sent": "{kind} gesendet.",
+      "discarded": "Entwurf verworfen.",
+      "emlSaved": "Gespeichert: {path}. Öffne die Datei in deinem Mailprogramm, sende sie ab und markiere sie dann als versendet.",
+      "markedSent": "Als versendet markiert – die Frist läuft.",
+      "extension": "Fristverlängerung eingetragen.",
+      "status": "Status: {status}",
+      "replySaved": "Antwort gespeichert. Einschätzung: {assessment}. Bitte lies sie und setze den Status selbst.",
+      "complaintDrafted": "Beschwerde vorbereitet – bitte lesen und einreichen.",
+      "complaintFiled": "Beschwerde als eingereicht vermerkt.",
+      "escalated": "Vorgang übergeben.",
+      "foundSaved": "Wiederfund gespeichert – ein neuer Antrag ist möglich.",
+      "evidenceSaved": "Nachweis gespeichert.",
+      "dossierSaved": "Akte gespeichert: {path}",
+      "reminderDrafted": "Erinnerung vorbereitet.",
+      "replyDrafted": "Antwort vorbereitet."
+    },
+    "file": {
+      "to": "An",
+      "subject": "Betreff"
+    },
+    "search": {
+      "found": "Eintrag gefunden – als Wiederfund gespeichert.",
+      "notFound": "Kein Eintrag gefunden.",
+      "notAllowed": "Suche nicht erlaubt: {reason}",
+      "blocked": "Die Seite blockiert automatische Abrufe (z. B. CAPTCHA). Bitte selbst im Browser nachsehen."
+    },
+    "rejected": {
+      "title": "404ME bewertet Ablehnungen nicht rechtlich.",
+      "text": "Ob die Begründung des Brokers trägt, ist eine Einzelfallfrage. Du kannst eine Beschwerde bei der Aufsichtsbehörde vorbereiten oder den Vorgang an die Verbraucherzentrale oder eine Anwältin/einen Anwalt übergeben."
+    },
+    "agentNotice": "Vertretung: Dieses Schreiben geht im Namen und mit Vollmacht von {name}. Lege die Vollmacht bei",
+    "letter": "Schreiben",
+    "to": "An",
+    "subject": "Betreff",
+    "text": "Text",
+    "followUps": "Folgeschreiben",
+    "sentOn": "versendet {date}",
+    "channel": "Kanal",
+    "identityHint": "Diese Antwort bestätigt deine Identität über Abgleichsdaten. Schicke keine Ausweiskopie mit.",
+    "complaintHint": "Du reichst die Beschwerde selbst ein – über das Portal, per E-Mail oder per Post. Der Text ist ein Vorschlag: Prüfe und ergänze ihn. Die Akte (ZIP) enthält Zeitstrahl und Nachweise als Anlage.",
+    "timeline": "Verlauf",
+    "state": "Stand",
+    "created": "Erstellt",
+    "sentAt": "Versendet",
+    "deadline": "Frist",
+    "extended": "verlängert",
+    "whatNow": "Was jetzt?",
+    "noMailHint": "Kein Mailkonto eingerichtet – speichere den Entwurf und sende ihn selbst.",
+    "complaintWaiting": "Eine Beschwerde wartet auf dich – siehe Folgeschreiben.",
+    "evidence": "Nachweise",
+    "noEvidence": "Noch keine. Versandte Mails und Antworten werden automatisch gesichert.",
+    "findings": "Wiederfunde",
+    "authority": "Zuständige Aufsicht",
+    "btn": {
+      "openPortal": "Beschwerdeportal öffnen",
+      "fileByEmail": "Per E-Mail einreichen",
+      "saveEml": "Als .eml speichern",
+      "exportAttachments": "Anlagen (Akte) exportieren",
+      "complaintFiled": "Beschwerde eingereicht …",
+      "markSentEllipsis": "Als versendet markieren …",
+      "discard": "Verwerfen",
+      "discardDraft": "Entwurf verwerfen",
+      "discardConfirm": "Wirklich verwerfen?",
+      "sendNow": "Jetzt senden",
+      "openFormAssistant": "Formular-Assistent öffnen",
+      "saveLetter": "Brief als Datei speichern",
+      "printLetter": "Brief drucken",
+      "replyReceived": "Antwort erhalten …",
+      "addReplyEml": "Antwort-Mail (.eml) hinzufügen",
+      "draftReminder": "Erinnerung vorbereiten",
+      "draftIdentityReply": "Antwort auf Rückfrage vorbereiten",
+      "prepareComplaintEllipsis": "Beschwerde vorbereiten …",
+      "escalateEllipsis": "An Beratung übergeben …",
+      "foundAgain": "Wiedergefunden …",
+      "search": "Nach eigenem Eintrag suchen",
+      "newRequest": "Neuen Antrag erstellen",
+      "attachReceipt": "Einlieferungsbeleg anhängen",
+      "attachScreenshot": "Screenshot / Nachweis anhängen",
+      "exportDossierZip": "Akte exportieren (ZIP)",
+      "exportDossier": "Akte exportieren"
+    },
+    "send": {
+      "title": "Jetzt senden?",
+      "text": "{kind} an {to} wird jetzt über dein Mailkonto verschickt. Eine Kopie wird als Nachweis gesichert.",
+      "complaintHint": "Danach wird die Beschwerde als eingereicht vermerkt."
+    },
+    "mark": {
+      "title": "Als versendet markieren",
+      "hint": "Ab dem Versanddatum läuft die Frist von einem Monat. Trage das tatsächliche Datum ein.",
+      "how": "Wie hast du es versendet?",
+      "viaEmail": "E-Mail aus meinem Mailprogramm",
+      "viaLetter": "Brief (Post)",
+      "viaForm": "Web-Formular",
+      "date": "Versanddatum",
+      "note": "Notiz (z. B. Einschreiben-Nummer)"
+    },
+    "reply": {
+      "title": "Antwort erhalten",
+      "hint": "Lies die Antwort des Brokers und wähle, was sie sagt. 404ME schlägt nichts rechtlich vor – du entscheidest.",
+      "legend": "Der Broker …",
+      "completed": "hat gelöscht bzw. den Widerspruch bestätigt",
+      "query": "hat eine Rückfrage (z. B. zur Identität)",
+      "rejected": "lehnt ab",
+      "extension": "verlängert die Frist",
+      "extensionLabel": "Fristverlängerung",
+      "newDeadline": "Neue Frist laut Broker",
+      "newDeadlineHint": "Höchstens drei Monate nach Eingang (Art. 12 Abs. 3 DSGVO) – ein späteres Datum wird automatisch begrenzt.",
+      "note": "Notiz (optional)",
+      "queryHint": "Danach kannst du eine Antwort vorbereiten, die deine Identität über Abgleichsdaten bestätigt – ohne Ausweiskopie."
+    },
+    "complaint": {
+      "title": "Beschwerde vorbereiten",
+      "intro": "404ME bereitet eine Beschwerde nach Art. 77 DSGVO an {authority} vor. Du liest sie, ergänzt sie und reichst sie selbst ein.",
+      "introGeneric": "404ME bereitet eine Beschwerde nach Art. 77 DSGVO an die zuständige Aufsichtsbehörde vor. Du liest sie, ergänzt sie und reichst sie selbst ein.",
+      "reason": "Grund",
+      "noDamages": "Die Beschwerde fordert keinen Schadensersatz und bewertet keine Rechtsfragen."
+    },
+    "filed": {
+      "title": "Beschwerde eingereicht",
+      "date": "Eingereicht am",
+      "hint": "Antwortet die Behörde drei Monate lang nicht, weist 404ME auf Art. 78 Abs. 2 DSGVO hin.",
+      "record": "Vermerken"
+    },
+    "escalate": {
+      "title": "An Beratung übergeben",
+      "textStrong": "404ME prüft Ablehnungen nicht rechtlich",
+      "text": "und argumentiert nicht automatisch dagegen. Ob eine Begründung (etwa nach Art. 17 Abs. 3 oder Art. 21 Abs. 1 DSGVO) trägt, ist eine Einzelfallprüfung – das ist Rechtsberatung und gehört zu Verbraucherzentrale, Anwältin oder Anwalt.",
+      "exportHint": "Exportiere die Akte (ZIP) mit Schreiben, Antworten und Zeitstrahl und gib sie weiter.",
+      "to": "Übergeben an",
+      "consumerOrg": "Verbraucherzentrale",
+      "lawyer": "Rechtsanwältin / Rechtsanwalt",
+      "myself": "Ich kümmere mich selbst",
+      "submit": "Übergeben"
+    },
+    "found": {
+      "title": "Daten wiedergefunden",
+      "hint": "Trage ein, wo deine Daten wieder auftauchen. Das wird mit Zeitstempel festgehalten und erlaubt einen neuen Antrag. Am besten hängst du danach einen Screenshot als Nachweis an.",
+      "url": "Adresse der Seite"
+    }
+  },
+  "form": {
+    "windowTitle": "Formular – {name}",
+    "title": "Formular-Assistent: {name}",
+    "back": "Zurück zum Vorgang",
+    "intro1": "Dieser Broker nimmt Anträge nur über ein Web-Formular an. 404ME öffnet das Formular in einem eigenen Fenster.",
+    "intro1Strong": "Du füllst es selbst aus und schickst es selbst ab",
+    "intro1After": "– auch ein CAPTCHA oder eine Bestätigung löst du selbst. 404ME füllt nichts automatisch aus und umgeht keine Sperren.",
+    "intro2": "Kopiere die Angaben unten mit den Knöpfen ins Formular. Gib nur an, was das Formular verlangt. Lade keinen Ausweis hoch – falls das Formular darauf besteht oder ein Konto verlangt, kannst du im Vorgang eine Beschwerde wegen erschwerter Rechtsausübung vorbereiten.",
+    "step1": "Formular öffnen",
+    "reopen": "Formular erneut öffnen",
+    "noUrl": "Keine Formular-Adresse im Katalog.",
+    "isolationHint": "Das Formularfenster hat keinen Zugriff auf 404ME oder deine Daten – nur, was du selbst einfügst.",
+    "step2": "Angaben kopieren",
+    "step3": "Abgeschickt?",
+    "doneText": "Erledigt. Sichere jetzt am besten die Bestätigungsseite als Screenshot.",
+    "attachScreenshot": "Screenshot anhängen",
+    "toCase": "Zum Vorgang",
+    "screenshotHint": "Screenshot unter macOS: ⇧⌘4, dann Leertaste und auf das Formularfenster klicken.",
+    "whenConfirmed": "Wenn das Formular bestätigt hat, dass dein Antrag eingegangen ist:",
+    "iSubmitted": "Ich habe abgeschickt",
+    "alreadySent": "Dieser Antrag ist bereits als versendet markiert.",
+    "field": {
+      "fullName": "Vollständiger Name",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "addressLine": "Anschrift (eine Zeile)",
+      "street": "Straße und Hausnummer",
+      "zip": "PLZ",
+      "city": "Ort",
+      "email": "E-Mail",
+      "otherEmail": "Weitere E-Mail {n}",
+      "phone": "Telefon",
+      "otherPhone": "Weiteres Telefon {n}",
+      "birthdate": "Geburtsdatum",
+      "previousAddress": "Frühere Anschrift {n}",
+      "reference": "Referenz",
+      "body": "Anliegen (Text des Antrags)"
+    },
+    "modal": {
+      "hint": "Ab dem Absendedatum läuft die Monatsfrist.",
+      "date": "Abgeschickt am",
+      "note": "Notiz (z. B. Ticketnummer aus der Bestätigung)"
+    },
+    "toast": {
+      "markedSent": "Als über das Formular versendet markiert – die Frist läuft.",
+      "screenshotSaved": "Screenshot als Nachweis gespeichert."
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "language": {
+      "title": "Sprache",
+      "hint": "Gilt für die Oberfläche von 404ME. Die Sprache der Schreiben legst du je Profil fest."
+    },
+    "mail": {
+      "title": "Mailkonto",
+      "sender": "Absender",
+      "user": "Benutzer",
+      "password": "Passwort",
+      "passwordStored": "im Schlüsselbund gespeichert",
+      "passwordMissing": "fehlt",
+      "notConfigured": "nicht eingerichtet",
+      "limit": "Limit",
+      "perHour": {
+        "one": "{count} Mail pro Stunde",
+        "other": "{count} Mails pro Stunde"
+      },
+      "noAccountHint": "Ohne Mailkonto speicherst du Entwürfe als .eml und versendest sie selbst. Mit Konto sendet 404ME direkt aus deinem Postfach."
+    },
+    "imap": {
+      "title": "Antworten abrufen",
+      "text": "404ME liest per IMAP nur Mails, die sich einem Vorgang zuordnen lassen, und sichert sie als Nachweis. Den Status setzt du danach selbst im Vorgang.",
+      "sync": "Antworten jetzt abrufen",
+      "syncing": "Ruft ab …",
+      "notConfigured": "IMAP ist nicht eingerichtet.",
+      "none": "Keine neuen Antworten.",
+      "reply": "„{subject}“ von {from}"
+    },
+    "catalog": {
+      "version": "Version",
+      "brokers": {
+        "one": "{count} Broker",
+        "other": "{count} Broker"
+      },
+      "authorities": {
+        "one": "{count} Aufsichtsbehörde",
+        "other": "{count} Aufsichtsbehörden"
+      },
+      "signedOnly": "Updates werden nur übernommen, wenn sie vom Projekt signiert sind.",
+      "check": "Nach Update suchen",
+      "checking": "Sucht …",
+      "updated": "Katalog aktualisiert auf Version {version}.",
+      "current": "Der Katalog ist aktuell."
+    },
+    "deadlines": {
+      "title": "Fristen",
+      "text": "404ME prüft beim Start und danach stündlich alle Fristen, bereitet Erinnerungen und Beschwerden vor und zeigt sie in der Übersicht. Versendet wird nichts ohne dich."
+    },
+    "data": {
+      "title": "Daten auf diesem Gerät",
+      "folder": "Datenordner:",
+      "openFolder": "Ordner öffnen",
+      "deleteAll": "Alles löschen",
+      "deleteBefore": "Einzelne Personen löschst du unter",
+      "deleteAfter": ". Um alles zu entfernen: App beenden, den Datenordner oben löschen und im Schlüsselbund deines Betriebssystems die Einträge des Dienstes „404ME“ entfernen (Datenbankschlüssel und Mail-Passwörter). Ohne den Schlüssel ist die Datenbank nicht mehr lesbar."
+    }
+  },
+  "support": {
+    "title": "Unterstützen",
+    "text": "404ME ist kostenlos, ohne Werbung und ohne Tracking. Wenn dir die App hilft, kannst du die Entwicklung über GitHub Sponsors unterstützen.",
+    "button": "Unterstützen"
+  },
+  "help": {
+    "disclaimerTitle": "Keine Rechtsberatung.",
+    "disclaimerText": "404ME ist ein Open-Source-Werkzeug, das Musterschreiben erstellt und Fristen verfolgt. Es prüft deinen Einzelfall nicht. Im Zweifel wende dich an eine Verbraucherzentrale oder eine Anwältin bzw. einen Anwalt.",
+    "rulesTitle": "Die Regeln, nach denen 404ME arbeitet",
+    "rulesIntro": "Sie folgen aus der rechtlichen Analyse des Projekts und sind im Programm fest eingebaut.",
+    "rules": {
+      "local": {
+        "title": "Alles bleibt bei dir",
+        "text": "404ME läuft nur auf deinem Gerät. Du verschickst die Anträge aus deinem eigenen Postfach oder selbst. Es gibt keinen Server, der deine Daten sieht."
+      },
+      "emailFirst": {
+        "title": "E-Mail und Brief zuerst",
+        "text": "Ein Antrag nach der DSGVO braucht keine bestimmte Form. 404ME nutzt die veröffentlichte Datenschutz-Adresse des Brokers. Formulare sind nur ein Ausweg, wenn es keine Adresse gibt."
+      },
+      "noCaptcha": {
+        "title": "Kein CAPTCHA-Knacken",
+        "text": "404ME löst keine CAPTCHAs und umgeht keine Sperren. Muss ein Formular sein, füllst du es selbst aus und schickst es selbst ab."
+      },
+      "bundle": {
+        "title": "Ein Brief, alle Rechte",
+        "text": "Der Antrag bündelt Widerspruch gegen Werbung (Art. 21), Löschung (Art. 17) und die Bitte, Empfänger zu informieren (Art. 19). Auf Wunsch kommt Auskunft (Art. 15) dazu. Ein knapper Sperrvermerk darf bleiben, damit du nicht erneut erfasst wirst."
+      },
+      "mandate": {
+        "title": "Vertretung nur mit Vollmacht",
+        "text": "Für Angehörige kannst du mit schriftlicher Vollmacht handeln – je Broker eine. Unentgeltlich im Familienkreis ist das erlaubt; für Fremde oder gegen Geld gelten die Grenzen des Rechtsdienstleistungsgesetzes."
+      },
+      "noId": {
+        "title": "Keine Ausweiskopien",
+        "text": "404ME sammelt und verschickt keine Ausweise. Deine Identität ergibt sich aus Name, Anschrift und E-Mail. Besteht ein Broker auf einem Ausweis, entscheidest du selbst – geschwärzt und direkt."
+      },
+      "searchSelf": {
+        "title": "Suchen nur nach dir",
+        "text": "Die optionale Suche prüft nur, ob du selbst wieder auftauchst. Sie beachtet robots.txt, fragt langsam an und speichert nur Adresse, Zeitpunkt und eine Prüfsumme – keine fremden Daten."
+      },
+      "deadlines": {
+        "title": "Fristen im Griff",
+        "text": "Ein Broker hat einen Monat Zeit, mit Verlängerung höchstens drei. Danach bereitet 404ME eine Erinnerung vor, später eine Beschwerde bei der Aufsichtsbehörde deines Bundeslandes. Schweigt die Behörde drei Monate, weist 404ME auf Art. 78 Abs. 2 DSGVO hin."
+      },
+      "noAbuse": {
+        "title": "Kein Missbrauch",
+        "text": "Je Person und Broker gibt es nur einen offenen Antrag. Neu beantragen darfst du erst, wenn deine Daten nach Erledigung wieder auftauchen. 404ME fordert keinen Schadensersatz und macht keine Vergleichsangebote."
+      },
+      "evidence": {
+        "title": "Nachweise sichern",
+        "text": "Versandte Mails, Antworten und Screenshots werden lokal gesichert. Für eine Beschwerde oder eine Beratung exportierst du alles als Akte (ZIP)."
+      },
+      "rejection": {
+        "title": "Bei Ablehnung: Beratung statt Automatik",
+        "text": "Lehnt ein Broker mit einer Begründung ab, prüft 404ME das nicht rechtlich und argumentiert nicht automatisch dagegen. Das ist Einzelfallberatung – dafür sind Verbraucherzentralen und Anwältinnen und Anwälte da."
+      }
+    },
+    "flowTitle": "So läuft ein Vorgang",
+    "flowComplaint": "Beschwerde",
+    "flowRejected": "Beschwerde oder Übergabe an Beratung",
+    "flowNewRequest": "neuer Antrag",
+    "moreTitle": "Mehr lesen",
+    "legalDocs": "Rechtsrahmen (ausführlich)",
+    "repo": "Projekt auf GitHub",
+    "license": "404ME ist freie Software (MIT oder Apache-2.0). Der Broker-Katalog steht unter CC0. Mitmachen, Fehler melden und Broker ergänzen: über das Projekt auf GitHub.",
+    "copyright": "© 2026 Damien Frigewski und die 404ME-Mitwirkenden"
+  }
+}

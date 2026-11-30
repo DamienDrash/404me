@@ -15,6 +15,7 @@ use crate::catalog::{Broker, Catalog};
 use crate::classify::{ReplyClass, classify};
 use crate::dossier;
 use crate::error::{Error, Result};
+use crate::i18n::{fmt_date, t, tf};
 use crate::mail::{self, MailConfig, OutgoingMail};
 use crate::model::{Channel, Profile, Request, RequestKind, Status, deadlines, new_id, new_reference};
 use crate::paths::Paths;
@@ -68,14 +69,6 @@ pub struct CaseSummary {
     pub broker_name: String,
     pub next_step: String,
     pub due: Option<DateTime<Utc>>,
-}
-
-fn fmt_date(d: DateTime<Utc>, lang: &str) -> String {
-    if lang == "de" {
-        d.format("%d.%m.%Y").to_string()
-    } else {
-        d.format("%Y-%m-%d").to_string()
-    }
 }
 
 impl Engine {
@@ -154,7 +147,7 @@ impl Engine {
 
     // ------------------------------------------------------------ requests
 
-    fn broker(&self, id: &str) -> Result<&Broker> {
+    pub fn broker(&self, id: &str) -> Result<&Broker> {
         self.catalog
             .broker(id)
             .ok_or_else(|| Error::NotFound(format!("broker {id}")))
@@ -176,7 +169,7 @@ impl Engine {
             s if s.is_open() => Err(Error::Policy(format!(
                 "case {} with this broker is still open ({}) – no duplicate requests",
                 last.reference,
-                s.label_de()
+                s.label("en")
             ))),
             _ => Err(Error::Policy(format!(
                 "case {} was completed; a new request is only allowed after the data has been found again (`404me found`)",
@@ -219,7 +212,12 @@ impl Engine {
         Ok((p.full_name.clone(), email))
     }
 
-    fn render(&self, p: &Profile, b: &Broker, kind: &str, extra: serde_json::Value) -> Result<Letter> {
+    /// Language of letters from this profile to this broker.
+    pub fn letter_language(&self, p: &Profile, b: &Broker) -> String {
+        p.letter_language_for(&b.jurisdiction)
+    }
+
+    fn render(&self, p: &Profile, b: &Broker, kind: &str, lang: &str, extra: serde_json::Value) -> Result<Letter> {
         let mut ctx = self.base_context(p, b);
         let (name, email) = self.sender(p)?;
         ctx["sender"] = json!({"name": name, "email": email});
@@ -228,7 +226,7 @@ impl Engine {
                 obj.insert(k.clone(), v.clone());
             }
         }
-        self.templates.render(&p.language, kind, ctx)
+        self.templates.render(lang, kind, ctx)
     }
 
     /// Create a draft primary request (bundle or access) for one broker.
@@ -245,11 +243,13 @@ impl Engine {
         let now = Utc::now();
         // The letter states the deadline counted from today; it is recomputed on sending.
         let deadline = deadlines::response_deadline(now);
+        let lang = self.letter_language(&p, b);
         let letter = self.render(
             &p,
             b,
             kind.as_str(),
-            json!({"request": {"ref": reference, "deadline": fmt_date(deadline, &p.language)}, "with_access": opts.with_access}),
+            &lang,
+            json!({"request": {"ref": reference, "deadline": fmt_date(deadline, &lang)}, "with_access": opts.with_access}),
         )?;
         let (channel, recipient) = Self::channel_for(b);
         let r = Request {
@@ -312,10 +312,12 @@ impl Engine {
             return Err(Error::Invalid("this profile has no agent – no mandate needed".into()));
         }
         let b = self.broker(broker_id)?;
+        let lang = self.letter_language(&p, b);
         self.render(
             &p,
             b,
             "mandate",
+            &lang,
             json!({"with_access": with_access, "valid_until": valid_until}),
         )
     }
@@ -349,7 +351,8 @@ impl Engine {
         if !r.kind.is_primary() {
             return Ok(());
         }
-        let lang = self.store.profile(&r.profile_id)?.language;
+        let p = self.store.profile(&r.profile_id)?;
+        let lang = self.letter_language(&p, self.broker(&r.broker_id)?);
         let old = fmt_date(deadlines::response_deadline(r.created_at), &lang);
         let new = fmt_date(deadlines::response_deadline(at), &lang);
         if old != new {
@@ -498,8 +501,8 @@ impl Engine {
             return Err(Error::Policy(format!(
                 "cannot change {} from {} to {}",
                 r.reference,
-                r.status.label_de(),
-                to.label_de()
+                r.status.label("en"),
+                to.label("en")
             )));
         }
         let from = r.status;
@@ -589,7 +592,8 @@ impl Engine {
         let parent = self.store.request(case_id)?;
         let p = self.store.profile(&parent.profile_id)?;
         let b = self.broker(&parent.broker_id)?;
-        let letter = self.render(&p, b, "reminder", self.parent_ctx(&parent, &p.language))?;
+        let lang = self.letter_language(&p, b);
+        let letter = self.render(&p, b, "reminder", &lang, self.parent_ctx(&parent, &lang))?;
         self.child_letter(
             &parent,
             RequestKind::Reminder,
@@ -603,7 +607,8 @@ impl Engine {
         let parent = self.store.request(case_id)?;
         let p = self.store.profile(&parent.profile_id)?;
         let b = self.broker(&parent.broker_id)?;
-        let letter = self.render(&p, b, "identity_reply", self.parent_ctx(&parent, &p.language))?;
+        let lang = self.letter_language(&p, b);
+        let letter = self.render(&p, b, "identity_reply", &lang, self.parent_ctx(&parent, &lang))?;
         self.child_letter(
             &parent,
             RequestKind::IdentityReply,
@@ -627,12 +632,21 @@ impl Engine {
             .authority_for(&p.country, p.region.as_deref())
             .ok_or_else(|| Error::NotFound(format!("no supervisory authority in catalog for {}", p.country)))?
             .clone();
-        let lang = p.language.as_str();
+        // The complaint goes to the authority of the person's own country.
+        let lang_owned = p.letter_language_for(&p.country);
+        let lang = lang_owned.as_str();
         let mut entries: Vec<(DateTime<Utc>, String)> = Vec::new();
         for r in std::iter::once(parent.clone()).chain(self.store.children(&parent.id)?) {
             if let (Some(t), Some(label)) = (r.sent_at, letter_label(r.kind, lang)) {
                 let to = r.recipient.clone().unwrap_or_default();
-                entries.push((t, format!("{label} ({}) an {to}", r.reference)));
+                entries.push((
+                    t,
+                    tf(
+                        lang,
+                        "timeline.sent",
+                        &[("label", &label), ("ref", &r.reference), ("to", &to)],
+                    ),
+                ));
             }
         }
         for e in self.store.events(&parent.id)? {
@@ -656,13 +670,14 @@ impl Engine {
             &p,
             b,
             "complaint",
+            lang,
             json!({
                 "authority": authority,
                 "broker": {"name": b.name, "postal": b.contacts.postal.clone().unwrap_or_default()},
                 "timeline": timeline,
                 "reason": reason,
                 "attachments": attachments,
-                "finding": finding.map(|f| json!({"date": fmt_date(f.at, &p.language), "url": f.url})),
+                "finding": finding.map(|f| json!({"date": fmt_date(f.at, lang), "url": f.url})),
                 "parent": {"ref": parent.reference},
             }),
         )?;
@@ -939,7 +954,8 @@ impl Engine {
 
     // ------------------------------------------------------------ overview
 
-    pub fn summaries(&self, profile_id: Option<&str>) -> Result<Vec<CaseSummary>> {
+    /// Primary cases with their next step in `lang`.
+    pub fn summaries(&self, profile_id: Option<&str>, lang: &str) -> Result<Vec<CaseSummary>> {
         let mut out = Vec::new();
         for r in self.store.requests()? {
             if !r.kind.is_primary() || profile_id.is_some_and(|p| p != r.profile_id) {
@@ -950,21 +966,11 @@ impl Engine {
                 .broker(&r.broker_id)
                 .map(|b| b.name.clone())
                 .unwrap_or(r.broker_id.clone());
-            let (next_step, due) = match r.status {
-                Status::Draft => ("Versenden".to_string(), None),
-                Status::Sent => ("Auf Antwort warten".into(), r.effective_deadline()),
-                Status::Query => ("Rückfrage beantworten".into(), r.effective_deadline()),
-                Status::Overdue => (
-                    "Erinnerung senden".into(),
-                    r.effective_deadline().map(deadlines::reminder_due),
-                ),
-                Status::Reminded => ("Auf Antwort warten, sonst Beschwerde".into(), None),
-                Status::Rejected => ("Prüfen lassen oder Beschwerde".into(), None),
-                Status::ComplaintDrafted => ("Beschwerde einreichen".into(), None),
-                Status::ComplaintFiled => ("Auf Aufsichtsbehörde warten".into(), None),
-                Status::Completed => ("Erledigt – gelegentlich erneut prüfen".into(), None),
-                Status::Escalated => ("Bei Beratung".into(), None),
-                Status::Refound => ("Neuen Antrag stellen".into(), None),
+            let next_step = r.status.next_step(lang);
+            let due = match r.status {
+                Status::Sent | Status::Query => r.effective_deadline(),
+                Status::Overdue => r.effective_deadline().map(deadlines::reminder_due),
+                _ => None,
             };
             out.push(CaseSummary {
                 case: r,
@@ -994,6 +1000,9 @@ impl Engine {
             .broker(&case.broker_id)
             .map(|b| b.name.clone())
             .unwrap_or_default();
+        // The dossier accompanies a complaint to the authority of the person's country.
+        let p = self.store.profile(&case.profile_id)?;
+        let lang = p.letter_language_for(&p.country);
         dossier::export(
             &dossier::DossierInput {
                 case: &case,
@@ -1001,6 +1010,7 @@ impl Engine {
                 events: &events,
                 evidence: &evidence,
                 broker_name: &broker_name,
+                lang: &lang,
             },
             &self.paths.export_dir(),
         )
@@ -1153,106 +1163,35 @@ fn load_catalog(paths: &Paths) -> Result<Catalog> {
     }
 }
 
-fn letter_label(kind: RequestKind, lang: &str) -> Option<&'static str> {
-    let de = lang == "de";
-    Some(match kind {
-        RequestKind::Bundle => {
-            if de {
-                "Antrag auf Widerspruch und Löschung versendet"
-            } else {
-                "Objection and erasure request sent"
-            }
+fn letter_label(kind: RequestKind, lang: &str) -> Option<String> {
+    match kind {
+        RequestKind::Bundle | RequestKind::Access | RequestKind::Reminder | RequestKind::IdentityReply => {
+            Some(t(lang, &format!("letter.{}", kind.as_str())))
         }
-        RequestKind::Access => {
-            if de {
-                "Auskunftsersuchen versendet"
-            } else {
-                "Access request sent"
-            }
-        }
-        RequestKind::Reminder => {
-            if de {
-                "Erinnerung versendet"
-            } else {
-                "Reminder sent"
-            }
-        }
-        RequestKind::IdentityReply => {
-            if de {
-                "Antwort auf Identitätsrückfrage versendet"
-            } else {
-                "Reply to identity query sent"
-            }
-        }
-        RequestKind::Complaint | RequestKind::Mandate => return None,
-    })
+        RequestKind::Complaint | RequestKind::Mandate => None,
+    }
 }
 
 fn describe_event(e: &crate::store::Event, lang: &str) -> Option<String> {
-    let de = lang == "de";
     let p = &e.payload;
     let s = |k: &str| p.get(k).and_then(|v| v.as_str()).unwrap_or_default().to_string();
     Some(match e.kind.as_str() {
-        "reply" => {
-            if de {
-                format!("Antwort erhalten von {} (Betreff: {})", s("from"), s("subject"))
-            } else {
-                format!("Reply received from {} (subject: {})", s("from"), s("subject"))
+        "reply" => tf(lang, "event.reply", &[("from", &s("from")), ("subject", &s("subject"))]),
+        "status" => match Status::parse(&s("to")).ok()? {
+            to @ (Status::Query | Status::Rejected | Status::Overdue | Status::Completed) => {
+                t(lang, &format!("event.{}", to.as_str()))
             }
-        }
-        "status" => {
-            let to = Status::parse(&s("to")).ok()?;
-            match to {
-                Status::Query => {
-                    if de {
-                        "Verantwortlicher stellte Rückfrage".into()
-                    } else {
-                        "Controller asked a question".into()
-                    }
-                }
-                Status::Rejected => {
-                    if de {
-                        "Verantwortlicher lehnte den Antrag ab".into()
-                    } else {
-                        "Controller rejected the request".into()
-                    }
-                }
-                Status::Overdue => {
-                    if de {
-                        "Frist nach Art. 12 Abs. 3 DSGVO abgelaufen".into()
-                    } else {
-                        "Time limit under Art. 12(3) GDPR expired".into()
-                    }
-                }
-                Status::Completed => {
-                    if de {
-                        "Umsetzung bestätigt".into()
-                    } else {
-                        "Completion confirmed".into()
-                    }
-                }
-                _ => return None,
-            }
-        }
+            _ => return None,
+        },
         "extension" => {
             let until = p
                 .get("until")
                 .and_then(|v| v.as_str())
                 .and_then(|v| DateTime::parse_from_rfc3339(v).ok());
             let d = until.map(|d| fmt_date(d.with_timezone(&Utc), lang)).unwrap_or_default();
-            if de {
-                format!("Verantwortlicher verlängerte die Frist bis {d}")
-            } else {
-                format!("Controller extended the time limit until {d}")
-            }
+            tf(lang, "event.extension", &[("date", &d)])
         }
-        "found" => {
-            if de {
-                format!("Daten erneut aufgefunden: {}", s("url"))
-            } else {
-                format!("Data found again: {}", s("url"))
-            }
-        }
+        "found" => tf(lang, "event.found", &[("url", &s("url"))]),
         _ => return None,
     })
 }

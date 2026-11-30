@@ -2,7 +2,8 @@
   import { onMount } from "svelte";
   import { api } from "../lib/api";
   import { app, attempt } from "../lib/app.svelte";
-  import { ALL_STATUSES, ATTENTION, KIND_LABEL, STATUS_LABEL, CHANNEL_LABEL, deError, fmtDate, fmtDateTime, isPast } from "../lib/format";
+  import { ALL_STATUSES, ATTENTION, channelLabel, compare, fmtDate, fmtDateTime, isPast, kindLabel, localizeError, nextStepLabel, statusLabel } from "../lib/format";
+  import { i18n, t } from "../lib/i18n.svelte";
   import type { CaseSummary, DraftItem, SendResult } from "../lib/types";
   import StatusBadge from "../components/StatusBadge.svelte";
   import Modal from "../components/Modal.svelte";
@@ -44,12 +45,12 @@
       .filter((c) =>
         statusFilter === "all" ? true : statusFilter === "attention" ? ATTENTION.includes(c.case.status) : c.case.status === statusFilter,
       )
-      .filter((c) => !query || `${c.broker_name} ${c.case.reference}`.toLowerCase().includes(query.toLowerCase()))
+      .filter((c) => !query || `${c.broker_name} ${c.case.reference}`.toLocaleLowerCase(i18n.locale).includes(query.toLocaleLowerCase(i18n.locale)))
       .sort((a, b) => {
         const aw = ATTENTION.includes(a.case.status) ? 0 : 1;
         const bw = ATTENTION.includes(b.case.status) ? 0 : 1;
         if (aw !== bw) return aw - bw;
-        return (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.broker_name.localeCompare(b.broker_name);
+        return (a.due ?? "9999").localeCompare(b.due ?? "9999") || compare(a.broker_name, b.broker_name);
       }),
   );
 
@@ -65,7 +66,7 @@
     const d = await attempt(() => api.sendableDrafts());
     if (!d) return;
     if (d.length === 0) {
-      app.toast("Keine E-Mail-Entwürfe zum Senden. Formular- und Brief-Anträge versendest du im jeweiligen Vorgang.");
+      app.toast(t("overview.noDrafts"));
       return;
     }
     drafts = d;
@@ -79,7 +80,7 @@
     if (r) {
       results = r;
       const ok = r.filter((x) => x.ok).length;
-      app.toast(`${ok} von ${r.length} gesendet.`);
+      app.toast(t("overview.sentCount", { ok, count: r.length }));
       await load();
     }
   }
@@ -90,7 +91,7 @@
     ticking = false;
     if (r) {
       const n = r.overdue.length + r.reminders_drafted.length + r.complaints_drafted.length + r.authority_silent.length;
-      app.toast(n ? "Fristen geprüft – es gibt Neuigkeiten." : "Fristen geprüft – nichts Neues.");
+      app.toast(n ? t("overview.tickNews") : t("overview.tickNothing"));
       await load();
     }
   }
@@ -107,72 +108,71 @@
 
 <header class="top">
   <div>
-    <h1 tabindex="-1">Übersicht</h1>
+    <h1 tabindex="-1">{t("overview.title")}</h1>
     <p class="muted">
-      {cases.length} Vorgänge{attentionCount ? ` · ${attentionCount} brauchen deine Aufmerksamkeit` : ""}
+      {t("overview.caseCount", { count: cases.length })}{attentionCount ? ` · ${t("overview.attentionCount", { count: attentionCount })}` : ""}
     </p>
   </div>
   <div class="actions">
-    <button onclick={tick} disabled={ticking}>{ticking ? "Prüft …" : "Fristen prüfen"}</button>
-    <button class="primary" onclick={openSend} disabled={!app.status?.mail_configured}>Alle Entwürfe senden</button>
+    <button onclick={tick} disabled={ticking}>{ticking ? t("overview.ticking") : t("overview.tick")}</button>
+    <button class="primary" onclick={openSend} disabled={!app.status?.mail_configured}>{t("overview.sendAll")}</button>
   </div>
 </header>
 
 {#if !app.status?.mail_configured && cases.some((c) => c.case.status === "draft")}
   <div class="notice small">
-    Kein Mailkonto eingerichtet: Öffne einen Entwurf und speichere ihn als <code>.eml</code>, um ihn aus deinem
-    Mailprogramm zu senden – oder richte unter <button class="link" onclick={() => app.go({ name: "settings" })}>Einstellungen</button> ein Konto ein.
+    {t("overview.noMailBefore")} <button class="link" onclick={() => app.go({ name: "settings" })}>{t("nav.settings")}</button>{t("overview.noMailAfter")}
   </div>
 {/if}
 
 {#if app.notices && app.noticeCount + app.notices.overdue.length > 0}
   <section class="notice" aria-labelledby="notices-h">
-    <h2 id="notices-h">Neu seit deinem letzten Blick</h2>
+    <h2 id="notices-h">{t("overview.notices.title")}</h2>
     <ul>
       {#each app.notices.overdue as ref (ref)}
-        <li>Frist abgelaufen: <button class="link" onclick={() => { const c = findCase(ref); if (c) app.go({ name: "case", id: c.case.id }); }}>{findCase(ref)?.broker_name ?? ref}</button></li>
+        <li>{t("overview.notices.overdue")} <button class="link" onclick={() => { const c = findCase(ref); if (c) app.go({ name: "case", id: c.case.id }); }}>{findCase(ref)?.broker_name ?? ref}</button></li>
       {/each}
       {#each app.notices.reminders as ref (ref)}
-        <li>Erinnerung vorbereitet ({ref}) – bitte prüfen und senden.</li>
+        <li>{t("overview.notices.reminder", { ref })}</li>
       {/each}
       {#each app.notices.complaints as ref (ref)}
-        <li>Beschwerde an die Aufsichtsbehörde vorbereitet ({ref}) – bitte prüfen und einreichen.</li>
+        <li>{t("overview.notices.complaint", { ref })}</li>
       {/each}
       {#each app.notices.authority_silent as ref (ref)}
         <li>
-          Behörde seit 3 Monaten ohne Rückmeldung: <button class="link" onclick={() => { const c = findCase(ref); if (c) app.go({ name: "case", id: c.case.id }); }}>{findCase(ref)?.broker_name ?? ref}</button>
-          – Hinweis auf Art. 78 Abs. 2 DSGVO, bitte beraten lassen.
+          {t("overview.notices.authoritySilent")} <button class="link" onclick={() => { const c = findCase(ref); if (c) app.go({ name: "case", id: c.case.id }); }}>{findCase(ref)?.broker_name ?? ref}</button>
+          {t("overview.notices.authoritySilentHint")}
         </li>
       {/each}
     </ul>
-    <button onclick={ack}>Gesehen</button>
-    {#if app.notices.last_tick}<span class="small muted"> Letzte Prüfung: {fmtDateTime(app.notices.last_tick)}</span>{/if}
+    <button onclick={ack}>{t("overview.notices.ack")}</button>
+    {#if app.notices.last_tick}<span class="small muted"> {t("common.lastCheck", { date: fmtDateTime(app.notices.last_tick) })}</span>{/if}
   </section>
 {/if}
 {#if app.notices?.last_error}
-  <div class="error">Fristen konnten nicht geprüft werden: {deError(app.notices.last_error)}</div>
+  <div class="error">{t("overview.tickError", { error: localizeError(app.notices.last_error) })}</div>
 {/if}
 
 <div class="filters" role="search">
   <div>
-    <label for="ov-q">Suche</label>
-    <input id="ov-q" type="search" bind:value={query} placeholder="Broker oder Referenz" />
+    <label for="ov-q">{t("common.search")}</label>
+    <input id="ov-q" type="search" bind:value={query} placeholder={t("overview.searchPlaceholder")} />
   </div>
   <div>
-    <label for="ov-status">Status</label>
+    <label for="ov-status">{t("overview.col.status")}</label>
     <select id="ov-status" bind:value={statusFilter}>
-      <option value="all">Alle ({cases.length})</option>
-      <option value="attention">Braucht Aufmerksamkeit ({attentionCount})</option>
+      <option value="all">{t("overview.filterAll", { count: cases.length })}</option>
+      <option value="attention">{t("overview.filterAttention", { count: attentionCount })}</option>
       {#each ALL_STATUSES as s (s)}
-        {#if counts.get(s)}<option value={s}>{STATUS_LABEL[s]} ({counts.get(s)})</option>{/if}
+        {#if counts.get(s)}<option value={s}>{statusLabel(s)} ({counts.get(s)})</option>{/if}
       {/each}
     </select>
   </div>
   {#if app.profiles.length > 1}
     <div>
-      <label for="ov-profile">Profil</label>
+      <label for="ov-profile">{t("overview.col.profile")}</label>
       <select id="ov-profile" bind:value={profileFilter}>
-        <option value="all">Alle Profile</option>
+        <option value="all">{t("overview.allProfiles")}</option>
         {#each app.profiles as p (p.id)}
           <option value={p.id}>{p.full_name}</option>
         {/each}
@@ -182,26 +182,26 @@
 </div>
 
 {#if loading}
-  <p class="muted mono cursor">lädt</p>
+  <p class="muted mono cursor">{t("common.loading")}</p>
 {:else if cases.length === 0}
   <div class="card empty">
-    <h2>Noch keine Vorgänge</h2>
-    <p>Wähle im Broker-Katalog aus, an wen 404ME Anträge vorbereiten soll.</p>
-    <button class="primary" onclick={() => app.go({ name: "catalog" })}>Zum Broker-Katalog</button>
+    <h2>{t("overview.empty.title")}</h2>
+    <p>{t("overview.empty.text")}</p>
+    <button class="primary" onclick={() => app.go({ name: "catalog" })}>{t("overview.empty.button")}</button>
   </div>
 {:else if filtered.length === 0}
-  <p class="muted">Keine Vorgänge für diesen Filter.</p>
+  <p class="muted">{t("overview.noMatch")}</p>
 {:else}
   <table>
-    <caption class="sr-only">Vorgänge</caption>
+    <caption class="sr-only">{t("overview.caption")}</caption>
     <thead>
       <tr>
-        <th scope="col">Broker</th>
-        <th scope="col">Status</th>
-        <th scope="col">Nächster Schritt</th>
-        <th scope="col">Fällig</th>
-        {#if app.profiles.length > 1}<th scope="col">Profil</th>{/if}
-        <th scope="col">Kanal</th>
+        <th scope="col">{t("overview.col.broker")}</th>
+        <th scope="col">{t("overview.col.status")}</th>
+        <th scope="col">{t("overview.col.nextStep")}</th>
+        <th scope="col">{t("overview.col.due")}</th>
+        {#if app.profiles.length > 1}<th scope="col">{t("overview.col.profile")}</th>{/if}
+        <th scope="col">{t("overview.col.channel")}</th>
       </tr>
     </thead>
     <tbody>
@@ -209,48 +209,45 @@
         <tr>
           <td>
             <button class="link strong" onclick={() => app.go({ name: "case", id: c.case.id })}>{c.broker_name}</button>
-            <div class="small muted mono">{c.case.reference} · {KIND_LABEL[c.case.kind]}</div>
+            <div class="small muted mono">{c.case.reference} · {kindLabel(c.case.kind)}</div>
           </td>
           <td><StatusBadge status={c.case.status} /></td>
-          <td>{c.next_step}</td>
+          <td>{nextStepLabel(c.case.status)}</td>
           <td class:overdue={isPast(c.due)}>{fmtDate(c.due)}</td>
           {#if app.profiles.length > 1}<td>{app.profileName(c.case.profile_id)}</td>{/if}
-          <td class="small">{CHANNEL_LABEL[c.case.channel]}</td>
+          <td class="small">{channelLabel(c.case.channel)}</td>
         </tr>
       {/each}
     </tbody>
   </table>
 {/if}
 
-<Modal bind:open={sendOpen} title="Alle Entwürfe senden" wide>
+<Modal bind:open={sendOpen} title={t("overview.sendAll")} wide>
   {#if results}
     <ul class="results">
       {#each results as r (r.id)}
         {@const d = drafts.find((x) => x.id === r.id)}
         <li>
           <span class="mono">{r.ok ? "✓" : "✗"}</span>
-          {d?.broker_name} ({d?.reference}) – {r.ok ? "gesendet" : deError(r.error ?? "")}
+          {d?.broker_name} ({d?.reference}) – {r.ok ? t("overview.sent") : localizeError(r.error ?? "")}
         </li>
       {/each}
     </ul>
   {:else}
-    <p>
-      Diese <strong>{drafts.length}</strong> E-Mails gehen jetzt über dein Mailkonto ({app.status?.mail_configured ? "eingerichtet" : "–"})
-      an die Broker. Ab dem Versand läuft jeweils die Monatsfrist. Bitte prüfe vorher stichprobenartig die Texte.
-    </p>
+    <p>{t("overview.sendIntro", { count: drafts.length })}</p>
     <ul class="drafts">
       {#each drafts as d (d.id)}
-        <li><strong>{d.broker_name}</strong> <span class="muted small">· {KIND_LABEL[d.kind]} · {d.recipient}</span></li>
+        <li><strong>{d.broker_name}</strong> <span class="muted small">· {kindLabel(d.kind)} · {d.recipient}</span></li>
       {/each}
     </ul>
-    <p class="small muted">Das Stundenlimit deines Kontos wird eingehalten; was darüber liegt, wird nicht gesendet und bleibt Entwurf.</p>
+    <p class="small muted">{t("overview.sendLimitHint")}</p>
   {/if}
   {#snippet footer()}
     {#if results}
-      <button onclick={() => (sendOpen = false)}>Schließen</button>
+      <button onclick={() => (sendOpen = false)}>{t("common.close")}</button>
     {:else}
-      <button onclick={() => (sendOpen = false)} disabled={sending}>Abbrechen</button>
-      <button class="primary" onclick={sendAll} disabled={sending}>{sending ? "Sendet …" : `${drafts.length} E-Mails jetzt senden`}</button>
+      <button onclick={() => (sendOpen = false)} disabled={sending}>{t("common.cancel")}</button>
+      <button class="primary" onclick={sendAll} disabled={sending}>{sending ? t("overview.sending") : t("overview.sendNow", { count: drafts.length })}</button>
     {/if}
   {/snippet}
 </Modal>

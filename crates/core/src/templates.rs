@@ -8,7 +8,7 @@ use crate::error::{Error, Result};
 
 static TEMPLATES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../../templates");
 
-pub const LANGUAGES: [&str; 2] = ["de", "en"];
+pub use crate::i18n::LANGUAGES;
 
 /// A rendered letter.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -42,7 +42,7 @@ impl Templates {
 
     /// Render `templates/<lang>/<kind>.j2`; the first line holds the subject.
     pub fn render<S: Serialize>(&self, lang: &str, kind: &str, ctx: S) -> Result<Letter> {
-        let lang = if LANGUAGES.contains(&lang) { lang } else { "de" };
+        let lang = crate::i18n::normalize(lang);
         let tpl = self.env.get_template(&format!("{lang}/{kind}.j2"))?;
         let text = tpl.render(minijinja::Value::from(minijinja::value::Serde(&ctx)))?;
         Ok(split_subject(&text))
@@ -52,12 +52,14 @@ impl Templates {
 fn split_subject(text: &str) -> Letter {
     let text = text.replace("\r\n", "\n");
     let (first, rest) = text.split_once('\n').unwrap_or((&text, ""));
-    let subject = first
-        .strip_prefix("Betreff:")
-        .or_else(|| first.strip_prefix("Subject:"))
-        .unwrap_or(first)
-        .trim()
-        .to_string();
+    // The first line is "<word for Subject>: …" in the letter's language
+    // (Betreff, Subject, Objet, Asunto, Oggetto, Тема, Относно, Konu).
+    let subject = match first.split_once(':') {
+        Some((label, s)) if !label.trim().is_empty() && !label.trim().contains(' ') => s,
+        _ => first,
+    }
+    .trim()
+    .to_string();
     // Collapse runs of more than one blank line left by template control blocks.
     let mut body = String::new();
     let mut blank = 0;
@@ -97,6 +99,12 @@ mod tests {
             "mandate": mandate,
             "agent": {"name": "Verein X", "address": "Str 1", "email": "x@example.org"},
             "valid_until": "31.12.2027",
+            "parent": {"ref": "404ME-ABCDEF", "sent_date": "01.11.2026", "deadline": "01.12.2026", "body": "…"},
+            "authority": {"name": "LDI NRW", "postal": "Postfach 1", "email": "poststelle@example.org"},
+            "timeline": [{"date": "01.11.2026", "text": "x"}],
+            "reason": "no_response",
+            "attachments": ["a.eml"],
+            "finding": {"date": "02.11.2026", "url": "https://example.org"},
         })
     }
 
@@ -104,11 +112,29 @@ mod tests {
     fn all_templates_render_in_all_languages() {
         let t = Templates::new().unwrap();
         for lang in LANGUAGES {
-            for kind in ["bundle", "access", "mandate"] {
+            for kind in ["bundle", "access", "reminder", "identity_reply", "complaint", "mandate"] {
+                assert!(
+                    t.names().contains(&format!("{lang}/{kind}.j2")),
+                    "{lang}/{kind} missing"
+                );
                 for (c, m) in [(false, false), (true, false), (false, true)] {
                     let l = t.render(lang, kind, ctx(c, m)).unwrap();
                     assert!(!l.subject.is_empty(), "{lang}/{kind}");
                     assert!(!l.body.contains("{{"), "{lang}/{kind}");
+                    // the subject label ("Betreff:", "Objet:", …) is stripped
+                    let label_left = [
+                        "Betreff",
+                        "Subject",
+                        "Objet",
+                        "Asunto",
+                        "Oggetto",
+                        "Тема",
+                        "Относно",
+                        "Konu",
+                    ]
+                    .iter()
+                    .any(|w| l.subject.starts_with(&format!("{w}:")));
+                    assert!(!label_left, "{lang}/{kind}: {}", l.subject);
                 }
             }
         }

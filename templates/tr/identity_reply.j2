@@ -1,0 +1,17 @@
+Konu: RE: Kimlik doğrulama – Ref. {{ parent.ref }}
+
+Sayın Yetkili,
+
+Yanıtınız için teşekkür ederim. Talebimin (Ref. {{ parent.ref }}) eşleştirilebilmesi için, anladığım kadarıyla zaten elinizde bulunan aşağıdaki bilgileri sunuyorum:
+
+Ad soyad: {{ profile.full_name }}
+Adres: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Önceki adres: {{ a }}
+{% endfor %}{% if profile.birthdate %}Doğum tarihi: {{ profile.birthdate }}
+{% endif %}
+GDPR m. 12/6 uyarınca ek bilgi ancak kimlik konusunda makul şüpheler bulunması halinde istenebilir. Avrupa Veri Koruma Kurulu'na (EDPB) göre kimlik belgesi kopyası istenmesi kural olarak uygun değildir (EDPB'nin 01/2022 sayılı Rehberi, bölüm 3.3). Buna rağmen somut şüpheleriniz varsa, lütfen bunları belirtiniz.
+
+GDPR m. 12/3'te öngörülen süre işlemeye devam etmektedir.
+
+Saygılarımla,
+{{ sender.name }}

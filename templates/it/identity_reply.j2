@@ -1,0 +1,17 @@
+Oggetto: RE: Prova dell'identità – Rif. {{ parent.ref }}
+
+Gentili Signore e Signori,
+
+Vi ringrazio per il Vostro riscontro. Ai fini dell'abbinamento della mia richiesta (rif. {{ parent.ref }}), Vi fornisco i seguenti dati, di cui, per quanto mi risulta, disponete già:
+
+Nome e cognome: {{ profile.full_name }}
+Indirizzo: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Indirizzo precedente: {{ a }}
+{% endfor %}{% if profile.birthdate %}Data di nascita: {{ profile.birthdate }}
+{% endif %}
+Ai sensi dell'articolo 12, paragrafo 6, del GDPR, informazioni aggiuntive possono essere richieste solo in caso di ragionevoli dubbi circa l'identità. Secondo il Comitato europeo per la protezione dei dati (EDPB), una copia di un documento d'identità non è di norma adeguata (Linee guida 01/2022 dell'EDPB, sezione 3.3). Qualora abbiate comunque dubbi concreti, Vi prego di indicarli.
+
+Il termine di cui all'articolo 12, paragrafo 3, del GDPR continua a decorrere.
+
+Distinti saluti
+{{ sender.name }}

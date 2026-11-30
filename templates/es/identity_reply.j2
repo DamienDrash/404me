@@ -1,0 +1,17 @@
+Asunto: RE: Acreditación de la identidad – Ref. {{ parent.ref }}
+
+Muy señores míos:
+
+Les agradezco su respuesta. Para que puedan vincular mi solicitud (ref. {{ parent.ref }}), les facilito los siguientes datos, de los que, según entiendo, ya disponen:
+
+Nombre: {{ profile.full_name }}
+Dirección: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Dirección anterior: {{ a }}
+{% endfor %}{% if profile.birthdate %}Fecha de nacimiento: {{ profile.birthdate }}
+{% endif %}
+Conforme al artículo 12, apartado 6, del RGPD, solo puede solicitarse información adicional cuando existan dudas razonables en relación con la identidad. A juicio del Comité Europeo de Protección de Datos (CEPD), una copia de un documento de identidad no es, por regla general, adecuada (Directrices 01/2022 del CEPD, sección 3.3). Si, no obstante, tienen dudas concretas, les ruego que las indiquen.
+
+El plazo previsto en el artículo 12, apartado 3, del RGPD sigue corriendo.
+
+Atentamente,
+{{ sender.name }}

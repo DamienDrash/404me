@@ -2,6 +2,7 @@
 // Tauri maps camelCase argument names to the snake_case Rust parameters.
 
 import { invoke } from "@tauri-apps/api/core";
+import { i18n } from "./i18n.svelte";
 import type {
   AppStatus,
   Authority,
@@ -30,6 +31,12 @@ import type {
   TickReport,
 } from "./types";
 
+/** Localised texts for native file dialogs (title and file-type filter name). */
+export interface DialogText {
+  title: string;
+  filter: string;
+}
+
 export const api = {
   appStatus: () => invoke<AppStatus>("app_status"),
   initApp: () => invoke<void>("init_app"),
@@ -39,8 +46,8 @@ export const api = {
   saveProfile: (profile: Profile) => invoke<Profile>("save_profile", { profile }),
   deleteProfile: (id: string) => invoke<void>("delete_profile", { id }),
 
-  listBrokers: () => invoke<Broker[]>("list_brokers"),
-  listCategories: () => invoke<CategoryView[]>("list_categories"),
+  listBrokers: () => invoke<Broker[]>("list_brokers", { lang: i18n.locale }),
+  listCategories: () => invoke<CategoryView[]>("list_categories", { lang: i18n.locale }),
   listAuthorities: () => invoke<Authority[]>("list_authorities"),
   catalogInfo: () => invoke<CatalogInfo>("catalog_info"),
   updateCatalog: () => invoke<string | null>("update_catalog"),
@@ -52,8 +59,8 @@ export const api = {
 
   createRequests: (profileId: string, brokerIds: string[], options: { with_access: boolean; access_only: boolean }) =>
     invoke<CreateResult>("create_requests", { profileId, brokerIds, options }),
-  listCases: (profileId: string | null) => invoke<CaseSummary[]>("list_cases", { profileId }),
-  getCase: (id: string) => invoke<CaseDetail>("get_case", { id }),
+  listCases: (profileId: string | null) => invoke<CaseSummary[]>("list_cases", { profileId, lang: i18n.locale }),
+  getCase: (id: string) => invoke<CaseDetail>("get_case", { id, lang: i18n.locale }),
   getRequest: (id: string) => invoke<Request>("get_request", { id }),
   sendableDrafts: () => invoke<DraftItem[]>("sendable_drafts"),
   sendRequest: (id: string) => invoke<Request>("send_request", { id }),
@@ -78,13 +85,14 @@ export const api = {
   ackNotices: () => invoke<Notices>("ack_notices"),
 
   exportDossier: (id: string) => invoke<string>("export_dossier", { id }),
-  attachFile: (id: string, kind: "screenshot" | "attachment" | "letter_receipt") =>
-    invoke<Evidence | null>("attach_file", { id, kind }),
-  addReplyManually: (id: string) => invoke<ReplyClass | null>("add_reply_manually", { id }),
+  attachFile: (id: string, kind: "screenshot" | "attachment" | "letter_receipt", dialog: DialogText) =>
+    invoke<Evidence | null>("attach_file", { id, kind, dialog }),
+  addReplyManually: (id: string, dialog: DialogText) => invoke<ReplyClass | null>("add_reply_manually", { id, dialog }),
   syncReplies: () => invoke<SyncedReply[]>("sync_replies"),
   mandateText: (profileId: string, brokerId: string, withAccess: boolean, validUntil: string) =>
     invoke<Letter>("mandate_text", { profileId, brokerId, withAccess, validUntil }),
-  saveTextFile: (fileName: string, content: string) => invoke<string | null>("save_text_file", { fileName, content }),
+  saveTextFile: (fileName: string, content: string, dialog: DialogText) =>
+    invoke<string | null>("save_text_file", { fileName, content, dialog }),
 
   openFormAssistant: (url: string, title: string | null) => invoke<void>("open_form_assistant", { args: { url, title } }),
   closeFormAssistant: () => invoke<void>("close_form_assistant"),

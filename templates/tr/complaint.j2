@@ -1,0 +1,29 @@
+Konu: {{ broker.name }} hakkında GDPR m. 77 uyarınca şikâyet
+
+Alıcı: {{ authority.name }}
+{{ authority.postal }}
+
+Sayın Yetkili,
+
+İşbu yazı ile aşağıdaki veri sorumlusu hakkında AB Genel Veri Koruma Tüzüğü (GDPR) m. 77 uyarınca şikâyette bulunuyorum:
+
+{{ broker.name }}
+{{ broker.postal }}
+
+Olaylar:
+{% for e in timeline %}- {{ e.date }}: {{ e.text }}
+{% endfor %}
+{% if reason == "no_response" %}Veri sorumlusu, hatırlatmaya rağmen talebime (Ref. {{ parent.ref }}) GDPR m. 12/3'te öngörülen süre içinde yanıt vermemiştir.{% elif reason == "rejected" %}Veri sorumlusu talebimi (Ref. {{ parent.ref }}) reddetmiştir. Reddin yersiz olduğu kanaatindeyim ve incelenmesini rica ederim.{% elif reason == "obstruction" %}Veri sorumlusu, talepleri yalnızca bir web formu aracılığıyla veya yalnızca kimlik belgesi kopyası sunulması halinde işleme alarak haklarımın kullanılmasını zorlaştırmaktadır. Bu durum GDPR m. 12/2 ve 12/6'ya aykırıdır.{% elif reason == "refound" %}Silindiği teyit edildikten sonra verilerim {{ finding.date }} tarihinde yeniden yayımlanmış veya işlenmiştir ({{ finding.url }}).{% endif %}
+
+Konuyu incelemenizi, gerekli tedbirleri almanızı ve süreç hakkında beni bilgilendirmenizi rica ederim (GDPR m. 77/2).
+
+Ekler:
+{% for a in attachments %}- {{ a }}
+{% endfor %}
+İletişim bilgilerim:
+{{ profile.full_name }}
+{{ profile.primary_address }}
+{{ sender.email }}
+
+Saygılarımla,
+{{ sender.name }}

@@ -6,89 +6,92 @@
 <h1 align="center">404ME – Person not found</h1>
 
 <p align="center">
-  Freie Software, mit der jede Person ihre Daten bei Datenbrokern, Adresshändlern und Personensuchdiensten löschen lassen kann –<br>
-  lokal auf dem eigenen Gerät, ohne Abo, ohne Server, ohne Datensammlung.
+  Free software that lets anyone have their personal data deleted by data brokers, address traders and people-search sites –<br>
+  running locally on your own device, no subscription, no server, no data collection.
 </p>
 
 <p align="center">
   <a href="#installation">Installation</a> ·
-  <a href="#so-funktioniert-es">So funktioniert es</a> ·
-  <a href="docs/recht/Rechtsrahmen.md">Rechtsrahmen</a> ·
-  <a href="CONTRIBUTING.md">Mitmachen</a> ·
-  <a href="#english">English</a>
+  <a href="#how-it-works">How it works</a> ·
+  <a href="docs/recht/Rechtsrahmen.md">Legal framework</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="#support">Support</a>
 </p>
 
 ---
 
-## Was 404ME macht
+## What 404ME does
 
-1. **Katalog:** 48 geprüfte Datenbroker (Adresshandel, Auskunfteien, Verzeichnisse, Werbetechnik, US-Personensuchen) und 28 Datenschutzbehörden – offen, mit Quelle und Prüfdatum.
-2. **Anträge:** Pro Broker ein Bündelantrag nach DSGVO – Widerspruch (Art. 21), Löschung (Art. 17), Sperrvermerk, Empfängerbenachrichtigung (Art. 19), optional Auskunft (Art. 15). Auskunfteien erhalten eine angepasste Fassung.
-3. **Versand über dein eigenes Postfach** (SMTP) – oder als `.eml`-Entwurf, Brief oder mit dem Formular-Assistenten.
-4. **Fristen:** Ein Monat ab Versand (Art. 12 Abs. 3), Verlängerung höchstens auf drei Monate, automatische Erinnerung, danach eine vorausgefüllte **Beschwerde bei deiner Datenschutzbehörde** (Art. 77).
-5. **Antworten:** Abruf per IMAP, Zuordnung zum Vorgang, Vorschlag für den Status – du entscheidest.
-6. **Beweise:** Versendete und empfangene Mails, Screenshots und ein Zeitstrahl, lokal verschlüsselt; Export als Beschwerde-Mappe (ZIP).
-7. **Wiederfund:** Taucht ein Eintrag nach der Löschung wieder auf, ist ein neuer Antrag möglich.
+404ME is available in **eight languages**: English, German, French, Spanish, Italian, Russian, Bulgarian and Turkish – for the app interface, the command line and the request letters. By default, letters are written in the language of the country where the broker is based; you can choose another language.
 
-## Was 404ME bewusst nicht macht
+1. **Catalog:** 48 verified data brokers (address trading, credit agencies, directories, ad tech, US people-search sites) and 28 data protection authorities – open, with source and verification date.
+2. **Requests:** one bundled GDPR request per broker – objection (Art. 21), erasure (Art. 17), suppression list, notification of recipients (Art. 19), optionally access (Art. 15). Credit agencies receive an adapted version.
+3. **Sending through your own mailbox** (SMTP) – or as an `.eml` draft, a printed letter, or with the web-form assistant.
+4. **Deadlines:** one month from sending (Art. 12(3)), extensions capped at three months, automatic reminder, then a pre-filled **complaint to your data protection authority** (Art. 77).
+5. **Replies:** fetched via IMAP, matched to the case, with a suggested status – you decide.
+6. **Evidence:** sent and received mails, screenshots and a timeline, encrypted locally; export as a complaint dossier (ZIP).
+7. **Re-finding:** if an entry reappears after deletion, a new request becomes possible.
 
-| Nicht | Warum |
+## What 404ME deliberately does not do
+
+| Not | Why |
 |---|---|
-| CAPTCHAs lösen, Bot-Schutz umgehen | Strafrechtlich ungeklärt (§ 202a StGB), wettbewerbsrechtlich riskant – und unnötig, weil Anträge formfrei per E-Mail gestellt werden können (Art. 12 Abs. 2 DSGVO) |
-| Daten auf einem Server sammeln | Alles bleibt auf deinem Gerät, verschlüsselt (SQLCipher), Schlüssel im System-Schlüsselbund |
-| Ablehnungen rechtlich bewerten | Das wäre Rechtsdienstleistung (§ 2 RDG). 404ME übergibt solche Fälle an dich, die Verbraucherzentrale oder eine Kanzlei |
-| Ausweiskopien speichern | Meist unverhältnismäßig (Art. 12 Abs. 6, EDSA-Leitlinien 01/2022) |
-| Schadensersatz fordern | Kopplung an Geldforderungen kann Anträge missbräuchlich machen (EuGH C-526/24) |
-| Massenhaft wiederholen | Ein Antrag je Broker; neu erst nach belegtem Wiederfund |
+| Solve CAPTCHAs or bypass bot protection | Criminal-law status unclear (§ 202a German Criminal Code), risky under competition law – and unnecessary, because requests can be made informally by email (Art. 12(2) GDPR) |
+| Collect data on a server | Everything stays on your device, encrypted (SQLCipher), key in the OS keychain |
+| Assess rejections legally | That would be a regulated legal service in Germany (§ 2 RDG). 404ME hands such cases to you, a consumer protection organisation or a lawyer |
+| Store copies of ID documents | Usually disproportionate (Art. 12(6) GDPR, EDPB Guidelines 01/2022) |
+| Claim damages | Tying requests to money claims can make them abusive (CJEU C-526/24) |
+| Repeat requests en masse | One request per broker; a new one only after a documented re-finding |
 
-Die Herleitung steht in [docs/recht/Rechtsrahmen.md](docs/recht/Rechtsrahmen.md). **404ME ist keine Rechtsberatung.**
+The reasoning is documented (in German) in [docs/recht/Rechtsrahmen.md](docs/recht/Rechtsrahmen.md). **404ME is not legal advice.**
 
 ## Installation
 
-**Desktop-App** (macOS, Windows, Linux): Installer unter [Releases](https://github.com/DamienDrash/404me/releases).
+**Desktop app** (macOS, Windows, Linux): installers under [Releases](https://github.com/DamienDrash/404me/releases).
 
-**Kommandozeile** aus dem Quellcode (Rust ≥ 1.85):
+**Command line** from source (Rust ≥ 1.85):
 
 ```bash
 cargo install --git https://github.com/DamienDrash/404me four04me-cli
 ```
 
-## So funktioniert es
+## How it works
 
 ```bash
-404me init                                   # verschlüsselte Datenbank anlegen
-404me profile add                            # deine Angaben (bleiben lokal)
-404me mail setup                             # dein Mailkonto (App-Passwort empfohlen)
-404me request --category address-broker      # Entwürfe für alle Adresshändler
-404me send --all-drafts                      # über dein Postfach versenden
-404me status                                 # Übersicht, Fristen, nächste Schritte
-404me tick                                   # Fristen prüfen, Erinnerungen/Beschwerden vorbereiten
+404me init                                   # create the encrypted database
+404me profile add                            # your details (stay local)
+404me mail setup                             # your mail account (app password recommended)
+404me request --category address-broker      # drafts for all address brokers
+404me send --all-drafts                      # send through your mailbox
+404me status                                 # overview, deadlines, next steps
+404me tick                                   # check deadlines, prepare reminders/complaints
 ```
 
-Weitere Befehle: `404me --help`. Ohne Mailkonto: `404me draft <Ref>` erzeugt eine `.eml`-Datei, danach `404me mark-sent <Ref> --channel draft`.
+More commands: `404me --help`. Without a mail account: `404me draft <ref>` writes an `.eml` file, then `404me mark-sent <ref> --channel draft`.
 
-## Für Organisationen
+## For organisations
 
-Vereine, Beratungsstellen, Familien und Unternehmen dürfen 404ME kostenlos nutzen, anpassen und weitergeben. Mehrere Profile und Vertretung mit Vollmacht sind eingebaut. Wer 404ME **für andere** betreibt, trägt eigene Pflichten – siehe [docs/ORGANISATIONEN.md](docs/ORGANISATIONEN.md).
+Associations, advice centres, families and companies may use, adapt and redistribute 404ME free of charge. Multiple profiles and representation with a written mandate are built in. Anyone running 404ME **for other people** takes on their own legal obligations – see [docs/ORGANISATIONEN.md](docs/ORGANISATIONEN.md).
 
-## Projektaufbau
+## Project layout
 
 ```text
-crates/core   Rust-Bibliothek: Katalog, Vorlagen, verschlüsselte Datenbank, Mail, Fristen, Regeln
-crates/cli    Kommandozeile `404me`
-app/          Desktop-App (Tauri 2 + Svelte)
-catalog/      Broker und Behörden als YAML (CC0-1.0)
-templates/    Antragsvorlagen (de, en)
-docs/         Konzept, Rechtsrahmen, Katalog-Leitfaden, Release-Prozess
+crates/core   Rust library: catalog, templates, encrypted database, mail, deadlines, legal rules
+crates/cli    Command line `404me`
+app/          Desktop app (Tauri 2 + Svelte)
+catalog/      Brokers and authorities as YAML (CC0-1.0)
+templates/    Request letter templates (8 languages)
+docs/         Concept, legal framework, catalog guide, release process
 ```
 
-## Lizenz
+## Support
 
-- Code: [MIT](LICENSE-MIT) **oder** [Apache-2.0](LICENSE-APACHE), nach deiner Wahl.
-- Katalog (`catalog/`): [CC0-1.0](catalog/LICENSE) – gemeinfrei.
+404ME is free and will stay free. If the project helps you, you can support development and catalog maintenance via [GitHub Sponsors](https://github.com/sponsors/DamienDrash). Just as valuable: [report or correct a broker](CONTRIBUTING.md).
 
----
+## License
 
-## English
+© 2026 Damien Frigewski and the 404ME contributors.
 
-**404ME – Person not found** is free, local-first software that helps anyone ask data brokers to delete their personal data under the GDPR: a verified broker catalog, ready-made request letters (Art. 21/17/19/15 GDPR), sending through your own mailbox, deadline tracking, reminders and pre-filled complaints to the data protection authority. Nothing leaves your device except the emails you send. No CAPTCHA solving, no automated legal argumentation, no ID storage. Code is MIT OR Apache-2.0, the catalog is CC0. Not legal advice.
+- Code: [MIT](LICENSE-MIT) **or** [Apache-2.0](LICENSE-APACHE), at your option – free to use, modify and redistribute, including for organisations and commercial use.
+- Catalog (`catalog/`): [CC0-1.0](catalog/LICENSE) – public domain.
+- Notices: [NOTICE](NOTICE).

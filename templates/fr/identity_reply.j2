@@ -1,0 +1,17 @@
+Objet: RE: Justificatif d'identité – Réf. {{ parent.ref }}
+
+Madame, Monsieur,
+
+Je vous remercie de votre réponse. Afin de permettre le rattachement de ma demande (réf. {{ parent.ref }}), je vous communique les informations suivantes, dont vous disposez déjà selon moi :
+
+Nom : {{ profile.full_name }}
+Adresse : {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Adresse précédente : {{ a }}
+{% endfor %}{% if profile.birthdate %}Date de naissance : {{ profile.birthdate }}
+{% endif %}
+Conformément à l'article 12, paragraphe 6, du RGPD, des informations supplémentaires ne peuvent être demandées qu'en cas de doutes raisonnables quant à l'identité. Selon le comité européen de la protection des données (CEPD), une copie d'une pièce d'identité n'est en règle générale pas appropriée (lignes directrices 01/2022 du CEPD, section 3.3). Si vous avez néanmoins des doutes concrets, je vous prie de les préciser.
+
+Le délai prévu à l'article 12, paragraphe 3, du RGPD continue de courir.
+
+Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+{{ sender.name }}

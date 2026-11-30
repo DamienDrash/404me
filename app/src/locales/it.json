@@ -1,0 +1,802 @@
+{
+  "common": {
+    "apply": "Applica",
+    "cancel": "Annulla",
+    "change": "Modifica",
+    "close": "Chiudi",
+    "delete": "Elimina",
+    "edit": "Modifica",
+    "lastCheck": "Ultimo controllo: {date}",
+    "later": "Più tardi",
+    "loading": "caricamento",
+    "print": "Stampa",
+    "save": "Salva",
+    "saveAsFile": "Salva come file",
+    "savedAt": "Salvato: {path}",
+    "saving": "Salvataggio …",
+    "search": "Cerca",
+    "send": "Invia"
+  },
+  "locale": {
+    "label": "Lingua dell’app"
+  },
+  "app": {
+    "startFailed": "Impossibile avviare 404ME",
+    "starting": "Avvio di 404ME",
+    "openErrorTitle": "Impossibile aprire i dati",
+    "openErrorBefore": "Il database cifrato in",
+    "openErrorAfter": "esiste, ma non è stato possibile leggere la chiave dal portachiavi del sistema operativo.",
+    "openErrorHint": "Consenti a 404ME l’accesso alla voce del portachiavi “{entry}” e riprova.",
+    "retry": "Riprova",
+    "skipToContent": "Vai al contenuto"
+  },
+  "nav": {
+    "label": "Navigazione principale",
+    "overview": "Panoramica",
+    "catalog": "Catalogo dei broker",
+    "profiles": "Profili",
+    "settings": "Impostazioni",
+    "help": "Note legali e aiuto",
+    "newNotices": {
+      "one": "{count} nuovo avviso",
+      "many": "{count} nuovi avvisi",
+      "other": "{count} nuovi avvisi"
+    },
+    "localOnly": "Tutti i dati restano su questo dispositivo.",
+    "catalogVersion": "Catalogo {version}"
+  },
+  "toast": {
+    "errorPrefix": "Errore:",
+    "dismiss": "Chiudi messaggio"
+  },
+  "copy": {
+    "copy": "copia",
+    "copied": "copiato",
+    "copyLabel": "Copia {label}",
+    "labelCopied": "{label} copiato",
+    "failed": "Impossibile copiare: seleziona il testo e copialo manualmente."
+  },
+  "dialog": {
+    "saveAs": "Salva con nome",
+    "textFilter": "Testo",
+    "attachEvidence": "Allega prova",
+    "imagesPdf": "Immagini e PDF",
+    "chooseReply": "Scegli la risposta come file .eml",
+    "emailFilter": "E-mail"
+  },
+  "status": {
+    "draft": "Bozza",
+    "sent": "Inviata",
+    "query": "Richiesta di chiarimenti",
+    "completed": "Conclusa",
+    "rejected": "Respinta",
+    "overdue": "Scaduta",
+    "reminded": "Sollecitata",
+    "complaint_drafted": "Reclamo preparato",
+    "complaint_filed": "Reclamo presentato",
+    "escalated": "Affidata a terzi",
+    "refound": "Dati ricomparsi"
+  },
+  "nextStep": {
+    "draft": "Invia",
+    "sent": "Attendi la risposta",
+    "query": "Rispondi alla richiesta",
+    "overdue": "Invia un sollecito",
+    "reminded": "Attendi la risposta, altrimenti reclamo",
+    "rejected": "Fai verificare o presenta reclamo",
+    "complaint_drafted": "Presenta il reclamo",
+    "complaint_filed": "Attendi l’autorità di controllo",
+    "completed": "Conclusa: ricontrolla ogni tanto",
+    "escalated": "In consulenza",
+    "refound": "Presenta una nuova richiesta"
+  },
+  "channel": {
+    "smtp": "E-mail",
+    "draft": "E-mail (inviata da te)",
+    "letter": "Lettera",
+    "web_form": "Modulo",
+    "portal": "Portale dell’autorità"
+  },
+  "brokerChannel": {
+    "smtp": "E-mail",
+    "web_form": "Modulo",
+    "letter": "Lettera"
+  },
+  "kind": {
+    "bundle": "Opposizione + cancellazione",
+    "access": "Accesso (art. 15)",
+    "reminder": "Sollecito",
+    "identity_reply": "Risposta alla richiesta di chiarimenti",
+    "complaint": "Reclamo",
+    "mandate": "Delega"
+  },
+  "reply": {
+    "confirmed": "sembra una conferma",
+    "identity_query": "sembra una richiesta di verifica dell’identità",
+    "extension": "sembra una proroga del termine",
+    "rejected": "sembra un rifiuto",
+    "auto_reply": "conferma automatica di ricezione",
+    "unknown": "non chiaro"
+  },
+  "reason": {
+    "no_response": "Nessuna risposta entro il termine",
+    "rejected": "Richiesta respinta",
+    "obstruction": "Esercizio dei diritti ostacolato (ad es. solo un modulo con ostacoli)",
+    "refound": "Dati ricomparsi dopo la conclusione"
+  },
+  "category": {
+    "address-broker": "Commercio di indirizzi",
+    "credit-agency": "Agenzia di informazioni creditizie",
+    "lettershop": "Lettershop",
+    "market-research": "Ricerche di mercato",
+    "people-search": "Ricerca di persone",
+    "directory": "Elenco",
+    "data-marketplace": "Marketplace di dati",
+    "adtech": "Tecnologia pubblicitaria"
+  },
+  "evidenceKind": {
+    "mail_sent": "e-mail inviata",
+    "mail_received": "e-mail ricevuta",
+    "screenshot": "Screenshot",
+    "attachment": "Allegato",
+    "letter_receipt": "Ricevuta di spedizione"
+  },
+  "event": {
+    "created": "Bozza creata ({kind}, {channel})",
+    "sent": "Inviata tramite {channel}",
+    "sentTo": "Inviata tramite {channel} a {to}",
+    "status": "Stato: {from} → {to}",
+    "note": "Nota: {text}",
+    "extension": "Termine prorogato fino al {date}",
+    "extensionCapped": "Termine prorogato fino al {date} (limitato a 3 mesi)",
+    "drafted": "{kind} preparato ({reference})",
+    "reply": "Risposta da {from}: “{subject}” – {suggestion}",
+    "replyUnclassified": "non classificata",
+    "found": "Dati ricomparsi: {url}",
+    "authoritySilent": "Nessuna risposta dall’autorità di controllo da 3 mesi (vedi art. 78, par. 2, GDPR)"
+  },
+  "errors": {
+    "prefix": {
+      "notAllowed": "Non consentito",
+      "invalid": "Dati non validi",
+      "notFound": "Non trovato",
+      "mail": "Errore e-mail",
+      "network": "Errore di rete",
+      "secret": "Portachiavi",
+      "signature": "Verifica della firma non riuscita",
+      "database": "Errore del database",
+      "io": "Errore di file"
+    },
+    "catalogUpdatesDisabled": "Gli aggiornamenti online del catalogo sono disattivati in questa versione (nessuna chiave di firma configurata).",
+    "noMailAccount": "Nessun account e-mail configurato. Configuralo in Impostazioni oppure invia le bozze tu stesso.",
+    "noMailPassword": "Nessuna password e-mail nel portachiavi. Inseriscila di nuovo in Impostazioni.",
+    "noPassword": "Nessuna password salvata. Inserisci la password.",
+    "hourlyLimit": "Raggiunto il limite orario di {a} e-mail: riprova più tardi.",
+    "searchRateLimit": "Al massimo una ricerca per broker al minuto.",
+    "alreadySent": "{a} è già stato inviato.",
+    "alreadySentStays": "{a} è già stato inviato e resta nel fascicolo.",
+    "noRecipient": "{a} non ha un indirizzo e-mail: usa una lettera o il modulo.",
+    "noRecipientPlain": "Nessun indirizzo e-mail come destinatario.",
+    "caseStillOpen": "La pratica {a} con questo broker è ancora aperta ({b}): niente richieste doppie.",
+    "caseCompleted": "La pratica {a} è conclusa. Una nuova richiesta è possibile solo dopo aver registrato che i dati sono ricomparsi.",
+    "caseEscalated": "La pratica {a} è stata affidata a una consulenza. Una nuova richiesta sarà possibile solo quando quella sarà conclusa.",
+    "cannotChange": "{a} non può passare da “{b}” a “{c}”.",
+    "noAuthority": "Nel catalogo non c’è un’autorità di controllo per {a}.",
+    "noAgent": "Questo profilo non ha un rappresentante: non serve una delega.",
+    "notSentYet": "La richiesta non è ancora stata inviata.",
+    "statusOnMain": "Lo stato appartiene alla richiesta principale della pratica.",
+    "fullNameRequired": "Inserisci il nome completo.",
+    "addressRequired": "Inserisci l’indirizzo.",
+    "countryCode": "Indica il paese con un codice di 2 lettere (ad es. IT).",
+    "language": "Scegli una delle lingue proposte.",
+    "searchNotConfigured": "Per questo broker non è configurata alcuna ricerca.",
+    "searchNotCleared": "La ricerca presso questo broker non è ancora stata approvata dai curatori del catalogo.",
+    "robotsDisallow": "Secondo il robots.txt, il sito non consente accessi automatici.",
+    "noImap": "Nessun server IMAP configurato.",
+    "imapLogin": "Accesso IMAP non riuscito: {a}",
+    "notReady": "404ME non è ancora configurato.",
+    "invalidDate": "Data non valida: {a}",
+    "invalidTime": "Ora non valida.",
+    "invalidAddress": "Indirizzo non valido: {a}",
+    "httpsOnly": "Si aprono solo indirizzi https.",
+    "webAddress": "Inserisci un indirizzo web (https://…).",
+    "escalateTo": "Indica a chi viene affidata la pratica.",
+    "tickFailed": "Impossibile controllare i termini.",
+    "fileTooLarge": "Il file supera i 50 MB."
+  },
+  "onboarding": {
+    "stepsLabel": "Passaggi",
+    "steps": {
+      "intro": "Configurazione",
+      "profile": "Profilo",
+      "mail": "Invio"
+    },
+    "intro": {
+      "lead": "404ME ti aiuta a chiedere ai data broker di non usare più i tuoi dati per la pubblicità e di cancellarli, con un’opposizione e una richiesta di cancellazione ai sensi del GDPR. L’app tiene d’occhio i termini, invia solleciti e alla fine prepara un reclamo all’autorità di controllo per la protezione dei dati.",
+      "promiseTitle": "La promessa di 404ME",
+      "accept": "Ho capito: 404ME è uno strumento, non una consulenza legale. Invio io le richieste, a mio nome (o con delega).",
+      "setup": "Configura",
+      "settingUp": "Configurazione …",
+      "setupHint": "Crea il database cifrato. Il sistema operativo potrebbe chiederti l’accesso al portachiavi."
+    },
+    "promise": {
+      "local": {
+        "title": "Tutto resta su questo dispositivo.",
+        "text": "Profilo, lettere, risposte e prove sono in un database cifrato. La chiave è nel portachiavi del tuo sistema operativo."
+      },
+      "sender": {
+        "title": "Il mittente sei tu.",
+        "text": "Le richieste partono dalla tua casella di posta, oppure invii tu le bozze. Non esiste alcun server di 404ME."
+      },
+      "noId": {
+        "title": "Niente copie di documenti.",
+        "text": "404ME non salva né invia documenti d’identità."
+      },
+      "noTricks": {
+        "title": "Niente trucchi.",
+        "text": "Nessuna risoluzione automatica di CAPTCHA, nessun bot per i moduli. I moduli li compili tu."
+      },
+      "noAdvice": {
+        "title": "Nessuna consulenza legale.",
+        "text": "404ME non valuta giuridicamente i rifiuti e non chiede risarcimenti. In caso di controversia può aiutarti un’associazione dei consumatori o un avvocato."
+      },
+      "noTelemetry": {
+        "title": "Nessuna telemetria.",
+        "text": "L’app non invia nulla su di te a terzi."
+      }
+    },
+    "profile": {
+      "title": "Per chi vuoi far cancellare i dati?",
+      "lead": "Crea il primo profilo. Questi dati finiscono nelle lettere, così il broker può trovarti: non gli serve altro. Altri profili (ad es. familiari) puoi aggiungerli in seguito.",
+      "submit": "Crea profilo e continua"
+    },
+    "mail": {
+      "title": "Come vuoi inviare le richieste?",
+      "lead": "La soluzione più comoda: 404ME invia direttamente dal tuo account e-mail (SMTP). La password resta nel portachiavi del sistema operativo. Puoi anche fare a meno dell’account e inviare ogni bozza dal tuo programma di posta.",
+      "withAccount": "Con account e-mail",
+      "submit": "Salva e inizia",
+      "withoutAccount": "Senza account e-mail: invii tu le bozze",
+      "withoutText": "404ME salva ogni richiesta come file .eml, che apri nel tuo programma di posta e invii. Poi la segni come inviata: da quel momento decorre il termine.",
+      "continueWithout": "Continua senza account e-mail"
+    }
+  },
+  "mail": {
+    "fromName": "Nome mittente",
+    "fromEmail": "E-mail mittente",
+    "smtpHost": "Server SMTP",
+    "smtpPort": "Porta SMTP",
+    "security": "Cifratura",
+    "starttls": "STARTTLS (di solito porta 587)",
+    "tls": "TLS (di solito porta 465)",
+    "username": "Nome utente",
+    "password": "Password",
+    "passwordKept": "(salvata – lascia vuoto per mantenerla)",
+    "passwordHint": "Meglio una password per app. Viene conservata nel portachiavi del sistema operativo, non in 404ME.",
+    "imapSummary": "Abbina automaticamente le risposte (IMAP, facoltativo)",
+    "imapHost": "Server IMAP",
+    "imapPort": "Porta IMAP",
+    "imapPassword": "Password IMAP (solo se diversa)",
+    "maxPerHour": "E-mail massime all’ora",
+    "maxPerHourHint": "Evita blocchi da parte del provider di posta.",
+    "test": "Prova connessione",
+    "testing": "Prova in corso …",
+    "testOk": "Connessione riuscita.",
+    "passwordMissing": "Inserisci la password (meglio una password per app).",
+    "saved": "Account e-mail salvato."
+  },
+  "profileForm": {
+    "fullName": "Nome completo",
+    "address": "Indirizzo attuale",
+    "addressPlaceholder": "Via Esempio 1, 00100 Roma",
+    "addressHint": "Su una riga: via e numero, CAP città.",
+    "previousAddresses": "Indirizzi precedenti",
+    "previousHint": "Uno per riga. Aiuta i broker a trovare vecchi record.",
+    "emails": "Indirizzi e-mail",
+    "phones": "Numeri di telefono",
+    "onePerLine": "Uno per riga.",
+    "birthdate": "Data di nascita (facoltativa)",
+    "birthdateHint": "Viene comunicata solo ai broker che la usano per il confronto (ad es. agenzie di informazioni creditizie).",
+    "language": "Lingua preferita",
+    "languageHint": "La lingua parlata da questa persona.",
+    "letterLanguage": "Lingua delle lettere",
+    "letterLanguageAuto": "Automatica: lingua del paese in cui ha sede il broker",
+    "letterLanguageHint": "Alle aziende tedesche è meglio scrivere in tedesco: con “Automatica” succede da sé.",
+    "country": "Paese (codice ISO)",
+    "state": "Land (stato federato tedesco)",
+    "region": "Regione (facoltativa)",
+    "pleaseChoose": "– scegli –",
+    "regionHint": "Determina l’autorità di controllo competente per i reclami.",
+    "agent": "Rappresentanza",
+    "agentCheck": "Un’altra persona agisce per conto di questa persona con delega scritta (ad es. in famiglia).",
+    "rdgTitle": "Nota sulla legge tedesca sui servizi legali (RDG):",
+    "rdgText": "L’aiuto gratuito tra familiari e amici è consentito (§ 6, comma 1, RDG). Chi agisce per estranei o dietro compenso ha bisogno di una base giuridica propria. Per ogni broker serve una delega scritta: 404ME la crea nel profilo.",
+    "agentName": "Nome della persona delegata",
+    "agentAddress": "Indirizzo",
+    "agentEmail": "E-mail per le risposte",
+    "agentIncomplete": "Per la rappresentanza inserisci nome, indirizzo ed e-mail.",
+    "storageHint": "I dati sono salvati solo su questo dispositivo, cifrati. Nessun documento d’identità, nessun numero di documento.",
+    "submit": "Salva profilo"
+  },
+  "overview": {
+    "title": "Panoramica",
+    "caseCount": {
+      "one": "{count} pratica",
+      "many": "{count} pratiche",
+      "other": "{count} pratiche"
+    },
+    "attentionCount": {
+      "one": "{count} richiede la tua attenzione",
+      "many": "{count} richiedono la tua attenzione",
+      "other": "{count} richiedono la tua attenzione"
+    },
+    "tick": "Controlla i termini",
+    "ticking": "Controllo …",
+    "tickNews": "Termini controllati: ci sono novità.",
+    "tickNothing": "Termini controllati: niente di nuovo.",
+    "tickError": "Impossibile controllare i termini: {error}",
+    "sendAll": "Invia tutte le bozze",
+    "noDrafts": "Nessuna bozza e-mail da inviare. Le richieste tramite modulo o lettera le invii dalla rispettiva pratica.",
+    "sentCount": "{ok} di {count} inviate.",
+    "noMailBefore": "Nessun account e-mail configurato: apri una bozza e salvala come .eml per inviarla dal tuo programma di posta, oppure configura un account in",
+    "noMailAfter": ".",
+    "notices": {
+      "title": "Novità dall’ultima volta",
+      "overdue": "Termine scaduto:",
+      "reminder": "Sollecito preparato ({ref}): controllalo e invialo.",
+      "complaint": "Reclamo all’autorità di controllo preparato ({ref}): controllalo e presentalo.",
+      "authoritySilent": "Nessuna risposta dall’autorità da 3 mesi:",
+      "authoritySilentHint": "– vedi art. 78, par. 2, GDPR; fatti consigliare.",
+      "ack": "Visto"
+    },
+    "searchPlaceholder": "Broker o riferimento",
+    "filterAll": "Tutte ({count})",
+    "filterAttention": "Richiedono attenzione ({count})",
+    "allProfiles": "Tutti i profili",
+    "empty": {
+      "title": "Ancora nessuna pratica",
+      "text": "Scegli nel catalogo dei broker a chi 404ME deve preparare le richieste.",
+      "button": "Vai al catalogo dei broker"
+    },
+    "noMatch": "Nessuna pratica per questo filtro.",
+    "caption": "Pratiche",
+    "col": {
+      "broker": "Broker",
+      "status": "Stato",
+      "nextStep": "Prossimo passo",
+      "due": "Scadenza",
+      "profile": "Profilo",
+      "channel": "Canale"
+    },
+    "sent": "inviata",
+    "sendIntro": {
+      "one": "Questa e-mail parte ora dal tuo account e-mail verso il broker. Dall’invio decorre il termine di un mese. Controlla prima il testo.",
+      "many": "Queste {count} e-mail partono ora dal tuo account e-mail verso i broker. Dall’invio decorre per ciascuna il termine di un mese. Controlla prima qualche testo a campione.",
+      "other": "Queste {count} e-mail partono ora dal tuo account e-mail verso i broker. Dall’invio decorre per ciascuna il termine di un mese. Controlla prima qualche testo a campione."
+    },
+    "sendLimitHint": "Il limite orario del tuo account viene rispettato; ciò che lo supera non viene inviato e resta in bozza.",
+    "sending": "Invio …",
+    "sendNow": {
+      "one": "Invia ora {count} e-mail",
+      "many": "Invia ora {count} e-mail",
+      "other": "Invia ora {count} e-mail"
+    }
+  },
+  "catalog": {
+    "title": "Catalogo dei broker",
+    "intro": {
+      "one": "{count} data broker con indirizzo privacy e fonte verificati. Scegli a chi 404ME deve preparare le richieste: vedi ogni bozza prima che venga inviata.",
+      "many": "{count} data broker con indirizzo privacy e fonte verificati. Scegli a chi 404ME deve preparare le richieste: vedi ogni bozza prima che venga inviata.",
+      "other": "{count} data broker con indirizzo privacy e fonte verificati. Scegli a chi 404ME deve preparare le richieste: vedi ogni bozza prima che venga inviata."
+    },
+    "searchPlaceholder": "Nome o parola chiave",
+    "category": "Categoria",
+    "allCategories": "Tutte le categorie",
+    "channel": "Canale",
+    "allChannels": "Tutti i canali",
+    "createLabel": "Crea richieste",
+    "for": "Per",
+    "request": "Richiesta",
+    "modeBundle": "Opposizione + cancellazione",
+    "modeWithAccess": "… più accesso (art. 15)",
+    "modeAccessOnly": "Solo accesso",
+    "create": "Crea richieste ({count})",
+    "creating": "Creazione …",
+    "needProfile": "Crea prima un profilo.",
+    "oneOpenRule": "Per ogni persona e broker può esserci una sola richiesta aperta. Una nuova richiesta è possibile solo se i dati ricompaiono dopo la conclusione.",
+    "caption": "Broker",
+    "selectAllVisible": "Seleziona tutti quelli visualizzati",
+    "col": {
+      "broker": "Broker",
+      "seat": "Sede"
+    },
+    "details": "Dettagli",
+    "facts": {
+      "privacy": "Privacy",
+      "dpo": "DPO",
+      "form": "Modulo",
+      "postal": "Posta",
+      "note": "Nota",
+      "warning": "Attenzione",
+      "idDemand": "Per esperienza chiede un documento d’identità. 404ME non lo invia: di solito basta il confronto con nome e indirizzo.",
+      "tactics": "Tattiche note",
+      "source": "Fonte",
+      "verified": "Verificato",
+      "stale": "più vecchio di 12 mesi, dati forse non aggiornati"
+    },
+    "noEuSeat": "senza sede nell’UE",
+    "noMatch": "Nessun broker corrisponde a questo filtro.",
+    "result": {
+      "title": "Richieste create",
+      "created": {
+        "one": "{count} bozza creata.",
+        "many": "{count} bozze create.",
+        "other": "{count} bozze create."
+      },
+      "skipped": "Saltati ({count})",
+      "hint": "Trovi le bozze nella panoramica. Lì puoi inviare in blocco le richieste via e-mail; quelle tramite modulo o lettera le gestisci nella rispettiva pratica.",
+      "continue": "Continua a selezionare",
+      "toOverview": "Vai alla panoramica"
+    }
+  },
+  "profiles": {
+    "title": "Profili",
+    "add": "Aggiungi profilo",
+    "intro": "Le persone per cui 404ME presenta richieste: tu e, con delega scritta, ad esempio i tuoi familiari.",
+    "new": "Nuovo profilo",
+    "created": "Profilo creato.",
+    "edit": "Modifica profilo",
+    "editHint": "Le modifiche valgono per le nuove lettere. Le bozze già create restano invariate.",
+    "saved": "Profilo salvato.",
+    "deleted": "Profilo eliminato con tutte le pratiche.",
+    "none": "Ancora nessun profilo.",
+    "facts": {
+      "address": "Indirizzo",
+      "previous": "In precedenza",
+      "email": "E-mail",
+      "phone": "Telefono",
+      "birthdate": "Data di nascita",
+      "country": "Paese",
+      "language": "Lingua",
+      "letters": "Lettere: {language}",
+      "lettersAuto": "automatica",
+      "agent": "Rappresentato da"
+    },
+    "delete": {
+      "title": "Eliminare il profilo?",
+      "text": "{name} verrà eliminato da questo dispositivo con tutte le pratiche, lettere, risposte e prove. L’operazione non si può annullare. Le richieste già inviate ai broker non ne sono toccate.",
+      "confirmLabel": "Per confermare, digita “{word}”",
+      "confirmWord": "elimina",
+      "confirm": "Elimina definitivamente"
+    },
+    "mandate": {
+      "create": "Crea delega",
+      "fileName": "Delega",
+      "intro": "Una delega vale per un singolo broker. La persona rappresentata ({name}) la firma; tu la alleghi alla richiesta.",
+      "rdgTitle": "Nota sulla RDG:",
+      "rdgText": "La rappresentanza gratuita tra familiari e amici è consentita; per estranei o dietro compenso valgono regole più severe.",
+      "broker": "Broker",
+      "validUntil": "Valida fino al",
+      "withAccess": "Anche per l’accesso ai sensi dell’art. 15 GDPR",
+      "generate": "Genera delega",
+      "label": "Delega"
+    }
+  },
+  "case": {
+    "toast": {
+      "sent": "{kind} inviato.",
+      "discarded": "Bozza scartata.",
+      "emlSaved": "Salvato: {path}. Apri il file nel tuo programma di posta, invialo e poi segnalo come inviato.",
+      "markedSent": "Segnata come inviata: il termine decorre.",
+      "extension": "Proroga del termine registrata.",
+      "status": "Stato: {status}",
+      "replySaved": "Risposta salvata. Valutazione: {assessment}. Leggila e imposta tu lo stato.",
+      "complaintDrafted": "Reclamo preparato: leggilo e presentalo.",
+      "complaintFiled": "Reclamo registrato come presentato.",
+      "escalated": "Pratica affidata.",
+      "foundSaved": "Ricomparsa dei dati salvata: puoi presentare una nuova richiesta.",
+      "evidenceSaved": "Prova salvata.",
+      "dossierSaved": "Fascicolo salvato: {path}",
+      "reminderDrafted": "Sollecito preparato.",
+      "replyDrafted": "Risposta preparata."
+    },
+    "file": {
+      "to": "A",
+      "subject": "Oggetto"
+    },
+    "search": {
+      "found": "Voce trovata: salvata come ricomparsa dei dati.",
+      "notFound": "Nessuna voce trovata.",
+      "notAllowed": "Ricerca non consentita: {reason}",
+      "blocked": "Il sito blocca gli accessi automatici (ad es. con un CAPTCHA). Controlla tu stesso nel browser."
+    },
+    "rejected": {
+      "title": "404ME non valuta giuridicamente i rifiuti.",
+      "text": "Se la motivazione del broker regge è una questione da valutare caso per caso. Puoi preparare un reclamo all’autorità di controllo oppure affidare la pratica a un’associazione dei consumatori o a un avvocato."
+    },
+    "agentNotice": "Rappresentanza: questa lettera è inviata a nome e con delega di {name}. Allega la delega",
+    "letter": "Lettera",
+    "to": "A",
+    "subject": "Oggetto",
+    "text": "Testo",
+    "followUps": "Lettere successive",
+    "sentOn": "inviata il {date}",
+    "channel": "Canale",
+    "identityHint": "Questa risposta conferma la tua identità tramite dati di confronto. Non allegare copie di documenti.",
+    "complaintHint": "Il reclamo lo presenti tu: tramite il portale, via e-mail o per posta. Il testo è una proposta: controllalo e completalo. Il fascicolo (ZIP) contiene la cronologia e le prove come allegato.",
+    "timeline": "Cronologia",
+    "state": "Situazione",
+    "created": "Creata",
+    "sentAt": "Inviata",
+    "deadline": "Termine",
+    "extended": "prorogato",
+    "whatNow": "E adesso?",
+    "noMailHint": "Nessun account e-mail configurato: salva la bozza e inviala tu.",
+    "complaintWaiting": "Un reclamo ti aspetta: vedi Lettere successive.",
+    "evidence": "Prove",
+    "noEvidence": "Ancora nessuna. Le e-mail inviate e le risposte vengono salvate automaticamente.",
+    "findings": "Ricomparse dei dati",
+    "authority": "Autorità di controllo competente",
+    "btn": {
+      "openPortal": "Apri il portale dei reclami",
+      "fileByEmail": "Presenta via e-mail",
+      "saveEml": "Salva come .eml",
+      "exportAttachments": "Esporta allegati (fascicolo)",
+      "complaintFiled": "Reclamo presentato …",
+      "markSentEllipsis": "Segna come inviata …",
+      "discard": "Scarta",
+      "discardDraft": "Scarta bozza",
+      "discardConfirm": "Scartare davvero?",
+      "sendNow": "Invia ora",
+      "openFormAssistant": "Apri l’assistente moduli",
+      "saveLetter": "Salva la lettera come file",
+      "printLetter": "Stampa la lettera",
+      "replyReceived": "Risposta ricevuta …",
+      "addReplyEml": "Aggiungi e-mail di risposta (.eml)",
+      "draftReminder": "Prepara sollecito",
+      "draftIdentityReply": "Prepara risposta alla richiesta",
+      "prepareComplaintEllipsis": "Prepara reclamo …",
+      "escalateEllipsis": "Affida a una consulenza …",
+      "foundAgain": "Dati ricomparsi …",
+      "search": "Cerca la tua voce",
+      "newRequest": "Crea nuova richiesta",
+      "attachReceipt": "Allega ricevuta di spedizione",
+      "attachScreenshot": "Allega screenshot / prova",
+      "exportDossierZip": "Esporta fascicolo (ZIP)",
+      "exportDossier": "Esporta fascicolo"
+    },
+    "send": {
+      "title": "Inviare ora?",
+      "text": "{kind} a {to} verrà inviato ora dal tuo account e-mail. Una copia viene salvata come prova.",
+      "complaintHint": "Dopodiché il reclamo verrà registrato come presentato."
+    },
+    "mark": {
+      "title": "Segna come inviata",
+      "hint": "Dalla data di invio decorre il termine di un mese. Inserisci la data effettiva.",
+      "how": "Come l’hai inviata?",
+      "viaEmail": "E-mail dal mio programma di posta",
+      "viaLetter": "Lettera (posta)",
+      "viaForm": "Modulo web",
+      "date": "Data di invio",
+      "note": "Nota (ad es. numero della raccomandata)"
+    },
+    "reply": {
+      "title": "Risposta ricevuta",
+      "hint": "Leggi la risposta del broker e scegli cosa dice. 404ME non dà indicazioni legali: decidi tu.",
+      "legend": "Il broker …",
+      "completed": "ha cancellato i dati o confermato l’opposizione",
+      "query": "chiede chiarimenti (ad es. sull’identità)",
+      "rejected": "rifiuta",
+      "extension": "proroga il termine",
+      "extensionLabel": "Proroga del termine",
+      "newDeadline": "Nuovo termine indicato dal broker",
+      "newDeadlineHint": "Al massimo tre mesi dalla ricezione (art. 12, par. 3, GDPR): una data successiva viene limitata automaticamente.",
+      "note": "Nota (facoltativa)",
+      "queryHint": "Dopo puoi preparare una risposta che conferma la tua identità tramite dati di confronto, senza copia del documento."
+    },
+    "complaint": {
+      "title": "Prepara reclamo",
+      "intro": "404ME prepara un reclamo ai sensi dell’art. 77 GDPR a {authority}. Tu lo leggi, lo completi e lo presenti.",
+      "introGeneric": "404ME prepara un reclamo ai sensi dell’art. 77 GDPR all’autorità di controllo competente. Tu lo leggi, lo completi e lo presenti.",
+      "reason": "Motivo",
+      "noDamages": "Il reclamo non chiede risarcimenti e non valuta questioni giuridiche."
+    },
+    "filed": {
+      "title": "Reclamo presentato",
+      "date": "Presentato il",
+      "hint": "Se l’autorità non risponde per tre mesi, 404ME ti segnala l’art. 78, par. 2, GDPR.",
+      "record": "Registra"
+    },
+    "escalate": {
+      "title": "Affida a una consulenza",
+      "textStrong": "404ME non esamina giuridicamente i rifiuti",
+      "text": "e non li contesta automaticamente. Se una motivazione (ad es. ai sensi dell’art. 17, par. 3, o dell’art. 21, par. 1, GDPR) regge va valutato caso per caso: è consulenza legale e spetta a un’associazione dei consumatori o a un avvocato.",
+      "exportHint": "Esporta il fascicolo (ZIP) con lettere, risposte e cronologia e passalo a chi ti assiste.",
+      "to": "Affida a",
+      "consumerOrg": "Associazione dei consumatori",
+      "lawyer": "Avvocato",
+      "myself": "Me ne occupo io",
+      "submit": "Affida"
+    },
+    "found": {
+      "title": "Dati ricomparsi",
+      "hint": "Indica dove ricompaiono i tuoi dati. Viene registrato con data e ora e consente una nuova richiesta. Meglio allegare poi uno screenshot come prova.",
+      "url": "Indirizzo della pagina"
+    }
+  },
+  "form": {
+    "windowTitle": "Modulo – {name}",
+    "title": "Assistente moduli: {name}",
+    "back": "Torna alla pratica",
+    "intro1": "Questo broker accetta richieste solo tramite un modulo web. 404ME apre il modulo in una finestra separata.",
+    "intro1Strong": "Lo compili e lo invii tu",
+    "intro1After": "– anche un CAPTCHA o una conferma li risolvi tu. 404ME non compila nulla automaticamente e non aggira alcun blocco.",
+    "intro2": "Copia i dati qui sotto nel modulo con i pulsanti. Inserisci solo ciò che il modulo richiede. Non caricare documenti d’identità: se il modulo lo pretende o richiede un account, nella pratica puoi preparare un reclamo per esercizio dei diritti ostacolato.",
+    "step1": "Apri il modulo",
+    "reopen": "Riapri il modulo",
+    "noUrl": "Nessun indirizzo del modulo nel catalogo.",
+    "isolationHint": "La finestra del modulo non ha accesso a 404ME né ai tuoi dati, solo a ciò che inserisci tu.",
+    "step2": "Copia i dati",
+    "step3": "Inviato?",
+    "doneText": "Fatto. Ora conviene salvare la pagina di conferma con uno screenshot.",
+    "attachScreenshot": "Allega screenshot",
+    "toCase": "Vai alla pratica",
+    "screenshotHint": "Screenshot su macOS: ⇧⌘4, poi barra spaziatrice e clic sulla finestra del modulo.",
+    "whenConfirmed": "Quando il modulo ha confermato di aver ricevuto la tua richiesta:",
+    "iSubmitted": "L’ho inviato",
+    "alreadySent": "Questa richiesta è già segnata come inviata.",
+    "field": {
+      "fullName": "Nome completo",
+      "firstName": "Nome",
+      "lastName": "Cognome",
+      "addressLine": "Indirizzo (una riga)",
+      "street": "Via e numero civico",
+      "zip": "CAP",
+      "city": "Città",
+      "email": "E-mail",
+      "otherEmail": "Altra e-mail {n}",
+      "phone": "Telefono",
+      "otherPhone": "Altro telefono {n}",
+      "birthdate": "Data di nascita",
+      "previousAddress": "Indirizzo precedente {n}",
+      "reference": "Riferimento",
+      "body": "Richiesta (testo)"
+    },
+    "modal": {
+      "hint": "Dalla data di invio decorre il termine di un mese.",
+      "date": "Inviato il",
+      "note": "Nota (ad es. numero di ticket dalla conferma)"
+    },
+    "toast": {
+      "markedSent": "Segnata come inviata tramite modulo: il termine decorre.",
+      "screenshotSaved": "Screenshot salvato come prova."
+    }
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "language": {
+      "title": "Lingua",
+      "hint": "Vale per l’interfaccia di 404ME. La lingua delle lettere la imposti in ogni profilo."
+    },
+    "mail": {
+      "title": "Account e-mail",
+      "sender": "Mittente",
+      "user": "Utente",
+      "password": "Password",
+      "passwordStored": "salvata nel portachiavi",
+      "passwordMissing": "mancante",
+      "notConfigured": "non configurato",
+      "limit": "Limite",
+      "perHour": {
+        "one": "{count} e-mail all’ora",
+        "many": "{count} e-mail all’ora",
+        "other": "{count} e-mail all’ora"
+      },
+      "noAccountHint": "Senza account e-mail salvi le bozze come .eml e le invii tu. Con un account, 404ME invia direttamente dalla tua casella di posta."
+    },
+    "imap": {
+      "title": "Recupera risposte",
+      "text": "404ME legge tramite IMAP solo le e-mail che si possono abbinare a una pratica e le salva come prova. Lo stato lo imposti poi tu nella pratica.",
+      "sync": "Recupera risposte ora",
+      "syncing": "Recupero …",
+      "notConfigured": "IMAP non è configurato.",
+      "none": "Nessuna nuova risposta.",
+      "reply": "“{subject}” da {from}"
+    },
+    "catalog": {
+      "version": "Versione",
+      "brokers": {
+        "one": "{count} broker",
+        "many": "{count} broker",
+        "other": "{count} broker"
+      },
+      "authorities": {
+        "one": "{count} autorità di controllo",
+        "many": "{count} autorità di controllo",
+        "other": "{count} autorità di controllo"
+      },
+      "signedOnly": "Gli aggiornamenti vengono applicati solo se firmati dal progetto.",
+      "check": "Cerca aggiornamenti",
+      "checking": "Ricerca …",
+      "updated": "Catalogo aggiornato alla versione {version}.",
+      "current": "Il catalogo è aggiornato."
+    },
+    "deadlines": {
+      "title": "Termini",
+      "text": "404ME controlla tutti i termini all’avvio e poi ogni ora, prepara solleciti e reclami e li mostra nella panoramica. Non viene inviato nulla senza di te."
+    },
+    "data": {
+      "title": "Dati su questo dispositivo",
+      "folder": "Cartella dei dati:",
+      "openFolder": "Apri cartella",
+      "deleteAll": "Elimina tutto",
+      "deleteBefore": "Le singole persone le elimini in",
+      "deleteAfter": ". Per rimuovere tutto: chiudi l’app, elimina la cartella dei dati indicata sopra e rimuovi dal portachiavi del sistema operativo le voci del servizio “404ME” (chiave del database e password e-mail). Senza la chiave il database non è più leggibile."
+    }
+  },
+  "support": {
+    "title": "Sostieni",
+    "text": "404ME è gratuito, senza pubblicità e senza tracciamento. Se l’app ti è utile, puoi sostenerne lo sviluppo tramite GitHub Sponsors.",
+    "button": "Sostieni"
+  },
+  "help": {
+    "disclaimerTitle": "Nessuna consulenza legale.",
+    "disclaimerText": "404ME è uno strumento open source che crea lettere tipo e tiene traccia dei termini. Non esamina il tuo caso specifico. In caso di dubbio rivolgiti a un’associazione dei consumatori o a un avvocato.",
+    "rulesTitle": "Le regole con cui lavora 404ME",
+    "rulesIntro": "Derivano dall’analisi giuridica del progetto e sono integrate stabilmente nel programma.",
+    "rules": {
+      "local": {
+        "title": "Tutto resta da te",
+        "text": "404ME funziona solo sul tuo dispositivo. Le richieste le invii dalla tua casella di posta o di persona. Non c’è alcun server che veda i tuoi dati."
+      },
+      "emailFirst": {
+        "title": "Prima e-mail e lettera",
+        "text": "Una richiesta ai sensi del GDPR non richiede una forma particolare. 404ME usa l’indirizzo privacy pubblicato dal broker. I moduli sono solo una via d’uscita quando non c’è un indirizzo."
+      },
+      "noCaptcha": {
+        "title": "Niente forzatura dei CAPTCHA",
+        "text": "404ME non risolve CAPTCHA e non aggira blocchi. Se serve un modulo, lo compili e lo invii tu."
+      },
+      "bundle": {
+        "title": "Una lettera, tutti i diritti",
+        "text": "La richiesta riunisce l’opposizione alla pubblicità (art. 21), la cancellazione (art. 17) e la richiesta di informare i destinatari (art. 19). Se vuoi, si aggiunge l’accesso (art. 15). Una breve annotazione di blocco può restare, così non vieni registrato di nuovo."
+      },
+      "mandate": {
+        "title": "Rappresentanza solo con delega",
+        "text": "Per i familiari puoi agire con delega scritta, una per ogni broker. In famiglia e gratuitamente è consentito; per estranei o dietro compenso valgono i limiti della legge tedesca sui servizi legali (RDG)."
+      },
+      "noId": {
+        "title": "Niente copie di documenti",
+        "text": "404ME non raccoglie né invia documenti d’identità. La tua identità risulta da nome, indirizzo ed e-mail. Se un broker insiste su un documento, decidi tu: oscurato e inviato direttamente."
+      },
+      "searchSelf": {
+        "title": "Ricerche solo su di te",
+        "text": "La ricerca facoltativa verifica solo se ricompari tu. Rispetta il robots.txt, interroga lentamente e salva solo indirizzo, data e ora e un checksum: nessun dato di altri."
+      },
+      "deadlines": {
+        "title": "Termini sotto controllo",
+        "text": "Un broker ha un mese di tempo, con proroga al massimo tre. Dopodiché 404ME prepara un sollecito e più avanti un reclamo all’autorità di controllo competente. Se l’autorità tace per tre mesi, 404ME ti segnala l’art. 78, par. 2, GDPR."
+      },
+      "noAbuse": {
+        "title": "Nessun abuso",
+        "text": "Per ogni persona e broker può esserci una sola richiesta aperta. Puoi presentarne una nuova solo se i tuoi dati ricompaiono dopo la conclusione. 404ME non chiede risarcimenti e non fa proposte transattive."
+      },
+      "evidence": {
+        "title": "Conserva le prove",
+        "text": "E-mail inviate, risposte e screenshot vengono salvati in locale. Per un reclamo o una consulenza esporti tutto come fascicolo (ZIP)."
+      },
+      "rejection": {
+        "title": "In caso di rifiuto: consulenza, non automatismi",
+        "text": "Se un broker rifiuta con una motivazione, 404ME non la esamina giuridicamente e non la contesta automaticamente. È consulenza sul singolo caso: per questo ci sono le associazioni dei consumatori e gli avvocati."
+      }
+    },
+    "flowTitle": "Come funziona una pratica",
+    "flowComplaint": "Reclamo",
+    "flowRejected": "Reclamo o affidamento a una consulenza",
+    "flowNewRequest": "nuova richiesta",
+    "moreTitle": "Approfondisci",
+    "legalDocs": "Quadro giuridico (dettagliato, in tedesco)",
+    "repo": "Il progetto su GitHub",
+    "license": "404ME è software libero (MIT o Apache-2.0). Il catalogo dei broker è rilasciato sotto CC0. Per contribuire, segnalare errori e aggiungere broker: tramite il progetto su GitHub.",
+    "copyright": "© 2026 Damien Frigewski e i contributori di 404ME"
+  }
+}

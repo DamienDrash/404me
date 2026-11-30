@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from "../lib/app.svelte";
+  import { t } from "../lib/i18n.svelte";
 
   let { label, value, multiline = false, buttonOnly = false }: { label: string; value: string; multiline?: boolean; buttonOnly?: boolean } = $props();
   let copied = $state(false);
@@ -10,14 +11,14 @@
       copied = true;
       setTimeout(() => (copied = false), 1500);
     } catch {
-      app.toast("Kopieren nicht möglich – bitte Text markieren und manuell kopieren.", "error");
+      app.toast(t("copy.failed"), "error");
     }
   }
 </script>
 
 {#if buttonOnly}
-  <button type="button" onclick={copy} disabled={!value}>{copied ? "✓ kopiert" : `${label} kopieren`}</button>
-  <span class="sr-only" aria-live="polite">{copied ? `${label} kopiert` : ""}</span>
+  <button type="button" onclick={copy} disabled={!value}>{copied ? `✓ ${t("copy.copied")}` : t("copy.copyLabel", { label })}</button>
+  <span class="sr-only" aria-live="polite">{copied ? t("copy.labelCopied", { label }) : ""}</span>
 {:else}
 <div class="copy-field">
   <div class="text">
@@ -28,10 +29,10 @@
       <span class="value">{value || "–"}</span>
     {/if}
   </div>
-  <button type="button" class="ghost" onclick={copy} disabled={!value} aria-label={`${label} kopieren`}>
-    {copied ? "✓ kopiert" : "kopieren"}
+  <button type="button" class="ghost" onclick={copy} disabled={!value} aria-label={t("copy.copyLabel", { label })}>
+    {copied ? `✓ ${t("copy.copied")}` : t("copy.copy")}
   </button>
-  <span class="sr-only" aria-live="polite">{copied ? `${label} kopiert` : ""}</span>
+  <span class="sr-only" aria-live="polite">{copied ? t("copy.labelCopied", { label }) : ""}</span>
 </div>
 {/if}
 

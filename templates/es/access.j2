@@ -1,0 +1,23 @@
+Asunto: Solicitud de acceso conforme al artículo 15 del RGPD – Ref. {{ request.ref }}
+
+Muy señores míos:
+
+{% if mandate %}Actúo en nombre y con mandato de {{ profile.full_name }} (se adjunta el mandato).
+
+{% endif %}Conforme al artículo 15 del RGPD, les ruego que me confirmen si están tratando datos personales {{ "relativos a mi persona" if not mandate else "relativos a la persona representada" }} y, en tal caso, que me faciliten:
+
+- una copia de dichos datos (artículo 15, apartado 3, del RGPD),
+- los fines y las bases jurídicas del tratamiento,
+- el origen de los datos (artículo 15, apartado 1, letra g), del RGPD),
+- los destinatarios o las categorías de destinatarios,
+- el plazo de conservación previsto.
+
+A efectos de identificación:
+Nombre: {{ profile.full_name }}
+Dirección: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Dirección anterior: {{ a }}
+{% endfor %}
+Les ruego que respondan a más tardar el {{ request.deadline }} (artículo 12, apartado 3, del RGPD), indicando la referencia {{ request.ref }}.
+
+Atentamente,
+{{ sender.name }}

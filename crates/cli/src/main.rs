@@ -9,17 +9,40 @@ use comfy_table::Table;
 use dialoguer::{Confirm, Input, Password, Select};
 use four04me_core::catalog::{Catalog, Category};
 use four04me_core::engine::CreateOptions;
+use four04me_core::i18n::{self, fmt_date};
 use four04me_core::mail::{MailConfig, Security};
 use four04me_core::model::{Agent, Channel, Profile, RequestKind, Status};
 use four04me_core::{Engine, secrets};
+
+static LANG: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
+
+/// Output language: --lang, then FOUR04ME_LANG, then the system locale, else English.
+fn lang() -> &'static str {
+    LANG.get().copied().unwrap_or("en")
+}
+
+fn t(key: &str) -> String {
+    i18n::t(lang(), key)
+}
+
+fn tf(key: &str, args: &[(&str, &str)]) -> String {
+    i18n::tf(lang(), key, args)
+}
+
+fn day(d: chrono::DateTime<Utc>) -> String {
+    fmt_date(d, lang())
+}
 
 #[derive(Parser)]
 #[command(
     name = "404me",
     version,
-    about = "404ME – Person not found. Datenbroker zur Löschung auffordern, Fristen verfolgen, Beschwerden vorbereiten."
+    about = "404ME – Person not found. Ask data brokers to delete your data, track deadlines, prepare complaints."
 )]
 struct Cli {
+    /// Output language: de, en, fr, es, it, ru, bg, tr (default: FOUR04ME_LANG or system locale).
+    #[arg(long, global = true)]
+    lang: Option<String>,
     #[command(subcommand)]
     cmd: Cmd,
 }
@@ -255,13 +278,13 @@ fn parse_status(s: &str) -> Result<Status, String> {
 
 fn main() {
     if let Err(e) = run() {
-        eprintln!("Fehler: {e:#}");
+        eprintln!("{}: {e:#}", t("cli.error"));
         std::process::exit(1);
     }
 }
 
 fn engine() -> Result<Engine> {
-    Engine::open_default(false).context("Datenbank öffnen")
+    Engine::open_default(false).with_context(|| t("cli.open_db"))
 }
 
 fn pick_profile(e: &Engine, id: Option<String>) -> Result<Profile> {
@@ -270,12 +293,12 @@ fn pick_profile(e: &Engine, id: Option<String>) -> Result<Profile> {
     }
     let mut ps = e.store.profiles()?;
     match ps.len() {
-        0 => bail!("Noch kein Profil – `404me profile add`"),
+        0 => bail!(t("cli.no_profile")),
         1 => Ok(ps.remove(0)),
         _ => {
             let names: Vec<_> = ps.iter().map(|p| format!("{} ({})", p.full_name, &p.id[..8])).collect();
             let i = Select::new()
-                .with_prompt("Für welche Person?")
+                .with_prompt(t("cli.which_person"))
                 .items(&names)
                 .default(0)
                 .interact()?;
@@ -286,7 +309,7 @@ fn pick_profile(e: &Engine, id: Option<String>) -> Result<Profile> {
 
 fn list_input(prompt: &str) -> Result<Vec<String>> {
     let s: String = Input::new()
-        .with_prompt(format!("{prompt} (mehrere mit ; trennen, leer lassen = keine)"))
+        .with_prompt(tf("cli.list_hint", &[("prompt", prompt)]))
         .allow_empty(true)
         .interact_text()?;
     Ok(s.split(';')
@@ -298,57 +321,71 @@ fn list_input(prompt: &str) -> Result<Vec<String>> {
 
 fn run() -> Result<()> {
     let cli = Cli::parse();
+    let chosen = cli
+        .lang
+        .clone()
+        .or_else(|| std::env::var("FOUR04ME_LANG").ok())
+        .or_else(|| std::env::var("LC_ALL").ok().filter(|v| !v.is_empty()))
+        .or_else(|| std::env::var("LANG").ok())
+        .unwrap_or_default();
+    let _ = LANG.set(i18n::normalize(&chosen));
     match cli.cmd {
         Cmd::Init => {
             let e = Engine::open_default(true)?;
-            println!("404ME ist eingerichtet. Daten: {}", e.paths.root.display());
+            println!(
+                "{}",
+                tf("cli.init_done", &[("path", &e.paths.root.display().to_string())])
+            );
             if std::env::var("FOUR04ME_DB_KEY").is_ok() {
-                println!("Der Datenbankschlüssel kommt aus FOUR04ME_DB_KEY.");
+                println!("{}", t("cli.key_env"));
             } else {
-                println!("Der Datenbankschlüssel liegt im Schlüsselbund des Betriebssystems.");
+                println!("{}", t("cli.key_keychain"));
             }
-            println!("Nächster Schritt: `404me profile add`");
+            println!("{}", t("cli.next_profile"));
         }
         Cmd::Profile(ProfileCmd::Add) => {
             let e = engine()?;
-            let full_name: String = Input::new().with_prompt("Vollständiger Name").interact_text()?;
-            let address: String = Input::new()
-                .with_prompt("Aktuelle Anschrift (Straße Nr, PLZ Ort)")
-                .interact_text()?;
-            let previous_addresses = list_input("Frühere Anschriften")?;
-            let emails = list_input("E-Mail-Adressen")?;
-            let phones = list_input("Telefonnummern")?;
+            let full_name: String = Input::new().with_prompt(t("cli.p_full_name")).interact_text()?;
+            let address: String = Input::new().with_prompt(t("cli.p_address")).interact_text()?;
+            let previous_addresses = list_input(&t("cli.p_prev_addresses"))?;
+            let emails = list_input(&t("cli.p_emails"))?;
+            let phones = list_input(&t("cli.p_phones"))?;
             let birthdate: String = Input::new()
-                .with_prompt("Geburtsdatum JJJJ-MM-TT (optional, wird nur Brokern genannt, die es kennen)")
+                .with_prompt(t("cli.p_birthdate"))
                 .allow_empty(true)
                 .interact_text()?;
             let country: String = Input::new()
-                .with_prompt("Land (ISO, z. B. DE)")
+                .with_prompt(t("cli.p_country"))
                 .default("DE".into())
                 .interact_text()?;
             let region: String = Input::new()
-                .with_prompt("Bundesland-Kürzel (z. B. NW, BY, BE) – bestimmt die Aufsichtsbehörde")
+                .with_prompt(t("cli.p_region"))
                 .allow_empty(true)
                 .interact_text()?;
-            let lang = ["de", "en"][Select::new()
-                .with_prompt("Sprache der Schreiben")
-                .items(["Deutsch", "English"])
-                .default(0)
+            let ui = i18n::LANGUAGES.iter().position(|l| *l == lang()).unwrap_or(1);
+            let language = i18n::LANGUAGES[Select::new()
+                .with_prompt(t("cli.p_language"))
+                .items(i18n::LANGUAGE_NAMES)
+                .default(ui)
                 .interact()?];
+            let mut letter_items = vec![t("cli.letter_auto")];
+            letter_items.extend(i18n::LANGUAGE_NAMES.iter().map(|n| n.to_string()));
+            let li = Select::new()
+                .with_prompt(t("cli.p_letter_language"))
+                .items(&letter_items)
+                .default(0)
+                .interact()?;
+            let letter_language = li.checked_sub(1).map(|i| i18n::LANGUAGES[i].to_string());
             let agent = if Confirm::new()
-                .with_prompt("Handelt jemand anderes mit Vollmacht für diese Person (z. B. Familie, Verein)?")
+                .with_prompt(t("cli.p_agent_q"))
                 .default(false)
                 .interact()?
             {
-                println!(
-                    "Hinweis: Vertretung braucht eine schriftliche Vollmacht je Broker (`404me mandate`). Lies docs/recht/Rechtsrahmen.md (RDG)."
-                );
+                println!("{}", t("cli.p_agent_note"));
                 Some(Agent {
-                    name: Input::new()
-                        .with_prompt("Name der bevollmächtigten Person/Organisation")
-                        .interact_text()?,
-                    address: Input::new().with_prompt("Anschrift").interact_text()?,
-                    email: Input::new().with_prompt("E-Mail für Antworten").interact_text()?,
+                    name: Input::new().with_prompt(t("cli.p_agent_name")).interact_text()?,
+                    address: Input::new().with_prompt(t("cli.p_agent_address")).interact_text()?,
+                    email: Input::new().with_prompt(t("cli.p_agent_email")).interact_text()?,
                 })
             } else {
                 None
@@ -363,10 +400,11 @@ fn run() -> Result<()> {
                 birthdate: Some(birthdate).filter(|b| !b.is_empty()),
                 country,
                 region: Some(region).filter(|r| !r.is_empty()),
-                language: lang.into(),
+                language: language.into(),
+                letter_language,
                 agent,
             })?;
-            println!("Profil angelegt: {}", p.id);
+            println!("{}", tf("cli.profile_created", &[("id", &p.id)]));
         }
         Cmd::Profile(ProfileCmd::Import { file }) => {
             let e = engine()?;
@@ -382,16 +420,26 @@ fn run() -> Result<()> {
                 }
                 let p: Profile = serde_json::from_value(v)?;
                 let p = e.add_profile(p)?;
-                println!("Profil importiert: {} ({})", p.full_name, &p.id[..8]);
+                println!(
+                    "{}",
+                    tf("cli.profile_imported", &[("name", &p.full_name), ("id", &p.id[..8])])
+                );
             }
         }
         Cmd::Profile(ProfileCmd::List) => {
             let e = engine()?;
-            let mut t = Table::new();
-            t.set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
-                .set_header(["ID", "Name", "Anschrift", "Land", "Vertretung"]);
+            let mut table = Table::new();
+            table
+                .set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
+                .set_header([
+                    t("cli.col_id"),
+                    t("cli.col_name"),
+                    t("cli.col_address"),
+                    t("cli.col_country"),
+                    t("cli.col_agent"),
+                ]);
             for p in e.store.profiles()? {
-                t.add_row([
+                table.add_row([
                     p.id[..8].to_string(),
                     p.full_name,
                     p.address,
@@ -399,7 +447,7 @@ fn run() -> Result<()> {
                     p.agent.map(|a| a.name).unwrap_or_default(),
                 ]);
             }
-            println!("{t}");
+            println!("{table}");
         }
         Cmd::Profile(ProfileCmd::Delete { id }) => {
             let e = engine()?;
@@ -408,24 +456,28 @@ fn run() -> Result<()> {
                 .profiles()?
                 .into_iter()
                 .find(|p| p.id.starts_with(&id))
-                .ok_or_else(|| anyhow!("Profil {id} nicht gefunden"))?;
+                .ok_or_else(|| anyhow!(tf("cli.profile_not_found", &[("id", &id)])))?;
             if Confirm::new()
-                .with_prompt(format!(
-                    "Profil {} mit allen Vorgängen endgültig löschen?",
-                    full.full_name
-                ))
+                .with_prompt(tf("cli.profile_delete_q", &[("name", &full.full_name)]))
                 .default(false)
                 .interact()?
             {
                 e.store.delete_profile(&full.id)?;
-                println!("Gelöscht.");
+                println!("{}", t("cli.deleted"));
             }
         }
         Cmd::Brokers { category, search } => {
             let cat = Catalog::embedded()?;
-            let mut t = Table::new();
-            t.set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
-                .set_header(["ID", "Name", "Kategorie", "Kanal", "Sitz"]);
+            let mut table = Table::new();
+            table
+                .set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
+                .set_header([
+                    t("cli.col_id"),
+                    t("cli.col_name"),
+                    t("cli.col_category"),
+                    t("cli.col_channel"),
+                    t("cli.col_seat"),
+                ]);
             for b in &cat.brokers {
                 if category.is_some_and(|c| !b.categories.contains(&c.into())) {
                     continue;
@@ -437,44 +489,59 @@ fn run() -> Result<()> {
                     continue;
                 }
                 let channel = if b.email().is_some() {
-                    "E-Mail"
+                    t("cli.ch_email")
                 } else if b.contacts.web_form.is_some() {
-                    "Formular"
+                    t("cli.ch_form")
                 } else {
-                    "Brief"
+                    t("cli.ch_letter")
                 };
-                t.add_row([
+                table.add_row([
                     b.id.clone(),
                     b.name.clone(),
-                    b.categories.iter().map(|c| c.label_de()).collect::<Vec<_>>().join(", "),
-                    channel.into(),
+                    b.categories
+                        .iter()
+                        .map(|c| c.label(lang()))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                    channel,
                     b.jurisdiction.clone(),
                 ]);
             }
-            println!("{t}\nKatalog-Version {} · {} Broker", cat.version, cat.brokers.len());
+            println!(
+                "{table}\n{}",
+                tf(
+                    "cli.catalog_summary",
+                    &[
+                        ("version", &cat.version.to_string()),
+                        ("count", &cat.brokers.len().to_string())
+                    ]
+                )
+            );
         }
         Cmd::Broker { id } => {
             let cat = Catalog::embedded()?;
-            let b = cat.broker(&id).ok_or_else(|| anyhow!("Broker {id} nicht im Katalog"))?;
+            let b = cat
+                .broker(&id)
+                .ok_or_else(|| anyhow!(tf("cli.broker_not_found", &[("id", &id)])))?;
             println!("{}", serde_yaml::to_string(b)?);
         }
         Cmd::Mail(MailCmd::Setup) => {
             let e = engine()?;
             let old = e.mail_config()?;
             let from_name: String = Input::new()
-                .with_prompt("Absendername")
+                .with_prompt(t("cli.m_from_name"))
                 .with_initial_text(old.as_ref().map(|c| c.from_name.clone()).unwrap_or_default())
                 .interact_text()?;
             let from_email: String = Input::new()
-                .with_prompt("Absender-E-Mail")
+                .with_prompt(t("cli.m_from_email"))
                 .with_initial_text(old.as_ref().map(|c| c.from_email.clone()).unwrap_or_default())
                 .interact_text()?;
             let smtp_host: String = Input::new()
-                .with_prompt("SMTP-Server")
+                .with_prompt(t("cli.m_smtp_host"))
                 .with_initial_text(old.as_ref().map(|c| c.smtp_host.clone()).unwrap_or_default())
                 .interact_text()?;
             let sec = Select::new()
-                .with_prompt("Verschlüsselung")
+                .with_prompt(t("cli.m_security"))
                 .items(["STARTTLS (Port 587)", "TLS (Port 465)"])
                 .default(0)
                 .interact()?;
@@ -483,18 +550,19 @@ fn run() -> Result<()> {
             } else {
                 (Security::Tls, 465)
             };
-            let smtp_port: u16 = Input::new().with_prompt("SMTP-Port").default(port).interact_text()?;
+            let smtp_port: u16 = Input::new()
+                .with_prompt(t("cli.m_smtp_port"))
+                .default(port)
+                .interact_text()?;
             let username: String = Input::new()
-                .with_prompt("Benutzername")
+                .with_prompt(t("cli.m_username"))
                 .with_initial_text(from_email.clone())
                 .interact_text()?;
             let imap_host: String = Input::new()
-                .with_prompt("IMAP-Server für Antworten (optional)")
+                .with_prompt(t("cli.m_imap_host"))
                 .allow_empty(true)
                 .interact_text()?;
-            let password = Password::new()
-                .with_prompt("Passwort (am besten ein App-Passwort; wird im Schlüsselbund gespeichert)")
-                .interact()?;
+            let password = Password::new().with_prompt(t("cli.m_password")).interact()?;
             let cfg = MailConfig {
                 from_name,
                 from_email,
@@ -507,19 +575,19 @@ fn run() -> Result<()> {
                 max_per_hour: 20,
             };
             e.set_mail_config(&cfg, Some(&password))?;
-            print!("Verbindung wird getestet … ");
+            print!("{}", t("cli.m_testing"));
             match four04me_core::mail::test_smtp(&cfg, &password) {
-                Ok(()) => println!("OK"),
-                Err(err) => println!("fehlgeschlagen: {err}"),
+                Ok(()) => println!("{}", t("cli.ok")),
+                Err(err) => println!("{}", tf("cli.failed", &[("error", &err.to_string())])),
             }
         }
         Cmd::Mail(MailCmd::Test) => {
             let e = engine()?;
-            let cfg = e.mail_config()?.ok_or_else(|| anyhow!("Kein Konto eingerichtet"))?;
+            let cfg = e.mail_config()?.ok_or_else(|| anyhow!(t("cli.no_account")))?;
             let pw = secrets::get(&secrets::smtp_password_name(&cfg.username))?
-                .ok_or_else(|| anyhow!("Kein Passwort gespeichert"))?;
+                .ok_or_else(|| anyhow!(t("cli.no_password")))?;
             four04me_core::mail::test_smtp(&cfg, &pw)?;
-            println!("SMTP-Verbindung OK");
+            println!("{}", t("cli.smtp_ok"));
         }
         Cmd::Request {
             profile,
@@ -546,7 +614,7 @@ fn run() -> Result<()> {
             }
             ids.dedup();
             if ids.is_empty() {
-                bail!("Keine Broker gewählt – --broker, --category oder --all");
+                bail!(t("cli.no_brokers"));
             }
             let (ok, skipped) = e.create_many(
                 &p.id,
@@ -557,15 +625,22 @@ fn run() -> Result<()> {
                 },
             )?;
             for r in &ok {
-                println!("Entwurf {}  {}  ({})", r.reference, r.broker_id, r.channel.as_str());
+                println!(
+                    "{}",
+                    tf(
+                        "cli.draft_line",
+                        &[
+                            ("ref", &r.reference),
+                            ("broker", &r.broker_id),
+                            ("channel", r.channel.as_str())
+                        ]
+                    )
+                );
             }
             for (id, why) in &skipped {
-                println!("übersprungen {id}: {why}");
+                println!("{}", tf("cli.skipped", &[("id", id), ("reason", &why.to_string())]));
             }
-            println!(
-                "{} Entwürfe. Prüfen mit `404me show <Ref>`, versenden mit `404me send --all-drafts`.",
-                ok.len()
-            );
+            println!("{}", tf("cli.drafts_done", &[("count", &ok.len().to_string())]));
         }
         Cmd::Show { reference } => {
             let e = engine()?;
@@ -575,21 +650,23 @@ fn run() -> Result<()> {
                 r.reference,
                 r.broker_id,
                 r.kind.as_str(),
-                r.status.label_de()
+                r.status.label(lang())
             );
             if let Some(d) = r.effective_deadline() {
-                println!("Frist: {}", d.format("%d.%m.%Y"));
+                println!("{}", tf("cli.deadline", &[("date", &day(d))]));
             }
             println!(
-                "An: {}\nBetreff: {}\n\n{}",
+                "{}: {}\n{}: {}\n\n{}",
+                t("cli.to"),
                 r.recipient.clone().unwrap_or_default(),
+                t("cli.subject"),
                 r.subject,
                 r.body
             );
             for c in e.store.children(&r.id)? {
                 println!("→ {} {} ({})", c.reference, c.kind.as_str(), c.status.as_str());
             }
-            println!("\nVerlauf:");
+            println!("\n{}", t("cli.history"));
             for ev in e.store.events(&r.id)? {
                 println!("  {}  {}  {}", ev.at.format("%Y-%m-%d %H:%M"), ev.kind, ev.payload);
             }
@@ -613,11 +690,11 @@ fn run() -> Result<()> {
                 );
             }
             if targets.is_empty() {
-                bail!("Nichts zu senden");
+                bail!(t("cli.nothing_to_send"));
             }
             if !yes
                 && !Confirm::new()
-                    .with_prompt(format!("{} E-Mail(s) jetzt über dein Konto senden?", targets.len()))
+                    .with_prompt(tf("cli.send_q", &[("count", &targets.len().to_string())]))
                     .default(false)
                     .interact()?
             {
@@ -627,9 +704,15 @@ fn run() -> Result<()> {
                 match e.send(&t) {
                     Ok(r) => {
                         e.after_child_sent(&r.id)?;
-                        println!("gesendet {} → {}", r.reference, r.recipient.unwrap_or_default());
+                        println!(
+                            "{}",
+                            tf(
+                                "cli.sent",
+                                &[("ref", &r.reference), ("to", &r.recipient.clone().unwrap_or_default())]
+                            )
+                        );
                     }
-                    Err(err) => println!("nicht gesendet {t}: {err}"),
+                    Err(err) => println!("{}", tf("cli.not_sent", &[("ref", &t), ("error", &err.to_string())])),
                 }
             }
         }
@@ -637,8 +720,11 @@ fn run() -> Result<()> {
             let e = engine()?;
             let path = e.export_eml(&reference)?;
             println!(
-                "Entwurf gespeichert: {}\nNach dem Versand: `404me mark-sent {reference} --channel draft`",
-                path.display()
+                "{}",
+                tf(
+                    "cli.draft_saved",
+                    &[("path", &path.display().to_string()), ("ref", &reference)]
+                )
             );
         }
         Cmd::MarkSent {
@@ -656,30 +742,35 @@ fn run() -> Result<()> {
             let at = date.map(|d| Utc.from_utc_datetime(&d.and_hms_opt(12, 0, 0).unwrap()));
             let r = e.mark_sent_manually(&reference, ch, at, note.as_deref())?;
             e.after_child_sent(&r.id)?;
-            println!(
-                "{} als versendet markiert. Frist: {}",
-                r.reference,
-                r.effective_deadline()
-                    .map(|d| d.format("%d.%m.%Y").to_string())
-                    .unwrap_or("–".into())
-            );
+            let d = r.effective_deadline().map(day).unwrap_or("–".into());
+            println!("{}", tf("cli.marked_sent", &[("ref", &r.reference), ("date", &d)]));
         }
         Cmd::Status { profile } => {
             let e = engine()?;
-            let mut t = Table::new();
-            t.set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
-                .set_header(["Ref", "Broker", "Status", "Nächster Schritt", "Fällig"]);
-            let list = e.summaries(profile.as_deref())?;
+            let mut table = Table::new();
+            table
+                .set_content_arrangement(comfy_table::ContentArrangement::Dynamic)
+                .set_header([
+                    t("cli.col_ref"),
+                    t("cli.col_broker"),
+                    t("cli.col_status"),
+                    t("cli.col_next"),
+                    t("cli.col_due"),
+                ]);
+            let list = e.summaries(profile.as_deref(), lang())?;
             for s in &list {
-                t.add_row([
+                table.add_row([
                     s.case.reference.clone(),
                     s.broker_name.clone(),
-                    s.case.status.label_de().into(),
+                    s.case.status.label(lang()),
                     s.next_step.clone(),
-                    s.due.map(|d| d.format("%d.%m.%Y").to_string()).unwrap_or_default(),
+                    s.due.map(day).unwrap_or_default(),
                 ]);
             }
-            println!("{t}\n{} Vorgänge", list.len());
+            println!(
+                "{table}\n{}",
+                tf("cli.cases_count", &[("count", &list.len().to_string())])
+            );
         }
         Cmd::SetStatus {
             reference,
@@ -688,11 +779,9 @@ fn run() -> Result<()> {
         } => {
             let e = engine()?;
             let r = e.set_status(&reference, status, note.as_deref())?;
-            println!("{} → {}", r.reference, r.status.label_de());
+            println!("{} → {}", r.reference, r.status.label(lang()));
             if status == Status::Rejected {
-                println!(
-                    "Hinweis: 404ME bewertet Ablehnungen nicht rechtlich. Optionen: `404me complain {reference} --reason rejected` oder `404me escalate {reference} --to \"Verbraucherzentrale\"`."
-                );
+                println!("{}", tf("cli.rejected_hint", &[("ref", &reference)]));
             }
         }
         Cmd::Extend { reference, until } => {
@@ -701,31 +790,34 @@ fn run() -> Result<()> {
                 &reference,
                 Utc.from_utc_datetime(&until.and_hms_opt(23, 59, 0).unwrap()),
             )?;
-            println!(
-                "Frist verlängert bis {}",
-                r.effective_deadline().unwrap().format("%d.%m.%Y")
-            );
+            let d = r.effective_deadline().map(day).unwrap_or_default();
+            println!("{}", tf("cli.extended", &[("date", &d)]));
         }
         Cmd::Reply(ReplyCmd::Sync) => {
             let e = engine()?;
             let replies = e.sync_replies()?;
             for r in &replies {
                 println!(
-                    "{}  {}  {}  Vorschlag: {:?}",
-                    r.reference, r.broker_id, r.subject, r.suggestion
+                    "{}",
+                    tf(
+                        "cli.reply_line",
+                        &[
+                            ("ref", &r.reference),
+                            ("broker", &r.broker_id),
+                            ("subject", &r.subject),
+                            ("suggestion", &format!("{:?}", r.suggestion)),
+                        ]
+                    )
                 );
             }
-            println!(
-                "{} Antworten zugeordnet. Status setzen mit `404me set-status <Ref> <status>`.",
-                replies.len()
-            );
+            println!("{}", tf("cli.replies_done", &[("count", &replies.len().to_string())]));
         }
         Cmd::Reply(ReplyCmd::Add { reference, file }) => {
             let e = engine()?;
             let raw = std::fs::read(&file)?;
             let r = e.store.request(&reference)?;
             let s = e.add_reply_manually(&r.id, &raw)?;
-            println!("Antwort gespeichert. Vorschlag: {s:?}");
+            println!("{}", tf("cli.reply_saved", &[("suggestion", &format!("{s:?}"))]));
         }
         Cmd::Attach { reference, file } => {
             let e = engine()?;
@@ -734,24 +826,21 @@ fn run() -> Result<()> {
             let name = file
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
-                .unwrap_or("datei".into());
+                .unwrap_or("file".into());
             let ev = e.attach_file(&r.id, "attachment", &name, &bytes)?;
-            println!("Nachweis gespeichert (SHA-256 {})", &ev.sha256[..16]);
+            println!("{}", tf("cli.evidence_saved", &[("hash", &ev.sha256[..16])]));
         }
         Cmd::Remind { reference } => {
             let e = engine()?;
             let r = e.store.request(&reference)?;
             let c = e.draft_reminder(&r.id)?;
-            println!(
-                "Erinnerung {} erstellt. Senden: `404me send {}`",
-                c.reference, c.reference
-            );
+            println!("{}", tf("cli.reminder_created", &[("ref", &c.reference)]));
         }
         Cmd::IdentityReply { reference } => {
             let e = engine()?;
             let r = e.store.request(&reference)?;
             let c = e.draft_identity_reply(&r.id)?;
-            println!("Antwort {} erstellt. Senden: `404me send {}`", c.reference, c.reference);
+            println!("{}", tf("cli.identity_created", &[("ref", &c.reference)]));
         }
         Cmd::Complain { reference, reason } => {
             let e = engine()?;
@@ -763,35 +852,29 @@ fn run() -> Result<()> {
                 Reason::Refound => "refound",
             };
             let c = e.draft_complaint(&r.id, reason)?;
+            let to = c.recipient.clone().unwrap_or_default();
+            println!("{}", tf("cli.complaint_created", &[("ref", &c.reference), ("to", &to)]));
             println!(
-                "Beschwerde {} vorbereitet ({}).",
-                c.reference,
-                c.recipient.clone().unwrap_or_default()
+                "{}",
+                tf("cli.complaint_view", &[("ref", &c.reference), ("case", &reference)])
             );
-            println!(
-                "Text ansehen: `404me show {}` · Anlagen: `404me dossier {reference}`",
-                c.reference
-            );
-            println!("Nach dem Einreichen: `404me complaint-filed {}`", c.reference);
+            println!("{}", tf("cli.complaint_after", &[("ref", &c.reference)]));
         }
         Cmd::ComplaintFiled { reference } => {
             let e = engine()?;
             let p = e.mark_complaint_filed(&reference, None)?;
-            println!("{} → {}", p.reference, p.status.label_de());
+            println!("{} → {}", p.reference, p.status.label(lang()));
         }
         Cmd::Escalate { reference, to } => {
             let e = engine()?;
             let r = e.escalate(&reference, &to)?;
-            println!(
-                "{} übergeben an {to}. Mappe: `404me dossier {}`",
-                r.reference, r.reference
-            );
+            println!("{}", tf("cli.escalated", &[("ref", &r.reference), ("to", &to)]));
         }
         Cmd::Found { broker, url, profile } => {
             let e = engine()?;
             let p = pick_profile(&e, profile)?;
             e.record_finding(&p.id, &broker, &url, "manual")?;
-            println!("Wiederfund gespeichert. Ein neuer Antrag ist jetzt möglich: `404me request --broker {broker}`");
+            println!("{}", tf("cli.found_saved", &[("broker", &broker)]));
         }
         Cmd::Search { profile, brokers } => {
             let e = engine()?;
@@ -817,8 +900,16 @@ fn run() -> Result<()> {
             let e = engine()?;
             let r = e.tick(Utc::now())?;
             println!(
-                "Überfällig: {:?}\nErinnerungen vorbereitet: {:?}\nBeschwerden vorbereitet: {:?}\nBehörde schweigt > 3 Monate (Art. 78 Abs. 2): {:?}",
-                r.overdue, r.reminders_drafted, r.complaints_drafted, r.authority_silent
+                "{}",
+                tf(
+                    "cli.tick",
+                    &[
+                        ("overdue", &format!("{:?}", r.overdue)),
+                        ("reminders", &format!("{:?}", r.reminders_drafted)),
+                        ("complaints", &format!("{:?}", r.complaints_drafted)),
+                        ("silent", &format!("{:?}", r.authority_silent)),
+                    ]
+                )
             );
         }
         Cmd::Dossier { reference } => {
@@ -835,7 +926,10 @@ fn run() -> Result<()> {
         } => {
             let e = engine()?;
             let p = pick_profile(&e, profile)?;
-            let l = e.mandate_text(&p.id, &broker, with_access, &valid_until.format("%d.%m.%Y").to_string())?;
+            let b = e.broker(&broker)?;
+            let until = Utc.from_utc_datetime(&valid_until.and_hms_opt(12, 0, 0).unwrap());
+            let until = fmt_date(until, &e.letter_language(&p, b));
+            let l = e.mandate_text(&p.id, &broker, with_access, &until)?;
             println!("{}", l.body);
         }
         Cmd::Catalog(CatalogCmd::Validate { dir }) => {
@@ -843,38 +937,55 @@ fn run() -> Result<()> {
             let issues = c.validate();
             let today = Utc::now().date_naive();
             for b in c.brokers.iter().filter(|b| b.is_stale(today)) {
-                println!("Warnung: {} seit über 12 Monaten nicht geprüft", b.id);
+                println!("{}", tf("cli.stale", &[("id", &b.id)]));
             }
             if issues.is_empty() {
                 println!(
-                    "Katalog gültig: {} Broker, {} Behörden",
-                    c.brokers.len(),
-                    c.authorities.len()
+                    "{}",
+                    tf(
+                        "cli.catalog_valid",
+                        &[
+                            ("brokers", &c.brokers.len().to_string()),
+                            ("authorities", &c.authorities.len().to_string()),
+                        ]
+                    )
                 );
             } else {
                 for i in &issues {
                     println!("✗ {i}");
                 }
-                bail!("{} Probleme", issues.len());
+                bail!(tf("cli.problems", &[("count", &issues.len().to_string())]));
             }
         }
         Cmd::Catalog(CatalogCmd::Build { dir, out }) => {
             let c = Catalog::load_dir(&dir)?;
             let issues = c.validate();
             if !issues.is_empty() {
-                bail!("Katalog ungültig:\n{}", issues.join("\n"));
+                bail!(tf("cli.catalog_invalid", &[("issues", &issues.join("\n"))]));
             }
             if let Some(p) = out.parent() {
                 std::fs::create_dir_all(p)?;
             }
             std::fs::write(&out, c.to_json()?)?;
-            println!("{} geschrieben (Version {})", out.display(), c.version);
+            println!(
+                "{}",
+                tf(
+                    "cli.written",
+                    &[
+                        ("path", &out.display().to_string()),
+                        ("version", &c.version.to_string())
+                    ]
+                )
+            );
         }
         Cmd::Catalog(CatalogCmd::Update) => {
             let mut e = engine()?;
             match e.update_catalog()? {
-                Some(v) => println!("Katalog aktualisiert auf {v}"),
-                None => println!("Katalog ist aktuell ({})", e.catalog.version),
+                Some(v) => println!("{}", tf("cli.catalog_updated", &[("version", &v.to_string())])),
+                None => println!(
+                    "{}",
+                    tf("cli.catalog_current", &[("version", &e.catalog.version.to_string())])
+                ),
             }
         }
     }

@@ -1,6 +1,6 @@
 # ROADMAP · 404ME
 
-**Stand:** 2026-11-30 · **Fortschritt: 64 %** (gewichtet, belegt)
+**Stand:** 2026-11-30 · **Fortschritt: 71 %** (gewichtet, belegt)
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: signierte Installer für macOS/Windows/Linux, juristisch geprüfte Vorlagen, gepflegter Katalog, öffentlich im Einsatz.
 
@@ -15,6 +15,7 @@ Referenzdokumente: [Konzept](docs/KONZEPT.md) · [Rechtsrahmen](docs/recht/Recht
 - [x] **M1.5 Fristen, Erinnerung, Beschwerde, Wiederfund** — Beleg: Test `full_case_lifecycle` grün
 - [x] **M1.6 Kommandozeile `404me`** — Beleg: E2E-Lauf Profil-Import → 11 Entwürfe → Frist → Erinnerung (2026-11-30)
 - [x] **M1.7 Desktop-App (Tauri 2 + Svelte), alle Kernabläufe** — Beleg: `npm run build` 0 Fehler/0 Warnungen, `cargo build -p four04me-app` grün, `404ME.app` gebaut
+- [x] **M1.10 Mehrsprachig: Oberfläche, Kommandozeile und Schreiben in DE, EN, FR, ES, IT, RU, BG, TR; Briefsprache nach Sitzland des Empfängers** — Beleg: Tests `all_templates_render_in_all_languages`, `all_locales_complete_and_consistent`, `letter_language_follows_broker_country_unless_chosen` grün; `npm run check:i18n` 8×594 Schlüssel (2026-11-30)
 - [ ] ⚙ **M1.8 IMAP-Abruf gegen echtes Postfach testen** — bisher nur Parser-Test
 - [ ] ⚙ **M1.9 Desktop-App einmal komplett gegen echte Datenbank durchklicken** — bisher nur Browser-Mock und 8-s-Start
 
@@ -34,17 +35,18 @@ Referenzdokumente: [Konzept](docs/KONZEPT.md) · [Rechtsrahmen](docs/recht/Recht
 - [ ] 👤 **M3.4 Katalog-Signaturschlüssel erzeugen und hinterlegen** — Entscheidung/Handlung Damien (siehe Offene Frage 2)
 - [ ] **M3.5 Externes Sicherheits-Review**
 
-## M4 · Tests und CI · Gewicht 10 · erfüllt: 7
+## M4 · Tests und CI · Gewicht 10 · erfüllt: 10
 
 - [x] **M4.1 Unit- und Integrationstests** — Beleg: `cargo test` 20/20 grün (2026-11-30)
 - [x] **M4.2 CI-Workflow (Katalog, Tests 3 OS, Clippy, App-Build)** — Beleg: `.github/workflows/ci.yml`
-- [ ] ⚙ **M4.3 Erster grüner CI-Lauf auf GitHub** — nach erstem Push prüfen
+- [x] **M4.3 Erster grüner CI-Lauf auf GitHub** — Beleg: Katalog, Tests macOS/Windows/Ubuntu, App-Build grün (2026-11-30)
 
 ## M5 · Release und Vertrieb · Gewicht 15 · erfüllt: 3
 
 - [x] **M5.1 Release-Workflow (CLI-Binaries, Installer, Katalog)** — Beleg: `.github/workflows/release.yml`
 - [ ] 👤 **M5.2 Apple-/Windows-Code-Signing-Zertifikate** — Entscheidung Damien (Offene Frage 3)
 - [ ] **M5.3 Erstes Release v0.1.0** — nach M4.3 und GO-1
+- [ ] 👤 **M5.5 Juristisches Review der übersetzten Vorlagen (FR, ES, IT, RU, BG, TR)** — maschinell übersetzt, siehe Offene Frage 5
 - [ ] 👤 **M5.4 Markenprüfung „404ME“ (DPMA/EUIPO) und Domain** — Offene Frage 4
 
 ## M6 · Barrierefreiheit und Gestaltung · Gewicht 10 · erfüllt: 6
@@ -57,6 +59,7 @@ Referenzdokumente: [Konzept](docs/KONZEPT.md) · [Rechtsrahmen](docs/recht/Recht
 
 - [x] **M7.1 README, CONTRIBUTING, SECURITY, Katalog-, Organisations- und Release-Doku** — Beleg: Dateien im Repo
 - [x] **M7.2 Rechtsrahmen mit Quellen** — Beleg: `docs/recht/`
+- [x] **M7.3 README englisch, Lizenzhinweis mit Klarnamen, GitHub Sponsors** — Beleg: `README.md`, `NOTICE`, `LICENSE-MIT`, `.github/FUNDING.yml`
 
 ## Bewusst nicht im Umfang
 

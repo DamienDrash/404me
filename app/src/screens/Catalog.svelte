@@ -2,7 +2,8 @@
   import { onMount } from "svelte";
   import { api } from "../lib/api";
   import { app, attempt } from "../lib/app.svelte";
-  import { BROKER_CHANNEL_LABEL, deError, fmtDate } from "../lib/format";
+  import { brokerChannelLabel, categoryLabel, compare, fmtDate, localizeError } from "../lib/format";
+  import { i18n, t } from "../lib/i18n.svelte";
   import type { Broker, CategoryView, CreateResult } from "../lib/types";
   import Modal from "../components/Modal.svelte";
 
@@ -21,7 +22,7 @@
 
   onMount(async () => {
     const [b, c] = await Promise.all([attempt(() => api.listBrokers()), attempt(() => api.listCategories())]);
-    if (b) brokers = b.sort((x, y) => x.name.localeCompare(y.name, "de"));
+    if (b) brokers = b.sort((x, y) => compare(x.name, y.name));
     if (c) categories = c;
   });
 
@@ -30,8 +31,13 @@
       if (category !== "all" && !b.categories.includes(category)) return false;
       if (channel !== "all" && b.channel !== channel) return false;
       if (query) {
-        const q = query.toLowerCase();
-        return b.name.toLowerCase().includes(q) || b.id.includes(q) || (b.notes ?? "").toLowerCase().includes(q);
+        const q = query.toLocaleLowerCase(i18n.locale);
+        return (
+          b.name.toLocaleLowerCase(i18n.locale).includes(q) ||
+          b.id.includes(q) ||
+          (b.notes ?? "").toLocaleLowerCase(i18n.locale).includes(q) ||
+          b.categories.some((c) => categoryLabel(c).toLocaleLowerCase(i18n.locale).includes(q))
+        );
       }
       return true;
     }),
@@ -54,7 +60,7 @@
 
   async function create() {
     if (!profileId) {
-      app.toast("Bitte zuerst ein Profil anlegen.", "error");
+      app.toast(t("catalog.needProfile"), "error");
       return;
     }
     creating = true;
@@ -70,41 +76,38 @@
   }
 </script>
 
-<h1 tabindex="-1">Broker-Katalog</h1>
-<p class="muted">
-  {brokers.length} Datenbroker mit geprüfter Datenschutz-Adresse und Quelle. Wähle aus, an wen 404ME Anträge vorbereiten
-  soll – du siehst jeden Entwurf, bevor er verschickt wird.
-</p>
+<h1 tabindex="-1">{t("catalog.title")}</h1>
+<p class="muted">{t("catalog.intro", { count: brokers.length })}</p>
 
 <div class="filters" role="search">
   <div class="grow">
-    <label for="cat-q">Suche</label>
-    <input id="cat-q" type="search" bind:value={query} placeholder="Name oder Stichwort" />
+    <label for="cat-q">{t("common.search")}</label>
+    <input id="cat-q" type="search" bind:value={query} placeholder={t("catalog.searchPlaceholder")} />
   </div>
   <div>
-    <label for="cat-cat">Kategorie</label>
+    <label for="cat-cat">{t("catalog.category")}</label>
     <select id="cat-cat" bind:value={category}>
-      <option value="all">Alle Kategorien</option>
+      <option value="all">{t("catalog.allCategories")}</option>
       {#each categories as c (c.id)}
-        <option value={c.id}>{c.label}</option>
+        <option value={c.id}>{categoryLabel(c.id)}</option>
       {/each}
     </select>
   </div>
   <div>
-    <label for="cat-ch">Kanal</label>
+    <label for="cat-ch">{t("catalog.channel")}</label>
     <select id="cat-ch" bind:value={channel}>
-      <option value="all">Alle Kanäle</option>
-      <option value="smtp">E-Mail</option>
-      <option value="web_form">Formular</option>
-      <option value="letter">Brief</option>
+      <option value="all">{t("catalog.allChannels")}</option>
+      <option value="smtp">{brokerChannelLabel("smtp")}</option>
+      <option value="web_form">{brokerChannelLabel("web_form")}</option>
+      <option value="letter">{brokerChannelLabel("letter")}</option>
     </select>
   </div>
 </div>
 
-<section class="card sticky" aria-label="Anträge erstellen">
+<section class="card sticky" aria-label={t("catalog.createLabel")}>
   <div class="create">
     <div>
-      <label for="cat-profile">Für</label>
+      <label for="cat-profile">{t("catalog.for")}</label>
       <select id="cat-profile" bind:value={profileId}>
         {#each app.profiles as p (p.id)}
           <option value={p.id}>{p.full_name}</option>
@@ -112,32 +115,29 @@
       </select>
     </div>
     <fieldset class="mode">
-      <legend>Antrag</legend>
-      <label class="check"><input type="radio" name="mode" value="bundle" bind:group={mode} /> Widerspruch + Löschung</label>
-      <label class="check"><input type="radio" name="mode" value="with_access" bind:group={mode} /> … plus Auskunft (Art. 15)</label>
-      <label class="check"><input type="radio" name="mode" value="access_only" bind:group={mode} /> Nur Auskunft</label>
+      <legend>{t("catalog.request")}</legend>
+      <label class="check"><input type="radio" name="mode" value="bundle" bind:group={mode} /> {t("catalog.modeBundle")}</label>
+      <label class="check"><input type="radio" name="mode" value="with_access" bind:group={mode} /> {t("catalog.modeWithAccess")}</label>
+      <label class="check"><input type="radio" name="mode" value="access_only" bind:group={mode} /> {t("catalog.modeAccessOnly")}</label>
     </fieldset>
     <button class="primary" onclick={create} disabled={selected.size === 0 || creating || !profileId}>
-      {creating ? "Erstellt …" : `Anträge erstellen (${selected.size})`}
+      {creating ? t("catalog.creating") : t("catalog.create", { count: selected.size })}
     </button>
   </div>
-  <p class="small muted">
-    Je Person und Broker gibt es nur einen offenen Antrag. Ein neuer Antrag ist erst möglich, wenn die Daten nach
-    Erledigung wieder auftauchen.
-  </p>
+  <p class="small muted">{t("catalog.oneOpenRule")}</p>
 </section>
 
 <table>
-  <caption class="sr-only">Broker</caption>
+  <caption class="sr-only">{t("catalog.caption")}</caption>
   <thead>
     <tr>
       <th scope="col">
-        <input type="checkbox" checked={allVisibleSelected} onchange={toggleAll} aria-label="Alle angezeigten auswählen" />
+        <input type="checkbox" checked={allVisibleSelected} onchange={toggleAll} aria-label={t("catalog.selectAllVisible")} />
       </th>
-      <th scope="col">Broker</th>
-      <th scope="col">Kategorie</th>
-      <th scope="col">Kanal</th>
-      <th scope="col">Sitz</th>
+      <th scope="col">{t("catalog.col.broker")}</th>
+      <th scope="col">{t("catalog.category")}</th>
+      <th scope="col">{t("catalog.channel")}</th>
+      <th scope="col">{t("catalog.col.seat")}</th>
     </tr>
   </thead>
   <tbody>
@@ -149,49 +149,46 @@
         <td>
           <label for={`sel-${b.id}`} class="name">{b.name}</label>
           <details>
-            <summary class="small muted">Details</summary>
+            <summary class="small muted">{t("catalog.details")}</summary>
             <dl class="facts small">
-              {#if b.contacts.privacy_email}<dt>Datenschutz</dt><dd>{b.contacts.privacy_email}</dd>{/if}
-              {#if b.contacts.dpo_email}<dt>DSB</dt><dd>{b.contacts.dpo_email}</dd>{/if}
-              {#if b.contacts.web_form}<dt>Formular</dt><dd class="mono">{b.contacts.web_form}</dd>{/if}
-              {#if b.contacts.postal}<dt>Post</dt><dd>{b.contacts.postal}</dd>{/if}
-              {#if b.notes}<dt>Notiz</dt><dd>{b.notes}</dd>{/if}
-              {#if b.identity.known_id_demand}<dt>Achtung</dt><dd>Verlangt erfahrungsgemäß einen Ausweis. 404ME schickt keinen – ein Abgleich mit Name und Anschrift genügt in der Regel.</dd>{/if}
-              {#if b.behaviour.known_tactics.length}<dt>Bekannte Taktiken</dt><dd>{b.behaviour.known_tactics.join(", ")}</dd>{/if}
-              <dt>Quelle</dt><dd><button class="link" onclick={() => attempt(() => api.openExternal(b.source.url))}>{b.source.url}</button> ({fmtDate(b.source.retrieved)})</dd>
-              <dt>Geprüft</dt><dd>{fmtDate(b.last_verified)}{b.stale ? " – älter als 12 Monate, Angaben evtl. veraltet" : ""}</dd>
+              {#if b.contacts.privacy_email}<dt>{t("catalog.facts.privacy")}</dt><dd>{b.contacts.privacy_email}</dd>{/if}
+              {#if b.contacts.dpo_email}<dt>{t("catalog.facts.dpo")}</dt><dd>{b.contacts.dpo_email}</dd>{/if}
+              {#if b.contacts.web_form}<dt>{t("catalog.facts.form")}</dt><dd class="mono">{b.contacts.web_form}</dd>{/if}
+              {#if b.contacts.postal}<dt>{t("catalog.facts.postal")}</dt><dd>{b.contacts.postal}</dd>{/if}
+              {#if b.notes}<dt>{t("catalog.facts.note")}</dt><dd>{b.notes}</dd>{/if}
+              {#if b.identity.known_id_demand}<dt>{t("catalog.facts.warning")}</dt><dd>{t("catalog.facts.idDemand")}</dd>{/if}
+              {#if b.behaviour.known_tactics.length}<dt>{t("catalog.facts.tactics")}</dt><dd>{b.behaviour.known_tactics.join(", ")}</dd>{/if}
+              <dt>{t("catalog.facts.source")}</dt><dd><button class="link" onclick={() => attempt(() => api.openExternal(b.source.url))}>{b.source.url}</button> ({fmtDate(b.source.retrieved)})</dd>
+              <dt>{t("catalog.facts.verified")}</dt><dd>{fmtDate(b.last_verified)}{b.stale ? ` – ${t("catalog.facts.stale")}` : ""}</dd>
             </dl>
           </details>
         </td>
-        <td class="small">{b.category_labels.join(", ")}</td>
-        <td><span class="badge" class:attention={b.channel !== "smtp"}>{BROKER_CHANNEL_LABEL[b.channel]}</span></td>
-        <td class="small mono">{b.jurisdiction}{b.eu_establishment ? "" : " (ohne EU-Sitz)"}</td>
+        <td class="small">{b.categories.map(categoryLabel).join(", ")}</td>
+        <td><span class="badge" class:attention={b.channel !== "smtp"}>{brokerChannelLabel(b.channel)}</span></td>
+        <td class="small mono">{b.jurisdiction}{b.eu_establishment ? "" : ` (${t("catalog.noEuSeat")})`}</td>
       </tr>
     {:else}
-      <tr><td colspan="5" class="muted">Kein Broker passt zu diesem Filter.</td></tr>
+      <tr><td colspan="5" class="muted">{t("catalog.noMatch")}</td></tr>
     {/each}
   </tbody>
 </table>
 
-<Modal bind:open={resultOpen} title="Anträge erstellt" wide>
+<Modal bind:open={resultOpen} title={t("catalog.result.title")} wide>
   {#if result}
-    <p><strong>{result.created.length}</strong> Entwürfe erstellt.</p>
+    <p>{t("catalog.result.created", { count: result.created.length })}</p>
     {#if result.skipped.length}
-      <h3>Übersprungen ({result.skipped.length})</h3>
+      <h3>{t("catalog.result.skipped", { count: result.skipped.length })}</h3>
       <ul>
         {#each result.skipped as s (s.broker_id)}
-          <li><strong>{s.broker_name}</strong>: {deError(s.reason)}</li>
+          <li><strong>{s.broker_name}</strong>: {localizeError(s.reason)}</li>
         {/each}
       </ul>
     {/if}
-    <p class="muted small">
-      Die Entwürfe findest du in der Übersicht. E-Mail-Anträge kannst du dort gesammelt senden; Formular- und
-      Brief-Anträge erledigst du im jeweiligen Vorgang.
-    </p>
+    <p class="muted small">{t("catalog.result.hint")}</p>
   {/if}
   {#snippet footer()}
-    <button onclick={() => (resultOpen = false)}>Weiter auswählen</button>
-    <button class="primary" onclick={() => { resultOpen = false; app.go({ name: "overview" }); }}>Zur Übersicht</button>
+    <button onclick={() => (resultOpen = false)}>{t("catalog.result.continue")}</button>
+    <button class="primary" onclick={() => { resultOpen = false; app.go({ name: "overview" }); }}>{t("catalog.result.toOverview")}</button>
   {/snippet}
 </Modal>
 

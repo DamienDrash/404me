@@ -1,0 +1,23 @@
+Konu: GDPR m. 15 uyarınca erişim talebi – Ref. {{ request.ref }}
+
+Sayın Yetkili,
+
+{% if mandate %}{{ profile.full_name }} adına ve vekâletnamesine dayanarak hareket ediyorum (vekâletname ektedir).
+
+{% endif %}AB Genel Veri Koruma Tüzüğü (GDPR) m. 15 uyarınca, {{ "hakkımda" if not mandate else "temsil ettiğim kişi hakkında" }} kişisel veri işleyip işlemediğinizi teyit etmenizi ve işliyorsanız aşağıdakileri tarafıma iletmenizi rica ederim:
+
+- bu verilerin bir kopyası (GDPR m. 15/3),
+- işleme amaçları ve hukuki dayanakları,
+- verilerin kaynağı (GDPR m. 15/1-g),
+- alıcılar veya alıcı kategorileri,
+- öngörülen saklama süresi.
+
+Kimlik tespiti için:
+Ad soyad: {{ profile.full_name }}
+Adres: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Önceki adres: {{ a }}
+{% endfor %}
+Lütfen en geç {{ request.deadline }} tarihine kadar (GDPR m. 12/3) {{ request.ref }} referansını belirterek yanıt veriniz.
+
+Saygılarımla,
+{{ sender.name }}

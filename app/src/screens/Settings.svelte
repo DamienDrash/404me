@@ -2,7 +2,10 @@
   import { onMount } from "svelte";
   import { api } from "../lib/api";
   import { app, attempt } from "../lib/app.svelte";
-  import { REPLY_LABEL, deError, fmtDateTime } from "../lib/format";
+  import { fmtDateTime, localizeError, replyLabel } from "../lib/format";
+  import { t } from "../lib/i18n.svelte";
+  import { SPONSORS_URL } from "../lib/links";
+  import LocaleSwitcher from "../components/LocaleSwitcher.svelte";
   import { errorText } from "../lib/api";
   import type { CatalogInfo, MailSettings, SyncedReply } from "../lib/types";
   import MailForm from "../components/MailForm.svelte";
@@ -41,62 +44,62 @@
     updateMsg = "";
     try {
       const v = await api.updateCatalog();
-      updateMsg = v ? `Katalog aktualisiert auf Version ${v}.` : "Der Katalog ist aktuell.";
+      updateMsg = v ? t("settings.catalog.updated", { version: v }) : t("settings.catalog.current");
       catalog = await api.catalogInfo();
       await app.refreshStatus();
     } catch (e) {
-      updateMsg = deError(errorText(e));
+      updateMsg = localizeError(errorText(e));
     } finally {
       updating = false;
     }
   }
 </script>
 
-<h1 tabindex="-1">Einstellungen</h1>
+<h1 tabindex="-1">{t("settings.title")}</h1>
+
+<section class="card" aria-labelledby="lang-h">
+  <h2 id="lang-h" class="first">{t("settings.language.title")}</h2>
+  <LocaleSwitcher id="settings-locale" />
+  <p class="small muted spaced">{t("settings.language.hint")}</p>
+</section>
 
 <section class="card" aria-labelledby="mail-h">
-  <h2 id="mail-h" class="first">Mailkonto</h2>
+  <h2 id="mail-h" class="first">{t("settings.mail.title")}</h2>
   {#if !loaded}
-    <p class="muted mono cursor">lädt</p>
+    <p class="muted mono cursor">{t("common.loading")}</p>
   {:else if mail?.config && !editMail}
     <dl class="facts small">
-      <dt>Absender</dt><dd>{mail.config.from_name} &lt;{mail.config.from_email}&gt;</dd>
+      <dt>{t("settings.mail.sender")}</dt><dd>{mail.config.from_name} &lt;{mail.config.from_email}&gt;</dd>
       <dt>SMTP</dt><dd class="mono">{mail.config.smtp_host}:{mail.config.smtp_port} ({mail.config.smtp_security.toUpperCase()})</dd>
-      <dt>Benutzer</dt><dd class="mono">{mail.config.username}</dd>
-      <dt>Passwort</dt><dd>{mail.has_password ? "im Schlüsselbund gespeichert" : "fehlt"}</dd>
-      <dt>IMAP</dt><dd class="mono">{mail.config.imap_host ? `${mail.config.imap_host}:${mail.config.imap_port}` : "nicht eingerichtet"}</dd>
-      <dt>Limit</dt><dd>{mail.config.max_per_hour} Mails pro Stunde</dd>
+      <dt>{t("settings.mail.user")}</dt><dd class="mono">{mail.config.username}</dd>
+      <dt>{t("settings.mail.password")}</dt><dd>{mail.has_password ? t("settings.mail.passwordStored") : t("settings.mail.passwordMissing")}</dd>
+      <dt>IMAP</dt><dd class="mono">{mail.config.imap_host ? `${mail.config.imap_host}:${mail.config.imap_port}` : t("settings.mail.notConfigured")}</dd>
+      <dt>{t("settings.mail.limit")}</dt><dd>{t("settings.mail.perHour", { count: mail.config.max_per_hour })}</dd>
     </dl>
     <div class="actions spaced">
-      <button onclick={() => (editMail = true)}>Ändern</button>
+      <button onclick={() => (editMail = true)}>{t("common.change")}</button>
     </div>
   {:else}
     {#if !mail?.config}
-      <p class="small muted">
-        Ohne Mailkonto speicherst du Entwürfe als <code>.eml</code> und versendest sie selbst. Mit Konto sendet 404ME
-        direkt aus deinem Postfach.
-      </p>
+      <p class="small muted">{t("settings.mail.noAccountHint")}</p>
     {/if}
     <MailForm settings={mail} onsaved={async () => { editMail = false; await loadMail(); await app.refreshStatus(); }} />
-    {#if editMail}<button class="ghost spaced" onclick={() => (editMail = false)}>Abbrechen</button>{/if}
+    {#if editMail}<button class="ghost spaced" onclick={() => (editMail = false)}>{t("common.cancel")}</button>{/if}
   {/if}
 </section>
 
 <section class="card" aria-labelledby="imap-h">
-  <h2 id="imap-h" class="first">Antworten abrufen</h2>
-  <p class="small">
-    404ME liest per IMAP nur Mails, die sich einem Vorgang zuordnen lassen, und sichert sie als Nachweis. Den Status
-    setzt du danach selbst im Vorgang.
-  </p>
-  <button onclick={sync} disabled={syncing || !mail?.config?.imap_host}>{syncing ? "Ruft ab …" : "Antworten jetzt abrufen"}</button>
-  {#if !mail?.config?.imap_host}<span class="small muted"> IMAP ist nicht eingerichtet.</span>{/if}
+  <h2 id="imap-h" class="first">{t("settings.imap.title")}</h2>
+  <p class="small">{t("settings.imap.text")}</p>
+  <button onclick={sync} disabled={syncing || !mail?.config?.imap_host}>{syncing ? t("settings.imap.syncing") : t("settings.imap.sync")}</button>
+  {#if !mail?.config?.imap_host}<span class="small muted"> {t("settings.imap.notConfigured")}</span>{/if}
   {#if synced}
     {#if synced.length === 0}
-      <p class="small spaced">Keine neuen Antworten.</p>
+      <p class="small spaced">{t("settings.imap.none")}</p>
     {:else}
       <ul class="spaced">
         {#each synced as s (s.reference + s.subject)}
-          <li><span class="mono">{s.reference}</span> – „{s.subject}“ von {s.from} <span class="muted">({REPLY_LABEL[s.suggestion]})</span></li>
+          <li><span class="mono">{s.reference}</span> – {t("settings.imap.reply", { subject: s.subject, from: s.from })} <span class="muted">({replyLabel(s.suggestion)})</span></li>
         {/each}
       </ul>
     {/if}
@@ -104,35 +107,35 @@
 </section>
 
 <section class="card" aria-labelledby="cat-h">
-  <h2 id="cat-h" class="first">Broker-Katalog</h2>
+  <h2 id="cat-h" class="first">{t("nav.catalog")}</h2>
   {#if catalog}
-    <p class="small">Version <span class="mono">{catalog.version}</span> · {catalog.brokers} Broker · {catalog.authorities} Aufsichtsbehörden</p>
+    <p class="small">{t("settings.catalog.version")} <span class="mono">{catalog.version}</span> · {t("settings.catalog.brokers", { count: catalog.brokers })} · {t("settings.catalog.authorities", { count: catalog.authorities })}</p>
   {/if}
-  <p class="small muted">Updates werden nur übernommen, wenn sie vom Projekt signiert sind.</p>
-  <button onclick={updateCatalog} disabled={updating}>{updating ? "Sucht …" : "Nach Update suchen"}</button>
+  <p class="small muted">{t("settings.catalog.signedOnly")}</p>
+  <button onclick={updateCatalog} disabled={updating}>{updating ? t("settings.catalog.checking") : t("settings.catalog.check")}</button>
   {#if updateMsg}<p class="small spaced" role="status">{updateMsg}</p>{/if}
 </section>
 
 <section class="card" aria-labelledby="ticks-h">
-  <h2 id="ticks-h" class="first">Fristen</h2>
-  <p class="small">
-    404ME prüft beim Start und danach stündlich alle Fristen, bereitet Erinnerungen und Beschwerden vor und zeigt sie in
-    der Übersicht. Versendet wird nichts ohne dich.
-  </p>
-  <p class="small muted">Letzte Prüfung: {fmtDateTime(app.notices?.last_tick)}</p>
+  <h2 id="ticks-h" class="first">{t("settings.deadlines.title")}</h2>
+  <p class="small">{t("settings.deadlines.text")}</p>
+  <p class="small muted">{t("common.lastCheck", { date: fmtDateTime(app.notices?.last_tick) })}</p>
 </section>
 
 <section class="card" aria-labelledby="data-h">
-  <h2 id="data-h" class="first">Daten auf diesem Gerät</h2>
-  <p class="small">Datenordner: <code class="break">{app.status?.data_dir ?? "–"}</code></p>
-  <button onclick={() => attempt(() => api.openDataDir())}>Ordner öffnen</button>
-  <h3>Alles löschen</h3>
+  <h2 id="data-h" class="first">{t("settings.data.title")}</h2>
+  <p class="small">{t("settings.data.folder")} <code class="break">{app.status?.data_dir ?? "–"}</code></p>
+  <button onclick={() => attempt(() => api.openDataDir())}>{t("settings.data.openFolder")}</button>
+  <h3>{t("settings.data.deleteAll")}</h3>
   <p class="small">
-    Einzelne Personen löschst du unter <button class="link" onclick={() => app.go({ name: "profiles" })}>Profile</button>.
-    Um alles zu entfernen: App beenden, den Datenordner oben löschen und im Schlüsselbund deines Betriebssystems die
-    Einträge des Dienstes „404ME“ entfernen (Datenbankschlüssel und Mail-Passwörter). Ohne den Schlüssel ist die
-    Datenbank nicht mehr lesbar.
+    {t("settings.data.deleteBefore")} <button class="link" onclick={() => app.go({ name: "profiles" })}>{t("nav.profiles")}</button>{t("settings.data.deleteAfter")}
   </p>
+</section>
+
+<section class="card" aria-labelledby="support-h">
+  <h2 id="support-h" class="first">{t("support.title")}</h2>
+  <p class="small">{t("support.text")}</p>
+  <button onclick={() => attempt(() => api.openExternal(SPONSORS_URL))}>{t("support.button")}</button>
 </section>
 
 <style>

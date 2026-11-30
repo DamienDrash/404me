@@ -7,10 +7,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && vite build",
+    "build": "npm run check:i18n && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "check:i18n": "node scripts/check-locales.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "~2.11.1"

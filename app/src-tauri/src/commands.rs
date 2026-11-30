@@ -14,7 +14,7 @@ use four04me_core::model::{Channel, Profile, Request, Status};
 use four04me_core::search::SearchOutcome;
 use four04me_core::store::{Event, Evidence, Finding};
 use four04me_core::templates::Letter;
-use four04me_core::{Engine, secrets};
+use four04me_core::{Engine, i18n, secrets};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
@@ -24,10 +24,15 @@ use crate::state::{self, Boot, Db, NoticeState, Notices, lock};
 
 type Res<T> = Result<T, String>;
 
-const NOT_READY: &str = "404ME ist noch nicht eingerichtet.";
+const NOT_READY: &str = "404ME is not set up yet";
 const FORM_WINDOW: &str = "form-assistant";
 /// Upper bound for files the user attaches (screenshots, PDFs, .eml).
 const MAX_ATTACHMENT: u64 = 50 * 1024 * 1024;
+
+/// UI language passed by the frontend; anything unknown becomes English.
+fn ui_lang(lang: Option<String>) -> &'static str {
+    i18n::normalize(lang.as_deref().unwrap_or("en"))
+}
 
 fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
@@ -41,8 +46,8 @@ fn with<T>(db: &State<'_, Db>, f: impl FnOnce(&Engine) -> four04me_core::Result<
 }
 
 fn parse_day(s: &str, hour: u32, min: u32) -> Res<DateTime<Utc>> {
-    let d = NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").map_err(|_| format!("Ungültiges Datum: {s}"))?;
-    Ok(Utc.from_utc_datetime(&d.and_hms_opt(hour, min, 0).ok_or("Ungültige Uhrzeit")?))
+    let d = NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").map_err(|_| format!("invalid date: {s}"))?;
+    Ok(Utc.from_utc_datetime(&d.and_hms_opt(hour, min, 0).ok_or("invalid time")?))
 }
 
 fn opt_day(s: Option<String>) -> Res<Option<DateTime<Utc>>> {
@@ -52,9 +57,9 @@ fn opt_day(s: Option<String>) -> Res<Option<DateTime<Utc>>> {
 }
 
 fn https_url(s: &str) -> Res<tauri::Url> {
-    let u: tauri::Url = s.trim().parse().map_err(|_| format!("Ungültige Adresse: {s}"))?;
+    let u: tauri::Url = s.trim().parse().map_err(|_| format!("invalid address: {s}"))?;
     if u.scheme() != "https" {
-        return Err("Nur https-Adressen werden geöffnet.".into());
+        return Err("only https addresses can be opened".into());
     }
     Ok(u)
 }
@@ -151,11 +156,12 @@ pub struct BrokerView {
     /// "smtp" | "web_form" | "letter" – the channel a new request would use.
     channel: &'static str,
     channel_address: Option<String>,
-    category_labels: Vec<&'static str>,
+    /// Category labels in the UI language (the frontend maps the ids itself as well).
+    category_labels: Vec<String>,
     stale: bool,
 }
 
-fn broker_view(b: &Broker) -> BrokerView {
+fn broker_view(b: &Broker, lang: &str) -> BrokerView {
     let (channel, channel_address) = match b.email() {
         Some(e) => ("smtp", Some(e.to_string())),
         None if b.contacts.web_form.is_some() => ("web_form", b.contacts.web_form.clone()),
@@ -165,24 +171,28 @@ fn broker_view(b: &Broker) -> BrokerView {
         broker: b.clone(),
         channel,
         channel_address,
-        category_labels: b.categories.iter().map(|c| c.label_de()).collect(),
+        category_labels: b.categories.iter().map(|c| c.label(lang)).collect(),
         stale: b.is_stale(Utc::now().date_naive()),
     }
 }
 
 #[tauri::command]
-pub async fn list_brokers(db: State<'_, Db>) -> Res<Vec<BrokerView>> {
-    with(&db, |e| Ok(e.catalog.brokers.iter().map(broker_view).collect()))
+pub async fn list_brokers(db: State<'_, Db>, lang: Option<String>) -> Res<Vec<BrokerView>> {
+    let lang = ui_lang(lang);
+    with(&db, |e| {
+        Ok(e.catalog.brokers.iter().map(|b| broker_view(b, lang)).collect())
+    })
 }
 
 #[derive(Serialize)]
 pub struct CategoryView {
     id: Category,
-    label: &'static str,
+    label: String,
 }
 
 #[tauri::command]
-pub async fn list_categories() -> Res<Vec<CategoryView>> {
+pub async fn list_categories(lang: Option<String>) -> Res<Vec<CategoryView>> {
+    let lang = ui_lang(lang);
     use Category::*;
     Ok([
         AddressBroker,
@@ -197,7 +207,7 @@ pub async fn list_categories() -> Res<Vec<CategoryView>> {
     .into_iter()
     .map(|c| CategoryView {
         id: c,
-        label: c.label_de(),
+        label: c.label(lang),
     })
     .collect())
 }
@@ -288,7 +298,7 @@ pub async fn test_smtp(config: MailConfig, password: Option<String>) -> Res<()> 
         Some(p) => p,
         None => secrets::get(&secrets::smtp_password_name(&config.username))
             .map_err(err)?
-            .ok_or("Kein Passwort gespeichert.")?,
+            .ok_or("no password stored")?,
     };
     mail::test_smtp(&config, &pw).map_err(err)
 }
@@ -330,8 +340,9 @@ pub async fn create_requests(
 }
 
 #[tauri::command]
-pub async fn list_cases(db: State<'_, Db>, profile_id: Option<String>) -> Res<Vec<CaseSummary>> {
-    with(&db, |e| e.summaries(profile_id.as_deref()))
+pub async fn list_cases(db: State<'_, Db>, profile_id: Option<String>, lang: Option<String>) -> Res<Vec<CaseSummary>> {
+    let lang = ui_lang(lang);
+    with(&db, |e| e.summaries(profile_id.as_deref(), lang))
 }
 
 #[derive(Serialize)]
@@ -353,7 +364,8 @@ pub struct CaseDetail {
 
 /// A case with everything belonging to it. Accepts a child id and resolves its parent.
 #[tauri::command]
-pub async fn get_case(db: State<'_, Db>, id: String) -> Res<CaseDetail> {
+pub async fn get_case(db: State<'_, Db>, id: String, lang: Option<String>) -> Res<CaseDetail> {
+    let lang = ui_lang(lang);
     with(&db, |e| {
         let mut case = e.store.request(&id)?;
         if let Some(pid) = case.parent_id.clone() {
@@ -370,7 +382,7 @@ pub async fn get_case(db: State<'_, Db>, id: String) -> Res<CaseDetail> {
         let authority = profile
             .as_ref()
             .and_then(|p| e.catalog.authority_for(&p.country, p.region.as_deref()).cloned());
-        let summary = e.summaries(None)?.into_iter().find(|s| s.case.id == case.id);
+        let summary = e.summaries(None, lang)?.into_iter().find(|s| s.case.id == case.id);
         let transitions = Status::ALL
             .into_iter()
             .filter(|s| case.status.can_transition(*s))
@@ -379,7 +391,7 @@ pub async fn get_case(db: State<'_, Db>, id: String) -> Res<CaseDetail> {
             next_step: summary.as_ref().map(|s| s.next_step.clone()).unwrap_or_default(),
             due: summary.and_then(|s| s.due),
             findings: e.store.findings(&case.profile_id, &case.broker_id)?,
-            broker: e.catalog.broker(&case.broker_id).map(broker_view),
+            broker: e.catalog.broker(&case.broker_id).map(|b| broker_view(b, lang)),
             mail_configured: e.mail_config()?.is_some(),
             children,
             events,
@@ -537,7 +549,7 @@ pub async fn mark_complaint_filed(db: State<'_, Db>, complaint_id: String, date:
 #[tauri::command]
 pub async fn escalate(db: State<'_, Db>, id: String, to: String) -> Res<Request> {
     if to.trim().is_empty() {
-        return Err("Bitte angeben, an wen der Vorgang übergeben wird.".into());
+        return Err("please state who the case is handed over to".into());
     }
     with(&db, |e| e.escalate(&id, to.trim()))
 }
@@ -549,9 +561,9 @@ pub async fn record_finding(db: State<'_, Db>, profile_id: String, broker_id: St
 }
 
 fn https_or_http(s: &str) -> Res<String> {
-    let u: tauri::Url = s.trim().parse().map_err(|_| format!("Ungültige Adresse: {s}"))?;
+    let u: tauri::Url = s.trim().parse().map_err(|_| format!("invalid address: {s}"))?;
     if !matches!(u.scheme(), "https" | "http") {
-        return Err("Bitte eine Web-Adresse (https://…) angeben.".into());
+        return Err("please enter a web address (https://…)".into());
     }
     Ok(u.to_string())
 }
@@ -588,7 +600,7 @@ pub async fn tick_now(app: AppHandle, db: State<'_, Db>) -> Res<TickReport> {
         None => Err(lock(&app.state::<NoticeState>().0)
             .last_error
             .clone()
-            .unwrap_or_else(|| "Fristen konnten nicht geprüft werden.".into())),
+            .unwrap_or_else(|| "deadlines could not be checked".into())),
     }
 }
 
@@ -627,12 +639,12 @@ pub async fn export_dossier(app: AppHandle, db: State<'_, Db>, id: String) -> Re
 fn read_picked(path: &Path) -> Res<(String, Vec<u8>)> {
     let meta = std::fs::metadata(path).map_err(err)?;
     if meta.len() > MAX_ATTACHMENT {
-        return Err("Die Datei ist größer als 50 MB.".into());
+        return Err("the file is larger than 50 MB".into());
     }
     let name = path
         .file_name()
         .map(|n| n.to_string_lossy().replace(['/', '\\'], "_"))
-        .unwrap_or_else(|| "datei".into());
+        .unwrap_or_else(|| "file".into());
     Ok((name, std::fs::read(path).map_err(err)?))
 }
 
@@ -646,13 +658,42 @@ fn pick_file(app: &AppHandle, title: &str, filter_name: &str, ext: &[&str]) -> R
     picked.map(|p| p.into_path().map_err(err)).transpose()
 }
 
+/// Texts for a native file dialog, localised by the frontend.
+#[derive(Deserialize, Default)]
+pub struct DialogText {
+    title: Option<String>,
+    filter: Option<String>,
+}
+
+impl DialogText {
+    fn title<'a>(&'a self, fallback: &'a str) -> &'a str {
+        self.title
+            .as_deref()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or(fallback)
+    }
+    fn filter<'a>(&'a self, fallback: &'a str) -> &'a str {
+        self.filter
+            .as_deref()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or(fallback)
+    }
+}
+
 /// Let the user pick a screenshot/PDF and store it as evidence. `None` if cancelled.
 #[tauri::command]
-pub async fn attach_file(app: AppHandle, db: State<'_, Db>, id: String, kind: Option<String>) -> Res<Option<Evidence>> {
+pub async fn attach_file(
+    app: AppHandle,
+    db: State<'_, Db>,
+    id: String,
+    kind: Option<String>,
+    dialog: Option<DialogText>,
+) -> Res<Option<Evidence>> {
+    let dialog = dialog.unwrap_or_default();
     let Some(path) = pick_file(
         &app,
-        "Nachweis anhängen",
-        "Bilder und PDF",
+        dialog.title("Attach evidence"),
+        dialog.filter("Images and PDF"),
         &["png", "jpg", "jpeg", "webp", "heic", "gif", "pdf"],
     )?
     else {
@@ -669,8 +710,20 @@ pub async fn attach_file(app: AppHandle, db: State<'_, Db>, id: String, kind: Op
 
 /// Let the user pick a reply saved as .eml. Returns the suggested classification.
 #[tauri::command]
-pub async fn add_reply_manually(app: AppHandle, db: State<'_, Db>, id: String) -> Res<Option<ReplyClass>> {
-    let Some(path) = pick_file(&app, "Antwort als .eml-Datei wählen", "E-Mail", &["eml"])? else {
+pub async fn add_reply_manually(
+    app: AppHandle,
+    db: State<'_, Db>,
+    id: String,
+    dialog: Option<DialogText>,
+) -> Res<Option<ReplyClass>> {
+    let dialog = dialog.unwrap_or_default();
+    let Some(path) = pick_file(
+        &app,
+        dialog.title("Choose reply (.eml file)"),
+        dialog.filter("Email"),
+        &["eml"],
+    )?
+    else {
         return Ok(None);
     };
     let (_, bytes) = read_picked(&path)?;
@@ -691,7 +744,7 @@ pub async fn mandate_text(
     valid_until: String,
 ) -> Res<Letter> {
     let d = NaiveDate::parse_from_str(valid_until.trim(), "%Y-%m-%d")
-        .map_err(|_| format!("Ungültiges Datum: {valid_until}"))?;
+        .map_err(|_| format!("invalid date: {valid_until}"))?;
     with(&db, |e| {
         e.mandate_text(&profile_id, &broker_id, with_access, &d.format("%d.%m.%Y").to_string())
     })
@@ -699,7 +752,13 @@ pub async fn mandate_text(
 
 /// Save a text (letter, mandate) where the user chooses. Returns the path or `None`.
 #[tauri::command]
-pub async fn save_text_file(app: AppHandle, file_name: String, content: String) -> Res<Option<String>> {
+pub async fn save_text_file(
+    app: AppHandle,
+    file_name: String,
+    content: String,
+    dialog: Option<DialogText>,
+) -> Res<Option<String>> {
+    let dialog = dialog.unwrap_or_default();
     let safe: String = file_name
         .chars()
         .map(|c| {
@@ -713,9 +772,9 @@ pub async fn save_text_file(app: AppHandle, file_name: String, content: String) 
     let picked = app
         .dialog()
         .file()
-        .set_title("Speichern unter")
+        .set_title(dialog.title("Save as"))
         .set_file_name(&safe)
-        .add_filter("Text", &["txt"])
+        .add_filter(dialog.filter("Text"), &["txt"])
         .blocking_save_file();
     let Some(p) = picked else { return Ok(None) };
     let path = p.into_path().map_err(err)?;
@@ -737,11 +796,11 @@ pub struct FormWindowArgs {
 #[tauri::command]
 pub async fn open_form_assistant(app: AppHandle, args: FormWindowArgs) -> Res<()> {
     let url = https_url(&args.url)?;
-    let title = format!(
-        "Formular – {}",
-        args.title
-            .unwrap_or_else(|| url.host_str().unwrap_or_default().to_string())
-    );
+    // The frontend passes the complete, localised window title.
+    let title = args
+        .title
+        .filter(|t| !t.trim().is_empty())
+        .unwrap_or_else(|| url.host_str().unwrap_or_default().to_string());
     if let Some(w) = app.get_webview_window(FORM_WINDOW) {
         w.navigate(url).map_err(err)?;
         let _ = w.set_title(&title);

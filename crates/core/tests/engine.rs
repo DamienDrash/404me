@@ -29,6 +29,7 @@ fn profile(e: &Engine) -> Profile {
         country: "de".into(),
         region: Some("nw".into()),
         language: "de".into(),
+        letter_language: None,
         agent: None,
     })
     .unwrap()
@@ -226,7 +227,7 @@ fn complaint_timeline_is_readable() {
     e.tick(Utc::now()).unwrap();
     let c = e.draft_complaint(&r.id, "no_response").unwrap();
     assert!(
-        c.body.contains("Antrag auf Widerspruch und Löschung versendet"),
+        c.body.contains(&four04me_core::i18n::t("de", "letter.bundle")),
         "{}",
         c.body
     );
@@ -247,4 +248,34 @@ fn deadline_in_letter_counts_from_sending() {
         .format("%d.%m.%Y")
         .to_string();
     assert!(r.body.contains(&expected), "{}", r.body);
+}
+
+#[test]
+fn letter_language_follows_broker_country_unless_chosen() {
+    let (e, _d) = engine();
+    let mut p = profile(&e);
+    p.language = "en".into();
+    e.store.save_profile(&p).unwrap();
+    // Broker based in DE → German letter, regardless of the interface language.
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    assert!(r.body.contains("Art. 21 Abs. 2 DSGVO"), "{}", r.body);
+    e.discard_draft(&r.id).unwrap();
+
+    // Explicit choice wins; deadlines use that language's date format.
+    p.letter_language = Some("fr".into());
+    e.store.save_profile(&p).unwrap();
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    assert!(r.body.contains("RGPD"), "{}", r.body);
+    assert!(!r.subject.starts_with("Objet"), "{}", r.subject);
+    let deadline =
+        four04me_core::i18n::fmt_date(four04me_core::model::deadlines::response_deadline(r.created_at), "fr");
+    assert!(r.body.contains(&deadline), "{deadline} not in {}", r.body);
+
+    // Unsupported letter languages are refused.
+    p.letter_language = Some("xx".into());
+    assert!(p.validate().is_err());
 }

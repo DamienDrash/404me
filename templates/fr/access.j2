@@ -1,0 +1,23 @@
+Objet: Demande d'accès au titre de l'article 15 du RGPD – Réf. {{ request.ref }}
+
+Madame, Monsieur,
+
+{% if mandate %}J'agis au nom et pour le compte de la personne suivante : {{ profile.full_name }} (mandat joint).
+
+{% endif %}Conformément à l'article 15 du RGPD, je vous prie de me confirmer si vous traitez des données à caractère personnel {{ "me concernant" if not mandate else "concernant la personne que je représente" }} et, dans l'affirmative, de me communiquer :
+
+- une copie de ces données (article 15, paragraphe 3, du RGPD),
+- les finalités et les bases juridiques du traitement,
+- la source des données (article 15, paragraphe 1, point g), du RGPD),
+- les destinataires ou catégories de destinataires,
+- la durée de conservation envisagée.
+
+Aux fins d'identification :
+Nom : {{ profile.full_name }}
+Adresse : {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Adresse précédente : {{ a }}
+{% endfor %}
+Je vous prie de répondre au plus tard le {{ request.deadline }} (article 12, paragraphe 3, du RGPD) en indiquant la référence {{ request.ref }}.
+
+Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+{{ sender.name }}

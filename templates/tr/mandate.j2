@@ -1,0 +1,30 @@
+Konu: GDPR kapsamındaki ilgili kişi haklarının kullanılmasına ilişkin vekâletname
+
+VEKÂLETNAME
+
+Ben, {{ profile.full_name }}, {{ profile.primary_address }}{% if profile.birthdate %}, doğum tarihi: {{ profile.birthdate }}{% endif %},
+
+işbu belge ile
+
+{{ agent.name }}, {{ agent.address }}, {{ agent.email }}
+
+adlı kişiyi/kuruluşu,
+
+{{ broker.name }}, {{ broker.postal }}
+
+nezdinde, AB Genel Veri Koruma Tüzüğü (GDPR) kapsamındaki aşağıdaki hakları adıma kullanmak üzere yetkilendiriyorum:
+
+[x] İtiraz (GDPR m. 21)
+[x] Silme (GDPR m. 17) ve alıcılara bildirim (GDPR m. 19)
+[{{ "x" if with_access else " " }}] Erişim (GDPR m. 15)
+
+Bu vekâletname, yanıtların teslim alınmasını da kapsar. Veri sorumlusu bilgileri dilerse doğrudan bana da iletebilir.
+
+Amaç: kişisel verilerimin adres, pazarlama ve kişi arama veri tabanlarından kaldırılması.
+Geçerlilik: {{ valid_until }} tarihine kadar (veya daha önce geri alınması halinde geri alınana kadar).
+
+Bu vekâletname, tazminat talebinde bulunma ve verilerimin üçüncü kişilere aktarılması yetkisini kapsamaz.
+
+Yer, tarih: ______________________
+
+İmza: ______________________

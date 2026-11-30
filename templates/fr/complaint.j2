@@ -1,0 +1,29 @@
+Objet: Réclamation au titre de l'article 77 du RGPD contre {{ broker.name }}
+
+À l'attention de : {{ authority.name }}
+{{ authority.postal }}
+
+Madame, Monsieur,
+
+Par la présente, j'introduis une réclamation au titre de l'article 77 du RGPD à l'encontre du responsable du traitement suivant :
+
+{{ broker.name }}
+{{ broker.postal }}
+
+Faits :
+{% for e in timeline %}- {{ e.date }} : {{ e.text }}
+{% endfor %}
+{% if reason == "no_response" %}Le responsable du traitement n'a pas donné suite à ma demande (réf. {{ parent.ref }}) dans le délai prévu à l'article 12, paragraphe 3, du RGPD, malgré un rappel.{% elif reason == "rejected" %}Le responsable du traitement a rejeté ma demande (réf. {{ parent.ref }}). J'estime ce refus infondé et vous prie de l'examiner.{% elif reason == "obstruction" %}Le responsable du traitement entrave l'exercice de mes droits en ne traitant les demandes que par l'intermédiaire d'un formulaire en ligne ou uniquement sur présentation d'une copie d'une pièce d'identité. Cela est contraire à l'article 12, paragraphes 2 et 6, du RGPD.{% elif reason == "refound" %}Après confirmation de leur effacement, mes données ont de nouveau été publiées ou traitées le {{ finding.date }} ({{ finding.url }}).{% endif %}
+
+Je vous prie d'examiner cette affaire, de prendre les mesures nécessaires et de m'informer de l'état d'avancement de la réclamation (article 77, paragraphe 2, du RGPD).
+
+Pièces jointes :
+{% for a in attachments %}- {{ a }}
+{% endfor %}
+Mes coordonnées :
+{{ profile.full_name }}
+{{ profile.primary_address }}
+{{ sender.email }}
+
+Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+{{ sender.name }}

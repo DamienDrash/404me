@@ -1,0 +1,40 @@
+Asunto: {% if broker.credit_agency %}Solicitud de acceso (artículo 15 del RGPD) y oposición (artículo 21 del RGPD){% else %}Oposición (artículo 21 del RGPD) y solicitud de supresión (artículo 17 del RGPD){% endif %} – Ref. {{ request.ref }}
+
+Muy señores míos:
+
+{% set poss = "los datos personales de la persona representada" if mandate else "mis datos personales" %}{% set about = "relativos a la persona representada" if mandate else "relativos a mi persona" %}{% if mandate %}Actúo en nombre y con mandato escrito de {{ profile.full_name }}. Adjunto el mandato a este escrito; el original está a su disposición si lo solicitan. Les ruego que dirijan su respuesta a la dirección indicada más abajo.
+
+{% endif %}{% if broker.credit_agency %}Por la presente{% if mandate %}, en nombre de la persona representada{% endif %}:
+
+1. Solicito el acceso, conforme al artículo 15 del RGPD, a todos los datos personales {{ about }} que conserven, a su origen, sus destinatarios y su plazo de conservación, así como —en la medida en que calculen valores de probabilidad (scoring)— información significativa sobre la lógica aplicada (artículo 15, apartado 1, letra h), del RGPD).
+
+2. Me opongo, conforme al artículo 21, apartado 2, del RGPD, a todo tratamiento con fines de mercadotecnia directa y, conforme al artículo 21, apartado 1, del RGPD, a todo tratamiento basado en el artículo 6, apartado 1, letra f), del RGPD, salvo que acrediten motivos legítimos imperiosos.
+
+3. Solicito la supresión de todos los datos para los que no exista (o haya dejado de existir) una base jurídica o cuyo plazo de conservación haya expirado (artículo 17, apartado 1, del RGPD), así como la comunicación de la supresión a todos los destinatarios (artículo 19 del RGPD).
+{% else %}Por la presente me opongo{% if mandate %}, en nombre de la persona representada{% endif %}:
+
+- al tratamiento de {{ poss }} con fines de mercadotecnia directa, incluido el comercio de direcciones (artículo 21, apartado 2, del RGPD), y
+- a cualquier otro tratamiento basado en el artículo 6, apartado 1, letra f), del RGPD (artículo 21, apartado 1, del RGPD).
+
+Asimismo, solicito la supresión sin dilación indebida de todos los datos personales {{ about }} que conserven (artículo 17, apartado 1, letras c) y d), del RGPD).
+
+En caso de que hayan comunicado los datos a terceros, les ruego que les informen de la supresión y me indiquen quiénes son dichos destinatarios (artículo 19 del RGPD).
+
+Para que la oposición pueda respetarse de forma permanente, acepto que conserven los datos estrictamente necesarios para ello (preferiblemente en forma de valor hash) únicamente en una lista de exclusión.
+{% endif %}{% if with_access and not broker.credit_agency %}
+Además, solicito el acceso conforme al artículo 15 del RGPD, en particular al origen de los datos (artículo 15, apartado 1, letra g), del RGPD).
+{% endif %}
+A efectos de identificación:
+Nombre: {{ profile.full_name }}
+Dirección: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Dirección anterior: {{ a }}
+{% endfor %}{% if profile.birthdate and "birthdate" in broker.matching_fields %}Fecha de nacimiento: {{ profile.birthdate }}
+{% endif %}{% for e in profile.emails %}Correo electrónico: {{ e }}
+{% endfor %}{% for p in profile.phones %}Teléfono: {{ p }}
+{% endfor %}
+Estos datos sirven exclusivamente para la identificación en sus registros. Conforme al artículo 12, apartado 6, del RGPD, solo puede exigirse una copia de un documento de identidad cuando existan dudas razonables en relación con la identidad (véanse las Directrices 01/2022 del CEPD, sección 3.3).
+
+Les ruego que confirmen la ejecución dentro del plazo previsto en el artículo 12, apartado 3, del RGPD, es decir, a más tardar el {{ request.deadline }}, a esta dirección de correo electrónico, indicando la referencia {{ request.ref }}.
+
+Atentamente,
+{{ sender.name }}

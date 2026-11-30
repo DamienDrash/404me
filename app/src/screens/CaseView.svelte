@@ -3,18 +3,24 @@
   import { api } from "../lib/api";
   import { app, attempt } from "../lib/app.svelte";
   import {
-    CHANNEL_LABEL,
-    KIND_LABEL,
-    REASON_LABEL,
-    REPLY_LABEL,
-    STATUS_LABEL,
+    COMPLAINT_REASONS,
     addMonths,
+    channelLabel,
     describeEvent,
+    evidenceKindLabel,
     fmtDate,
     fmtDateTime,
     isPast,
+    kindLabel,
+    localizeError,
+    nextStepLabel,
+    reasonLabel,
+    replyLabel,
+    statusLabel,
     today,
   } from "../lib/format";
+  import { t } from "../lib/i18n.svelte";
+  import type { DialogText } from "../lib/api";
   import type { CaseDetail, Channel, ComplaintReason, Request, Status } from "../lib/types";
   import StatusBadge from "../components/StatusBadge.svelte";
   import Modal from "../components/Modal.svelte";
@@ -67,7 +73,7 @@
       const sent = await api.sendRequest(r.id);
       if (r.kind === "complaint") await api.markComplaintFiled(r.id, null);
       return sent;
-    }, `${KIND_LABEL[r.kind]} gesendet.`);
+    }, t("case.toast.sent", { kind: kindLabel(r.kind) }));
   }
 
   // ---------------------------------------------------------------- discard
@@ -79,22 +85,24 @@
     }
     discardArmed = null;
     if (r.parent_id) {
-      await act(() => api.discardDraft(r.id), "Entwurf verworfen.");
+      await act(() => api.discardDraft(r.id), t("case.toast.discarded"));
     } else {
-      const ok = await attempt(() => api.discardDraft(r.id), "Entwurf verworfen.");
+      const ok = await attempt(() => api.discardDraft(r.id), t("case.toast.discarded"));
       if (ok !== undefined) app.go({ name: "overview" });
     }
   }
 
   async function saveEml(r: Request) {
     const p = await act(() => api.exportEml(r.id));
-    if (p) app.toast(`Gespeichert: ${p}. Öffne die Datei in deinem Mailprogramm, sende sie ab und markiere sie dann als versendet.`);
+    if (p) app.toast(t("case.toast.emlSaved", { path: p }));
   }
 
+  const saveDialog = (): DialogText => ({ title: t("dialog.saveAs"), filter: t("dialog.textFilter") });
+
   async function saveText(r: Request, what: string) {
-    const content = `An:\n${r.recipient ?? ""}\n\nBetreff: ${r.subject}\n\n${r.body}\n`;
-    const p = await attempt(() => api.saveTextFile(`${r.reference}-${what}.txt`, content));
-    if (p) app.toast(`Gespeichert: ${p}`);
+    const content = `${t("case.file.to")}:\n${r.recipient ?? ""}\n\n${t("case.file.subject")}: ${r.subject}\n\n${r.body}\n`;
+    const p = await attempt(() => api.saveTextFile(`${r.reference}-${what}.txt`, content, saveDialog()));
+    if (p) app.toast(t("common.savedAt", { path: p }));
   }
 
   // ---------------------------------------------------------------- mark sent
@@ -114,7 +122,7 @@
     const r = markTarget;
     if (!r) return;
     markOpen = false;
-    await act(() => api.markSentManually(r.id, markChannel, markDate, markNote || null), "Als versendet markiert – die Frist läuft.");
+    await act(() => api.markSentManually(r.id, markChannel, markDate, markNote || null), t("case.toast.markedSent"));
   }
 
   // ---------------------------------------------------------------- reply
@@ -134,18 +142,20 @@
     replyOpen = false;
     const caseId = c.id;
     if (replyChoice === "extension") {
-      await act(() => api.recordExtension(caseId, extUntil), "Fristverlängerung eingetragen.");
+      await act(() => api.recordExtension(caseId, extUntil), t("case.toast.extension"));
       return;
     }
-    const r = await act(() => api.setStatus(caseId, replyChoice as Status, replyNote || null), `Status: ${STATUS_LABEL[replyChoice as Status]}`);
+    const r = await act(() => api.setStatus(caseId, replyChoice as Status, replyNote || null), t("case.toast.status", { status: statusLabel(replyChoice) }));
     if (r && replyChoice === "rejected") askEscalate();
   }
 
   async function importReply() {
     if (!c) return;
     const caseId = c.id;
-    const r = await act(() => api.addReplyManually(caseId));
-    if (r) app.toast(`Antwort gespeichert. Einschätzung: ${REPLY_LABEL[r]}. Bitte lies sie und setze den Status selbst.`);
+    const r = await act(() =>
+      api.addReplyManually(caseId, { title: t("dialog.chooseReply"), filter: t("dialog.emailFilter") }),
+    );
+    if (r) app.toast(t("case.toast.replySaved", { assessment: replyLabel(r) }));
   }
 
   // ---------------------------------------------------------------- complaint
@@ -159,7 +169,7 @@
     if (!c) return;
     complaintOpen = false;
     const caseId = c.id;
-    await act(() => api.draftComplaint(caseId, reason), "Beschwerde vorbereitet – bitte lesen und einreichen.");
+    await act(() => api.draftComplaint(caseId, reason), t("case.toast.complaintDrafted"));
   }
 
   let filedOpen = $state(false);
@@ -174,21 +184,21 @@
     const r = filedTarget;
     if (!r) return;
     filedOpen = false;
-    await act(() => api.markComplaintFiled(r.id, filedDate), "Beschwerde als eingereicht vermerkt.");
+    await act(() => api.markComplaintFiled(r.id, filedDate), t("case.toast.complaintFiled"));
   }
 
   // ---------------------------------------------------------------- escalate
   let escOpen = $state(false);
-  let escTo = $state("Verbraucherzentrale");
+  let escTo = $state("");
   function askEscalate() {
-    escTo = "Verbraucherzentrale";
+    escTo = t("case.escalate.consumerOrg");
     escOpen = true;
   }
   async function doEscalate() {
     if (!c) return;
     escOpen = false;
     const caseId = c.id;
-    await act(() => api.escalate(caseId, escTo), "Vorgang übergeben.");
+    await act(() => api.escalate(caseId, escTo), t("case.toast.escalated"));
   }
 
   // ---------------------------------------------------------------- finding / search
@@ -198,7 +208,7 @@
     if (!c) return;
     foundOpen = false;
     const { profile_id, broker_id } = c;
-    await act(() => api.recordFinding(profile_id, broker_id, foundUrl), "Wiederfund gespeichert – ein neuer Antrag ist möglich.");
+    await act(() => api.recordFinding(profile_id, broker_id, foundUrl), t("case.toast.foundSaved"));
   }
   async function search() {
     if (!c) return;
@@ -206,10 +216,10 @@
     const r = await act(() => api.runSearch(profile_id, broker_id));
     if (!r) return;
     const msg = {
-      found: "Eintrag gefunden – als Wiederfund gespeichert.",
-      not_found: "Kein Eintrag gefunden.",
-      not_allowed: `Suche nicht erlaubt: ${"reason" in r ? r.reason : ""}`,
-      blocked: "Die Seite blockiert automatische Abrufe (z. B. CAPTCHA). Bitte selbst im Browser nachsehen.",
+      found: t("case.search.found"),
+      not_found: t("case.search.notFound"),
+      not_allowed: t("case.search.notAllowed", { reason: "reason" in r ? localizeError(r.reason) : "" }),
+      blocked: t("case.search.blocked"),
     }[r.outcome];
     app.toast(msg);
   }
@@ -219,33 +229,33 @@
     const { profile_id, broker_id } = c;
     const r = await act(() => api.createRequests(profile_id, [broker_id], { with_access: false, access_only: false }));
     if (r?.created[0]) app.go({ name: "case", id: r.created[0].id });
-    else if (r?.skipped[0]) app.toast(r.skipped[0].reason, "error");
+    else if (r?.skipped[0]) app.toast(localizeError(r.skipped[0].reason), "error");
   }
 
   async function attach(kind: "screenshot" | "attachment" | "letter_receipt") {
     if (!c) return;
     const caseId = c.id;
-    const ev = await act(() => api.attachFile(caseId, kind));
-    if (ev) app.toast("Nachweis gespeichert.");
+    const ev = await act(() => api.attachFile(caseId, kind, { title: t("dialog.attachEvidence"), filter: t("dialog.imagesPdf") }));
+    if (ev) app.toast(t("case.toast.evidenceSaved"));
   }
 
   async function dossier() {
     if (!c) return;
     const caseId = c.id;
     const p = await attempt(() => api.exportDossier(caseId));
-    if (p) app.toast(`Akte gespeichert: ${p}`);
+    if (p) app.toast(t("case.toast.dossierSaved", { path: p }));
   }
 </script>
 
 {#if !d || !c}
-  <p class="muted mono cursor">lädt</p>
+  <p class="muted mono cursor">{t("common.loading")}</p>
 {:else}
-  <nav class="crumb small"><button class="link" onclick={() => app.go({ name: "overview" })}>← Übersicht</button></nav>
+  <nav class="crumb small"><button class="link" onclick={() => app.go({ name: "overview" })}>← {t("nav.overview")}</button></nav>
   <header class="head">
     <div>
       <h1 tabindex="-1">{d.broker?.name ?? c.broker_id}</h1>
       <p class="muted mono small">
-        {c.reference} · {KIND_LABEL[c.kind]} · {d.profile?.full_name ?? ""}
+        {c.reference} · {kindLabel(c.kind)} · {d.profile?.full_name ?? ""}
       </p>
     </div>
     <StatusBadge status={c.status} />
@@ -255,80 +265,73 @@
     <div class="main">
       {#if c.status === "rejected"}
         <div class="notice warn" role="note">
-          <p>
-            <strong>404ME bewertet Ablehnungen nicht rechtlich.</strong> Ob die Begründung des Brokers trägt, ist eine
-            Einzelfallfrage. Du kannst eine Beschwerde bei der Aufsichtsbehörde vorbereiten oder den Vorgang an die
-            Verbraucherzentrale oder eine Anwältin/einen Anwalt übergeben.
-          </p>
+          <p><strong>{t("case.rejected.title")}</strong> {t("case.rejected.text")}</p>
         </div>
       {/if}
       {#if d.profile?.agent}
         <div class="notice small">
-          Vertretung: Dieses Schreiben geht im Namen und mit Vollmacht von {d.profile.agent.name}. Lege die Vollmacht bei
-          (<button class="link" onclick={() => app.go({ name: "profiles" })}>Vollmacht erstellen</button>).
+          {t("case.agentNotice", { name: d.profile.agent.name })}
+          (<button class="link" onclick={() => app.go({ name: "profiles" })}>{t("profiles.mandate.create")}</button>).
         </div>
       {/if}
 
       <section aria-labelledby="letter-h">
-        <h2 id="letter-h">Schreiben</h2>
+        <h2 id="letter-h">{t("case.letter")}</h2>
         <dl class="facts">
-          <dt>An</dt><dd class="mono">{c.recipient ?? "–"}</dd>
-          <dt>Betreff</dt><dd>{c.subject}</dd>
+          <dt>{t("case.to")}</dt><dd class="mono">{c.recipient ?? "–"}</dd>
+          <dt>{t("case.subject")}</dt><dd>{c.subject}</dd>
         </dl>
         <pre class="letter print-area">{c.body}</pre>
         <div class="actions spaced">
-          <CopyField label="Text" value={c.body} buttonOnly />
+          <CopyField label={t("case.text")} value={c.body} buttonOnly />
         </div>
       </section>
 
       {#if d.children.length}
         <section aria-labelledby="children-h">
-          <h2 id="children-h">Folgeschreiben</h2>
+          <h2 id="children-h">{t("case.followUps")}</h2>
           {#each d.children as ch (ch.id)}
             <details class="card child" open={ch.status === "draft"}>
               <summary>
-                <strong>{KIND_LABEL[ch.kind]}</strong>
+                <strong>{kindLabel(ch.kind)}</strong>
                 <span class="mono small muted">{ch.reference}</span>
-                <span class="badge" class:attention={ch.status === "draft"}>{ch.status === "draft" ? "Entwurf" : `versendet ${fmtDate(ch.sent_at)}`}</span>
+                <span class="badge" class:attention={ch.status === "draft"}>{ch.status === "draft" ? statusLabel("draft") : t("case.sentOn", { date: fmtDate(ch.sent_at) })}</span>
               </summary>
               <dl class="facts small">
-                <dt>An</dt><dd class="mono">{ch.recipient ?? "–"}</dd>
-                <dt>Kanal</dt><dd>{CHANNEL_LABEL[ch.channel]}</dd>
-                <dt>Betreff</dt><dd>{ch.subject}</dd>
+                <dt>{t("case.to")}</dt><dd class="mono">{ch.recipient ?? "–"}</dd>
+                <dt>{t("case.channel")}</dt><dd>{channelLabel(ch.channel)}</dd>
+                <dt>{t("case.subject")}</dt><dd>{ch.subject}</dd>
               </dl>
               <pre class="letter">{ch.body}</pre>
               {#if ch.kind === "identity_reply"}
-                <p class="small muted">Diese Antwort bestätigt deine Identität über Abgleichsdaten. Schicke keine Ausweiskopie mit.</p>
+                <p class="small muted">{t("case.identityHint")}</p>
               {/if}
               {#if ch.status === "draft"}
                 <div class="actions spaced">
                   {#if ch.kind === "complaint"}
                     {#if ch.channel === "portal" && ch.recipient?.startsWith("https://")}
-                      <button class="primary" onclick={() => attempt(() => api.openExternal(ch.recipient!))}>Beschwerdeportal öffnen</button>
+                      <button class="primary" onclick={() => attempt(() => api.openExternal(ch.recipient!))}>{t("case.btn.openPortal")}</button>
                     {/if}
                     {#if hasEmail(ch)}
-                      <button onclick={() => askSend(ch)} disabled={busy || !d?.mail_configured}>Per E-Mail einreichen</button>
-                      <button onclick={() => saveEml(ch)} disabled={busy}>Als .eml speichern</button>
+                      <button onclick={() => askSend(ch)} disabled={busy || !d?.mail_configured}>{t("case.btn.fileByEmail")}</button>
+                      <button onclick={() => saveEml(ch)} disabled={busy}>{t("case.btn.saveEml")}</button>
                     {/if}
-                    <button onclick={() => saveText(ch, "beschwerde")}>Als Datei speichern</button>
-                    <button onclick={dossier}>Anlagen (Akte) exportieren</button>
-                    <button onclick={() => askFiled(ch)} disabled={busy}>Beschwerde eingereicht …</button>
+                    <button onclick={() => saveText(ch, "complaint")}>{t("common.saveAsFile")}</button>
+                    <button onclick={dossier}>{t("case.btn.exportAttachments")}</button>
+                    <button onclick={() => askFiled(ch)} disabled={busy}>{t("case.btn.complaintFiled")}</button>
                   {:else}
                     {#if hasEmail(ch)}
-                      <button class="primary" onclick={() => askSend(ch)} disabled={busy || !d?.mail_configured}>Senden</button>
-                      <button onclick={() => saveEml(ch)} disabled={busy}>Als .eml speichern</button>
+                      <button class="primary" onclick={() => askSend(ch)} disabled={busy || !d?.mail_configured}>{t("common.send")}</button>
+                      <button onclick={() => saveEml(ch)} disabled={busy}>{t("case.btn.saveEml")}</button>
                     {:else}
-                      <button onclick={() => saveText(ch, ch.kind)}>Als Datei speichern</button>
+                      <button onclick={() => saveText(ch, ch.kind)}>{t("common.saveAsFile")}</button>
                     {/if}
-                    <button onclick={() => askMark(ch)} disabled={busy}>Als versendet markieren …</button>
+                    <button onclick={() => askMark(ch)} disabled={busy}>{t("case.btn.markSentEllipsis")}</button>
                   {/if}
-                  <button class="danger" onclick={() => discard(ch)} disabled={busy}>{discardArmed === ch.id ? "Wirklich verwerfen?" : "Verwerfen"}</button>
+                  <button class="danger" onclick={() => discard(ch)} disabled={busy}>{discardArmed === ch.id ? t("case.btn.discardConfirm") : t("case.btn.discard")}</button>
                 </div>
                 {#if ch.kind === "complaint"}
-                  <p class="small muted">
-                    Du reichst die Beschwerde selbst ein – über das Portal, per E-Mail oder per Post. Der Text ist ein
-                    Vorschlag: Prüfe und ergänze ihn. Die Akte (ZIP) enthält Zeitstrahl und Nachweise als Anlage.
-                  </p>
+                  <p class="small muted">{t("case.complaintHint")}</p>
                 {/if}
               {/if}
             </details>
@@ -337,7 +340,7 @@
       {/if}
 
       <section aria-labelledby="timeline-h">
-        <h2 id="timeline-h">Verlauf</h2>
+        <h2 id="timeline-h">{t("case.timeline")}</h2>
         <ol class="timeline">
           {#each d.events as e (e.id)}
             <li><span class="mono small muted">{fmtDateTime(e.at)}</span> {describeEvent(e)}</li>
@@ -348,91 +351,91 @@
 
     <aside class="side">
       <section class="card" aria-labelledby="facts-h">
-        <h2 id="facts-h" class="first">Stand</h2>
+        <h2 id="facts-h" class="first">{t("case.state")}</h2>
         <dl class="facts small">
-          <dt>Status</dt><dd>{STATUS_LABEL[c.status]}</dd>
-          <dt>Nächster Schritt</dt><dd>{d.next_step}</dd>
-          {#if d.due}<dt>Fällig</dt><dd class:hot={isPast(d.due)}>{fmtDate(d.due)}</dd>{/if}
-          <dt>Kanal</dt><dd>{CHANNEL_LABEL[c.channel]}</dd>
-          <dt>Erstellt</dt><dd>{fmtDate(c.created_at)}</dd>
-          <dt>Versendet</dt><dd>{fmtDate(c.sent_at)}</dd>
-          <dt>Frist</dt>
+          <dt>{t("overview.col.status")}</dt><dd>{statusLabel(c.status)}</dd>
+          <dt>{t("overview.col.nextStep")}</dt><dd>{nextStepLabel(c.status)}</dd>
+          {#if d.due}<dt>{t("overview.col.due")}</dt><dd class:hot={isPast(d.due)}>{fmtDate(d.due)}</dd>{/if}
+          <dt>{t("case.channel")}</dt><dd>{channelLabel(c.channel)}</dd>
+          <dt>{t("case.created")}</dt><dd>{fmtDate(c.created_at)}</dd>
+          <dt>{t("case.sentAt")}</dt><dd>{fmtDate(c.sent_at)}</dd>
+          <dt>{t("case.deadline")}</dt>
           <dd class:hot={isPast(deadline) && isOpen}>
-            {fmtDate(deadline)}{c.extended_until ? " (verlängert)" : ""}
+            {fmtDate(deadline)}{c.extended_until ? ` (${t("case.extended")})` : ""}
           </dd>
         </dl>
       </section>
 
       <section class="card" aria-labelledby="actions-h">
-        <h2 id="actions-h" class="first">Was jetzt?</h2>
+        <h2 id="actions-h" class="first">{t("case.whatNow")}</h2>
         <div class="stack">
           {#if c.status === "draft"}
             {#if hasEmail(c)}
-              <button class="primary" onclick={() => askSend(c)} disabled={busy || !d.mail_configured}>Jetzt senden</button>
-              {#if !d.mail_configured}<p class="small muted">Kein Mailkonto eingerichtet – speichere den Entwurf und sende ihn selbst.</p>{/if}
-              <button onclick={() => saveEml(c)} disabled={busy}>Als .eml speichern</button>
+              <button class="primary" onclick={() => askSend(c)} disabled={busy || !d.mail_configured}>{t("case.btn.sendNow")}</button>
+              {#if !d.mail_configured}<p class="small muted">{t("case.noMailHint")}</p>{/if}
+              <button onclick={() => saveEml(c)} disabled={busy}>{t("case.btn.saveEml")}</button>
             {:else if c.channel === "web_form"}
-              <button class="primary" onclick={() => app.go({ name: "form", id: c.id })}>Formular-Assistent öffnen</button>
+              <button class="primary" onclick={() => app.go({ name: "form", id: c.id })}>{t("case.btn.openFormAssistant")}</button>
             {:else}
-              <button class="primary" onclick={() => saveText(c, "brief")}>Brief als Datei speichern</button>
-              <button onclick={() => window.print()}>Brief drucken</button>
+              <button class="primary" onclick={() => saveText(c, "letter")}>{t("case.btn.saveLetter")}</button>
+              <button onclick={() => window.print()}>{t("case.btn.printLetter")}</button>
             {/if}
-            <button onclick={() => askMark(c)} disabled={busy}>Als versendet markieren …</button>
-            <button class="danger" onclick={() => discard(c)} disabled={busy}>{discardArmed === c.id ? "Wirklich verwerfen?" : "Entwurf verwerfen"}</button>
+            <button onclick={() => askMark(c)} disabled={busy}>{t("case.btn.markSentEllipsis")}</button>
+            <button class="danger" onclick={() => discard(c)} disabled={busy}>{discardArmed === c.id ? t("case.btn.discardConfirm") : t("case.btn.discardDraft")}</button>
           {/if}
 
           {#if isOpen}
-            <button class="primary" onclick={askReply} disabled={busy}>Antwort erhalten …</button>
-            <button onclick={importReply} disabled={busy}>Antwort-Mail (.eml) hinzufügen</button>
+            <button class="primary" onclick={askReply} disabled={busy}>{t("case.btn.replyReceived")}</button>
+            <button onclick={importReply} disabled={busy}>{t("case.btn.addReplyEml")}</button>
           {/if}
           {#if c.status === "overdue" && !reminderChild}
-            <button onclick={() => act(() => api.draftReminder(c.id), "Erinnerung vorbereitet.")} disabled={busy}>Erinnerung vorbereiten</button>
+            <button onclick={() => act(() => api.draftReminder(c.id), t("case.toast.reminderDrafted"))} disabled={busy}>{t("case.btn.draftReminder")}</button>
           {/if}
           {#if c.status === "query"}
-            <button onclick={() => act(() => api.draftIdentityReply(c.id), "Antwort vorbereitet.")} disabled={busy}>Antwort auf Rückfrage vorbereiten</button>
+            <button onclick={() => act(() => api.draftIdentityReply(c.id), t("case.toast.replyDrafted"))} disabled={busy}>{t("case.btn.draftIdentityReply")}</button>
           {/if}
           {#if mayComplain}
-            <button onclick={askComplaint} disabled={busy}>Beschwerde vorbereiten …</button>
+            <button onclick={askComplaint} disabled={busy}>{t("case.btn.prepareComplaintEllipsis")}</button>
           {/if}
           {#if openComplaint}
-            <p class="small">Eine Beschwerde wartet auf dich – siehe Folgeschreiben.</p>
+            <p class="small">{t("case.complaintWaiting")}</p>
           {/if}
           {#if can("escalated")}
-            <button onclick={askEscalate} disabled={busy}>An Beratung übergeben …</button>
+            <button onclick={askEscalate} disabled={busy}>{t("case.btn.escalateEllipsis")}</button>
           {/if}
           {#if c.status === "completed"}
-            <button onclick={() => { foundUrl = "https://"; foundOpen = true; }} disabled={busy}>Wiedergefunden …</button>
+            <button onclick={() => { foundUrl = "https://"; foundOpen = true; }} disabled={busy}>{t("case.btn.foundAgain")}</button>
             {#if d.broker?.search}
-              <button onclick={search} disabled={busy}>Nach eigenem Eintrag suchen</button>
+              <button onclick={search} disabled={busy}>{t("case.btn.search")}</button>
             {/if}
           {/if}
           {#if c.status === "refound"}
-            <button class="primary" onclick={newRequest} disabled={busy}>Neuen Antrag erstellen</button>
+            <button class="primary" onclick={newRequest} disabled={busy}>{t("case.btn.newRequest")}</button>
           {/if}
           <hr />
           <button onclick={() => attach(c.channel === "letter" ? "letter_receipt" : "screenshot")} disabled={busy}>
-            {c.channel === "letter" ? "Einlieferungsbeleg anhängen" : "Screenshot / Nachweis anhängen"}
+            {c.channel === "letter" ? t("case.btn.attachReceipt") : t("case.btn.attachScreenshot")}
           </button>
-          <button onclick={dossier} disabled={busy}>Akte exportieren (ZIP)</button>
+          <button onclick={dossier} disabled={busy}>{t("case.btn.exportDossierZip")}</button>
         </div>
       </section>
 
       <section class="card" aria-labelledby="ev-h">
-        <h2 id="ev-h" class="first">Nachweise</h2>
+        <h2 id="ev-h" class="first">{t("case.evidence")}</h2>
         {#if d.evidence.length === 0}
-          <p class="small muted">Noch keine. Versandte Mails und Antworten werden automatisch gesichert.</p>
+          <p class="small muted">{t("case.noEvidence")}</p>
         {:else}
           <ul class="evidence">
             {#each d.evidence as ev (ev.id)}
               <li>
                 <button class="link small" onclick={() => attempt(() => api.revealEvidence(ev.request_id, ev.id))}>{ev.path.split("/").pop()}</button>
-                <div class="small muted mono">{fmtDateTime(ev.at)} · {ev.kind} · SHA-256 {ev.sha256.slice(0, 12)}…</div>
+                <div class="small muted mono">{fmtDateTime(ev.at)} · {evidenceKindLabel(ev.kind)} · SHA-256 {ev.sha256.slice(0, 12)}…</div>
               </li>
             {/each}
           </ul>
         {/if}
         {#if d.findings.length}
-          <h3>Wiederfunde</h3>
+          <h3>{t("case.findings")}</h3>
           <ul class="evidence">
             {#each d.findings as f (f.id)}
               <li class="small"><span class="mono muted">{fmtDate(f.at)}</span> {f.url}</li>
@@ -443,7 +446,7 @@
 
       {#if d.authority}
         <section class="card small" aria-labelledby="auth-h">
-          <h2 id="auth-h" class="first">Zuständige Aufsicht</h2>
+          <h2 id="auth-h" class="first">{t("case.authority")}</h2>
           <p>{d.authority.name}</p>
           {#if d.authority.website}
             <button class="link" onclick={() => attempt(() => api.openExternal(d!.authority!.website!))}>{d.authority.website}</button>
@@ -454,149 +457,140 @@
   </div>
 
   <!-- ------------------------------------------------------------ modals -->
-  <Modal bind:open={sendOpen} title="Jetzt senden?">
+  <Modal bind:open={sendOpen} title={t("case.send.title")}>
     {#if sendTarget}
-      <p>
-        <strong>{KIND_LABEL[sendTarget.kind]}</strong> an <span class="mono">{sendTarget.recipient}</span> wird jetzt über
-        dein Mailkonto verschickt. Eine Kopie wird als Nachweis gesichert.
-      </p>
+      <p>{t("case.send.text", { kind: kindLabel(sendTarget.kind), to: sendTarget.recipient ?? "–" })}</p>
       {#if sendTarget.kind === "complaint"}
-        <p class="small muted">Danach wird die Beschwerde als eingereicht vermerkt.</p>
+        <p class="small muted">{t("case.send.complaintHint")}</p>
       {/if}
     {/if}
     {#snippet footer()}
-      <button onclick={() => (sendOpen = false)}>Abbrechen</button>
-      <button class="primary" onclick={doSend}>Senden</button>
+      <button onclick={() => (sendOpen = false)}>{t("common.cancel")}</button>
+      <button class="primary" onclick={doSend}>{t("common.send")}</button>
     {/snippet}
   </Modal>
 
-  <Modal bind:open={markOpen} title="Als versendet markieren">
-    <p class="small">Ab dem Versanddatum läuft die Frist von einem Monat. Trage das tatsächliche Datum ein.</p>
+  <Modal bind:open={markOpen} title={t("case.mark.title")}>
+    <p class="small">{t("case.mark.hint")}</p>
     <div class="field">
-      <label for="mk-ch">Wie hast du es versendet?</label>
+      <label for="mk-ch">{t("case.mark.how")}</label>
       <select id="mk-ch" bind:value={markChannel}>
-        <option value="draft">E-Mail aus meinem Mailprogramm</option>
-        <option value="letter">Brief (Post)</option>
-        <option value="web_form">Web-Formular</option>
+        <option value="draft">{t("case.mark.viaEmail")}</option>
+        <option value="letter">{t("case.mark.viaLetter")}</option>
+        <option value="web_form">{t("case.mark.viaForm")}</option>
       </select>
     </div>
     <div class="field">
-      <label for="mk-date">Versanddatum</label>
+      <label for="mk-date">{t("case.mark.date")}</label>
       <input id="mk-date" type="date" bind:value={markDate} max={today()} />
     </div>
     <div class="field">
-      <label for="mk-note">Notiz (z. B. Einschreiben-Nummer)</label>
+      <label for="mk-note">{t("case.mark.note")}</label>
       <input id="mk-note" type="text" bind:value={markNote} />
     </div>
     {#snippet footer()}
-      <button onclick={() => (markOpen = false)}>Abbrechen</button>
-      <button class="primary" onclick={doMark} disabled={!markDate}>Als versendet markieren</button>
+      <button onclick={() => (markOpen = false)}>{t("common.cancel")}</button>
+      <button class="primary" onclick={doMark} disabled={!markDate}>{t("case.mark.title")}</button>
     {/snippet}
   </Modal>
 
-  <Modal bind:open={replyOpen} title="Antwort erhalten">
-    <p class="small">Lies die Antwort des Brokers und wähle, was sie sagt. 404ME schlägt nichts rechtlich vor – du entscheidest.</p>
+  <Modal bind:open={replyOpen} title={t("case.reply.title")}>
+    <p class="small">{t("case.reply.hint")}</p>
     <fieldset>
-      <legend>Der Broker …</legend>
+      <legend>{t("case.reply.legend")}</legend>
       {#if can("completed")}
-        <label class="check"><input type="radio" bind:group={replyChoice} value="completed" /> hat gelöscht bzw. den Widerspruch bestätigt → <strong>Erledigt</strong></label>
+        <label class="check"><input type="radio" bind:group={replyChoice} value="completed" /> {t("case.reply.completed")} → <strong>{statusLabel("completed")}</strong></label>
       {/if}
       {#if can("query")}
-        <label class="check"><input type="radio" bind:group={replyChoice} value="query" /> hat eine Rückfrage (z. B. zur Identität) → <strong>Rückfrage</strong></label>
+        <label class="check"><input type="radio" bind:group={replyChoice} value="query" /> {t("case.reply.query")} → <strong>{statusLabel("query")}</strong></label>
       {/if}
       {#if can("rejected")}
-        <label class="check"><input type="radio" bind:group={replyChoice} value="rejected" /> lehnt ab → <strong>Abgelehnt</strong></label>
+        <label class="check"><input type="radio" bind:group={replyChoice} value="rejected" /> {t("case.reply.rejected")} → <strong>{statusLabel("rejected")}</strong></label>
       {/if}
       {#if c.sent_at}
-        <label class="check"><input type="radio" bind:group={replyChoice} value="extension" /> verlängert die Frist → <strong>Fristverlängerung</strong></label>
+        <label class="check"><input type="radio" bind:group={replyChoice} value="extension" /> {t("case.reply.extension")} → <strong>{t("case.reply.extensionLabel")}</strong></label>
       {/if}
     </fieldset>
     {#if replyChoice === "extension"}
       <div class="field">
-        <label for="rp-until">Neue Frist laut Broker</label>
+        <label for="rp-until">{t("case.reply.newDeadline")}</label>
         <input id="rp-until" type="date" bind:value={extUntil} />
-        <div class="hint">Höchstens drei Monate nach Eingang (Art. 12 Abs. 3 DSGVO) – ein späteres Datum wird automatisch begrenzt.</div>
+        <div class="hint">{t("case.reply.newDeadlineHint")}</div>
       </div>
     {:else}
       <div class="field">
-        <label for="rp-note">Notiz (optional)</label>
+        <label for="rp-note">{t("case.reply.note")}</label>
         <input id="rp-note" type="text" bind:value={replyNote} />
       </div>
     {/if}
     {#if replyChoice === "query"}
-      <p class="small muted">Danach kannst du eine Antwort vorbereiten, die deine Identität über Abgleichsdaten bestätigt – ohne Ausweiskopie.</p>
+      <p class="small muted">{t("case.reply.queryHint")}</p>
     {/if}
     {#snippet footer()}
-      <button onclick={() => (replyOpen = false)}>Abbrechen</button>
-      <button class="primary" onclick={doReply} disabled={replyChoice === "extension" && !extUntil}>Übernehmen</button>
+      <button onclick={() => (replyOpen = false)}>{t("common.cancel")}</button>
+      <button class="primary" onclick={doReply} disabled={replyChoice === "extension" && !extUntil}>{t("common.apply")}</button>
     {/snippet}
   </Modal>
 
-  <Modal bind:open={complaintOpen} title="Beschwerde vorbereiten">
+  <Modal bind:open={complaintOpen} title={t("case.complaint.title")}>
     <p class="small">
-      404ME bereitet eine Beschwerde nach Art. 77 DSGVO an {d.authority?.short_name ?? "die zuständige Aufsichtsbehörde"} vor.
-      Du liest sie, ergänzt sie und reichst sie selbst ein.
+      {d.authority?.short_name
+        ? t("case.complaint.intro", { authority: d.authority.short_name })
+        : t("case.complaint.introGeneric")}
     </p>
     <fieldset>
-      <legend>Grund</legend>
-      {#each Object.entries(REASON_LABEL) as [k, label] (k)}
-        <label class="check"><input type="radio" bind:group={reason} value={k} /> {label}</label>
+      <legend>{t("case.complaint.reason")}</legend>
+      {#each COMPLAINT_REASONS as k (k)}
+        <label class="check"><input type="radio" bind:group={reason} value={k} /> {reasonLabel(k)}</label>
       {/each}
     </fieldset>
-    <p class="small muted">Die Beschwerde fordert keinen Schadensersatz und bewertet keine Rechtsfragen.</p>
+    <p class="small muted">{t("case.complaint.noDamages")}</p>
     {#snippet footer()}
-      <button onclick={() => (complaintOpen = false)}>Abbrechen</button>
-      <button class="primary" onclick={doComplaint}>Beschwerde vorbereiten</button>
+      <button onclick={() => (complaintOpen = false)}>{t("common.cancel")}</button>
+      <button class="primary" onclick={doComplaint}>{t("case.complaint.title")}</button>
     {/snippet}
   </Modal>
 
-  <Modal bind:open={filedOpen} title="Beschwerde eingereicht">
+  <Modal bind:open={filedOpen} title={t("case.filed.title")}>
     <div class="field">
-      <label for="fd-date">Eingereicht am</label>
+      <label for="fd-date">{t("case.filed.date")}</label>
       <input id="fd-date" type="date" bind:value={filedDate} max={today()} />
     </div>
-    <p class="small muted">Antwortet die Behörde drei Monate lang nicht, weist 404ME auf Art. 78 Abs. 2 DSGVO hin.</p>
+    <p class="small muted">{t("case.filed.hint")}</p>
     {#snippet footer()}
-      <button onclick={() => (filedOpen = false)}>Abbrechen</button>
-      <button class="primary" onclick={doFiled} disabled={!filedDate}>Vermerken</button>
+      <button onclick={() => (filedOpen = false)}>{t("common.cancel")}</button>
+      <button class="primary" onclick={doFiled} disabled={!filedDate}>{t("case.filed.record")}</button>
     {/snippet}
   </Modal>
 
-  <Modal bind:open={escOpen} title="An Beratung übergeben">
-    <p>
-      <strong>404ME prüft Ablehnungen nicht rechtlich</strong> und argumentiert nicht automatisch dagegen. Ob eine
-      Begründung (etwa nach Art. 17 Abs. 3 oder Art. 21 Abs. 1 DSGVO) trägt, ist eine Einzelfallprüfung – das ist
-      Rechtsberatung und gehört zu Verbraucherzentrale, Anwältin oder Anwalt.
-    </p>
-    <p class="small">Exportiere die Akte (ZIP) mit Schreiben, Antworten und Zeitstrahl und gib sie weiter.</p>
+  <Modal bind:open={escOpen} title={t("case.escalate.title")}>
+    <p><strong>{t("case.escalate.textStrong")}</strong> {t("case.escalate.text")}</p>
+    <p class="small">{t("case.escalate.exportHint")}</p>
     <div class="field">
-      <label for="esc-to">Übergeben an</label>
+      <label for="esc-to">{t("case.escalate.to")}</label>
       <input id="esc-to" type="text" bind:value={escTo} list="esc-list" />
       <datalist id="esc-list">
-        <option value="Verbraucherzentrale"></option>
-        <option value="Rechtsanwältin / Rechtsanwalt"></option>
-        <option value="Ich kümmere mich selbst"></option>
+        <option value={t("case.escalate.consumerOrg")}></option>
+        <option value={t("case.escalate.lawyer")}></option>
+        <option value={t("case.escalate.myself")}></option>
       </datalist>
     </div>
     {#snippet footer()}
-      <button onclick={() => (escOpen = false)}>Später</button>
-      <button onclick={dossier}>Akte exportieren</button>
-      <button class="primary" onclick={doEscalate} disabled={!escTo.trim() || !can("escalated")}>Übergeben</button>
+      <button onclick={() => (escOpen = false)}>{t("common.later")}</button>
+      <button onclick={dossier}>{t("case.btn.exportDossier")}</button>
+      <button class="primary" onclick={doEscalate} disabled={!escTo.trim() || !can("escalated")}>{t("case.escalate.submit")}</button>
     {/snippet}
   </Modal>
 
-  <Modal bind:open={foundOpen} title="Daten wiedergefunden">
-    <p class="small">
-      Trage ein, wo deine Daten wieder auftauchen. Das wird mit Zeitstempel festgehalten und erlaubt einen neuen Antrag.
-      Am besten hängst du danach einen Screenshot als Nachweis an.
-    </p>
+  <Modal bind:open={foundOpen} title={t("case.found.title")}>
+    <p class="small">{t("case.found.hint")}</p>
     <div class="field">
-      <label for="fd-url">Adresse der Seite</label>
+      <label for="fd-url">{t("case.found.url")}</label>
       <input id="fd-url" type="url" bind:value={foundUrl} />
     </div>
     {#snippet footer()}
-      <button onclick={() => (foundOpen = false)}>Abbrechen</button>
-      <button class="primary" onclick={doFound} disabled={foundUrl.length < 10}>Speichern</button>
+      <button onclick={() => (foundOpen = false)}>{t("common.cancel")}</button>
+      <button class="primary" onclick={doFound} disabled={foundUrl.length < 10}>{t("common.save")}</button>
     {/snippet}
   </Modal>
 {/if}

@@ -1,7 +1,7 @@
 # PO-STATUS · 404ME
 
 **Phase:** 2 (Umsetzung)
-**Fortschritt:** 64 % (belegt, siehe ROADMAP.md)
+**Fortschritt:** 71 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
 **Version:** 0.1.0 (unveröffentlicht)
 **Vertrieb:** in Entwicklung
@@ -12,6 +12,7 @@
 ## Freigaben und Entscheidungen von Damien
 
 - 2026-11-30: Name „404ME – Person not found“, eigenes Logo; kostenlos nutz- und veränderbar für alle → Code MIT OR Apache-2.0, Katalog CC0; Repo sofort öffentlich; Ordner `~/Projects/404me`; Ziel „production ready“.
+- 2026-11-30: README komplett englisch; Lizenzhinweis „© 2026 Damien Frigewski and the 404ME contributors“; Sponsoring über GitHub Sponsors (DamienDrash); Software in 8 Sprachen: DE, EN, FR, ES, IT, RU, BG, TR.
 
 ## Offene Fragen
 
@@ -19,7 +20,8 @@
 2. **Katalog-Signaturschlüssel jetzt erzeugen?** Ohne Schlüssel sind Online-Katalog-Updates abgeschaltet (Nutzer bekommen neue Broker nur mit neuem Release). Ablauf in docs/RELEASING.md; Schlüssel gehört in Vaultwarden. *Default:* vor v0.1.0 erzeugen.
 3. **Code-Signing für macOS/Windows?** Ohne Signatur warnen Gatekeeper/SmartScreen; Apple Developer Program kostet jährlich. *Default:* v0.1.0 unsigniert als Vorabversion, Signatur vor v1.0.
 4. **Markenprüfung „404ME“?** Vor öffentlicher Bewerbung Register (DPMA, EUIPO) und Domain prüfen. *Default:* vor v1.0 prüfen.
-5. **Juristisches Review der Vorlagen – wer?** CONTRIBUTING verlangt `legal-review` für `templates/`. *Default:* Verbraucherzentrale oder Law Clinic anfragen, bis dahin als „ungeprüft“ kennzeichnen.
+5. **Juristisches Review der Vorlagen – wer?** CONTRIBUTING verlangt `legal-review` für `templates/`. Die Vorlagen in FR, ES, IT, RU, BG, TR sind maschinell übersetzt. Prüfpunkte: Vollmacht-Begriff (RU „доверенность“, TR „vekâletname“ klingen nach notarieller Vollmacht), RU „контролёр“ vs. „оператор“, Zitierweise RU/TR (keine amtliche Fassung), Vorbehalt Art. 21 Abs. 1 in FR/ES/IT nicht verengt. *Default:* Verbraucherzentrale oder Law Clinic für DE anfragen, für die übrigen Sprachen muttersprachliche Jurist:innen über die Community suchen; bis dahin als „ungeprüft“ kennzeichnen.
+6. **„Broker“ auf Deutsch?** Die deutsche Oberfläche sagt „Datenhändler“. *Default:* so lassen.
 
 ## ESKALIERT-Flags
 
@@ -34,6 +36,8 @@
 
 ### 2026-11-30
 - Rechtsrecherche (EU/DE) und Konzept erstellt; Projekt angelegt: Rust-Kern, CLI, Tauri-App, Katalog (48 Broker, 28 Behörden, quellengeprüft), Vorlagen de/en, Doku, CI/Release-Workflows. `cargo test` 20/20 grün, Clippy ohne Warnungen, App-Build grün.
+
+- Mehrsprachigkeit: Kern (`crates/core/src/i18n.rs`, `locales/`), Kommandozeile (`--lang`, `FOUR04ME_LANG`), Vorlagen und App in 8 Sprachen; Briefsprache automatisch nach Sitzland des Empfängers, je Profil wählbar. README englisch, Lizenz mit Klarnamen, GitHub Sponsors. `cargo test` 23/23 grün, Clippy ohne Warnungen, `npm run build` und App-Build grün. Offen: Sichtprüfung der App in allen Sprachen (M1.9).
 
 ## WORKER-ENDE
 

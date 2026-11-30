@@ -26,9 +26,13 @@ pub struct Profile {
     /// ISO 3166-2 subdivision suffix, e.g. "NW". Selects the supervisory authority.
     #[serde(default)]
     pub region: Option<String>,
-    /// "de" or "en".
+    /// Language of the interface for this person: one of [`crate::i18n::LANGUAGES`].
     #[serde(default = "default_lang")]
     pub language: String,
+    /// Language of letters. `None` = the language of the recipient's country
+    /// (see [`crate::i18n::letter_language_for`]).
+    #[serde(default)]
+    pub letter_language: Option<String>,
     /// Set when someone else acts for this person with a written mandate.
     #[serde(default)]
     pub agent: Option<Agent>,
@@ -57,10 +61,23 @@ impl Profile {
         if self.country.len() != 2 {
             return Err(Error::Invalid("country must be a 2-letter code".into()));
         }
-        if !matches!(self.language.as_str(), "de" | "en") {
-            return Err(Error::Invalid("language must be de or en".into()));
+        let langs = crate::i18n::LANGUAGES.join(", ");
+        if !crate::i18n::is_supported(&self.language) {
+            return Err(Error::Invalid(format!("language must be one of {langs}")));
+        }
+        if let Some(l) = &self.letter_language
+            && !crate::i18n::is_supported(l)
+        {
+            return Err(Error::Invalid(format!("letter language must be one of {langs}")));
         }
         Ok(())
+    }
+
+    /// Language of letters to a recipient based in `country`.
+    pub fn letter_language_for(&self, country: &str) -> String {
+        self.letter_language
+            .clone()
+            .unwrap_or_else(|| crate::i18n::letter_language_for(country).to_string())
     }
 }
 
@@ -197,20 +214,13 @@ impl Status {
             .find(|x| x.as_str() == s)
             .ok_or_else(|| Error::Invalid(format!("unknown status {s}")))
     }
-    pub fn label_de(self) -> &'static str {
-        match self {
-            Self::Draft => "Entwurf",
-            Self::Sent => "Versendet",
-            Self::Query => "Rückfrage",
-            Self::Completed => "Erledigt",
-            Self::Rejected => "Abgelehnt",
-            Self::Overdue => "Überfällig",
-            Self::Reminded => "Erinnert",
-            Self::ComplaintDrafted => "Beschwerde vorbereitet",
-            Self::ComplaintFiled => "Beschwerde eingereicht",
-            Self::Escalated => "Übergeben",
-            Self::Refound => "Wiedergefunden",
-        }
+    /// Human-readable name in `lang`.
+    pub fn label(self, lang: &str) -> String {
+        crate::i18n::t(lang, &format!("status.{}", self.as_str()))
+    }
+    /// Next step for a case in this state, in `lang`.
+    pub fn next_step(self, lang: &str) -> String {
+        crate::i18n::t(lang, &format!("next.{}", self.as_str()))
     }
     /// A case in one of these states blocks a new primary request to the same broker.
     pub fn is_open(self) -> bool {

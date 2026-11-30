@@ -1,12 +1,13 @@
 <script lang="ts">
   import { app } from "../lib/app.svelte";
+  import { t } from "../lib/i18n.svelte";
 </script>
 
 <div class="toasts" role="status" aria-live="polite">
-  {#each app.toasts as t (t.id)}
-    <div class="toast" class:error={t.kind === "error"}>
-      <span>{t.kind === "error" ? "Fehler: " : ""}{t.text}</span>
-      <button class="ghost" type="button" aria-label="Meldung schließen" onclick={() => app.dismiss(t.id)}>✕</button>
+  {#each app.toasts as toast (toast.id)}
+    <div class="toast" class:error={toast.kind === "error"}>
+      <span>{toast.kind === "error" ? `${t("toast.errorPrefix")} ` : ""}{toast.text}</span>
+      <button class="ghost" type="button" aria-label={t("toast.dismiss")} onclick={() => app.dismiss(toast.id)}>✕</button>
     </div>
   {/each}
 </div>

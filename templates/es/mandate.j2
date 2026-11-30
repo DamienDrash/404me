@@ -1,0 +1,30 @@
+Asunto: Mandato para el ejercicio de los derechos del interesado conforme al RGPD
+
+MANDATO
+
+Yo, {{ profile.full_name }}, {{ profile.primary_address }}{% if profile.birthdate %}, nacido/a el {{ profile.birthdate }}{% endif %},
+
+por la presente autorizo a
+
+{{ agent.name }}, {{ agent.address }}, {{ agent.email }},
+
+para que, frente a
+
+{{ broker.name }}, {{ broker.postal }},
+
+ejerza en mi nombre los siguientes derechos previstos en el Reglamento General de Protección de Datos:
+
+[x] Oposición (artículo 21 del RGPD)
+[x] Supresión (artículo 17 del RGPD) y comunicación a los destinatarios (artículo 19 del RGPD)
+[{{ "x" if with_access else " " }}] Acceso (artículo 15 del RGPD)
+
+El presente mandato incluye la recepción de las respuestas. El responsable del tratamiento podrá asimismo facilitarme la información directamente.
+
+Finalidad: eliminación de mis datos personales de bases de datos de direcciones, de marketing y de búsqueda de personas.
+Válido hasta: {{ valid_until }} (o hasta su revocación, si esta fuera anterior).
+
+El presente mandato no faculta para reclamar indemnizaciones por daños y perjuicios ni para comunicar mis datos a terceros.
+
+Lugar y fecha: ______________________
+
+Firma: ______________________

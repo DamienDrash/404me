@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { t } from "../lib/i18n.svelte";
 
   interface Props {
     open: boolean;
@@ -31,7 +32,7 @@
   {#if open}
     <header>
       <h2 id={titleId}>{title}</h2>
-      <button class="ghost" type="button" aria-label="Schließen" onclick={close}>✕</button>
+      <button class="ghost" type="button" aria-label={t("common.close")} onclick={close}>✕</button>
     </header>
     <div class="body">
       {@render children()}

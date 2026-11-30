@@ -1,0 +1,23 @@
+Oggetto: Richiesta di accesso ai sensi dell'articolo 15 del GDPR – Rif. {{ request.ref }}
+
+Gentili Signore e Signori,
+
+{% if mandate %}Agisco in nome e per conto di {{ profile.full_name }} (delega allegata).
+
+{% endif %}Ai sensi dell'articolo 15 del GDPR Vi chiedo di confermare se trattate dati personali {{ "che mi riguardano" if not mandate else "che riguardano la persona rappresentata" }} e, in caso affermativo, di fornirmi:
+
+- una copia di tali dati (articolo 15, paragrafo 3, del GDPR),
+- le finalità e le basi giuridiche del trattamento,
+- l'origine dei dati (articolo 15, paragrafo 1, lettera g), del GDPR),
+- i destinatari o le categorie di destinatari,
+- il periodo di conservazione previsto.
+
+Ai fini dell'identificazione:
+Nome e cognome: {{ profile.full_name }}
+Indirizzo: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Indirizzo precedente: {{ a }}
+{% endfor %}
+Vi prego di rispondere entro il {{ request.deadline }} (articolo 12, paragrafo 3, del GDPR), indicando il riferimento {{ request.ref }}.
+
+Distinti saluti
+{{ sender.name }}

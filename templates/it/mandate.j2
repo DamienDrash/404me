@@ -1,0 +1,30 @@
+Oggetto: Delega per l'esercizio dei diritti dell'interessato ai sensi del GDPR
+
+DELEGA
+
+Io sottoscritto/a {{ profile.full_name }}, {{ profile.primary_address }}{% if profile.birthdate %}, nato/a il {{ profile.birthdate }}{% endif %},
+
+con la presente delego
+
+{{ agent.name }}, {{ agent.address }}, {{ agent.email }},
+
+a esercitare in mio nome, nei confronti di
+
+{{ broker.name }}, {{ broker.postal }},
+
+i seguenti diritti previsti dal Regolamento generale sulla protezione dei dati (Regolamento (UE) 2016/679, «GDPR»):
+
+[x] Opposizione (articolo 21 del GDPR)
+[x] Cancellazione (articolo 17 del GDPR) e comunicazione ai destinatari (articolo 19 del GDPR)
+[{{ "x" if with_access else " " }}] Accesso (articolo 15 del GDPR)
+
+La presente delega comprende la ricezione delle risposte. Il titolare del trattamento può in alternativa fornire le informazioni direttamente a me.
+
+Finalità: rimozione dei miei dati personali da banche dati di indirizzi, di marketing e di ricerca di persone.
+Valida fino al: {{ valid_until }} (o fino alla revoca, se anteriore).
+
+La presente delega non autorizza a far valere pretese di risarcimento del danno né a comunicare i miei dati a terzi.
+
+Luogo e data: ______________________
+
+Firma: ______________________

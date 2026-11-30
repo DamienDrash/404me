@@ -1,7 +1,8 @@
 <script lang="ts">
   import { api } from "../lib/api";
   import { app, attempt } from "../lib/app.svelte";
-  import { addMonths, fmtDate, today } from "../lib/format";
+  import { addMonths, compare, fmtDate, today } from "../lib/format";
+  import { i18n, localeName, t } from "../lib/i18n.svelte";
   import type { Broker, Letter, Profile } from "../lib/types";
   import ProfileForm from "../components/ProfileForm.svelte";
   import Modal from "../components/Modal.svelte";
@@ -27,7 +28,7 @@
     mandate = null;
     if (brokers.length === 0) {
       const b = await attempt(() => api.listBrokers());
-      if (b) brokers = b.sort((x, y) => x.name.localeCompare(y.name, "de"));
+      if (b) brokers = b.sort((x, y) => compare(x.name, y.name));
     }
     mBroker = brokers[0]?.id ?? "";
     mandateOpen = true;
@@ -42,9 +43,11 @@
 
   async function saveMandate() {
     if (!mandate || !mandateFor) return;
-    const name = `Vollmacht-${mandateFor.full_name}-${mBroker}.txt`;
-    const p = await attempt(() => api.saveTextFile(name, mandate!.body));
-    if (p) app.toast(`Gespeichert: ${p}`);
+    const name = `${t("profiles.mandate.fileName")}-${mandateFor.full_name}-${mBroker}.txt`;
+    const p = await attempt(() =>
+      api.saveTextFile(name, mandate!.body, { title: t("dialog.saveAs"), filter: t("dialog.textFilter") }),
+    );
+    if (p) app.toast(t("common.savedAt", { path: p }));
   }
 
   function askDelete(p: Profile) {
@@ -60,31 +63,29 @@
     const ok = await attempt(async () => {
       await api.deleteProfile(p.id);
       return true;
-    }, "Profil mit allen Vorgängen gelöscht.");
+    }, t("profiles.deleted"));
     if (ok) await app.refreshProfiles();
   }
 </script>
 
 <header class="top">
-  <h1 tabindex="-1">Profile</h1>
+  <h1 tabindex="-1">{t("profiles.title")}</h1>
   {#if !adding && !editing}
-    <button class="primary" onclick={() => (adding = true)}>Profil hinzufügen</button>
+    <button class="primary" onclick={() => (adding = true)}>{t("profiles.add")}</button>
   {/if}
 </header>
-<p class="muted">
-  Personen, für die 404ME Anträge stellt – du selbst und, mit schriftlicher Vollmacht, zum Beispiel Angehörige.
-</p>
+<p class="muted">{t("profiles.intro")}</p>
 
 {#if adding}
   <section class="card">
-    <h2 class="first">Neues Profil</h2>
-    <ProfileForm onsaved={() => { adding = false; app.toast("Profil angelegt."); }} oncancel={() => (adding = false)} />
+    <h2 class="first">{t("profiles.new")}</h2>
+    <ProfileForm onsaved={() => { adding = false; app.toast(t("profiles.created")); }} oncancel={() => (adding = false)} />
   </section>
 {:else if editing}
   <section class="card">
-    <h2 class="first">Profil bearbeiten</h2>
-    <p class="small muted">Änderungen gelten für neue Schreiben. Bereits erstellte Entwürfe bleiben unverändert.</p>
-    <ProfileForm profile={editing} onsaved={() => { editing = null; app.toast("Profil gespeichert."); }} oncancel={() => (editing = null)} />
+    <h2 class="first">{t("profiles.edit")}</h2>
+    <p class="small muted">{t("profiles.editHint")}</p>
+    <ProfileForm profile={editing} onsaved={() => { editing = null; app.toast(t("profiles.saved")); }} oncancel={() => (editing = null)} />
   </section>
 {:else}
   {#each app.profiles as p (p.id)}
@@ -92,55 +93,56 @@
       <header class="row">
         <h2 class="first">{p.full_name}</h2>
         <div class="actions">
-          <button onclick={() => (editing = p)}>Bearbeiten</button>
-          {#if p.agent}<button onclick={() => openMandate(p)}>Vollmacht erstellen</button>{/if}
-          <button class="danger" onclick={() => askDelete(p)}>Löschen</button>
+          <button onclick={() => (editing = p)}>{t("common.edit")}</button>
+          {#if p.agent}<button onclick={() => openMandate(p)}>{t("profiles.mandate.create")}</button>{/if}
+          <button class="danger" onclick={() => askDelete(p)}>{t("common.delete")}</button>
         </div>
       </header>
       <dl class="facts small">
-        <dt>Anschrift</dt><dd>{p.address}</dd>
-        {#if p.previous_addresses.length}<dt>Früher</dt><dd>{p.previous_addresses.join(" · ")}</dd>{/if}
-        {#if p.emails.length}<dt>E-Mail</dt><dd>{p.emails.join(", ")}</dd>{/if}
-        {#if p.phones.length}<dt>Telefon</dt><dd>{p.phones.join(", ")}</dd>{/if}
-        {#if p.birthdate}<dt>Geburtsdatum</dt><dd>{fmtDate(p.birthdate)}</dd>{/if}
-        <dt>Land</dt><dd>{p.country}{p.region ? `-${p.region}` : ""} · Schreiben auf {p.language === "de" ? "Deutsch" : "Englisch"}</dd>
-        {#if p.agent}<dt>Vertreten durch</dt><dd>{p.agent.name}, {p.agent.address} ({p.agent.email})</dd>{/if}
+        <dt>{t("profiles.facts.address")}</dt><dd>{p.address}</dd>
+        {#if p.previous_addresses.length}<dt>{t("profiles.facts.previous")}</dt><dd>{p.previous_addresses.join(" · ")}</dd>{/if}
+        {#if p.emails.length}<dt>{t("profiles.facts.email")}</dt><dd>{p.emails.join(", ")}</dd>{/if}
+        {#if p.phones.length}<dt>{t("profiles.facts.phone")}</dt><dd>{p.phones.join(", ")}</dd>{/if}
+        {#if p.birthdate}<dt>{t("profiles.facts.birthdate")}</dt><dd>{fmtDate(p.birthdate)}</dd>{/if}
+        <dt>{t("profiles.facts.country")}</dt><dd>{p.country}{p.region ? `-${p.region}` : ""}</dd>
+        <dt>{t("profiles.facts.language")}</dt><dd>{localeName(p.language)} · {t("profiles.facts.letters", { language: p.letter_language ? localeName(p.letter_language) : t("profiles.facts.lettersAuto") })}</dd>
+        {#if p.agent}<dt>{t("profiles.facts.agent")}</dt><dd>{p.agent.name}, {p.agent.address} ({p.agent.email})</dd>{/if}
       </dl>
     </article>
   {:else}
-    <p>Noch kein Profil.</p>
+    <p>{t("profiles.none")}</p>
   {/each}
 {/if}
 
-<Modal bind:open={delOpen} title="Profil löschen?">
+<Modal bind:open={delOpen} title={t("profiles.delete.title")}>
   {#if delTarget}
-    <p>
-      <strong>{delTarget.full_name}</strong> wird mit allen Vorgängen, Schreiben, Antworten und Nachweisen von diesem Gerät
-      gelöscht. Das lässt sich nicht rückgängig machen. Bereits verschickte Anträge bei den Brokern bleiben davon unberührt.
-    </p>
+    <p>{t("profiles.delete.text", { name: delTarget.full_name })}</p>
     <div class="field">
-      <label for="del-confirm">Zur Bestätigung „löschen“ eingeben</label>
+      <label for="del-confirm">{t("profiles.delete.confirmLabel", { word: t("profiles.delete.confirmWord") })}</label>
       <input id="del-confirm" type="text" bind:value={delConfirm} autocomplete="off" />
     </div>
   {/if}
   {#snippet footer()}
-    <button onclick={() => (delOpen = false)}>Abbrechen</button>
-    <button class="danger" onclick={doDelete} disabled={delConfirm.trim().toLowerCase() !== "löschen"}>Endgültig löschen</button>
+    <button onclick={() => (delOpen = false)}>{t("common.cancel")}</button>
+    <button
+      class="danger"
+      onclick={doDelete}
+      disabled={delConfirm.trim().toLocaleLowerCase(i18n.locale) !== t("profiles.delete.confirmWord").toLocaleLowerCase(i18n.locale)}
+    >{t("profiles.delete.confirm")}</button>
   {/snippet}
 </Modal>
 
-<Modal bind:open={mandateOpen} title="Vollmacht erstellen" wide>
+<Modal bind:open={mandateOpen} title={t("profiles.mandate.create")} wide>
   {#if mandateFor}
     <div class="notice warn small">
       <p>
-        Eine Vollmacht gilt je Broker. Die vertretene Person ({mandateFor.full_name}) unterschreibt sie; du legst sie dem
-        Antrag bei. <strong>RDG-Hinweis:</strong> Unentgeltliche Vertretung im Familien- und Freundeskreis ist erlaubt; für
-        Fremde oder gegen Entgelt gelten strengere Regeln.
+        {t("profiles.mandate.intro", { name: mandateFor.full_name })} <strong>{t("profiles.mandate.rdgTitle")}</strong>
+        {t("profiles.mandate.rdgText")}
       </p>
     </div>
     <div class="grid-2">
       <div class="field">
-        <label for="md-broker">Broker</label>
+        <label for="md-broker">{t("profiles.mandate.broker")}</label>
         <select id="md-broker" bind:value={mBroker}>
           {#each brokers as b (b.id)}
             <option value={b.id}>{b.name}</option>
@@ -148,26 +150,26 @@
         </select>
       </div>
       <div class="field">
-        <label for="md-until">Gültig bis</label>
+        <label for="md-until">{t("profiles.mandate.validUntil")}</label>
         <input id="md-until" type="date" bind:value={mUntil} min={today()} />
       </div>
     </div>
-    <label class="check"><input type="checkbox" bind:checked={mAccess} /> Auch für Auskunft nach Art. 15 DSGVO</label>
+    <label class="check"><input type="checkbox" bind:checked={mAccess} /> {t("profiles.mandate.withAccess")}</label>
     <div class="actions spaced">
-      <button class="primary" onclick={makeMandate} disabled={!mBroker || !mUntil}>Vollmacht erzeugen</button>
+      <button class="primary" onclick={makeMandate} disabled={!mBroker || !mUntil}>{t("profiles.mandate.generate")}</button>
     </div>
     {#if mandate}
       <h3>{mandate.subject}</h3>
       <pre class="letter print-area">{mandate.body}</pre>
       <div class="actions spaced">
-        <CopyField label="Vollmacht" value={mandate.body} buttonOnly />
+        <CopyField label={t("profiles.mandate.label")} value={mandate.body} buttonOnly />
       </div>
     {/if}
   {/if}
   {#snippet footer()}
-    <button onclick={() => (mandateOpen = false)}>Schließen</button>
-    <button onclick={() => window.print()} disabled={!mandate}>Drucken</button>
-    <button class="primary" onclick={saveMandate} disabled={!mandate}>Als Datei speichern</button>
+    <button onclick={() => (mandateOpen = false)}>{t("common.close")}</button>
+    <button onclick={() => window.print()} disabled={!mandate}>{t("common.print")}</button>
+    <button class="primary" onclick={saveMandate} disabled={!mandate}>{t("common.saveAsFile")}</button>
   {/snippet}
 </Modal>
 

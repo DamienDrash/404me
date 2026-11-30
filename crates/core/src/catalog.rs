@@ -33,17 +33,21 @@ pub enum Category {
 }
 
 impl Category {
-    pub fn label_de(self) -> &'static str {
+    pub fn as_str(self) -> &'static str {
         match self {
-            Self::AddressBroker => "Adresshandel",
-            Self::CreditAgency => "Auskunftei",
-            Self::Lettershop => "Lettershop",
-            Self::MarketResearch => "Marktforschung",
-            Self::PeopleSearch => "Personensuche",
-            Self::Directory => "Verzeichnis",
-            Self::DataMarketplace => "Datenmarktplatz",
-            Self::Adtech => "Werbetechnik",
+            Self::AddressBroker => "address-broker",
+            Self::CreditAgency => "credit-agency",
+            Self::Lettershop => "lettershop",
+            Self::MarketResearch => "market-research",
+            Self::PeopleSearch => "people-search",
+            Self::Directory => "directory",
+            Self::DataMarketplace => "data-marketplace",
+            Self::Adtech => "adtech",
         }
+    }
+    /// Human-readable name in `lang`.
+    pub fn label(self, lang: &str) -> String {
+        crate::i18n::t(lang, &format!("category.{}", self.as_str()))
     }
 }
 

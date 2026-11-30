@@ -3,6 +3,7 @@
   import { listen } from "@tauri-apps/api/event";
   import { api } from "./lib/api";
   import { app, attempt, type Route } from "./lib/app.svelte";
+  import { t } from "./lib/i18n.svelte";
   import type { Notices } from "./lib/types";
   import Toasts from "./components/Toasts.svelte";
   import Onboarding from "./screens/Onboarding.svelte";
@@ -18,11 +19,11 @@
   let retrying = $state(false);
 
   const NAV: { route: Route["name"]; label: string; key: string }[] = [
-    { route: "overview", label: "Übersicht", key: "1" },
-    { route: "catalog", label: "Broker-Katalog", key: "2" },
-    { route: "profiles", label: "Profile", key: "3" },
-    { route: "settings", label: "Einstellungen", key: "4" },
-    { route: "help", label: "Rechtliches & Hilfe", key: "5" },
+    { route: "overview", label: "nav.overview", key: "1" },
+    { route: "catalog", label: "nav.catalog", key: "2" },
+    { route: "profiles", label: "nav.profiles", key: "3" },
+    { route: "settings", label: "nav.settings", key: "4" },
+    { route: "help", label: "nav.help", key: "5" },
   ];
 
   onMount(() => {
@@ -64,30 +65,29 @@
 
 {#if loadError}
   <main class="center">
-    <h1>404ME konnte nicht starten</h1>
+    <h1>{t("app.startFailed")}</h1>
     <div class="error">{loadError}</div>
   </main>
 {:else if app.status === null}
   <main class="center" aria-busy="true">
-    <p class="mono cursor">404ME startet</p>
+    <p class="mono cursor">{t("app.starting")}</p>
   </main>
 {:else if app.status.open_error}
   <main class="center">
-    <h1 tabindex="-1">Daten können nicht geöffnet werden</h1>
+    <h1 tabindex="-1">{t("app.openErrorTitle")}</h1>
     <p>
-      Die verschlüsselte Datenbank unter <code>{app.status.data_dir}</code> ist vorhanden, aber der Schlüssel aus dem
-      Schlüsselbund des Betriebssystems konnte nicht gelesen werden.
+      {t("app.openErrorBefore")} <code>{app.status.data_dir}</code> {t("app.openErrorAfter")}
     </p>
     <div class="error">{app.status.open_error}</div>
-    <p class="muted">Erlaube 404ME den Zugriff auf den Schlüsselbund-Eintrag „404ME / database-key“ und versuche es erneut.</p>
-    <button class="primary" onclick={retry} disabled={retrying}>Erneut versuchen</button>
+    <p class="muted">{t("app.openErrorHint", { entry: "404ME / database-key" })}</p>
+    <button class="primary" onclick={retry} disabled={retrying}>{t("app.retry")}</button>
   </main>
 {:else if showOnboarding}
   <Onboarding />
 {:else}
-  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <a class="skip" href="#main">{t("app.skipToContent")}</a>
   <div class="layout">
-    <nav aria-label="Hauptnavigation">
+    <nav aria-label={t("nav.label")}>
       <div class="brand">
         <picture>
           <source srcset="/logo-black.png" media="(prefers-color-scheme: light)" />
@@ -105,17 +105,17 @@
               onclick={() => app.go({ name: item.route } as Route)}
               title={`⌘${item.key}`}
             >
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
               {#if item.route === "overview" && app.noticeCount > 0}
-                <span class="badge solid" aria-label={`${app.noticeCount} neue Hinweise`}>{app.noticeCount}</span>
+                <span class="badge solid" aria-label={t("nav.newNotices", { count: app.noticeCount })}>{app.noticeCount}</span>
               {/if}
             </button>
           </li>
         {/each}
       </ul>
       <div class="foot small muted">
-        <p>Alle Daten bleiben auf diesem Gerät.</p>
-        <p class="mono">v{app.status.version}{app.status.catalog_version ? ` · Katalog ${app.status.catalog_version}` : ""}</p>
+        <p>{t("nav.localOnly")}</p>
+        <p class="mono">v{app.status.version}{app.status.catalog_version ? ` · ${t("nav.catalogVersion", { version: app.status.catalog_version })}` : ""}</p>
       </div>
     </nav>
     <main id="main">

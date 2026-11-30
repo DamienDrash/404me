@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use zip::write::SimpleFileOptions;
 
 use crate::error::{Error, Result};
+use crate::i18n::{t, tf};
 use crate::model::Request;
 use crate::store::{Event, Evidence};
 
@@ -16,11 +17,23 @@ pub struct DossierInput<'a> {
     /// Evidence with its content.
     pub evidence: &'a [(Evidence, Vec<u8>)],
     pub broker_name: &'a str,
+    /// Language of the timeline and letter headers.
+    pub lang: &'a str,
 }
 
 pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
-    let mut s = format!("# Vorgang {} – {}\n\n", d.case.reference, d.broker_name);
-    s.push_str("| Zeitpunkt (UTC) | Ereignis | Details |\n|---|---|---|\n");
+    let l = d.lang;
+    let mut s = format!(
+        "# {}\n\n| {} | {} | {} |\n|---|---|---|\n",
+        tf(
+            l,
+            "dossier.title",
+            &[("ref", &d.case.reference), ("broker", d.broker_name)]
+        ),
+        t(l, "dossier.col_time"),
+        t(l, "dossier.col_event"),
+        t(l, "dossier.col_details")
+    );
     for e in d.events {
         let details = e.payload.to_string().replace('|', "\\|");
         s.push_str(&format!(
@@ -30,13 +43,13 @@ pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
             details
         ));
     }
-    s.push_str("\n## Schreiben\n\n");
+    s.push_str(&format!("\n## {}\n\n", t(l, "dossier.letters")));
     for r in std::iter::once(d.case).chain(d.related.iter()) {
         s.push_str(&format!(
             "- {} `{}` ({}) – {}\n",
             r.sent_at
                 .map(|t| t.format("%Y-%m-%d").to_string())
-                .unwrap_or_else(|| "nicht versendet".into()),
+                .unwrap_or_else(|| t(l, "dossier.not_sent")),
             r.reference,
             r.kind.as_str(),
             r.subject
@@ -52,15 +65,17 @@ pub fn export(d: &DossierInput<'_>, out_dir: &Path) -> Result<PathBuf> {
     let mut zip = zip::ZipWriter::new(file);
     let opt = SimpleFileOptions::default();
     let z = |e: zip::result::ZipError| Error::Io(std::io::Error::other(e));
-    zip.start_file("00-zeitstrahl.md", opt).map_err(z)?;
+    zip.start_file("00-timeline.md", opt).map_err(z)?;
     zip.write_all(timeline_markdown(d).as_bytes())?;
     for (i, r) in std::iter::once(d.case).chain(d.related.iter()).enumerate() {
         zip.start_file(format!("{:02}-{}-{}.txt", i + 1, r.kind.as_str(), r.reference), opt)
             .map_err(z)?;
         zip.write_all(
             format!(
-                "Betreff: {}\nAn: {}\n\n{}",
+                "{}: {}\n{}: {}\n\n{}",
+                t(d.lang, "dossier.subject"),
                 r.subject,
+                t(d.lang, "dossier.to"),
                 r.recipient.clone().unwrap_or_default(),
                 r.body
             )
@@ -72,7 +87,7 @@ pub fn export(d: &DossierInput<'_>, out_dir: &Path) -> Result<PathBuf> {
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_else(|| e.id.clone());
-        zip.start_file(format!("nachweise/{name}"), opt).map_err(z)?;
+        zip.start_file(format!("evidence/{name}"), opt).map_err(z)?;
         zip.write_all(bytes)?;
     }
     zip.finish().map_err(z)?;

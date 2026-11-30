@@ -55,7 +55,7 @@
     "active": true,
     "targets": "all",
     "category": "Productivity",
-    "copyright": "404ME contributors",
+    "copyright": "© 2026 Damien Frigewski and the 404ME contributors",
     "license": "MIT OR Apache-2.0",
     "shortDescription": "Datenbroker zur Löschung auffordern und Fristen verfolgen",
     "longDescription": "404ME – Person not found. Ein lokales Open-Source-Werkzeug, das Widerspruchs- und Löschanträge nach DSGVO an Datenbroker vorbereitet, Fristen verfolgt und bis zur Beschwerde bei der Aufsichtsbehörde begleitet. Alle Daten bleiben auf diesem Gerät.",

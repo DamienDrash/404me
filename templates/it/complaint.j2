@@ -1,0 +1,29 @@
+Oggetto: Reclamo ai sensi dell'articolo 77 del GDPR nei confronti di {{ broker.name }}
+
+Destinatario: {{ authority.name }}
+{{ authority.postal }}
+
+Gentili Signore e Signori,
+
+Con la presente propongo reclamo ai sensi dell'articolo 77 del GDPR nei confronti del seguente titolare del trattamento:
+
+{{ broker.name }}
+{{ broker.postal }}
+
+Fatti:
+{% for e in timeline %}- {{ e.date }}: {{ e.text }}
+{% endfor %}
+{% if reason == "no_response" %}Il titolare del trattamento non ha dato riscontro alla mia richiesta (rif. {{ parent.ref }}) entro il termine di cui all'articolo 12, paragrafo 3, del GDPR, nonostante un sollecito.{% elif reason == "rejected" %}Il titolare del trattamento ha respinto la mia richiesta (rif. {{ parent.ref }}). Ritengo il rigetto infondato e Vi chiedo di esaminarlo.{% elif reason == "obstruction" %}Il titolare del trattamento ostacola l'esercizio dei miei diritti, in quanto tratta le richieste solo tramite un modulo web oppure solo previa presentazione di una copia di un documento d'identità. Ciò è in contrasto con l'articolo 12, paragrafi 2 e 6, del GDPR.{% elif reason == "refound" %}Dopo la cancellazione confermata, i miei dati sono stati nuovamente pubblicati o trattati in data {{ finding.date }} ({{ finding.url }}).{% endif %}
+
+Vi chiedo di esaminare il caso, di adottare le misure necessarie e di informarmi sullo stato del reclamo (articolo 77, paragrafo 2, del GDPR).
+
+Allegati:
+{% for a in attachments %}- {{ a }}
+{% endfor %}
+I miei recapiti:
+{{ profile.full_name }}
+{{ profile.primary_address }}
+{{ sender.email }}
+
+Distinti saluti
+{{ sender.name }}

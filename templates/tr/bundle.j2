@@ -1,0 +1,40 @@
+Konu: {% if broker.credit_agency %}Erişim talebi (GDPR m. 15) ve itiraz (GDPR m. 21){% else %}İtiraz (GDPR m. 21) ve silme talebi (GDPR m. 17){% endif %} – Ref. {{ request.ref }}
+
+Sayın Yetkili,
+
+{% set poss = "temsil ettiğim kişinin kişisel verilerinin" if mandate else "kişisel verilerimin" %}{% set about = "temsil ettiğim kişi hakkında" if mandate else "hakkımda" %}{% if mandate %}{{ profile.full_name }} adına ve yazılı vekâletnamesine dayanarak hareket ediyorum. Vekâletname bu yazının ekindedir; aslı talep halinde ibraz edilecektir. Yanıtınızı lütfen aşağıda belirtilen adrese gönderiniz.
+
+{% endif %}{% if broker.credit_agency %}İşbu yazı ile{% if mandate %} temsil ettiğim kişi adına{% endif %}:
+
+1. GDPR m. 15 uyarınca, {{ about }} sakladığınız tüm kişisel verilere, bunların kaynağına, alıcılarına ve saklama süresine ilişkin bilgilere ve – olasılık değerleri (skor) hesaplıyorsanız – ilgili mantık hakkında anlamlı bilgilere (GDPR m. 15/1-h) erişim talep ediyorum.
+
+2. GDPR m. 21/2 uyarınca doğrudan pazarlama amaçlı her türlü işlemeye ve GDPR m. 21/1 uyarınca, zorlayıcı meşru gerekçeler ortaya koymadığınız sürece, GDPR m. 6/1-f'ye dayanan her türlü işlemeye itiraz ediyorum.
+
+3. Hukuki dayanağı bulunmayan (veya artık bulunmayan) ya da saklama süresi dolmuş tüm verilerin silinmesini (GDPR m. 17/1) ve silme işleminin tüm alıcılara bildirilmesini (GDPR m. 19) talep ediyorum.
+{% else %}İşbu yazı ile{% if mandate %} temsil ettiğim kişi adına{% endif %} aşağıdakilere itiraz ediyorum:
+
+- {{ poss }} adres ticareti dahil doğrudan pazarlama amacıyla işlenmesine (GDPR m. 21/2) ve
+- GDPR m. 6/1-f'ye dayanan diğer her türlü işlemeye (GDPR m. 21/1).
+
+Ayrıca {{ about }} sakladığınız tüm kişisel verilerin gecikmeksizin silinmesini talep ediyorum (GDPR m. 17/1-c ve d).
+
+Verileri üçüncü kişilere aktardıysanız, lütfen onları silme işleminden haberdar ediniz ve bu alıcıları bana bildiriniz (GDPR m. 19).
+
+İtirazın kalıcı olarak dikkate alınabilmesi için, bu amaçla zorunlu olarak gerekli bilgileri (mümkünse hash'lenmiş biçimde) yalnızca bir engelleme listesinde tutmanızı kabul ediyorum.
+{% endif %}{% if with_access and not broker.credit_agency %}
+Bunun yanı sıra GDPR m. 15 uyarınca, özellikle verilerin kaynağı (GDPR m. 15/1-g) hakkında bilgi verilmesini talep ediyorum.
+{% endif %}
+Kimlik tespiti için:
+Ad soyad: {{ profile.full_name }}
+Adres: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Önceki adres: {{ a }}
+{% endfor %}{% if profile.birthdate and "birthdate" in broker.matching_fields %}Doğum tarihi: {{ profile.birthdate }}
+{% endif %}{% for e in profile.emails %}E-posta: {{ e }}
+{% endfor %}{% for p in profile.phones %}Telefon: {{ p }}
+{% endfor %}
+Bu bilgiler yalnızca eşleştirme amacıyla verilmektedir. GDPR m. 12/6 uyarınca kimlik belgesi kopyası ancak kimlik konusunda makul şüpheler bulunması halinde istenebilir (bkz. EDPB'nin 01/2022 sayılı Rehberi, bölüm 3.3).
+
+Lütfen talebin yerine getirildiğini GDPR m. 12/3'te öngörülen süre içinde, yani en geç {{ request.deadline }} tarihine kadar, {{ request.ref }} referansını belirterek bu e-posta adresine teyit ediniz.
+
+Saygılarımla,
+{{ sender.name }}

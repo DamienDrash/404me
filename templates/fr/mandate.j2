@@ -1,0 +1,30 @@
+Objet: Mandat pour l'exercice des droits de la personne concernée au titre du RGPD
+
+MANDAT
+
+Je soussigné(e), {{ profile.full_name }}, {{ profile.primary_address }}{% if profile.birthdate %}, né(e) le {{ profile.birthdate }}{% endif %},
+
+donne mandat par la présente à
+
+{{ agent.name }}, {{ agent.address }}, {{ agent.email }},
+
+d'exercer en mon nom, auprès de
+
+{{ broker.name }}, {{ broker.postal }},
+
+les droits suivants prévus par le règlement général sur la protection des données :
+
+[x] Opposition (article 21 du RGPD)
+[x] Effacement (article 17 du RGPD) et notification aux destinataires (article 19 du RGPD)
+[{{ "x" if with_access else " " }}] Accès (article 15 du RGPD)
+
+Le présent mandat comprend la réception des réponses. Le responsable du traitement peut également me communiquer directement les informations.
+
+Finalité : suppression de mes données à caractère personnel des fichiers d'adresses, de marketing et de recherche de personnes.
+Valable jusqu'au : {{ valid_until }} (ou jusqu'à sa révocation, si celle-ci intervient plus tôt).
+
+Le présent mandat n'autorise ni à faire valoir des demandes de dommages-intérêts ni à transmettre mes données à des tiers.
+
+Lieu, date : ______________________
+
+Signature : ______________________

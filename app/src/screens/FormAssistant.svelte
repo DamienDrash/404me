@@ -2,7 +2,8 @@
   import { onMount } from "svelte";
   import { api } from "../lib/api";
   import { app, attempt } from "../lib/app.svelte";
-  import { today } from "../lib/format";
+  import { fmtDate, today } from "../lib/format";
+  import { t } from "../lib/i18n.svelte";
   import type { CaseDetail } from "../lib/types";
   import CopyField from "../components/CopyField.svelte";
   import Modal from "../components/Modal.svelte";
@@ -38,7 +39,7 @@
   async function openForm() {
     if (!formUrl) return;
     const ok = await attempt(async () => {
-      await api.openFormAssistant(formUrl, d?.broker?.name ?? null);
+      await api.openFormAssistant(formUrl, t("form.windowTitle", { name: d?.broker?.name ?? new URL(formUrl).host }));
       return true;
     });
     if (ok) opened = true;
@@ -49,7 +50,7 @@
     const caseId = d.case.id;
     const r = await attempt(
       () => api.markSentManually(caseId, "web_form", sentDate, note || null),
-      "Als über das Formular versendet markiert – die Frist läuft.",
+      t("form.toast.markedSent"),
     );
     if (r) {
       submitted = true;
@@ -60,8 +61,10 @@
   async function attachScreenshot() {
     if (!d) return;
     const caseId = d.case.id;
-    const ev = await attempt(() => api.attachFile(caseId, "screenshot"));
-    if (ev) app.toast("Screenshot als Nachweis gespeichert.");
+    const ev = await attempt(() =>
+      api.attachFile(caseId, "screenshot", { title: t("dialog.attachEvidence"), filter: t("dialog.imagesPdf") }),
+    );
+    if (ev) app.toast(t("form.toast.screenshotSaved"));
   }
 
   function finish() {
@@ -71,92 +74,86 @@
 </script>
 
 {#if !d}
-  <p class="muted mono cursor">lädt</p>
+  <p class="muted mono cursor">{t("common.loading")}</p>
 {:else}
-  <nav class="crumb small"><button class="link" onclick={() => app.go({ name: "case", id: d!.case.id })}>← Zurück zum Vorgang</button></nav>
-  <h1 tabindex="-1">Formular-Assistent: {d.broker?.name}</h1>
+  <nav class="crumb small"><button class="link" onclick={() => app.go({ name: "case", id: d!.case.id })}>← {t("form.back")}</button></nav>
+  <h1 tabindex="-1">{t("form.title", { name: d.broker?.name ?? "" })}</h1>
 
   <div class="notice">
     <p>
-      Dieser Broker nimmt Anträge nur über ein Web-Formular an. 404ME öffnet das Formular in einem eigenen Fenster.
-      <strong>Du füllst es selbst aus und schickst es selbst ab</strong> – auch ein CAPTCHA oder eine Bestätigung löst du
-      selbst. 404ME füllt nichts automatisch aus und umgeht keine Sperren.
+      {t("form.intro1")} <strong>{t("form.intro1Strong")}</strong> {t("form.intro1After")}
     </p>
-    <p class="small">
-      Kopiere die Angaben unten mit den Knöpfen ins Formular. Gib nur an, was das Formular verlangt. Lade keinen Ausweis
-      hoch – falls das Formular darauf besteht oder ein Konto verlangt, kannst du im Vorgang eine Beschwerde wegen
-      erschwerter Rechtsausübung vorbereiten.
-    </p>
+    <p class="small">{t("form.intro2")}</p>
   </div>
 
   <div class="cols">
     <section class="card" aria-labelledby="fa-step1">
-      <h2 id="fa-step1" class="first"><span class="prompt">1</span> Formular öffnen</h2>
-      <p class="mono small break">{formUrl || "Keine Formular-Adresse im Katalog."}</p>
+      <h2 id="fa-step1" class="first"><span class="prompt">1</span> {t("form.step1")}</h2>
+      <p class="mono small break">{formUrl || t("form.noUrl")}</p>
       <div class="actions">
         <button class="primary" onclick={openForm} disabled={!formUrl.startsWith("https://")}>
-          {opened ? "Formular erneut öffnen" : "Formular öffnen"}
+          {opened ? t("form.reopen") : t("form.step1")}
         </button>
       </div>
-      <p class="small muted">Das Formularfenster hat keinen Zugriff auf 404ME oder deine Daten – nur, was du selbst einfügst.</p>
+      <p class="small muted">{t("form.isolationHint")}</p>
 
-      <h2 id="fa-step3"><span class="prompt">3</span> Abgeschickt?</h2>
+      <h2 id="fa-step3"><span class="prompt">3</span> {t("form.step3")}</h2>
       {#if submitted}
-        <p>Erledigt. Sichere jetzt am besten die Bestätigungsseite als Screenshot.</p>
+        <p>{t("form.doneText")}</p>
         <div class="actions">
-          <button class="primary" onclick={attachScreenshot}>Screenshot anhängen</button>
-          <button onclick={finish}>Zum Vorgang</button>
+          <button class="primary" onclick={attachScreenshot}>{t("form.attachScreenshot")}</button>
+          <button onclick={finish}>{t("form.toCase")}</button>
         </div>
-        <p class="small muted">Screenshot unter macOS: ⇧⌘4, dann Leertaste und auf das Formularfenster klicken.</p>
+        <p class="small muted">{t("form.screenshotHint")}</p>
       {:else}
-        <p class="small">Wenn das Formular bestätigt hat, dass dein Antrag eingegangen ist:</p>
-        <button class="primary" onclick={() => (doneOpen = true)} disabled={d.case.status !== "draft"}>Ich habe abgeschickt</button>
-        {#if d.case.status !== "draft"}<p class="small muted">Dieser Antrag ist bereits als versendet markiert.</p>{/if}
+        <p class="small">{t("form.whenConfirmed")}</p>
+        <button class="primary" onclick={() => (doneOpen = true)} disabled={d.case.status !== "draft"}>{t("form.iSubmitted")}</button>
+        {#if d.case.status !== "draft"}<p class="small muted">{t("form.alreadySent")}</p>{/if}
       {/if}
     </section>
 
     <section class="card" aria-labelledby="fa-step2">
-      <h2 id="fa-step2" class="first"><span class="prompt">2</span> Angaben kopieren</h2>
+      <h2 id="fa-step2" class="first"><span class="prompt">2</span> {t("form.step2")}</h2>
       {#if p}
-        <CopyField label="Vollständiger Name" value={p.full_name} />
-        <CopyField label="Vorname" value={nameParts.first} />
-        <CopyField label="Nachname" value={nameParts.last} />
-        <CopyField label="Anschrift (eine Zeile)" value={p.address} />
-        <CopyField label="Straße und Hausnummer" value={addr.street} />
-        <CopyField label="PLZ" value={addr.zip} />
-        <CopyField label="Ort" value={addr.city} />
+        <CopyField label={t("form.field.fullName")} value={p.full_name} />
+        <CopyField label={t("form.field.firstName")} value={nameParts.first} />
+        <CopyField label={t("form.field.lastName")} value={nameParts.last} />
+        <CopyField label={t("form.field.addressLine")} value={p.address} />
+        <CopyField label={t("form.field.street")} value={addr.street} />
+        <CopyField label={t("form.field.zip")} value={addr.zip} />
+        <CopyField label={t("form.field.city")} value={addr.city} />
         {#each p.emails as e, i (e)}
-          <CopyField label={i === 0 ? "E-Mail" : `Weitere E-Mail ${i}`} value={e} />
+          <CopyField label={i === 0 ? t("form.field.email") : t("form.field.otherEmail", { n: i })} value={e} />
         {/each}
-        {#each p.phones as t, i (t)}
-          <CopyField label={i === 0 ? "Telefon" : `Weiteres Telefon ${i}`} value={t} />
+        {#each p.phones as tel, i (tel)}
+          <CopyField label={i === 0 ? t("form.field.phone") : t("form.field.otherPhone", { n: i })} value={tel} />
         {/each}
         {#if wantsBirthdate && p.birthdate}
-          <CopyField label="Geburtsdatum" value={new Date(p.birthdate).toLocaleDateString("de-DE")} />
+          <CopyField label={t("form.field.birthdate")} value={fmtDate(p.birthdate)} />
         {/if}
         {#each p.previous_addresses as a, i (a)}
-          <CopyField label={`Frühere Anschrift ${i + 1}`} value={a} />
+          <CopyField label={t("form.field.previousAddress", { n: i + 1 })} value={a} />
         {/each}
-        <CopyField label="Referenz" value={d.case.reference} />
-        <CopyField label="Betreff" value={d.case.subject} />
-        <CopyField label="Anliegen (Text des Antrags)" value={d.case.body} multiline />
+        <CopyField label={t("form.field.reference")} value={d.case.reference} />
+        <CopyField label={t("case.subject")} value={d.case.subject} />
+        <CopyField label={t("form.field.body")} value={d.case.body} multiline />
       {/if}
     </section>
   </div>
 
-  <Modal bind:open={doneOpen} title="Ich habe abgeschickt">
-    <p class="small">Ab dem Absendedatum läuft die Monatsfrist.</p>
+  <Modal bind:open={doneOpen} title={t("form.iSubmitted")}>
+    <p class="small">{t("form.modal.hint")}</p>
     <div class="field">
-      <label for="fa-date">Abgeschickt am</label>
+      <label for="fa-date">{t("form.modal.date")}</label>
       <input id="fa-date" type="date" bind:value={sentDate} max={today()} />
     </div>
     <div class="field">
-      <label for="fa-note">Notiz (z. B. Ticketnummer aus der Bestätigung)</label>
+      <label for="fa-note">{t("form.modal.note")}</label>
       <input id="fa-note" type="text" bind:value={note} />
     </div>
     {#snippet footer()}
-      <button onclick={() => (doneOpen = false)}>Abbrechen</button>
-      <button class="primary" onclick={async () => { doneOpen = false; await confirmSent(); }} disabled={!sentDate}>Als versendet markieren</button>
+      <button onclick={() => (doneOpen = false)}>{t("common.cancel")}</button>
+      <button class="primary" onclick={async () => { doneOpen = false; await confirmSent(); }} disabled={!sentDate}>{t("case.mark.title")}</button>
     {/snippet}
   </Modal>
 {/if}

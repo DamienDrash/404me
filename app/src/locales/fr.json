@@ -1,0 +1,802 @@
+{
+  "common": {
+    "apply": "Appliquer",
+    "cancel": "Annuler",
+    "change": "Modifier",
+    "close": "Fermer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "lastCheck": "Dernière vérification : {date}",
+    "later": "Plus tard",
+    "loading": "chargement",
+    "print": "Imprimer",
+    "save": "Enregistrer",
+    "saveAsFile": "Enregistrer dans un fichier",
+    "savedAt": "Enregistré : {path}",
+    "saving": "Enregistrement …",
+    "search": "Recherche",
+    "send": "Envoyer"
+  },
+  "locale": {
+    "label": "Langue de l'application"
+  },
+  "app": {
+    "startFailed": "404ME n'a pas pu démarrer",
+    "starting": "Démarrage de 404ME",
+    "openErrorTitle": "Impossible d'ouvrir les données",
+    "openErrorBefore": "La base de données chiffrée située dans",
+    "openErrorAfter": "existe, mais la clé n'a pas pu être lue dans le trousseau du système d'exploitation.",
+    "openErrorHint": "Autorisez 404ME à accéder à l'entrée « {entry} » du trousseau, puis réessayez.",
+    "retry": "Réessayer",
+    "skipToContent": "Aller au contenu"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "overview": "Vue d'ensemble",
+    "catalog": "Catalogue des courtiers",
+    "profiles": "Profils",
+    "settings": "Réglages",
+    "help": "Cadre juridique et aide",
+    "newNotices": {
+      "one": "{count} nouvelle alerte",
+      "many": "{count} nouvelles alertes",
+      "other": "{count} nouvelles alertes"
+    },
+    "localOnly": "Toutes les données restent sur cet appareil.",
+    "catalogVersion": "Catalogue {version}"
+  },
+  "toast": {
+    "errorPrefix": "Erreur :",
+    "dismiss": "Fermer le message"
+  },
+  "copy": {
+    "copy": "copier",
+    "copied": "copié",
+    "copyLabel": "Copier {label}",
+    "labelCopied": "{label} copié",
+    "failed": "Impossible de copier – sélectionnez le texte et copiez-le manuellement."
+  },
+  "dialog": {
+    "saveAs": "Enregistrer sous",
+    "textFilter": "Texte",
+    "attachEvidence": "Joindre une preuve",
+    "imagesPdf": "Images et PDF",
+    "chooseReply": "Choisir la réponse (fichier .eml)",
+    "emailFilter": "E-mail"
+  },
+  "status": {
+    "draft": "Brouillon",
+    "sent": "Envoyée",
+    "query": "Demande de précisions",
+    "completed": "Terminée",
+    "rejected": "Refusée",
+    "overdue": "Délai dépassé",
+    "reminded": "Relancée",
+    "complaint_drafted": "Réclamation préparée",
+    "complaint_filed": "Réclamation déposée",
+    "escalated": "Transmise",
+    "refound": "Données réapparues"
+  },
+  "nextStep": {
+    "draft": "Envoyer",
+    "sent": "Attendre la réponse",
+    "query": "Répondre à la demande de précisions",
+    "overdue": "Envoyer une relance",
+    "reminded": "Attendre la réponse, sinon réclamation",
+    "rejected": "Faire examiner ou déposer une réclamation",
+    "complaint_drafted": "Déposer la réclamation",
+    "complaint_filed": "Attendre l'autorité de contrôle",
+    "completed": "Terminé – vérifier de temps en temps",
+    "escalated": "Confié à un conseil",
+    "refound": "Faire une nouvelle demande"
+  },
+  "channel": {
+    "smtp": "E-mail",
+    "draft": "E-mail (envoyé par vous)",
+    "letter": "Courrier",
+    "web_form": "Formulaire",
+    "portal": "Portail de l'autorité"
+  },
+  "brokerChannel": {
+    "smtp": "E-mail",
+    "web_form": "Formulaire",
+    "letter": "Courrier"
+  },
+  "kind": {
+    "bundle": "Opposition + effacement",
+    "access": "Accès (art. 15)",
+    "reminder": "Relance",
+    "identity_reply": "Réponse à la demande de précisions",
+    "complaint": "Réclamation",
+    "mandate": "Mandat"
+  },
+  "reply": {
+    "confirmed": "ressemble à une confirmation",
+    "identity_query": "ressemble à une demande de justification d'identité",
+    "extension": "ressemble à une prolongation du délai",
+    "rejected": "ressemble à un refus",
+    "auto_reply": "accusé de réception automatique",
+    "unknown": "pas clair"
+  },
+  "reason": {
+    "no_response": "Pas de réponse dans le délai",
+    "rejected": "Demande refusée",
+    "obstruction": "Exercice des droits entravé (p. ex. uniquement un formulaire semé d'obstacles)",
+    "refound": "Données réapparues après le traitement de la demande"
+  },
+  "category": {
+    "address-broker": "Commerce d'adresses",
+    "credit-agency": "Agence d'évaluation de crédit",
+    "lettershop": "Routage publicitaire",
+    "market-research": "Études de marché",
+    "people-search": "Recherche de personnes",
+    "directory": "Annuaire",
+    "data-marketplace": "Place de marché de données",
+    "adtech": "Technologie publicitaire"
+  },
+  "evidenceKind": {
+    "mail_sent": "e-mail envoyé",
+    "mail_received": "e-mail reçu",
+    "screenshot": "Capture d'écran",
+    "attachment": "Pièce jointe",
+    "letter_receipt": "Preuve de dépôt"
+  },
+  "event": {
+    "created": "Brouillon créé ({kind}, {channel})",
+    "sent": "Envoyé par {channel}",
+    "sentTo": "Envoyé par {channel} à {to}",
+    "status": "Statut : {from} → {to}",
+    "note": "Note : {text}",
+    "extension": "Délai prolongé jusqu'au {date}",
+    "extensionCapped": "Délai prolongé jusqu'au {date} (limité à 3 mois)",
+    "drafted": "{kind} préparé(e) ({reference})",
+    "reply": "Réponse de {from} : « {subject} » – {suggestion}",
+    "replyUnclassified": "non classée",
+    "found": "Données réapparues : {url}",
+    "authoritySilent": "Aucune nouvelle de l'autorité de contrôle depuis 3 mois (voir l'article 78, paragraphe 2, du RGPD)"
+  },
+  "errors": {
+    "prefix": {
+      "notAllowed": "Non autorisé",
+      "invalid": "Saisie invalide",
+      "notFound": "Introuvable",
+      "mail": "Erreur d'e-mail",
+      "network": "Erreur réseau",
+      "secret": "Trousseau",
+      "signature": "Échec de la vérification de signature",
+      "database": "Erreur de base de données",
+      "io": "Erreur de fichier"
+    },
+    "catalogUpdatesDisabled": "Les mises à jour en ligne du catalogue sont désactivées dans cette version (aucune clé de signature configurée).",
+    "noMailAccount": "Aucun compte e-mail configuré. Configurez-en un dans les Réglages ou envoyez les brouillons vous-même.",
+    "noMailPassword": "Aucun mot de passe e-mail dans le trousseau. Saisissez-le à nouveau dans les Réglages.",
+    "noPassword": "Aucun mot de passe enregistré. Veuillez saisir le mot de passe.",
+    "hourlyLimit": "Limite horaire de {a} e-mails atteinte – réessayez plus tard.",
+    "searchRateLimit": "Une recherche par courtier et par minute au maximum.",
+    "alreadySent": "{a} a déjà été envoyé.",
+    "alreadySentStays": "{a} a déjà été envoyé et reste dans le dossier.",
+    "noRecipient": "{a} n'a pas d'adresse e-mail – utilisez le courrier ou le formulaire.",
+    "noRecipientPlain": "Aucune adresse e-mail de destinataire.",
+    "caseStillOpen": "La démarche {a} auprès de ce courtier est encore en cours ({b}) – pas de demandes en double.",
+    "caseCompleted": "La démarche {a} est terminée. Une nouvelle demande n'est possible qu'après avoir constaté et enregistré la réapparition de vos données.",
+    "caseEscalated": "La démarche {a} a été confiée à un conseil. Une nouvelle demande ne sera possible qu'une fois celui-ci terminé.",
+    "cannotChange": "{a} ne peut pas passer de « {b} » à « {c} ».",
+    "noAuthority": "Aucune autorité de contrôle n'est répertoriée dans le catalogue pour {a}.",
+    "noAgent": "Ce profil n'a pas de représentant – aucun mandat nécessaire.",
+    "notSentYet": "La demande n'a pas encore été envoyée.",
+    "statusOnMain": "Le statut se règle sur la demande principale de la démarche.",
+    "fullNameRequired": "Veuillez indiquer le nom complet.",
+    "addressRequired": "Veuillez indiquer l'adresse.",
+    "countryCode": "Indiquez le pays sous forme de code à 2 lettres (p. ex. FR).",
+    "language": "Veuillez choisir l'une des langues proposées.",
+    "searchNotConfigured": "Aucune recherche n'est configurée pour ce courtier.",
+    "searchNotCleared": "La recherche chez ce courtier n'a pas encore été validée par les responsables du catalogue.",
+    "robotsDisallow": "D'après son robots.txt, ce site n'autorise pas les accès automatisés.",
+    "noImap": "Aucun serveur IMAP configuré.",
+    "imapLogin": "Échec de la connexion IMAP : {a}",
+    "notReady": "404ME n'est pas encore configuré.",
+    "invalidDate": "Date invalide : {a}",
+    "invalidTime": "Heure invalide.",
+    "invalidAddress": "Adresse invalide : {a}",
+    "httpsOnly": "Seules les adresses https sont ouvertes.",
+    "webAddress": "Veuillez indiquer une adresse web (https://…).",
+    "escalateTo": "Veuillez indiquer à qui la démarche est confiée.",
+    "tickFailed": "Impossible de vérifier les délais.",
+    "fileTooLarge": "Le fichier dépasse 50 Mo."
+  },
+  "onboarding": {
+    "stepsLabel": "Étapes",
+    "steps": {
+      "intro": "Configuration",
+      "profile": "Profil",
+      "mail": "Envoi"
+    },
+    "intro": {
+      "lead": "404ME vous aide à demander aux courtiers en données de ne plus utiliser vos données à des fins publicitaires et de les effacer – grâce à une opposition et une demande d'effacement fondées sur le RGPD. L'application surveille les délais, envoie des relances et prépare au besoin une réclamation auprès de l'autorité de contrôle de la protection des données.",
+      "promiseTitle": "Les engagements de 404ME",
+      "accept": "J'ai compris : 404ME est un outil, pas un conseil juridique. J'envoie les demandes moi-même et en mon propre nom (ou avec un mandat).",
+      "setup": "Configurer",
+      "settingUp": "Configuration …",
+      "setupHint": "Crée la base de données chiffrée. Votre système d'exploitation peut demander l'accès au trousseau."
+    },
+    "promise": {
+      "local": {
+        "title": "Tout reste sur cet appareil.",
+        "text": "Profils, courriers, réponses et preuves sont stockés dans une base de données chiffrée. La clé se trouve dans le trousseau de votre système d'exploitation."
+      },
+      "sender": {
+        "title": "C'est vous l'expéditeur.",
+        "text": "Les demandes partent de votre propre boîte mail – ou vous envoyez les brouillons vous-même. Il n'existe aucun serveur 404ME."
+      },
+      "noId": {
+        "title": "Aucune copie de pièce d'identité.",
+        "text": "404ME n'enregistre ni n'envoie aucun document d'identité."
+      },
+      "noTricks": {
+        "title": "Aucune astuce.",
+        "text": "Pas de résolution automatique de CAPTCHA, pas de robots de formulaire. Les formulaires, c'est vous qui les remplissez."
+      },
+      "noAdvice": {
+        "title": "Aucun conseil juridique.",
+        "text": "404ME n'évalue pas juridiquement les refus et ne réclame pas de dommages et intérêts. En cas de litige, adressez-vous à une association de consommateurs ou à un avocat."
+      },
+      "noTelemetry": {
+        "title": "Aucune télémétrie.",
+        "text": "L'application n'envoie aucune information vous concernant à des tiers."
+      }
+    },
+    "profile": {
+      "title": "Pour qui faut-il effacer des données ?",
+      "lead": "Créez le premier profil. Ces informations figurent dans les courriers pour que le courtier puisse vous retrouver – il n'a besoin de rien d'autre. Vous pourrez ajouter d'autres profils plus tard (p. ex. des membres de votre famille).",
+      "submit": "Créer le profil et continuer"
+    },
+    "mail": {
+      "title": "Comment envoyer les demandes ?",
+      "lead": "Le plus pratique : 404ME envoie directement depuis votre compte e-mail (SMTP). Le mot de passe est alors conservé dans le trousseau du système d'exploitation. Vous pouvez aussi vous passer de compte e-mail et envoyer chaque brouillon vous-même depuis votre logiciel de messagerie.",
+      "withAccount": "Avec un compte e-mail",
+      "submit": "Enregistrer et c'est parti",
+      "withoutAccount": "Sans compte e-mail – envoyer les brouillons moi-même",
+      "withoutText": "404ME enregistre chaque demande dans un fichier .eml que vous ouvrez et envoyez depuis votre logiciel de messagerie. Vous la marquez ensuite comme envoyée – c'est à partir de là que le délai court.",
+      "continueWithout": "Continuer sans compte e-mail"
+    }
+  },
+  "mail": {
+    "fromName": "Nom de l'expéditeur",
+    "fromEmail": "E-mail de l'expéditeur",
+    "smtpHost": "Serveur SMTP",
+    "smtpPort": "Port SMTP",
+    "security": "Chiffrement",
+    "starttls": "STARTTLS (généralement port 587)",
+    "tls": "TLS (généralement port 465)",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "passwordKept": "(enregistré – laisser vide pour le conserver)",
+    "passwordHint": "Idéalement un mot de passe d'application. Il est conservé dans le trousseau du système d'exploitation, pas dans 404ME.",
+    "imapSummary": "Associer automatiquement les réponses (IMAP, facultatif)",
+    "imapHost": "Serveur IMAP",
+    "imapPort": "Port IMAP",
+    "imapPassword": "Mot de passe IMAP (uniquement s'il est différent)",
+    "maxPerHour": "Nombre maximal d'e-mails par heure",
+    "maxPerHourHint": "Évite un blocage par votre fournisseur de messagerie.",
+    "test": "Tester la connexion",
+    "testing": "Test en cours …",
+    "testOk": "Connexion réussie.",
+    "passwordMissing": "Veuillez saisir le mot de passe (idéalement un mot de passe d'application).",
+    "saved": "Compte e-mail enregistré."
+  },
+  "profileForm": {
+    "fullName": "Nom complet",
+    "address": "Adresse actuelle",
+    "addressPlaceholder": "1 rue de l'Exemple, 75001 Paris",
+    "addressHint": "Sur une seule ligne : numéro et rue, code postal, ville.",
+    "previousAddresses": "Anciennes adresses",
+    "previousHint": "Une par ligne. Aide les courtiers à retrouver d'anciens enregistrements.",
+    "emails": "Adresses e-mail",
+    "phones": "Numéros de téléphone",
+    "onePerLine": "Un par ligne.",
+    "birthdate": "Date de naissance (facultatif)",
+    "birthdateHint": "Communiquée uniquement aux courtiers qui s'en servent pour identifier la personne (p. ex. agences d'évaluation de crédit).",
+    "language": "Langue préférée",
+    "languageHint": "La langue que parle cette personne.",
+    "letterLanguage": "Langue des courriers",
+    "letterLanguageAuto": "Automatique : langue du pays où le courtier est établi",
+    "letterLanguageHint": "Pour les entreprises allemandes, mieux vaut écrire en allemand – l'option « Automatique » s'en charge toute seule.",
+    "country": "Pays (code ISO)",
+    "state": "Land (État fédéré allemand)",
+    "region": "Région (facultatif)",
+    "pleaseChoose": "– choisir –",
+    "regionHint": "Détermine l'autorité de contrôle compétente pour les réclamations.",
+    "agent": "Représentation",
+    "agentCheck": "Une autre personne agit pour le compte de celle-ci avec un mandat écrit (p. ex. au sein de la famille).",
+    "rdgTitle": "À propos de la loi allemande sur les services juridiques (RDG) :",
+    "rdgText": "L'aide gratuite au sein de la famille et du cercle d'amis est autorisée (§ 6, al. 1 RDG). Agir pour des inconnus ou contre rémunération exige un fondement juridique propre. Un mandat écrit est nécessaire pour chaque courtier – 404ME le génère dans le profil.",
+    "agentName": "Nom du mandataire",
+    "agentAddress": "Adresse",
+    "agentEmail": "E-mail pour les réponses",
+    "agentIncomplete": "Pour la représentation, indiquez le nom, l'adresse et l'e-mail.",
+    "storageHint": "Stocké uniquement sur cet appareil, chiffré. Pas de pièce d'identité, pas de numéro de pièce d'identité.",
+    "submit": "Enregistrer le profil"
+  },
+  "overview": {
+    "title": "Vue d'ensemble",
+    "caseCount": {
+      "one": "{count} démarche",
+      "many": "{count} démarches",
+      "other": "{count} démarches"
+    },
+    "attentionCount": {
+      "one": "{count} requiert votre attention",
+      "many": "{count} requièrent votre attention",
+      "other": "{count} requièrent votre attention"
+    },
+    "tick": "Vérifier les délais",
+    "ticking": "Vérification …",
+    "tickNews": "Délais vérifiés – il y a du nouveau.",
+    "tickNothing": "Délais vérifiés – rien de nouveau.",
+    "tickError": "Impossible de vérifier les délais : {error}",
+    "sendAll": "Envoyer tous les brouillons",
+    "noDrafts": "Aucun brouillon d'e-mail à envoyer. Les demandes par formulaire ou par courrier s'envoient depuis la démarche concernée.",
+    "sentCount": "{ok} sur {count} envoyé(s).",
+    "noMailBefore": "Aucun compte e-mail configuré : ouvrez un brouillon et enregistrez-le en .eml pour l'envoyer depuis votre logiciel de messagerie – ou configurez un compte dans les",
+    "noMailAfter": ".",
+    "notices": {
+      "title": "Nouveau depuis votre dernière visite",
+      "overdue": "Délai expiré :",
+      "reminder": "Relance préparée ({ref}) – vérifiez-la et envoyez-la.",
+      "complaint": "Réclamation auprès de l'autorité de contrôle préparée ({ref}) – vérifiez-la et déposez-la.",
+      "authoritySilent": "Aucune nouvelle de l'autorité depuis 3 mois :",
+      "authoritySilentHint": "– voir l'article 78, paragraphe 2, du RGPD ; faites-vous conseiller.",
+      "ack": "Vu"
+    },
+    "searchPlaceholder": "Courtier ou référence",
+    "filterAll": "Toutes ({count})",
+    "filterAttention": "À traiter ({count})",
+    "allProfiles": "Tous les profils",
+    "empty": {
+      "title": "Aucune démarche pour l'instant",
+      "text": "Choisissez dans le catalogue des courtiers à qui 404ME doit préparer des demandes.",
+      "button": "Ouvrir le catalogue des courtiers"
+    },
+    "noMatch": "Aucune démarche ne correspond à ce filtre.",
+    "caption": "Démarches",
+    "col": {
+      "broker": "Courtier",
+      "status": "Statut",
+      "nextStep": "Prochaine étape",
+      "due": "Échéance",
+      "profile": "Profil",
+      "channel": "Canal"
+    },
+    "sent": "envoyé",
+    "sendIntro": {
+      "one": "Cet e-mail va maintenant partir vers le courtier depuis votre compte e-mail. Le délai d'un mois commence à courir dès l'envoi. Relisez le texte avant.",
+      "many": "Ces {count} e-mails vont maintenant partir vers les courtiers depuis votre compte e-mail. Pour chacun, le délai d'un mois commence à courir dès l'envoi. Relisez quelques textes avant.",
+      "other": "Ces {count} e-mails vont maintenant partir vers les courtiers depuis votre compte e-mail. Pour chacun, le délai d'un mois commence à courir dès l'envoi. Relisez quelques textes avant."
+    },
+    "sendLimitHint": "La limite horaire de votre compte est respectée ; ce qui la dépasse n'est pas envoyé et reste en brouillon.",
+    "sending": "Envoi …",
+    "sendNow": {
+      "one": "Envoyer {count} e-mail maintenant",
+      "many": "Envoyer {count} e-mails maintenant",
+      "other": "Envoyer {count} e-mails maintenant"
+    }
+  },
+  "catalog": {
+    "title": "Catalogue des courtiers",
+    "intro": {
+      "one": "{count} courtier en données avec une adresse de protection des données vérifiée et sourcée. Choisissez à qui 404ME doit préparer des demandes – vous voyez chaque brouillon avant son envoi.",
+      "many": "{count} courtiers en données avec une adresse de protection des données vérifiée et sourcée. Choisissez à qui 404ME doit préparer des demandes – vous voyez chaque brouillon avant son envoi.",
+      "other": "{count} courtiers en données avec une adresse de protection des données vérifiée et sourcée. Choisissez à qui 404ME doit préparer des demandes – vous voyez chaque brouillon avant son envoi."
+    },
+    "searchPlaceholder": "Nom ou mot-clé",
+    "category": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "channel": "Canal",
+    "allChannels": "Tous les canaux",
+    "createLabel": "Créer des demandes",
+    "for": "Pour",
+    "request": "Demande",
+    "modeBundle": "Opposition + effacement",
+    "modeWithAccess": "… plus accès (art. 15)",
+    "modeAccessOnly": "Accès uniquement",
+    "create": "Créer les demandes ({count})",
+    "creating": "Création …",
+    "needProfile": "Créez d'abord un profil.",
+    "oneOpenRule": "Il ne peut y avoir qu'une seule demande en cours par personne et par courtier. Une nouvelle demande n'est possible que si les données réapparaissent après le traitement.",
+    "caption": "Courtiers",
+    "selectAllVisible": "Sélectionner tous les courtiers affichés",
+    "col": {
+      "broker": "Courtier",
+      "seat": "Siège"
+    },
+    "details": "Détails",
+    "facts": {
+      "privacy": "Protection des données",
+      "dpo": "DPO",
+      "form": "Formulaire",
+      "postal": "Courrier",
+      "note": "Note",
+      "warning": "Attention",
+      "idDemand": "Exige généralement une pièce d'identité. 404ME n'en envoie pas – une vérification par nom et adresse suffit en principe.",
+      "tactics": "Pratiques connues",
+      "source": "Source",
+      "verified": "Vérifié",
+      "stale": "plus de 12 mois, informations peut-être obsolètes"
+    },
+    "noEuSeat": "sans siège dans l'UE",
+    "noMatch": "Aucun courtier ne correspond à ce filtre.",
+    "result": {
+      "title": "Demandes créées",
+      "created": {
+        "one": "{count} brouillon créé.",
+        "many": "{count} brouillons créés.",
+        "other": "{count} brouillons créés."
+      },
+      "skipped": "Ignorés ({count})",
+      "hint": "Vous trouverez les brouillons dans la vue d'ensemble. Vous pouvez y envoyer toutes les demandes par e-mail en une fois ; les demandes par formulaire ou par courrier se traitent dans la démarche concernée.",
+      "continue": "Continuer la sélection",
+      "toOverview": "Vers la vue d'ensemble"
+    }
+  },
+  "profiles": {
+    "title": "Profils",
+    "add": "Ajouter un profil",
+    "intro": "Les personnes pour lesquelles 404ME fait des demandes – vous-même et, avec un mandat écrit, par exemple vos proches.",
+    "new": "Nouveau profil",
+    "created": "Profil créé.",
+    "edit": "Modifier le profil",
+    "editHint": "Les modifications s'appliquent aux nouveaux courriers. Les brouillons déjà créés restent inchangés.",
+    "saved": "Profil enregistré.",
+    "deleted": "Profil supprimé avec toutes ses démarches.",
+    "none": "Aucun profil pour l'instant.",
+    "facts": {
+      "address": "Adresse",
+      "previous": "Anciennes",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "birthdate": "Date de naissance",
+      "country": "Pays",
+      "language": "Langue",
+      "letters": "Courriers : {language}",
+      "lettersAuto": "automatique",
+      "agent": "Représenté par"
+    },
+    "delete": {
+      "title": "Supprimer le profil ?",
+      "text": "{name} sera supprimé de cet appareil avec toutes ses démarches, courriers, réponses et preuves. Cette action est irréversible. Les demandes déjà envoyées aux courtiers ne sont pas concernées.",
+      "confirmLabel": "Saisissez « {word} » pour confirmer",
+      "confirmWord": "supprimer",
+      "confirm": "Supprimer définitivement"
+    },
+    "mandate": {
+      "create": "Créer un mandat",
+      "fileName": "Mandat",
+      "intro": "Un mandat vaut pour un seul courtier. La personne représentée ({name}) le signe ; vous le joignez à la demande.",
+      "rdgTitle": "Remarque sur la RDG (loi allemande sur les services juridiques) :",
+      "rdgText": "La représentation gratuite au sein de la famille et du cercle d'amis est autorisée ; pour des inconnus ou contre rémunération, des règles plus strictes s'appliquent.",
+      "broker": "Courtier",
+      "validUntil": "Valable jusqu'au",
+      "withAccess": "Également pour le droit d'accès (article 15 du RGPD)",
+      "generate": "Générer le mandat",
+      "label": "Mandat"
+    }
+  },
+  "case": {
+    "toast": {
+      "sent": "{kind} envoyé(e).",
+      "discarded": "Brouillon supprimé.",
+      "emlSaved": "Enregistré : {path}. Ouvrez le fichier dans votre logiciel de messagerie, envoyez-le, puis marquez-le comme envoyé.",
+      "markedSent": "Marqué comme envoyé – le délai court.",
+      "extension": "Prolongation du délai enregistrée.",
+      "status": "Statut : {status}",
+      "replySaved": "Réponse enregistrée. Estimation : {assessment}. Lisez-la et définissez le statut vous-même.",
+      "complaintDrafted": "Réclamation préparée – lisez-la et déposez-la.",
+      "complaintFiled": "Réclamation marquée comme déposée.",
+      "escalated": "Démarche transmise.",
+      "foundSaved": "Réapparition enregistrée – une nouvelle demande est possible.",
+      "evidenceSaved": "Preuve enregistrée.",
+      "dossierSaved": "Dossier enregistré : {path}",
+      "reminderDrafted": "Relance préparée.",
+      "replyDrafted": "Réponse préparée."
+    },
+    "file": {
+      "to": "À",
+      "subject": "Objet"
+    },
+    "search": {
+      "found": "Entrée trouvée – enregistrée comme réapparition.",
+      "notFound": "Aucune entrée trouvée.",
+      "notAllowed": "Recherche non autorisée : {reason}",
+      "blocked": "Le site bloque les accès automatisés (p. ex. CAPTCHA). Vérifiez vous-même dans votre navigateur."
+    },
+    "rejected": {
+      "title": "404ME n'évalue pas juridiquement les refus.",
+      "text": "La validité de la justification du courtier dépend de chaque cas. Vous pouvez préparer une réclamation auprès de l'autorité de contrôle ou confier la démarche à une association de consommateurs ou à un avocat."
+    },
+    "agentNotice": "Représentation : ce courrier est envoyé au nom et avec le mandat de {name}. Joignez le mandat",
+    "letter": "Courrier",
+    "to": "À",
+    "subject": "Objet",
+    "text": "Texte",
+    "followUps": "Courriers de suivi",
+    "sentOn": "envoyé le {date}",
+    "channel": "Canal",
+    "identityHint": "Cette réponse confirme votre identité à l'aide de données de correspondance. N'y joignez pas de copie de pièce d'identité.",
+    "complaintHint": "Vous déposez la réclamation vous-même – via le portail, par e-mail ou par courrier. Le texte est une proposition : relisez-le et complétez-le. Le dossier (ZIP) contient la chronologie et les preuves en annexe.",
+    "timeline": "Historique",
+    "state": "État",
+    "created": "Créé",
+    "sentAt": "Envoyé",
+    "deadline": "Délai",
+    "extended": "prolongé",
+    "whatNow": "Et maintenant ?",
+    "noMailHint": "Aucun compte e-mail configuré – enregistrez le brouillon et envoyez-le vous-même.",
+    "complaintWaiting": "Une réclamation vous attend – voir les courriers de suivi.",
+    "evidence": "Preuves",
+    "noEvidence": "Aucune pour l'instant. Les e-mails envoyés et les réponses sont conservés automatiquement.",
+    "findings": "Réapparitions",
+    "authority": "Autorité de contrôle compétente",
+    "btn": {
+      "openPortal": "Ouvrir le portail de réclamation",
+      "fileByEmail": "Déposer par e-mail",
+      "saveEml": "Enregistrer en .eml",
+      "exportAttachments": "Exporter les annexes (dossier)",
+      "complaintFiled": "Réclamation déposée …",
+      "markSentEllipsis": "Marquer comme envoyé …",
+      "discard": "Supprimer",
+      "discardDraft": "Supprimer le brouillon",
+      "discardConfirm": "Vraiment supprimer ?",
+      "sendNow": "Envoyer maintenant",
+      "openFormAssistant": "Ouvrir l'assistant de formulaire",
+      "saveLetter": "Enregistrer le courrier dans un fichier",
+      "printLetter": "Imprimer le courrier",
+      "replyReceived": "Réponse reçue …",
+      "addReplyEml": "Ajouter l'e-mail de réponse (.eml)",
+      "draftReminder": "Préparer une relance",
+      "draftIdentityReply": "Préparer une réponse à la demande de précisions",
+      "prepareComplaintEllipsis": "Préparer une réclamation …",
+      "escalateEllipsis": "Confier à un conseil …",
+      "foundAgain": "Données réapparues …",
+      "search": "Rechercher ma propre fiche",
+      "newRequest": "Créer une nouvelle demande",
+      "attachReceipt": "Joindre la preuve de dépôt",
+      "attachScreenshot": "Joindre une capture d'écran / preuve",
+      "exportDossierZip": "Exporter le dossier (ZIP)",
+      "exportDossier": "Exporter le dossier"
+    },
+    "send": {
+      "title": "Envoyer maintenant ?",
+      "text": "{kind} à {to} va maintenant être envoyé(e) depuis votre compte e-mail. Une copie est conservée comme preuve.",
+      "complaintHint": "La réclamation sera ensuite marquée comme déposée."
+    },
+    "mark": {
+      "title": "Marquer comme envoyé",
+      "hint": "Le délai d'un mois court à partir de la date d'envoi. Indiquez la date réelle.",
+      "how": "Comment l'avez-vous envoyé ?",
+      "viaEmail": "E-mail depuis mon logiciel de messagerie",
+      "viaLetter": "Courrier (poste)",
+      "viaForm": "Formulaire web",
+      "date": "Date d'envoi",
+      "note": "Note (p. ex. numéro de recommandé)"
+    },
+    "reply": {
+      "title": "Réponse reçue",
+      "hint": "Lisez la réponse du courtier et choisissez ce qu'elle dit. 404ME ne fait aucune suggestion juridique – c'est vous qui décidez.",
+      "legend": "Le courtier …",
+      "completed": "a effacé les données ou confirmé l'opposition",
+      "query": "demande des précisions (p. ex. sur votre identité)",
+      "rejected": "refuse",
+      "extension": "prolonge le délai",
+      "extensionLabel": "Prolongation du délai",
+      "newDeadline": "Nouveau délai selon le courtier",
+      "newDeadlineHint": "Trois mois maximum après réception (article 12, paragraphe 3, du RGPD) – une date plus tardive est automatiquement limitée.",
+      "note": "Note (facultatif)",
+      "queryHint": "Vous pourrez ensuite préparer une réponse qui confirme votre identité à l'aide de données de correspondance – sans copie de pièce d'identité."
+    },
+    "complaint": {
+      "title": "Préparer une réclamation",
+      "intro": "404ME prépare une réclamation au titre de l'article 77 du RGPD adressée à {authority}. Vous la lisez, la complétez et la déposez vous-même.",
+      "introGeneric": "404ME prépare une réclamation au titre de l'article 77 du RGPD adressée à l'autorité de contrôle compétente. Vous la lisez, la complétez et la déposez vous-même.",
+      "reason": "Motif",
+      "noDamages": "La réclamation ne demande pas de dommages et intérêts et ne tranche aucune question juridique."
+    },
+    "filed": {
+      "title": "Réclamation déposée",
+      "date": "Déposée le",
+      "hint": "Si l'autorité ne répond pas pendant trois mois, 404ME vous renvoie à l'article 78, paragraphe 2, du RGPD.",
+      "record": "Enregistrer"
+    },
+    "escalate": {
+      "title": "Confier à un conseil",
+      "textStrong": "404ME n'examine pas juridiquement les refus",
+      "text": "et ne les conteste pas automatiquement. Savoir si une justification (p. ex. au titre de l'article 17, paragraphe 3, ou de l'article 21, paragraphe 1, du RGPD) est fondée demande un examen au cas par cas – c'est du conseil juridique, qui relève d'une association de consommateurs ou d'un avocat.",
+      "exportHint": "Exportez le dossier (ZIP) avec les courriers, les réponses et la chronologie, et transmettez-le.",
+      "to": "Confier à",
+      "consumerOrg": "Association de consommateurs",
+      "lawyer": "Avocat ou avocate",
+      "myself": "Je m'en occupe moi-même",
+      "submit": "Transmettre"
+    },
+    "found": {
+      "title": "Données réapparues",
+      "hint": "Indiquez où vos données réapparaissent. C'est consigné avec un horodatage et permet une nouvelle demande. Joignez ensuite de préférence une capture d'écran comme preuve.",
+      "url": "Adresse de la page"
+    }
+  },
+  "form": {
+    "windowTitle": "Formulaire – {name}",
+    "title": "Assistant de formulaire : {name}",
+    "back": "Retour à la démarche",
+    "intro1": "Ce courtier n'accepte les demandes que via un formulaire web. 404ME ouvre le formulaire dans une fenêtre distincte.",
+    "intro1Strong": "Vous le remplissez et l'envoyez vous-même",
+    "intro1After": "– y compris un éventuel CAPTCHA ou une confirmation. 404ME ne remplit rien automatiquement et ne contourne aucun blocage.",
+    "intro2": "Copiez les informations ci-dessous dans le formulaire à l'aide des boutons. N'indiquez que ce que le formulaire demande. Ne téléversez pas de pièce d'identité – si le formulaire l'exige ou impose la création d'un compte, vous pouvez préparer dans la démarche une réclamation pour exercice des droits entravé.",
+    "step1": "Ouvrir le formulaire",
+    "reopen": "Rouvrir le formulaire",
+    "noUrl": "Aucune adresse de formulaire dans le catalogue.",
+    "isolationHint": "La fenêtre du formulaire n'a aucun accès à 404ME ni à vos données – seulement à ce que vous y collez vous-même.",
+    "step2": "Copier les informations",
+    "step3": "Envoyé ?",
+    "doneText": "C'est fait. Conservez de préférence la page de confirmation sous forme de capture d'écran.",
+    "attachScreenshot": "Joindre une capture d'écran",
+    "toCase": "Vers la démarche",
+    "screenshotHint": "Capture d'écran sous macOS : ⇧⌘4, puis barre d'espace, puis cliquez sur la fenêtre du formulaire.",
+    "whenConfirmed": "Lorsque le formulaire a confirmé la réception de votre demande :",
+    "iSubmitted": "J'ai envoyé le formulaire",
+    "alreadySent": "Cette demande est déjà marquée comme envoyée.",
+    "field": {
+      "fullName": "Nom complet",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "addressLine": "Adresse (une ligne)",
+      "street": "Numéro et rue",
+      "zip": "Code postal",
+      "city": "Ville",
+      "email": "E-mail",
+      "otherEmail": "Autre e-mail {n}",
+      "phone": "Téléphone",
+      "otherPhone": "Autre téléphone {n}",
+      "birthdate": "Date de naissance",
+      "previousAddress": "Ancienne adresse {n}",
+      "reference": "Référence",
+      "body": "Objet de la demande (texte)"
+    },
+    "modal": {
+      "hint": "Le délai d'un mois court à partir de la date d'envoi.",
+      "date": "Envoyé le",
+      "note": "Note (p. ex. numéro de ticket figurant dans la confirmation)"
+    },
+    "toast": {
+      "markedSent": "Marqué comme envoyé via le formulaire – le délai court.",
+      "screenshotSaved": "Capture d'écran enregistrée comme preuve."
+    }
+  },
+  "settings": {
+    "title": "Réglages",
+    "language": {
+      "title": "Langue",
+      "hint": "S'applique à l'interface de 404ME. La langue des courriers se règle pour chaque profil."
+    },
+    "mail": {
+      "title": "Compte e-mail",
+      "sender": "Expéditeur",
+      "user": "Utilisateur",
+      "password": "Mot de passe",
+      "passwordStored": "enregistré dans le trousseau",
+      "passwordMissing": "manquant",
+      "notConfigured": "non configuré",
+      "limit": "Limite",
+      "perHour": {
+        "one": "{count} e-mail par heure",
+        "many": "{count} e-mails par heure",
+        "other": "{count} e-mails par heure"
+      },
+      "noAccountHint": "Sans compte e-mail, vous enregistrez les brouillons en .eml et les envoyez vous-même. Avec un compte, 404ME envoie directement depuis votre boîte mail."
+    },
+    "imap": {
+      "title": "Récupérer les réponses",
+      "text": "Via IMAP, 404ME ne lit que les e-mails qui peuvent être associés à une démarche, et les conserve comme preuves. C'est ensuite à vous de définir le statut dans la démarche.",
+      "sync": "Récupérer les réponses maintenant",
+      "syncing": "Récupération …",
+      "notConfigured": "IMAP n'est pas configuré.",
+      "none": "Aucune nouvelle réponse.",
+      "reply": "« {subject} » de {from}"
+    },
+    "catalog": {
+      "version": "Version",
+      "brokers": {
+        "one": "{count} courtier",
+        "many": "{count} courtiers",
+        "other": "{count} courtiers"
+      },
+      "authorities": {
+        "one": "{count} autorité de contrôle",
+        "many": "{count} autorités de contrôle",
+        "other": "{count} autorités de contrôle"
+      },
+      "signedOnly": "Les mises à jour ne sont appliquées que si elles sont signées par le projet.",
+      "check": "Rechercher une mise à jour",
+      "checking": "Recherche …",
+      "updated": "Catalogue mis à jour vers la version {version}.",
+      "current": "Le catalogue est à jour."
+    },
+    "deadlines": {
+      "title": "Délais",
+      "text": "404ME vérifie tous les délais au démarrage puis toutes les heures, prépare les relances et les réclamations et les affiche dans la vue d'ensemble. Rien n'est envoyé sans vous."
+    },
+    "data": {
+      "title": "Données sur cet appareil",
+      "folder": "Dossier de données :",
+      "openFolder": "Ouvrir le dossier",
+      "deleteAll": "Tout supprimer",
+      "deleteBefore": "Pour supprimer une personne, rendez-vous dans",
+      "deleteAfter": ". Pour tout effacer : quittez l'application, supprimez le dossier de données indiqué ci-dessus et retirez du trousseau de votre système d'exploitation les entrées du service « 404ME » (clé de la base de données et mots de passe e-mail). Sans la clé, la base de données devient illisible."
+    }
+  },
+  "support": {
+    "title": "Soutenir",
+    "text": "404ME est gratuit, sans publicité et sans pistage. Si l'application vous est utile, vous pouvez soutenir son développement via GitHub Sponsors.",
+    "button": "Soutenir"
+  },
+  "help": {
+    "disclaimerTitle": "Aucun conseil juridique.",
+    "disclaimerText": "404ME est un outil open source qui rédige des modèles de courriers et suit les délais. Il n'examine pas votre situation particulière. En cas de doute, adressez-vous à une association de consommateurs ou à un avocat.",
+    "rulesTitle": "Les règles suivies par 404ME",
+    "rulesIntro": "Elles découlent de l'analyse juridique du projet et sont intégrées en dur dans le programme.",
+    "rules": {
+      "local": {
+        "title": "Tout reste chez vous",
+        "text": "404ME fonctionne uniquement sur votre appareil. Vous envoyez les demandes depuis votre propre boîte mail ou par vous-même. Aucun serveur ne voit vos données."
+      },
+      "emailFirst": {
+        "title": "E-mail et courrier d'abord",
+        "text": "Une demande fondée sur le RGPD n'exige aucune forme particulière. 404ME utilise l'adresse de protection des données publiée par le courtier. Les formulaires ne sont qu'un recours lorsqu'il n'existe pas d'adresse."
+      },
+      "noCaptcha": {
+        "title": "Pas de contournement de CAPTCHA",
+        "text": "404ME ne résout aucun CAPTCHA et ne contourne aucun blocage. Si un formulaire est inévitable, vous le remplissez et l'envoyez vous-même."
+      },
+      "bundle": {
+        "title": "Un courrier, tous vos droits",
+        "text": "La demande regroupe l'opposition à la prospection (art. 21), l'effacement (art. 17) et la demande d'informer les destinataires (art. 19). Sur demande, l'accès (art. 15) s'y ajoute. Une brève mention de blocage peut être conservée pour que vous ne soyez pas de nouveau enregistré."
+      },
+      "mandate": {
+        "title": "Représentation uniquement avec mandat",
+        "text": "Vous pouvez agir pour vos proches avec un mandat écrit – un par courtier. C'est autorisé à titre gratuit au sein de la famille ; pour des inconnus ou contre rémunération, les limites de la loi allemande sur les services juridiques (RDG) s'appliquent."
+      },
+      "noId": {
+        "title": "Aucune copie de pièce d'identité",
+        "text": "404ME ne collecte ni n'envoie aucune pièce d'identité. Votre identité ressort de votre nom, de votre adresse et de votre e-mail. Si un courtier insiste pour obtenir une pièce d'identité, c'est vous qui décidez – en la caviardant et en l'envoyant directement."
+      },
+      "searchSelf": {
+        "title": "Rechercher uniquement vous-même",
+        "text": "La recherche facultative vérifie seulement si vous réapparaissez. Elle respecte robots.txt, interroge lentement et n'enregistre que l'adresse, l'heure et une somme de contrôle – aucune donnée sur d'autres personnes."
+      },
+      "deadlines": {
+        "title": "Les délais sous contrôle",
+        "text": "Un courtier dispose d'un mois, trois au maximum avec prolongation. Ensuite, 404ME prépare une relance, puis une réclamation auprès de l'autorité de contrôle compétente pour votre région. Si l'autorité reste muette trois mois, 404ME vous renvoie à l'article 78, paragraphe 2, du RGPD."
+      },
+      "noAbuse": {
+        "title": "Pas d'abus",
+        "text": "Il ne peut y avoir qu'une seule demande en cours par personne et par courtier. Vous ne pouvez refaire une demande que si vos données réapparaissent après le traitement. 404ME ne réclame pas de dommages et intérêts et ne propose aucun arrangement."
+      },
+      "evidence": {
+        "title": "Conserver les preuves",
+        "text": "Les e-mails envoyés, les réponses et les captures d'écran sont conservés localement. Pour une réclamation ou un conseil, vous exportez le tout sous forme de dossier (ZIP)."
+      },
+      "rejection": {
+        "title": "En cas de refus : un conseil plutôt qu'un automatisme",
+        "text": "Si un courtier refuse en avançant une justification, 404ME ne l'examine pas juridiquement et ne la conteste pas automatiquement. Il s'agit de conseil au cas par cas – c'est le rôle des associations de consommateurs et des avocats."
+      }
+    },
+    "flowTitle": "Déroulement d'une démarche",
+    "flowComplaint": "Réclamation",
+    "flowRejected": "Réclamation ou transmission à un conseil",
+    "flowNewRequest": "nouvelle demande",
+    "moreTitle": "En savoir plus",
+    "legalDocs": "Cadre juridique (détaillé)",
+    "repo": "Le projet sur GitHub",
+    "license": "404ME est un logiciel libre (MIT ou Apache-2.0). Le catalogue des courtiers est sous licence CC0. Pour contribuer, signaler un bug ou ajouter des courtiers : rendez-vous sur le projet GitHub.",
+    "copyright": "© 2026 Damien Frigewski et les contributeurs de 404ME"
+  }
+}

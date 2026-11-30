@@ -37,7 +37,13 @@ export interface Profile {
   birthdate: string | null;
   country: string;
   region: string | null;
+  /** Preferred language of the person: one of de, en, fr, es, it, ru, bg, tr. */
   language: string;
+  /**
+   * Language of the letters. `null` = automatic: the language of the country
+   * where the broker is established. Otherwise one of the eight languages.
+   */
+  letter_language?: string | null;
   agent: Agent | null;
 }
 

@@ -1,0 +1,792 @@
+{
+  "common": {
+    "apply": "Uygula",
+    "cancel": "İptal",
+    "change": "Değiştir",
+    "close": "Kapat",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "lastCheck": "Son kontrol: {date}",
+    "later": "Daha sonra",
+    "loading": "yükleniyor",
+    "print": "Yazdır",
+    "save": "Kaydet",
+    "saveAsFile": "Dosya olarak kaydet",
+    "savedAt": "Kaydedildi: {path}",
+    "saving": "Kaydediliyor …",
+    "search": "Ara",
+    "send": "Gönder"
+  },
+  "locale": {
+    "label": "Uygulama dili"
+  },
+  "app": {
+    "startFailed": "404ME başlatılamadı",
+    "starting": "404ME başlatılıyor",
+    "openErrorTitle": "Veriler açılamıyor",
+    "openErrorBefore": "Şifreli veritabanı şu konumda mevcut:",
+    "openErrorAfter": "ancak anahtar, işletim sisteminin anahtar zincirinden okunamadı.",
+    "openErrorHint": "404ME'nin “{entry}” anahtar zinciri kaydına erişmesine izin verin ve tekrar deneyin.",
+    "retry": "Tekrar dene",
+    "skipToContent": "İçeriğe geç"
+  },
+  "nav": {
+    "label": "Ana gezinme",
+    "overview": "Genel bakış",
+    "catalog": "Simsar kataloğu",
+    "profiles": "Profiller",
+    "settings": "Ayarlar",
+    "help": "Hukuki bilgiler ve yardım",
+    "newNotices": {
+      "one": "{count} yeni bildirim",
+      "other": "{count} yeni bildirim"
+    },
+    "localOnly": "Tüm veriler bu cihazda kalır.",
+    "catalogVersion": "Katalog {version}"
+  },
+  "toast": {
+    "errorPrefix": "Hata:",
+    "dismiss": "Bildirimi kapat"
+  },
+  "copy": {
+    "copy": "kopyala",
+    "copied": "kopyalandı",
+    "copyLabel": "Kopyala: {label}",
+    "labelCopied": "Kopyalandı: {label}",
+    "failed": "Kopyalanamadı – lütfen metni seçip elle kopyalayın."
+  },
+  "dialog": {
+    "saveAs": "Farklı kaydet",
+    "textFilter": "Metin",
+    "attachEvidence": "Kanıt ekle",
+    "imagesPdf": "Görseller ve PDF",
+    "chooseReply": "Yanıtı .eml dosyası olarak seçin",
+    "emailFilter": "E-posta"
+  },
+  "status": {
+    "draft": "Taslak",
+    "sent": "Gönderildi",
+    "query": "Ek soru",
+    "completed": "Tamamlandı",
+    "rejected": "Reddedildi",
+    "overdue": "Süresi geçti",
+    "reminded": "Hatırlatıldı",
+    "complaint_drafted": "Şikâyet hazırlandı",
+    "complaint_filed": "Şikâyet yapıldı",
+    "escalated": "Devredildi",
+    "refound": "Yeniden bulundu"
+  },
+  "nextStep": {
+    "draft": "Gönder",
+    "sent": "Yanıt bekleyin",
+    "query": "Ek soruyu yanıtlayın",
+    "overdue": "Hatırlatma gönderin",
+    "reminded": "Yanıt bekleyin, gelmezse şikâyet",
+    "rejected": "İnceletin veya şikâyet edin",
+    "complaint_drafted": "Şikâyeti sunun",
+    "complaint_filed": "Denetim makamını bekleyin",
+    "completed": "Tamamlandı – ara sıra yeniden kontrol edin",
+    "escalated": "Danışmanlıkta",
+    "refound": "Yeni başvuru yapın"
+  },
+  "channel": {
+    "smtp": "E-posta",
+    "draft": "E-posta (kendiniz gönderdiniz)",
+    "letter": "Mektup",
+    "web_form": "Form",
+    "portal": "Makamın portalı"
+  },
+  "brokerChannel": {
+    "smtp": "E-posta",
+    "web_form": "Form",
+    "letter": "Mektup"
+  },
+  "kind": {
+    "bundle": "İtiraz + silme",
+    "access": "Bilgi talebi (md. 15)",
+    "reminder": "Hatırlatma",
+    "identity_reply": "Ek soruya yanıt",
+    "complaint": "Şikâyet",
+    "mandate": "Vekâletname"
+  },
+  "reply": {
+    "confirmed": "onay gibi görünüyor",
+    "identity_query": "kimlikle ilgili ek soru gibi görünüyor",
+    "extension": "süre uzatımı gibi görünüyor",
+    "rejected": "ret gibi görünüyor",
+    "auto_reply": "otomatik alındı bildirimi",
+    "unknown": "belirsiz"
+  },
+  "reason": {
+    "no_response": "Süre içinde yanıt yok",
+    "rejected": "Başvuru reddedildi",
+    "obstruction": "Hakkın kullanılması zorlaştırıldı (ör. yalnızca engelli bir form)",
+    "refound": "Veriler, tamamlandıktan sonra yeniden ortaya çıktı"
+  },
+  "category": {
+    "address-broker": "Adres ticareti",
+    "credit-agency": "Kredi bilgi kuruluşu",
+    "lettershop": "Toplu posta hizmeti",
+    "market-research": "Pazar araştırması",
+    "people-search": "Kişi arama",
+    "directory": "Rehber",
+    "data-marketplace": "Veri pazaryeri",
+    "adtech": "Reklam teknolojisi"
+  },
+  "evidenceKind": {
+    "mail_sent": "gönderilen e-posta",
+    "mail_received": "alınan e-posta",
+    "screenshot": "Ekran görüntüsü",
+    "attachment": "Ek",
+    "letter_receipt": "Posta gönderi makbuzu"
+  },
+  "event": {
+    "created": "Taslak oluşturuldu ({kind}, {channel})",
+    "sent": "Gönderildi: {channel}",
+    "sentTo": "Gönderildi: {channel} → {to}",
+    "status": "Durum: {from} → {to}",
+    "note": "Not: {text}",
+    "extension": "Süre uzatıldı, yeni bitiş: {date}",
+    "extensionCapped": "Süre uzatıldı, yeni bitiş: {date} (3 ayla sınırlandı)",
+    "drafted": "{kind} hazırlandı ({reference})",
+    "reply": "Yanıt, gönderen {from}: “{subject}” – {suggestion}",
+    "replyUnclassified": "sınıflandırılmadı",
+    "found": "Yeniden bulundu: {url}",
+    "authoritySilent": "Denetim makamından 3 aydır yanıt yok (bkz. GDPR md. 78/2)"
+  },
+  "errors": {
+    "prefix": {
+      "notAllowed": "İzin verilmiyor",
+      "invalid": "Geçersiz giriş",
+      "notFound": "Bulunamadı",
+      "mail": "E-posta hatası",
+      "network": "Ağ hatası",
+      "secret": "Anahtar zinciri",
+      "signature": "İmza doğrulaması başarısız",
+      "database": "Veritabanı hatası",
+      "io": "Dosya hatası"
+    },
+    "catalogUpdatesDisabled": "Bu sürümde kataloğun çevrimiçi güncellemeleri kapalı (imza anahtarı tanımlı değil).",
+    "noMailAccount": "E-posta hesabı ayarlanmamış. Ayarlar bölümünden ayarlayın veya taslakları kendiniz gönderin.",
+    "noMailPassword": "Anahtar zincirinde e-posta parolası yok. Ayarlar bölümünden yeniden girin.",
+    "noPassword": "Kayıtlı parola yok. Lütfen parolayı girin.",
+    "hourlyLimit": "Saatlik {a} e-posta sınırına ulaşıldı – lütfen daha sonra tekrar gönderin.",
+    "searchRateLimit": "Her simsar için dakikada en fazla bir arama yapılabilir.",
+    "alreadySent": "{a} zaten gönderildi.",
+    "alreadySentStays": "{a} zaten gönderildi ve dosyada kalır.",
+    "noRecipient": "{a} için e-posta adresi yok – lütfen mektup veya form kullanın.",
+    "noRecipientPlain": "Alıcı olarak e-posta adresi yok.",
+    "caseStillOpen": "Bu simsardaki {a} işlemi hâlâ açık ({b}) – aynı başvuru iki kez yapılamaz.",
+    "caseCompleted": "{a} işlemi tamamlandı. Yeni başvuru ancak verilerin yeniden bulunduğu kayda geçirildikten sonra mümkündür.",
+    "caseEscalated": "{a} işlemi danışmanlığa devredildi. Yeni başvuru ancak bu süreç tamamlandıktan sonra mümkündür.",
+    "cannotChange": "{a}, “{b}” durumundan “{c}” durumuna geçemez.",
+    "noAuthority": "Katalogda {a} için denetim makamı yok.",
+    "noAgent": "Bu profilin temsilcisi yok – vekâletname gerekmez.",
+    "notSentYet": "Başvuru henüz gönderilmedi.",
+    "statusOnMain": "Durum, işlemin ana başvurusuna aittir.",
+    "fullNameRequired": "Lütfen tam adı girin.",
+    "addressRequired": "Lütfen adresi girin.",
+    "countryCode": "Ülkeyi lütfen 2 harfli kodla girin (ör. TR).",
+    "language": "Lütfen sunulan dillerden birini seçin.",
+    "searchNotConfigured": "Bu simsar için tanımlı bir arama yok.",
+    "searchNotCleared": "Bu simsarda arama, katalog yöneticileri tarafından henüz onaylanmadı.",
+    "robotsDisallow": "Site, robots.txt dosyasına göre otomatik erişime izin vermiyor.",
+    "noImap": "IMAP sunucusu ayarlanmamış.",
+    "imapLogin": "IMAP girişi başarısız: {a}",
+    "notReady": "404ME henüz kurulmadı.",
+    "invalidDate": "Geçersiz tarih: {a}",
+    "invalidTime": "Geçersiz saat.",
+    "invalidAddress": "Geçersiz adres: {a}",
+    "httpsOnly": "Yalnızca https adresleri açılır.",
+    "webAddress": "Lütfen bir web adresi (https://…) girin.",
+    "escalateTo": "Lütfen işlemin kime devredileceğini belirtin.",
+    "tickFailed": "Süreler kontrol edilemedi.",
+    "fileTooLarge": "Dosya 50 MB'tan büyük."
+  },
+  "onboarding": {
+    "stepsLabel": "Adımlar",
+    "steps": {
+      "intro": "Kurulum",
+      "profile": "Profil",
+      "mail": "Gönderim"
+    },
+    "intro": {
+      "lead": "404ME, veri simsarlarından verilerinizi artık reklam için kullanmamalarını ve silmelerini istemenize yardımcı olur – AB Genel Veri Koruma Tüzüğü (GDPR) kapsamında itiraz ve silme talebiyle. Uygulama süreleri takip eder, hatırlatma yapar ve sonunda veri koruma denetim makamına bir şikâyet hazırlar.",
+      "promiseTitle": "404ME'nin size sözü",
+      "accept": "Anladım: 404ME bir araçtır, hukuki danışmanlık değildir. Başvuruları kendim ve kendi adıma (veya vekâletnameyle) gönderiyorum.",
+      "setup": "Kur",
+      "settingUp": "Kuruluyor …",
+      "setupHint": "Şifreli veritabanını oluşturur. İşletim sisteminiz anahtar zincirine erişim izni isteyebilir."
+    },
+    "promise": {
+      "local": {
+        "title": "Her şey bu cihazda kalır.",
+        "text": "Profil, yazılar, yanıtlar ve kanıtlar şifreli bir veritabanında durur. Anahtar, işletim sisteminizin anahtar zincirindedir."
+      },
+      "sender": {
+        "title": "Gönderen sizsiniz.",
+        "text": "Başvurular kendi e-posta kutunuzdan gider – ya da taslakları kendiniz gönderirsiniz. 404ME'nin sunucusu yoktur."
+      },
+      "noId": {
+        "title": "Kimlik fotokopisi yok.",
+        "text": "404ME kimlik belgesi saklamaz ve göndermez."
+      },
+      "noTricks": {
+        "title": "Hile yok.",
+        "text": "CAPTCHA'lar otomatik çözülmez, form botu yoktur. Formları kendiniz doldurursunuz."
+      },
+      "noAdvice": {
+        "title": "Hukuki danışmanlık yok.",
+        "text": "404ME retleri hukuken değerlendirmez ve tazminat talep etmez. Anlaşmazlık durumunda bir tüketici örgütü veya avukat yardımcı olabilir."
+      },
+      "noTelemetry": {
+        "title": "Telemetri yok.",
+        "text": "Uygulama sizinle ilgili hiçbir şeyi üçüncü kişilere göndermez."
+      }
+    },
+    "profile": {
+      "title": "Kimin verileri silinsin?",
+      "lead": "İlk profili oluşturun. Bu bilgiler yazılara girer, böylece simsar sizi bulabilir – başka bir şeye ihtiyacı yoktur. Başka profilleri (ör. aile üyeleri) daha sonra ekleyebilirsiniz.",
+      "submit": "Profili oluştur ve devam et"
+    },
+    "mail": {
+      "title": "Başvurular nasıl gönderilsin?",
+      "lead": "En pratik yol: 404ME doğrudan e-posta hesabınız (SMTP) üzerinden gönderir. Parola, işletim sisteminin anahtar zincirinde saklanır. E-posta hesabı olmadan da çalışabilir ve her taslağı kendi e-posta programınızdan gönderebilirsiniz.",
+      "withAccount": "E-posta hesabıyla",
+      "submit": "Kaydet ve başla",
+      "withoutAccount": "E-posta hesabı olmadan – taslakları kendiniz gönderin",
+      "withoutText": "404ME her başvuruyu bir .eml dosyası olarak kaydeder; bu dosyayı e-posta programınızda açıp gönderirsiniz. Ardından başvuruyu gönderildi olarak işaretlersiniz – süre o andan itibaren işler.",
+      "continueWithout": "E-posta hesabı olmadan devam et"
+    }
+  },
+  "mail": {
+    "fromName": "Gönderen adı",
+    "fromEmail": "Gönderen e-posta adresi",
+    "smtpHost": "SMTP sunucusu",
+    "smtpPort": "SMTP bağlantı noktası",
+    "security": "Şifreleme",
+    "starttls": "STARTTLS (genellikle 587 numaralı port)",
+    "tls": "TLS (genellikle 465 numaralı port)",
+    "username": "Kullanıcı adı",
+    "password": "Parola",
+    "passwordKept": "(kayıtlı – korumak için boş bırakın)",
+    "passwordHint": "En iyisi bir uygulama parolası kullanın. Parola 404ME'de değil, işletim sisteminin anahtar zincirinde saklanır.",
+    "imapSummary": "Yanıtları otomatik eşleştir (IMAP, isteğe bağlı)",
+    "imapHost": "IMAP sunucusu",
+    "imapPort": "IMAP bağlantı noktası",
+    "imapPassword": "IMAP parolası (yalnızca farklıysa)",
+    "maxPerHour": "Saatte en fazla e-posta",
+    "maxPerHourHint": "E-posta sağlayıcısının hesabı engellemesini önler.",
+    "test": "Bağlantıyı test et",
+    "testing": "Test ediliyor …",
+    "testOk": "Bağlantı başarılı.",
+    "passwordMissing": "Lütfen parolayı girin (en iyisi bir uygulama parolası).",
+    "saved": "E-posta hesabı kaydedildi."
+  },
+  "profileForm": {
+    "fullName": "Tam ad",
+    "address": "Güncel adres",
+    "addressPlaceholder": "Örnek Sok. No 1, 34000 İstanbul",
+    "addressHint": "Tek satırda: sokak ve numara, posta kodu ve şehir.",
+    "previousAddresses": "Önceki adresler",
+    "previousHint": "Her satıra bir tane. Simsarların eski kayıtları bulmasına yardımcı olur.",
+    "emails": "E-posta adresleri",
+    "phones": "Telefon numaraları",
+    "onePerLine": "Her satıra bir tane.",
+    "birthdate": "Doğum tarihi (isteğe bağlı)",
+    "birthdateHint": "Yalnızca eşleştirme için kullanan simsarlara bildirilir (ör. kredi bilgi kuruluşları).",
+    "language": "Tercih edilen dil",
+    "languageHint": "Bu kişinin konuştuğu dil.",
+    "letterLanguage": "Yazıların dili",
+    "letterLanguageAuto": "Otomatik: simsarın bulunduğu ülkenin dili",
+    "letterLanguageHint": "Alman şirketlerine yazıları en iyisi Almanca gönderin – “Otomatik” seçeneği bunu kendiliğinden yapar.",
+    "country": "Ülke (ISO kodu)",
+    "state": "Eyalet",
+    "region": "Bölge (isteğe bağlı)",
+    "pleaseChoose": "– lütfen seçin –",
+    "regionHint": "Şikâyetler için yetkili veri koruma denetim makamını belirler.",
+    "agent": "Temsil",
+    "agentCheck": "Bu kişi adına yazılı vekâletnameyle başka biri hareket ediyor (ör. aile içinde).",
+    "rdgTitle": "Almanya'daki hukuki hizmetler kanunu (RDG) hakkında not:",
+    "rdgText": "Aile ve arkadaş çevresinde ücretsiz yardım serbesttir (RDG § 6 f. 1). Yabancılar için veya ücret karşılığında hareket eden kişinin kendi hukuki dayanağı olması gerekir. Her simsar için yazılı bir vekâletname gerekir – 404ME bunu profilde oluşturur.",
+    "agentName": "Vekilin adı",
+    "agentAddress": "Adres",
+    "agentEmail": "Yanıtlar için e-posta",
+    "agentIncomplete": "Temsil için lütfen ad, adres ve e-posta girin.",
+    "storageHint": "Yalnızca bu cihazda, şifreli olarak saklanır. Kimlik belgesi yok, kimlik numarası yok.",
+    "submit": "Profili kaydet"
+  },
+  "overview": {
+    "title": "Genel bakış",
+    "caseCount": {
+      "one": "{count} işlem",
+      "other": "{count} işlem"
+    },
+    "attentionCount": {
+      "one": "{count} işlem ilginizi bekliyor",
+      "other": "{count} işlem ilginizi bekliyor"
+    },
+    "tick": "Süreleri kontrol et",
+    "ticking": "Kontrol ediliyor …",
+    "tickNews": "Süreler kontrol edildi – yenilikler var.",
+    "tickNothing": "Süreler kontrol edildi – yeni bir şey yok.",
+    "tickError": "Süreler kontrol edilemedi: {error}",
+    "sendAll": "Tüm taslakları gönder",
+    "noDrafts": "Gönderilecek e-posta taslağı yok. Form ve mektup başvurularını ilgili işlemin içinden gönderirsiniz.",
+    "sentCount": "Gönderilen: {ok}/{count}.",
+    "noMailBefore": "E-posta hesabı ayarlanmamış: Bir taslağı açın ve e-posta programınızdan göndermek için .eml olarak kaydedin – ya da",
+    "noMailAfter": " bölümünden bir hesap ayarlayın.",
+    "notices": {
+      "title": "Son bakışınızdan bu yana yeni",
+      "overdue": "Süre doldu:",
+      "reminder": "Hatırlatma hazırlandı ({ref}) – lütfen kontrol edip gönderin.",
+      "complaint": "Denetim makamına şikâyet hazırlandı ({ref}) – lütfen kontrol edip sunun.",
+      "authoritySilent": "Makamdan 3 aydır yanıt yok:",
+      "authoritySilentHint": "– bkz. GDPR md. 78/2; lütfen danışmanlık alın.",
+      "ack": "Görüldü"
+    },
+    "searchPlaceholder": "Simsar veya referans",
+    "filterAll": "Tümü ({count})",
+    "filterAttention": "İlgi bekleyenler ({count})",
+    "allProfiles": "Tüm profiller",
+    "empty": {
+      "title": "Henüz işlem yok",
+      "text": "404ME'nin hangi simsarlar için başvuru hazırlayacağını simsar kataloğundan seçin.",
+      "button": "Simsar kataloğuna git"
+    },
+    "noMatch": "Bu filtreye uyan işlem yok.",
+    "caption": "İşlemler",
+    "col": {
+      "broker": "Simsar",
+      "status": "Durum",
+      "nextStep": "Sonraki adım",
+      "due": "Son tarih",
+      "profile": "Profil",
+      "channel": "Kanal"
+    },
+    "sent": "gönderildi",
+    "sendIntro": {
+      "one": "Bu e-posta şimdi e-posta hesabınız üzerinden simsara gönderilecek. Bir aylık süre gönderimle başlar. Lütfen önce metni kontrol edin.",
+      "other": "Bu {count} e-posta şimdi e-posta hesabınız üzerinden simsarlara gönderilecek. Her biri için bir aylık süre gönderimle başlar. Lütfen önce metinlerden birkaçını kontrol edin."
+    },
+    "sendLimitHint": "Hesabınızın saatlik sınırına uyulur; sınırı aşan e-postalar gönderilmez ve taslak olarak kalır.",
+    "sending": "Gönderiliyor …",
+    "sendNow": {
+      "one": "{count} e-postayı şimdi gönder",
+      "other": "{count} e-postayı şimdi gönder"
+    }
+  },
+  "catalog": {
+    "title": "Simsar kataloğu",
+    "intro": {
+      "one": "Veri koruma adresi ve kaynağı doğrulanmış {count} veri simsarı. 404ME'nin kimler için başvuru hazırlayacağını seçin – her taslağı gönderilmeden önce görürsünüz.",
+      "other": "Veri koruma adresi ve kaynağı doğrulanmış {count} veri simsarı. 404ME'nin kimler için başvuru hazırlayacağını seçin – her taslağı gönderilmeden önce görürsünüz."
+    },
+    "searchPlaceholder": "Ad veya anahtar kelime",
+    "category": "Kategori",
+    "allCategories": "Tüm kategoriler",
+    "channel": "Kanal",
+    "allChannels": "Tüm kanallar",
+    "createLabel": "Başvuru oluştur",
+    "for": "Kimin için",
+    "request": "Başvuru",
+    "modeBundle": "İtiraz + silme",
+    "modeWithAccess": "… artı bilgi talebi (md. 15)",
+    "modeAccessOnly": "Yalnızca bilgi talebi",
+    "create": "Başvuru oluştur ({count})",
+    "creating": "Oluşturuluyor …",
+    "needProfile": "Lütfen önce bir profil oluşturun.",
+    "oneOpenRule": "Her kişi ve simsar için yalnızca bir açık başvuru olabilir. Yeni başvuru ancak veriler, tamamlandıktan sonra yeniden ortaya çıkarsa mümkündür.",
+    "caption": "Simsarlar",
+    "selectAllVisible": "Görünenlerin tümünü seç",
+    "col": {
+      "broker": "Simsar",
+      "seat": "Merkez"
+    },
+    "details": "Ayrıntılar",
+    "facts": {
+      "privacy": "Veri koruma",
+      "dpo": "VKG",
+      "form": "Form",
+      "postal": "Posta",
+      "note": "Not",
+      "warning": "Dikkat",
+      "idDemand": "Deneyimlere göre kimlik belgesi istiyor. 404ME kimlik göndermez – ad ve adresle eşleştirme genellikle yeterlidir.",
+      "tactics": "Bilinen taktikler",
+      "source": "Kaynak",
+      "verified": "Doğrulandı",
+      "stale": "12 aydan eski, bilgiler güncel olmayabilir"
+    },
+    "noEuSeat": "AB'de merkezi yok",
+    "noMatch": "Bu filtreye uyan simsar yok.",
+    "result": {
+      "title": "Başvurular oluşturuldu",
+      "created": {
+        "one": "{count} taslak oluşturuldu.",
+        "other": "{count} taslak oluşturuldu."
+      },
+      "skipped": "Atlananlar ({count})",
+      "hint": "Taslakları genel bakışta bulabilirsiniz. E-posta başvurularını orada toplu olarak gönderebilirsiniz; form ve mektup başvurularını ilgili işlemin içinden tamamlarsınız.",
+      "continue": "Seçmeye devam et",
+      "toOverview": "Genel bakışa git"
+    }
+  },
+  "profiles": {
+    "title": "Profiller",
+    "add": "Profil ekle",
+    "intro": "404ME'nin başvuru yaptığı kişiler – siz ve yazılı vekâletnameyle, örneğin yakınlarınız.",
+    "new": "Yeni profil",
+    "created": "Profil oluşturuldu.",
+    "edit": "Profili düzenle",
+    "editHint": "Değişiklikler yeni yazılar için geçerlidir. Önceden oluşturulmuş taslaklar değişmez.",
+    "saved": "Profil kaydedildi.",
+    "deleted": "Profil, tüm işlemleriyle birlikte silindi.",
+    "none": "Henüz profil yok.",
+    "facts": {
+      "address": "Adres",
+      "previous": "Önceki",
+      "email": "E-posta",
+      "phone": "Telefon",
+      "birthdate": "Doğum tarihi",
+      "country": "Ülke",
+      "language": "Dil",
+      "letters": "Yazılar: {language}",
+      "lettersAuto": "otomatik",
+      "agent": "Temsilci"
+    },
+    "delete": {
+      "title": "Profil silinsin mi?",
+      "text": "{name} profili; tüm işlemleri, yazıları, yanıtları ve kanıtlarıyla birlikte bu cihazdan silinecek. Bu işlem geri alınamaz. Simsarlara daha önce gönderilmiş başvurular bundan etkilenmez.",
+      "confirmLabel": "Onaylamak için “{word}” yazın",
+      "confirmWord": "sil",
+      "confirm": "Kalıcı olarak sil"
+    },
+    "mandate": {
+      "create": "Vekâletname oluştur",
+      "fileName": "Vekâletname",
+      "intro": "Her vekâletname tek bir simsar için geçerlidir. Temsil edilen kişi ({name}) imzalar; siz de başvuruya eklersiniz.",
+      "rdgTitle": "RDG notu:",
+      "rdgText": "Aile ve arkadaş çevresinde ücretsiz temsil serbesttir; yabancılar için veya ücret karşılığında daha katı kurallar geçerlidir.",
+      "broker": "Simsar",
+      "validUntil": "Geçerlilik sonu",
+      "withAccess": "GDPR md. 15 kapsamındaki bilgi talebi için de",
+      "generate": "Vekâletnameyi oluştur",
+      "label": "Vekâletname"
+    }
+  },
+  "case": {
+    "toast": {
+      "sent": "{kind} gönderildi.",
+      "discarded": "Taslak silindi.",
+      "emlSaved": "Kaydedildi: {path}. Dosyayı e-posta programınızda açıp gönderin, ardından gönderildi olarak işaretleyin.",
+      "markedSent": "Gönderildi olarak işaretlendi – süre işliyor.",
+      "extension": "Süre uzatımı kaydedildi.",
+      "status": "Durum: {status}",
+      "replySaved": "Yanıt kaydedildi. Tahmin: {assessment}. Lütfen yanıtı okuyun ve durumu kendiniz belirleyin.",
+      "complaintDrafted": "Şikâyet hazırlandı – lütfen okuyup sunun.",
+      "complaintFiled": "Şikâyet, yapıldı olarak kaydedildi.",
+      "escalated": "İşlem devredildi.",
+      "foundSaved": "Yeniden bulunma kaydedildi – yeni başvuru yapılabilir.",
+      "evidenceSaved": "Kanıt kaydedildi.",
+      "dossierSaved": "Dosya kaydedildi: {path}",
+      "reminderDrafted": "Hatırlatma hazırlandı.",
+      "replyDrafted": "Yanıt hazırlandı."
+    },
+    "file": {
+      "to": "Alıcı",
+      "subject": "Konu"
+    },
+    "search": {
+      "found": "Kayıt bulundu – yeniden bulunma olarak kaydedildi.",
+      "notFound": "Kayıt bulunamadı.",
+      "notAllowed": "Aramaya izin verilmiyor: {reason}",
+      "blocked": "Site otomatik erişimi engelliyor (ör. CAPTCHA). Lütfen tarayıcıda kendiniz kontrol edin."
+    },
+    "rejected": {
+      "title": "404ME retleri hukuken değerlendirmez.",
+      "text": "Simsarın gerekçesinin geçerli olup olmadığı, her olayda ayrıca değerlendirilmesi gereken bir sorudur. Denetim makamına bir şikâyet hazırlayabilir veya işlemi bir tüketici örgütüne ya da avukata devredebilirsiniz."
+    },
+    "agentNotice": "Temsil: Bu yazı {name} adına ve onun vekâletnamesiyle gönderilir. Vekâletnameyi ekleyin",
+    "letter": "Yazı",
+    "to": "Alıcı",
+    "subject": "Konu",
+    "text": "Metin",
+    "followUps": "Sonraki yazılar",
+    "sentOn": "gönderim tarihi: {date}",
+    "channel": "Kanal",
+    "identityHint": "Bu yanıt, kimliğinizi eşleştirme bilgileriyle doğrular. Kimlik fotokopisi eklemeyin.",
+    "complaintHint": "Şikâyeti kendiniz sunarsınız – portal üzerinden, e-postayla veya postayla. Metin bir öneridir: Kontrol edip tamamlayın. Dosya (ZIP), zaman çizelgesini ve kanıtları ek olarak içerir.",
+    "timeline": "Geçmiş",
+    "state": "Durum",
+    "created": "Oluşturuldu",
+    "sentAt": "Gönderildi",
+    "deadline": "Süre",
+    "extended": "uzatıldı",
+    "whatNow": "Şimdi ne olacak?",
+    "noMailHint": "E-posta hesabı ayarlanmamış – taslağı kaydedin ve kendiniz gönderin.",
+    "complaintWaiting": "Sizi bekleyen bir şikâyet var – bkz. Sonraki yazılar.",
+    "evidence": "Kanıtlar",
+    "noEvidence": "Henüz yok. Gönderilen e-postalar ve yanıtlar otomatik olarak saklanır.",
+    "findings": "Yeniden bulunmalar",
+    "authority": "Yetkili denetim makamı",
+    "btn": {
+      "openPortal": "Şikâyet portalını aç",
+      "fileByEmail": "E-postayla sun",
+      "saveEml": ".eml olarak kaydet",
+      "exportAttachments": "Ekleri (dosyayı) dışa aktar",
+      "complaintFiled": "Şikâyet yapıldı …",
+      "markSentEllipsis": "Gönderildi olarak işaretle …",
+      "discard": "Sil",
+      "discardDraft": "Taslağı sil",
+      "discardConfirm": "Gerçekten silinsin mi?",
+      "sendNow": "Şimdi gönder",
+      "openFormAssistant": "Form yardımcısını aç",
+      "saveLetter": "Mektubu dosya olarak kaydet",
+      "printLetter": "Mektubu yazdır",
+      "replyReceived": "Yanıt geldi …",
+      "addReplyEml": "Yanıt e-postası (.eml) ekle",
+      "draftReminder": "Hatırlatma hazırla",
+      "draftIdentityReply": "Ek soruya yanıt hazırla",
+      "prepareComplaintEllipsis": "Şikâyet hazırla …",
+      "escalateEllipsis": "Danışmanlığa devret …",
+      "foundAgain": "Yeniden bulundu …",
+      "search": "Kendi kaydımı ara",
+      "newRequest": "Yeni başvuru oluştur",
+      "attachReceipt": "Posta gönderi makbuzu ekle",
+      "attachScreenshot": "Ekran görüntüsü / kanıt ekle",
+      "exportDossierZip": "Dosyayı dışa aktar (ZIP)",
+      "exportDossier": "Dosyayı dışa aktar"
+    },
+    "send": {
+      "title": "Şimdi gönderilsin mi?",
+      "text": "{kind}, e-posta hesabınız üzerinden şimdi gönderilecek (alıcı: {to}). Bir kopyası kanıt olarak saklanır.",
+      "complaintHint": "Ardından şikâyet, yapıldı olarak kaydedilir."
+    },
+    "mark": {
+      "title": "Gönderildi olarak işaretle",
+      "hint": "Bir aylık süre gönderim tarihinden itibaren işler. Gerçek tarihi girin.",
+      "how": "Nasıl gönderdiniz?",
+      "viaEmail": "E-posta programımdan e-postayla",
+      "viaLetter": "Mektupla (posta)",
+      "viaForm": "Web formuyla",
+      "date": "Gönderim tarihi",
+      "note": "Not (ör. iadeli taahhütlü gönderi numarası)"
+    },
+    "reply": {
+      "title": "Yanıt geldi",
+      "hint": "Simsarın yanıtını okuyun ve ne dediğini seçin. 404ME hukuki bir öneride bulunmaz – kararı siz verirsiniz.",
+      "legend": "Simsar …",
+      "completed": "verileri sildi veya itirazı onayladı",
+      "query": "ek bir soru soruyor (ör. kimlikle ilgili)",
+      "rejected": "reddediyor",
+      "extension": "süreyi uzatıyor",
+      "extensionLabel": "Süre uzatımı",
+      "newDeadline": "Simsarın bildirdiği yeni süre",
+      "newDeadlineHint": "Alınmasından itibaren en fazla üç ay (GDPR md. 12/3) – daha geç bir tarih otomatik olarak sınırlandırılır.",
+      "note": "Not (isteğe bağlı)",
+      "queryHint": "Ardından kimliğinizi eşleştirme bilgileriyle doğrulayan bir yanıt hazırlayabilirsiniz – kimlik fotokopisi olmadan."
+    },
+    "complaint": {
+      "title": "Şikâyet hazırla",
+      "intro": "404ME, GDPR md. 77 uyarınca bir şikâyet hazırlar (muhatap: {authority}). Siz okur, tamamlar ve kendiniz sunarsınız.",
+      "introGeneric": "404ME, GDPR md. 77 uyarınca yetkili denetim makamına bir şikâyet hazırlar. Siz okur, tamamlar ve kendiniz sunarsınız.",
+      "reason": "Gerekçe",
+      "noDamages": "Şikâyet tazminat talep etmez ve hukuki soruları değerlendirmez."
+    },
+    "filed": {
+      "title": "Şikâyet yapıldı",
+      "date": "Şikâyet tarihi",
+      "hint": "Makam üç ay boyunca yanıt vermezse 404ME sizi GDPR md. 78/2 hakkında bilgilendirir.",
+      "record": "Kaydet"
+    },
+    "escalate": {
+      "title": "Danışmanlığa devret",
+      "textStrong": "404ME retleri hukuken incelemez",
+      "text": "ve onlara otomatik olarak karşı çıkmaz. Bir gerekçenin (ör. GDPR md. 17/3 veya md. 21/1 uyarınca) geçerli olup olmadığı her olayda ayrıca incelenmelidir – bu hukuki danışmanlıktır ve bir tüketici örgütünün ya da avukatın işidir.",
+      "exportHint": "Yazıları, yanıtları ve zaman çizelgesini içeren dosyayı (ZIP) dışa aktarın ve iletin.",
+      "to": "Devredilen",
+      "consumerOrg": "Tüketici örgütü",
+      "lawyer": "Avukat",
+      "myself": "Kendim ilgileneceğim",
+      "submit": "Devret"
+    },
+    "found": {
+      "title": "Veriler yeniden bulundu",
+      "hint": "Verilerinizin nerede yeniden ortaya çıktığını girin. Bu, zaman damgasıyla kaydedilir ve yeni bir başvuruya olanak tanır. Ardından kanıt olarak bir ekran görüntüsü eklemeniz en iyisidir.",
+      "url": "Sayfanın adresi"
+    }
+  },
+  "form": {
+    "windowTitle": "Form – {name}",
+    "title": "Form yardımcısı: {name}",
+    "back": "İşleme dön",
+    "intro1": "Bu simsar başvuruları yalnızca bir web formu üzerinden kabul ediyor. 404ME formu ayrı bir pencerede açar.",
+    "intro1Strong": "Formu kendiniz doldurur ve kendiniz gönderirsiniz",
+    "intro1After": "– CAPTCHA veya onay adımlarını da kendiniz tamamlarsınız. 404ME hiçbir şeyi otomatik doldurmaz ve hiçbir engeli aşmaz.",
+    "intro2": "Aşağıdaki bilgileri düğmelerle forma kopyalayın. Yalnızca formun istediği bilgileri girin. Kimlik belgesi yüklemeyin – form bunda ısrar ederse veya hesap açmanızı isterse, işlemin içinden hakkın kullanılmasının zorlaştırılması nedeniyle bir şikâyet hazırlayabilirsiniz.",
+    "step1": "Formu aç",
+    "reopen": "Formu yeniden aç",
+    "noUrl": "Katalogda form adresi yok.",
+    "isolationHint": "Form penceresinin 404ME'ye veya verilerinize erişimi yoktur – yalnızca sizin yapıştırdıklarınıza.",
+    "step2": "Bilgileri kopyala",
+    "step3": "Gönderildi mi?",
+    "doneText": "Tamam. Şimdi onay sayfasının ekran görüntüsünü almanız en iyisidir.",
+    "attachScreenshot": "Ekran görüntüsü ekle",
+    "toCase": "İşleme git",
+    "screenshotHint": "macOS'ta ekran görüntüsü: ⇧⌘4, ardından boşluk tuşuna basıp form penceresine tıklayın.",
+    "whenConfirmed": "Form, başvurunuzun alındığını onayladığında:",
+    "iSubmitted": "Gönderdim",
+    "alreadySent": "Bu başvuru zaten gönderildi olarak işaretli.",
+    "field": {
+      "fullName": "Tam ad",
+      "firstName": "Ad",
+      "lastName": "Soyadı",
+      "addressLine": "Adres (tek satır)",
+      "street": "Sokak ve kapı numarası",
+      "zip": "Posta kodu",
+      "city": "Şehir",
+      "email": "E-posta",
+      "otherEmail": "Diğer e-posta {n}",
+      "phone": "Telefon",
+      "otherPhone": "Diğer telefon {n}",
+      "birthdate": "Doğum tarihi",
+      "previousAddress": "Önceki adres {n}",
+      "reference": "Referans",
+      "body": "Talep (başvuru metni)"
+    },
+    "modal": {
+      "hint": "Bir aylık süre gönderim tarihinden itibaren işler.",
+      "date": "Gönderim tarihi",
+      "note": "Not (ör. onaydaki talep numarası)"
+    },
+    "toast": {
+      "markedSent": "Form üzerinden gönderildi olarak işaretlendi – süre işliyor.",
+      "screenshotSaved": "Ekran görüntüsü kanıt olarak kaydedildi."
+    }
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "language": {
+      "title": "Dil",
+      "hint": "404ME arayüzü için geçerlidir. Yazıların dilini her profilde ayrı belirlersiniz."
+    },
+    "mail": {
+      "title": "E-posta hesabı",
+      "sender": "Gönderen",
+      "user": "Kullanıcı",
+      "password": "Parola",
+      "passwordStored": "anahtar zincirinde kayıtlı",
+      "passwordMissing": "eksik",
+      "notConfigured": "ayarlanmamış",
+      "limit": "Sınır",
+      "perHour": {
+        "one": "Saatte {count} e-posta",
+        "other": "Saatte {count} e-posta"
+      },
+      "noAccountHint": "E-posta hesabı olmadan taslakları .eml olarak kaydeder ve kendiniz gönderirsiniz. Hesapla, 404ME doğrudan e-posta kutunuzdan gönderir."
+    },
+    "imap": {
+      "title": "Yanıtları al",
+      "text": "404ME, IMAP üzerinden yalnızca bir işlemle eşleştirilebilen e-postaları okur ve bunları kanıt olarak saklar. Durumu ardından işlemin içinde kendiniz belirlersiniz.",
+      "sync": "Yanıtları şimdi al",
+      "syncing": "Alınıyor …",
+      "notConfigured": "IMAP ayarlanmamış.",
+      "none": "Yeni yanıt yok.",
+      "reply": "“{subject}”, gönderen: {from}"
+    },
+    "catalog": {
+      "version": "Sürüm",
+      "brokers": {
+        "one": "{count} simsar",
+        "other": "{count} simsar"
+      },
+      "authorities": {
+        "one": "{count} denetim makamı",
+        "other": "{count} denetim makamı"
+      },
+      "signedOnly": "Güncellemeler yalnızca proje tarafından imzalanmışsa uygulanır.",
+      "check": "Güncellemeleri denetle",
+      "checking": "Aranıyor …",
+      "updated": "Katalog {version} sürümüne güncellendi.",
+      "current": "Katalog güncel."
+    },
+    "deadlines": {
+      "title": "Süreler",
+      "text": "404ME tüm süreleri başlangıçta ve sonra saatte bir kontrol eder, hatırlatma ve şikâyetleri hazırlar ve bunları genel bakışta gösterir. Siz olmadan hiçbir şey gönderilmez."
+    },
+    "data": {
+      "title": "Bu cihazdaki veriler",
+      "folder": "Veri klasörü:",
+      "openFolder": "Klasörü aç",
+      "deleteAll": "Her şeyi sil",
+      "deleteBefore": "Tek tek kişileri",
+      "deleteAfter": " bölümünden silebilirsiniz. Her şeyi kaldırmak için: Uygulamayı kapatın, yukarıdaki veri klasörünü silin ve işletim sisteminizin anahtar zincirinden “404ME” hizmetine ait kayıtları (veritabanı anahtarı ve e-posta parolaları) kaldırın. Anahtar olmadan veritabanı artık okunamaz."
+    }
+  },
+  "support": {
+    "title": "Destek olun",
+    "text": "404ME ücretsizdir; reklam ve izleme içermez. Uygulama işinize yarıyorsa geliştirilmesini GitHub Sponsors üzerinden destekleyebilirsiniz.",
+    "button": "Destek olun"
+  },
+  "help": {
+    "disclaimerTitle": "Hukuki danışmanlık değildir.",
+    "disclaimerText": "404ME, örnek yazılar oluşturan ve süreleri takip eden açık kaynaklı bir araçtır. Sizin özel durumunuzu incelemez. Şüphe durumunda bir tüketici örgütüne veya avukata başvurun.",
+    "rulesTitle": "404ME'nin uyduğu kurallar",
+    "rulesIntro": "Bu kurallar projenin hukuki analizinden çıkar ve programa kalıcı olarak yerleştirilmiştir.",
+    "rules": {
+      "local": {
+        "title": "Her şey sizde kalır",
+        "text": "404ME yalnızca sizin cihazınızda çalışır. Başvuruları kendi e-posta kutunuzdan veya kendiniz gönderirsiniz. Verilerinizi gören bir sunucu yoktur."
+      },
+      "emailFirst": {
+        "title": "Önce e-posta ve mektup",
+        "text": "GDPR kapsamındaki bir başvuru belirli bir şekle bağlı değildir. 404ME, simsarın yayımladığı veri koruma adresini kullanır. Formlar yalnızca adres yoksa başvurulan bir çıkış yoludur."
+      },
+      "noCaptcha": {
+        "title": "CAPTCHA kırma yok",
+        "text": "404ME CAPTCHA çözmez ve engelleri aşmaz. Form gerekiyorsa onu kendiniz doldurur ve kendiniz gönderirsiniz."
+      },
+      "bundle": {
+        "title": "Tek yazı, tüm haklar",
+        "text": "Başvuru; reklama itirazı (md. 21), silmeyi (md. 17) ve alıcıların bilgilendirilmesi talebini (md. 19) bir araya getirir. İsterseniz bilgi talebi (md. 15) de eklenir. Yeniden kayda alınmamanız için kısa bir engelleme notu kalabilir."
+      },
+      "mandate": {
+        "title": "Temsil yalnızca vekâletnameyle",
+        "text": "Yakınlarınız adına yazılı vekâletnameyle hareket edebilirsiniz – her simsar için bir tane. Aile içinde ücretsiz olarak bu serbesttir; yabancılar için veya ücret karşılığında Almanya'daki hukuki hizmetler kanununun (RDG) sınırları geçerlidir."
+      },
+      "noId": {
+        "title": "Kimlik fotokopisi yok",
+        "text": "404ME kimlik belgesi toplamaz ve göndermez. Kimliğiniz ad, adres ve e-postadan anlaşılır. Bir simsar kimlik belgesinde ısrar ederse kararı siz verirsiniz – karartılmış ve doğrudan."
+      },
+      "searchSelf": {
+        "title": "Yalnızca kendinizi arayın",
+        "text": "İsteğe bağlı arama yalnızca sizin yeniden ortaya çıkıp çıkmadığınızı kontrol eder. robots.txt kurallarına uyar, yavaş sorgular ve yalnızca adresi, zamanı ve bir sağlama toplamını saklar – başkalarının verilerini saklamaz."
+      },
+      "deadlines": {
+        "title": "Süreler kontrol altında",
+        "text": "Bir simsarın bir ay süresi vardır, uzatmayla en fazla üç ay. Ardından 404ME bir hatırlatma, daha sonra da yetkili denetim makamına bir şikâyet hazırlar. Makam üç ay boyunca sessiz kalırsa 404ME sizi GDPR md. 78/2 hakkında bilgilendirir."
+      },
+      "noAbuse": {
+        "title": "Kötüye kullanım yok",
+        "text": "Her kişi ve simsar için yalnızca bir açık başvuru olabilir. Yeni başvuruyu ancak verileriniz, tamamlandıktan sonra yeniden ortaya çıkarsa yapabilirsiniz. 404ME tazminat talep etmez ve uzlaşma teklifinde bulunmaz."
+      },
+      "evidence": {
+        "title": "Kanıtları saklayın",
+        "text": "Gönderilen e-postalar, yanıtlar ve ekran görüntüleri yerel olarak saklanır. Bir şikâyet veya danışmanlık için her şeyi tek bir dosya (ZIP) olarak dışa aktarırsınız."
+      },
+      "rejection": {
+        "title": "Ret durumunda: otomatik değil, danışmanlık",
+        "text": "Bir simsar gerekçe göstererek reddederse 404ME bunu hukuken incelemez ve otomatik olarak karşı çıkmaz. Bu, olaya özgü danışmanlıktır – bunun için tüketici örgütleri ve avukatlar vardır."
+      }
+    },
+    "flowTitle": "Bir işlem nasıl ilerler",
+    "flowComplaint": "Şikâyet",
+    "flowRejected": "Şikâyet veya danışmanlığa devir",
+    "flowNewRequest": "yeni başvuru",
+    "moreTitle": "Daha fazlası",
+    "legalDocs": "Hukuki çerçeve (ayrıntılı, Almanca)",
+    "repo": "GitHub'daki proje",
+    "license": "404ME özgür yazılımdır (MIT veya Apache-2.0). Simsar kataloğu CC0 lisanslıdır. Katkıda bulunmak, hata bildirmek ve simsar eklemek için: GitHub'daki proje.",
+    "copyright": "© 2026 Damien Frigewski ve 404ME katkıcıları"
+  }
+}

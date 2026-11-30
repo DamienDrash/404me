@@ -3,6 +3,8 @@
   import { app, attempt } from "../lib/app.svelte";
   import ProfileForm from "../components/ProfileForm.svelte";
   import MailForm from "../components/MailForm.svelte";
+  import LocaleSwitcher from "../components/LocaleSwitcher.svelte";
+  import { t } from "../lib/i18n.svelte";
 
   type Step = "intro" | "profile" | "mail";
   // svelte-ignore state_referenced_locally
@@ -27,10 +29,12 @@
     app.go({ name: "catalog" });
   }
 
+  const PROMISES = ["local", "sender", "noId", "noTricks", "noAdvice", "noTelemetry"] as const;
+
   const steps: { id: Step; label: string }[] = [
-    { id: "intro", label: "Einrichten" },
-    { id: "profile", label: "Profil" },
-    { id: "mail", label: "Versand" },
+    { id: "intro", label: "onboarding.steps.intro" },
+    { id: "profile", label: "onboarding.steps.profile" },
+    { id: "mail", label: "onboarding.steps.mail" },
   ];
 </script>
 
@@ -40,10 +44,10 @@
       <source srcset="/logo-black.png" media="(prefers-color-scheme: light)" />
       <img src="/logo-white.png" alt="404ME" width="72" height="72" />
     </picture>
-    <ol class="steps" aria-label="Schritte">
+    <ol class="steps" aria-label={t("onboarding.stepsLabel")}>
       {#each steps as s, i (s.id)}
         <li class:current={s.id === step} aria-current={s.id === step ? "step" : undefined}>
-          <span class="mono">{i + 1}</span> {s.label}
+          <span class="mono">{i + 1}</span> {t(s.label)}
         </li>
       {/each}
     </ol>
@@ -51,60 +55,45 @@
 
   {#if step === "intro"}
     <h1 tabindex="-1" class="cursor">Person not found</h1>
-    <p class="lead">
-      404ME hilft dir, Datenbroker aufzufordern, deine Daten nicht mehr für Werbung zu nutzen und zu löschen – mit
-      Widerspruch und Löschantrag nach der DSGVO. Die App behält die Fristen im Blick, erinnert nach, und bereitet am
-      Ende eine Beschwerde bei der Datenschutz-Aufsichtsbehörde vor.
-    </p>
+    <LocaleSwitcher id="ob-locale" />
+    <p class="lead">{t("onboarding.intro.lead")}</p>
 
     <div class="card">
-      <h2>Dein Versprechen von 404ME</h2>
+      <h2>{t("onboarding.intro.promiseTitle")}</h2>
       <ul class="promise">
-        <li><strong>Alles bleibt auf diesem Gerät.</strong> Profil, Schreiben, Antworten und Nachweise liegen in einer verschlüsselten Datenbank. Der Schlüssel liegt im Schlüsselbund deines Betriebssystems.</li>
-        <li><strong>Du bist Absender.</strong> Anträge gehen aus deinem eigenen Postfach raus – oder du versendest Entwürfe selbst. Es gibt keinen 404ME-Server.</li>
-        <li><strong>Keine Ausweiskopien.</strong> 404ME speichert und verschickt keine Ausweisdokumente.</li>
-        <li><strong>Keine Tricks.</strong> Kein automatisches Lösen von CAPTCHAs, keine Formular-Bots. Formulare füllst du selbst aus.</li>
-        <li><strong>Keine Rechtsberatung.</strong> 404ME bewertet Ablehnungen nicht rechtlich und fordert keinen Schadensersatz. Bei Streit hilft die Verbraucherzentrale oder eine Anwältin/ein Anwalt.</li>
-        <li><strong>Keine Telemetrie.</strong> Die App sendet nichts über dich an Dritte.</li>
+        {#each PROMISES as k (k)}
+          <li><strong>{t(`onboarding.promise.${k}.title`)}</strong> {t(`onboarding.promise.${k}.text`)}</li>
+        {/each}
       </ul>
     </div>
 
     <label class="check">
       <input type="checkbox" bind:checked={accepted} />
-      <span>Ich habe verstanden: 404ME ist ein Werkzeug, keine Rechtsberatung. Ich versende die Anträge selbst und in meinem eigenen Namen (oder mit Vollmacht).</span>
+      <span>{t("onboarding.intro.accept")}</span>
     </label>
     <div class="actions spaced">
       <button class="primary" onclick={setup} disabled={!accepted || creating}>
-        {creating ? "Richtet ein …" : "Einrichten"}
+        {creating ? t("onboarding.intro.settingUp") : t("onboarding.intro.setup")}
       </button>
-      <span class="small muted">Legt die verschlüsselte Datenbank an. Dein Betriebssystem fragt evtl. nach dem Zugriff auf den Schlüsselbund.</span>
+      <span class="small muted">{t("onboarding.intro.setupHint")}</span>
     </div>
   {:else if step === "profile"}
-    <h1 tabindex="-1">Für wen sollen Daten gelöscht werden?</h1>
-    <p class="lead">
-      Lege das erste Profil an. Diese Angaben kommen in die Schreiben, damit der Broker dich finden kann – mehr braucht
-      er nicht. Weitere Profile (z. B. Familienmitglieder) kannst du später hinzufügen.
-    </p>
+    <h1 tabindex="-1">{t("onboarding.profile.title")}</h1>
+    <p class="lead">{t("onboarding.profile.lead")}</p>
     <div class="card">
-      <ProfileForm submitLabel="Profil anlegen & weiter" onsaved={() => (step = "mail")} />
+      <ProfileForm submitLabel={t("onboarding.profile.submit")} onsaved={() => (step = "mail")} />
     </div>
   {:else}
-    <h1 tabindex="-1">Wie sollen Anträge verschickt werden?</h1>
-    <p class="lead">
-      Am bequemsten versendet 404ME direkt über dein Mailkonto (SMTP). Das Passwort liegt dann im Schlüsselbund des
-      Betriebssystems. Du kannst auch ohne Mailkonto arbeiten und jeden Entwurf selbst aus deinem Mailprogramm senden.
-    </p>
+    <h1 tabindex="-1">{t("onboarding.mail.title")}</h1>
+    <p class="lead">{t("onboarding.mail.lead")}</p>
     <div class="card">
-      <h2>Mit Mailkonto</h2>
-      <MailForm settings={null} submitLabel="Speichern & los geht's" onsaved={finish} />
+      <h2>{t("onboarding.mail.withAccount")}</h2>
+      <MailForm settings={null} submitLabel={t("onboarding.mail.submit")} onsaved={finish} />
     </div>
     <div class="card">
-      <h2>Ohne Mailkonto – Entwürfe selbst versenden</h2>
-      <p>
-        404ME speichert jeden Antrag als <code>.eml</code>-Datei, die du in deinem Mailprogramm öffnest und abschickst.
-        Danach markierst du ihn als versendet – ab dann läuft die Frist.
-      </p>
-      <button onclick={finish}>Ohne Mailkonto weiter</button>
+      <h2>{t("onboarding.mail.withoutAccount")}</h2>
+      <p>{t("onboarding.mail.withoutText")}</p>
+      <button onclick={finish}>{t("onboarding.mail.continueWithout")}</button>
     </div>
   {/if}
 </main>

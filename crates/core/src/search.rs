@@ -179,6 +179,7 @@ mod tests {
             country: "DE".into(),
             region: Some("NW".into()),
             language: "de".into(),
+            letter_language: None,
             agent: None,
         }
     }
