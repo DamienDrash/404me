@@ -90,6 +90,8 @@
   - `sha2 0.11.2` wurde zurückgezogen (yanked) und hätte das CI-Audit rot gemacht → 0.11.3.
   - **Release-Probelauf** vorbereitet: `release.yml` lässt sich von Hand starten, baut alles wie beim Tag, veröffentlicht nichts (Artefakte am Lauf). Intel-macOS-CLI wird jetzt auf dem Apple-Silicon-Runner gebaut (macos-13 eingestellt).
   - **Reproduzierbarkeit (S4) geprüft:** zwei CLI-Builds aus verschiedenen Verzeichnissen waren *nicht* gleich – das mitgebaute OpenSSL (SQLCipher) speichert seinen absoluten Build-Pfad. Behoben durch festen `CARGO_TARGET_DIR` in `release.yml` und in der Nachbau-Anleitung; danach bitgleich.
+  - **Unabhängiger Linux-Nachbau (S4):** eigene Docker-VM (Lima `404me-docker`). Die Linux-CLI aus dem Release-Probelauf ist in `ubuntu:26.04` bitgleich nachgebaut; in `ubuntu:24.04` nicht (anderer GCC). Deshalb baut `release.yml` die Linux-CLI jetzt auf festem `ubuntu-26.04` statt `ubuntu-latest`.
+  - **Installer aus dem Probelauf gestartet (A3):** macOS-DMG (universal, ad-hoc signiert) installiert und gestartet; Linux-.deb in einem amd64-Container installiert und unter Xvfb gestartet. Dabei gefunden und behoben: Auswahlfelder waren unter Linux unlesbar (natives weißes GTK-Feld mit heller Schrift). Windows-Installer nicht getestet (kein Windows hier).
   - Suchseiten (M1.11): robots.txt-Vorprüfung, Freigabe als offene Frage 8.
   - Stand: `cargo test --workspace` 51/51 grün, Clippy `-D warnings` sauber, svelte-check 0/0, `check:i18n` ok, `cargo audit` ohne Fehler.
 

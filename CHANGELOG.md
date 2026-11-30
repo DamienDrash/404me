@@ -30,6 +30,8 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - Every app command is now permitted for the main window. A test checks this, so a new command can no longer be rejected at runtime.
 - The dashboard history starts at the recorded send date, also when the send was recorded later.
 - CLI: reply suggestions are translated, and `tick` prints readable lists.
+- Linux: drop-down lists were unreadable (light text on the native white GTK control). They now use their own arrow and the app's colours on every platform.
+- Release: the Linux CLI is built on a fixed runner image (`ubuntu-26.04`), and the build info records the C compiler, because it is part of the build result.
 
 ### Security (internal review 2026-11-30)
 - A draft can no longer be marked as sent by a status change (also not by an AI assistant via MCP); only sending or recording a self-sent letter does that.

@@ -562,7 +562,7 @@
     width: auto;
     border-radius: 999px;
     min-height: 36px;
-    padding: 0 14px;
+    padding: 0 34px 0 14px;
   }
   .swatch {
     display: inline-block;

@@ -465,6 +465,18 @@ textarea {
   width: 100%;
   transition: border-color var(--t-fast) var(--ease-out);
 }
+/* Own arrow instead of the native control: WebKitGTK (Linux) draws a native
+   select in the light GTK theme and drops our background, which left light
+   text on white. */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239aa3b2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 12px 8px;
+}
 input[type="search"] {
   border-radius: var(--r-pill);
   padding-left: 16px;
@@ -848,7 +860,7 @@ tbody tr:last-child th {
   color: var(--glass-text);
 }
 .on-glass :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
-  background: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.1);
   color: var(--glass-text);
   border-color: var(--glass-rim);
 }

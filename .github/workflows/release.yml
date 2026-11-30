@@ -76,7 +76,8 @@ jobs:
           - { os: macos-latest, target: aarch64-apple-darwin }
           # Intel build on an Apple Silicon runner (the macos-13 Intel image is retired).
           - { os: macos-latest, target: x86_64-apple-darwin }
-          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          # Fixed image: the C compiler (vendored OpenSSL/SQLCipher) is part of the build result.
+          - { os: ubuntu-26.04, target: x86_64-unknown-linux-gnu }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
@@ -134,6 +135,7 @@ jobs:
             echo "command: cargo build --release --locked -p four04me-cli --target ${{ matrix.target }}"
             rustc -Vv
             cargo -V
+            echo "cc: $( (cc --version 2>/dev/null || echo n/a) | head -1)"
           } > "$name.buildinfo.txt"
       - if: env.DRY_RUN != 'true'
         uses: softprops/action-gh-release@v2

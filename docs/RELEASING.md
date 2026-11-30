@@ -94,6 +94,14 @@ sha256sum $CARGO_TARGET_DIR/<target>/release/404me   # compare with the binary i
 Compare the binary itself (unpack the release tarball), not the tarball. Known limits:
 
 - Same toolchain version and target are required; a different host OS or linker version (e.g. Xcode on macOS, MSVC on Windows) can still change the output. The Linux target is the most practical to reproduce.
-- Vendored C code (OpenSSL for SQLCipher, SQLCipher itself) is compiled by the system C compiler – use the same runner image (`runner:` line) for a bit-for-bit match.
+- Vendored C code (OpenSSL for SQLCipher, SQLCipher itself) is compiled by the system C compiler – use the same runner image (`runner:` line) and C compiler (`cc:` line) for a bit-for-bit match. The Linux CLI is built on the fixed image `ubuntu-26.04`, so a container of the same Ubuntu release is enough:
+
+  ```sh
+  docker run --rm -it --platform linux/amd64 ubuntu:26.04
+  apt-get update && apt-get install -y build-essential libdbus-1-dev pkg-config perl git curl
+  # then install rustup and follow the steps above
+  ```
+
+  Checked on 2026-11-30 (release dry run, commit `d232196`): a rebuild in `ubuntu:26.04` (GCC 15.2.0) from a different checkout path and cargo home was bit-for-bit identical to the CI binary (SHA-256 `166c26a1…acbf8c22a`). The same rebuild in `ubuntu:24.04` (GCC 13.3.0) was not – only the C compiler differed, no build paths were left in the binary.
 - The build directory must be the same path (`CARGO_TARGET_DIR`): OpenSSL stores its absolute build path in the binary, which `--remap-path-prefix` does not reach. The checkout itself may live anywhere. Checked on 2026-11-30: two builds from checkouts in different directories differed only in these OpenSSL paths; with the same `CARGO_TARGET_DIR` they were identical.
 - Desktop installers (dmg, msi/nsis, AppImage/deb) are **not** bit-for-bit reproducible: they contain bundler timestamps and, when configured, code signatures. Verify them with `SHA256SUMS` and the attestation.
