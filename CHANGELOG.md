@@ -65,6 +65,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - Errors carry stable codes; the app translates them instead of matching English sentences (M2.4). `check:i18n` fails if a code has no text.
 
 ### Added (development)
+- Live mail test against a real mailbox (`crates/core/tests/live_mail.rs`, ignored by default): sends one request to the account's own address and finds it again over IMAPS; passwords only from the environment.
 - `npm run preview:mock` shows the interface in a browser with invented sample data, for UI and accessibility tests without the backend.
 
 ### Fixed (functional run 2026-11-30)
@@ -75,7 +76,6 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - App: disabled primary buttons are recognisable as inactive.
 
 ### Added
-- Live mail test against a real mailbox (`crates/core/tests/live_mail.rs`, ignored by default): sends one request to the account's own address and finds it again over IMAPS; passwords only from the environment.
 - Rust core `four04me-core`: catalog (embedded, signed updates prepared), request templates, encrypted local database (SQLCipher, key in the OS keychain), SMTP sending, `.eml` drafts, IMAP fetching with matching and status suggestion, deadlines under Art. 12(3) GDPR, reminders, complaints under Art. 77, re-findings, search (approved sites only, robots.txt), evidence archive and dossier export.
 - Legal guard rails in the core: one open case per broker, new request only after a re-finding, deadline extension max. 3 months, no CAPTCHA automation, no automatic legal assessment, no storage of ID documents.
 - Command line `404me`.
