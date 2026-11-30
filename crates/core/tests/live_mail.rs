@@ -12,6 +12,11 @@
 //! cargo test -p four04me-core --test live_mail -- --ignored --nocapture
 //! ```
 //!
+//! Optionally a second, foreign account then answers like a broker (In-Reply-To the
+//! request, a deletion confirmation): set `FOUR04ME_LIVE_REPLY_EMAIL`,
+//! `FOUR04ME_LIVE_REPLY_SMTP` (host:port) and `FOUR04ME_LIVE_REPLY_PASSWORD`. The sync must
+//! attach that reply to the case and suggest "confirmed".
+//!
 //! Passwords come only from the environment (never the keychain, never printed); the data
 //! directory is a fresh temporary one. Port 465 means implicit TLS, anything else STARTTLS.
 
@@ -20,6 +25,7 @@ use std::time::{Duration, Instant};
 
 use four04me_core::Engine;
 use four04me_core::catalog::Catalog;
+use four04me_core::classify::ReplyClass;
 use four04me_core::engine::CreateOptions;
 use four04me_core::mail::{self, MailConfig, Security};
 use four04me_core::model::{Profile, Status};
@@ -145,4 +151,74 @@ fn live_send_and_sync_to_own_mailbox() {
     // 3. A second sync attaches nothing twice.
     assert!(e.sync_replies().unwrap().is_empty(), "second sync found mail again");
     println!("second sync: nothing new");
+
+    // 4. Optional: a foreign account answers like a broker would.
+    let Ok(reply_from) = std::env::var("FOUR04ME_LIVE_REPLY_EMAIL") else {
+        println!("no FOUR04ME_LIVE_REPLY_EMAIL: foreign reply skipped");
+        return;
+    };
+    let (reply_host, reply_port) = host_port(&var("FOUR04ME_LIVE_REPLY_SMTP"));
+    let broker_cfg = MailConfig {
+        from_name: "Datenschutz Beispiel Adress (Live-Test)".into(),
+        from_email: reply_from.clone(),
+        smtp_host: reply_host,
+        smtp_port: reply_port,
+        smtp_security: if reply_port == 465 {
+            Security::Tls
+        } else {
+            Security::Starttls
+        },
+        username: reply_from.clone(),
+        imap_host: None,
+        imap_port: 993,
+        max_per_hour: 20,
+    };
+    let mid = sent.message_id.clone().expect("Message-ID of the request");
+    let reply_mid = mail::message_id(&reply_from, &format!("{}-reply", sent.reference));
+    let subject = format!("AW: {}", sent.subject);
+    let body = format!(
+        "Sehr geehrte Damen und Herren,\n\nwir bestätigen Ihnen, dass Ihre Daten gelöscht wurden und ein \
+         Sperrvermerk gesetzt ist (Ihr Zeichen {}).\n\nLive-Test von 404ME – keine echte Broker-Antwort.\n",
+        sent.reference
+    );
+    let msg = mail::build(
+        &broker_cfg,
+        &mail::OutgoingMail {
+            to: &email,
+            subject: &subject,
+            body: &body,
+            message_id: &reply_mid,
+            in_reply_to: Some(&mid),
+        },
+    )
+    .unwrap();
+    mail::send_smtp(&broker_cfg, &var("FOUR04ME_LIVE_REPLY_PASSWORD"), &msg).expect("send the foreign reply");
+    println!("foreign reply sent from {reply_from}");
+
+    let start = Instant::now();
+    let synced = loop {
+        let got = e.sync_replies().expect("IMAP sync");
+        if !got.is_empty() {
+            break got;
+        }
+        assert!(
+            start.elapsed() < Duration::from_secs(300),
+            "the foreign reply did not arrive within 5 minutes"
+        );
+        std::thread::sleep(Duration::from_secs(10));
+    };
+    println!(
+        "synced after {:?}: {:?}",
+        start.elapsed(),
+        synced.iter().map(|s| (&s.from, &s.suggestion)).collect::<Vec<_>>()
+    );
+    assert_eq!(synced.len(), 1, "{synced:?}");
+    assert_eq!(synced[0].reference, sent.reference);
+    assert!(synced[0].from.contains(&reply_from), "{synced:?}");
+    assert_eq!(synced[0].suggestion, ReplyClass::Confirmed);
+    assert!(e.sync_replies().unwrap().is_empty(), "the reply was attached twice");
+    println!(
+        "foreign reply attached to {} and classified as confirmed",
+        sent.reference
+    );
 }

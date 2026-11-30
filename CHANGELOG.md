@@ -65,7 +65,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - Errors carry stable codes; the app translates them instead of matching English sentences (M2.4). `check:i18n` fails if a code has no text.
 
 ### Added (development)
-- Live mail test against a real mailbox (`crates/core/tests/live_mail.rs`, ignored by default): sends one request to the account's own address and finds it again over IMAPS; passwords only from the environment.
+- Live mail test against a real mailbox (`crates/core/tests/live_mail.rs`, ignored by default): sends one request to the account's own address and finds it again over IMAPS; optionally a second account answers like a broker and the reply must be attached and classified. Passwords only from the environment.
 - `npm run preview:mock` shows the interface in a browser with invented sample data, for UI and accessibility tests without the backend.
 
 ### Fixed (functional run 2026-11-30)
