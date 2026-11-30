@@ -97,6 +97,9 @@ pub struct CreateOptions {
     pub objection_reasons: Option<String>,
 }
 
+/// Longest web address stored for a finding (security arena A2).
+const MAX_URL_LEN: usize = 2000;
+
 /// Created drafts and (broker id, reason) for skipped brokers.
 pub type CreateManyResult = (Vec<Request>, Vec<(String, Msg)>);
 
@@ -835,6 +838,33 @@ impl Engine {
                 ),
             )));
         }
+        // "Overdue" only once the deadline has passed (security arena A3): otherwise the
+        // history and a "no response" complaint would claim a missed deadline.
+        if to == Status::Overdue
+            && let Some(d) = r.effective_deadline()
+            && Utc::now() <= d
+        {
+            return Err(Error::Policy(Msg::new(
+                "notOverdueYet",
+                [r.reference.clone(), d.format("%Y-%m-%d").to_string()],
+                format!("the deadline of {} runs until {}", r.reference, d.format("%Y-%m-%d")),
+            )));
+        }
+        // "Found again" only with a recorded finding (security arena A1): it reopens new
+        // requests to the broker (check_may_create) and cannot be undone.
+        if to == Status::Refound
+            && !self
+                .store
+                .findings(&r.profile_id, &r.broker_id)?
+                .iter()
+                .any(|f| f.after_request_id.as_deref() == Some(r.id.as_str()))
+        {
+            return Err(Error::Policy(Msg::new(
+                "refoundNeedsFinding",
+                [r.reference.clone()],
+                format!("record where the data was found again for {} first", r.reference),
+            )));
+        }
         self.set_status_inner(&mut r, to)?;
         self.store.update_request(&r)?;
         if let Some(n) = note {
@@ -970,6 +1000,21 @@ impl Engine {
             return Err(Error::Invalid(format!("unknown complaint reason {reason}").into()));
         }
         let mut parent = self.store.request(case_id)?;
+        // A complaint about no response only after the deadline (security arena A3).
+        if reason == "no_response"
+            && let Some(d) = parent.effective_deadline()
+            && Utc::now() <= d
+        {
+            return Err(Error::Policy(Msg::new(
+                "notOverdueYet",
+                [parent.reference.clone(), d.format("%Y-%m-%d").to_string()],
+                format!(
+                    "the deadline of {} runs until {}",
+                    parent.reference,
+                    d.format("%Y-%m-%d")
+                ),
+            )));
+        }
         let p = self.store.profile(&parent.profile_id)?;
         let b = self.broker(&parent.broker_id)?;
         let authority = self
@@ -1071,14 +1116,17 @@ impl Engine {
         // Every caller (app, CLI, MCP, search) gets the same check (security review L5).
         let parsed = reqwest::Url::parse(url.trim())
             .ok()
-            .filter(|u| matches!(u.scheme(), "https" | "http"));
-        if parsed.is_none() {
+            .filter(|u| matches!(u.scheme(), "https" | "http"))
+            .filter(|u| u.as_str().len() <= MAX_URL_LEN);
+        let Some(parsed) = parsed else {
             return Err(Error::Invalid(Msg::code(
                 "webAddress",
                 "please enter a web address (https://…)",
             )));
-        }
-        let url = url.trim();
+        };
+        // Store the parsed form: the parser drops tabs and line breaks, the raw input
+        // keeps them and they would inject lines into the complaint (security arena A2).
+        let url = parsed.as_str();
         let cases = self.store.cases(profile_id, broker_id)?;
         let last = cases.into_iter().rfind(|c| c.kind.is_primary());
         let f = Finding {
@@ -1438,6 +1486,11 @@ impl Engine {
         let case = self.store.request(case_id)?;
         let m = mail::parse_incoming(0, raw_eml)?;
         let suggestion = classify(&m.subject, &m.text);
+        // Same sender check as for fetched replies (security arena A9).
+        let sender_warning = self
+            .catalog
+            .broker(&case.broker_id)
+            .and_then(|b| sender_warning(b, &m.from, &m.auth));
         self.store_evidence(
             &case.id,
             "mail_received",
@@ -1447,7 +1500,8 @@ impl Engine {
         self.store.log(
             &case.id,
             "reply",
-            json!({"from": m.from, "subject": m.subject, "suggestion": suggestion, "date": m.date}),
+            json!({"from": m.from, "subject": m.subject, "suggestion": suggestion, "date": m.date,
+                   "sender_warning": sender_warning, "auth": m.auth}),
         )?;
         Ok(suggestion)
     }
@@ -1793,8 +1847,18 @@ impl Engine {
                 json!({"kind": r.kind.as_str(), "reference": r.reference}),
             )?;
         }
+        self.store.delete_request(&r.id)?;
+        self.remove_files(&r);
+        Ok(())
+    }
+
+    /// Files kept outside the database for a request: evidence, plaintext exports, the
+    /// dossier zip and the .eml draft. Removed with the request (security arena A7).
+    fn remove_files(&self, r: &Request) {
+        let _ = std::fs::remove_dir_all(self.paths.evidence_dir().join(&r.id));
+        let _ = std::fs::remove_dir_all(self.paths.export_dir().join(&r.id));
         let _ = std::fs::remove_file(self.paths.outbox_dir().join(format!("{}.eml", r.reference)));
-        self.store.delete_request(&r.id)
+        let _ = std::fs::remove_file(self.paths.export_dir().join(format!("{}-dossier.zip", r.reference)));
     }
 
     /// Delete a person with all cases, evidence and exported files.
@@ -1802,10 +1866,7 @@ impl Engine {
         let requests = self.store.requests_for_profile(profile_id)?;
         self.store.delete_profile(profile_id)?;
         for r in requests {
-            let _ = std::fs::remove_dir_all(self.paths.evidence_dir().join(&r.id));
-            let _ = std::fs::remove_dir_all(self.paths.export_dir().join(&r.id));
-            let _ = std::fs::remove_file(self.paths.outbox_dir().join(format!("{}.eml", r.reference)));
-            let _ = std::fs::remove_file(self.paths.export_dir().join(format!("{}-dossier.zip", r.reference)));
+            self.remove_files(&r);
         }
         Ok(())
     }
@@ -1918,7 +1979,7 @@ impl Engine {
 
     /// Use a fetched catalog if it is newer. Returns the new version.
     pub fn apply_catalog(&mut self, f: FetchedCatalog) -> Result<Option<String>> {
-        if f.catalog.version <= self.catalog.version {
+        if !f.catalog.is_newer_than(&self.catalog) {
             return Ok(None);
         }
         std::fs::write(self.paths.catalog_cache(), &f.json)?;
@@ -1962,11 +2023,15 @@ fn sender_warning(b: &Broker, from: &str, auth: &mail::SenderAuth) -> Option<&'s
     if !broker_domains(b).contains(&domain) {
         return Some("senderUnknown");
     }
-    let failed = match auth.dmarc {
-        Some(ok) => !ok,
-        None => auth.dkim == Some(false),
+    // DMARC decides when the provider reports it. Without DMARC only a pass for the From
+    // domain itself counts (a pass for another domain proves nothing); if the provider
+    // checked and nothing passed for it, the sender is not verified (security arena A9).
+    // No report at all: nothing to go on, no warning.
+    let verified = match auth.dmarc {
+        Some(ok) => ok,
+        None => auth.is_empty() || auth.passed.iter().any(|d| crate::catalog::base_domain(d) == domain),
     };
-    failed.then_some("senderUnverified")
+    (!verified).then_some("senderUnverified")
 }
 
 #[cfg(test)]
@@ -2015,7 +2080,8 @@ mod sender_tests {
             SenderAuth {
                 dkim: Some(true),
                 spf: Some(true),
-                dmarc: Some(true)
+                dmarc: Some(true),
+                passed: vec!["beispiel.de".into()],
             }
         );
         assert_eq!(sender_warning(&b, from, &pass), None);
@@ -2028,6 +2094,43 @@ mod sender_tests {
         let two = parse("mx; dkim=fail header.d=x.example; dkim=pass header.d=beispiel.de");
         assert_eq!(two.dkim, Some(true));
         assert_eq!(parse("mx; none"), SenderAuth::default());
+        assert_eq!(sender_warning(&b, from, &two), None);
+    }
+
+    #[test]
+    fn arena_sender_bypasses_are_closed() {
+        let b = broker();
+        let pass_evil = SenderAuth::parse(
+            "mx.provider.example; dkim=pass header.d=evil.example; spf=pass smtp.mailfrom=evil.example; dmarc=pass header.from=evil.example",
+        );
+        // A8: an address in a comment or a second mailbox does not count.
+        let m = crate::mail::parse_incoming(
+            1,
+            b"From: x@evil.example (<datenschutz@beispiel.de>)\r\nSubject: Re\r\n\r\nok",
+        )
+        .unwrap();
+        assert_eq!(sender_warning(&b, &m.from, &pass_evil), Some("senderUnknown"));
+        assert_eq!(
+            sender_warning(&b, "x <x@evil.example>, <datenschutz@beispiel.de>", &pass_evil),
+            Some("senderUnknown")
+        );
+        // A9: no DMARC, SPF failed, no DKIM: not verified.
+        let spf_fail = SenderAuth::parse(
+            "mx.provider.example; dkim=none; spf=fail smtp.mailfrom=beispiel.de; dmarc=none header.from=beispiel.de",
+        );
+        assert_eq!(
+            sender_warning(&b, "datenschutz@beispiel.de", &spf_fail),
+            Some("senderUnverified")
+        );
+        // A9: a passing signature of another domain does not verify the broker's From.
+        let other = SenderAuth::parse("mx; dkim=fail header.d=beispiel.de; dkim=pass header.d=evil.example");
+        assert_eq!(
+            sender_warning(&b, "datenschutz@beispiel.de", &other),
+            Some("senderUnverified")
+        );
+        // An aligned SPF pass without DMARC is enough.
+        let spf_ok = SenderAuth::parse("mx; dkim=none; spf=pass smtp.mailfrom=bounce@mail.beispiel.de");
+        assert_eq!(sender_warning(&b, "datenschutz@beispiel.de", &spf_ok), None);
     }
 }
 
@@ -2088,7 +2191,7 @@ fn load_catalog(paths: &Paths) -> Result<Catalog> {
         return Ok(embedded);
     }
     match std::str::from_utf8(&json).ok().and_then(|s| Catalog::from_json(s).ok()) {
-        Some(c) if c.version > embedded.version => Ok(c),
+        Some(c) if c.is_newer_than(&embedded) => Ok(c),
         _ => Ok(embedded),
     }
 }
@@ -2152,7 +2255,7 @@ fn describe_event(e: &crate::store::Event, lang: &str) -> Option<String> {
             let d = until.map(|d| fmt_date(d.with_timezone(&Utc), lang)).unwrap_or_default();
             tf(lang, "event.extension", &[("date", &d)])
         }
-        "found" => tf(lang, "event.found", &[("url", &s("url"))]),
+        "found" => tf(lang, "event.found", &[("url", &crate::mail::one_line(&s("url")))]),
         _ => return None,
     })
 }

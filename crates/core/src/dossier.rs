@@ -72,7 +72,7 @@ pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
                 .unwrap_or_else(|| t(l, "dossier.not_sent")),
             r.reference,
             r.kind.as_str(),
-            r.subject
+            cell(&r.subject)
         ));
     }
     s
@@ -123,7 +123,22 @@ pub fn export(d: &DossierInput<'_>, out_dir: &Path) -> Result<PathBuf> {
     Ok(path)
 }
 
-/// Text for a Markdown table cell: one line, `|` escaped.
+/// Text for a Markdown table cell: one line, with Markdown and HTML neutralised. Reply
+/// subjects and senders come from brokers; unescaped they could add images (tracking
+/// pixels), links or HTML when the dossier is viewed (security arena A6).
 fn cell(v: &str) -> String {
-    v.replace(['\r', '\n'], " ").replace('|', "\\|")
+    let mut out = String::with_capacity(v.len());
+    for c in v.chars() {
+        match c {
+            '\r' | '\n' => out.push(' '),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '\\' | '`' | '*' | '_' | '[' | ']' | '|' | '!' => {
+                out.push('\\');
+                out.push(c);
+            }
+            c => out.push(c),
+        }
+    }
+    out
 }

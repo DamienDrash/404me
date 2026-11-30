@@ -197,6 +197,8 @@
     "alreadySentStays": "{a} ya se ha enviado y se queda en el expediente.",
     "beingSent": "{a} se está enviando en este momento.",
     "draftNotSent": "{a} es un borrador: envíalo o indica que lo enviaste tú mismo.",
+    "notOverdueYet": "El plazo de {a} vence el {b}; solo después el caso está vencido.",
+    "refoundNeedsFinding": "Indica primero dónde volvieron a aparecer tus datos para {a}.",
     "outcomeOnCompleted": "El resultado solo puede registrarse en un caso completado.",
     "recheckRange": "El intervalo de revisión debe estar entre 1 y 24 meses.",
     "syncBusy": "Ya se están recuperando las respuestas.",

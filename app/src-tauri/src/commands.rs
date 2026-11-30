@@ -1043,6 +1043,33 @@ fn ask_before_leaving(app: &AppHandle, url: tauri::Url, allowed: Arc<Mutex<HashS
         });
 }
 
+/// Embedded widgets that broker forms commonly use (captchas), loaded as frames. On macOS
+/// WebKit reports frame loads to `on_navigation` like page changes and the callback cannot
+/// tell them apart, so each frame raised the "leaves the broker's site" question before any
+/// click (security arena A4). These load without asking; `about:blank` / `about:srcdoc`
+/// frames belong to the page itself. Other third-party frames are still blocked.
+const EMBED_WIDGETS: &[(&str, &str)] = &[
+    ("www.google.com", "/recaptcha/"),
+    ("www.recaptcha.net", "/recaptcha/"),
+    ("www.gstatic.com", "/recaptcha/"),
+    ("hcaptcha.com", "/"),
+    ("newassets.hcaptcha.com", "/"),
+    ("js.hcaptcha.com", "/"),
+    ("challenges.cloudflare.com", "/"),
+];
+
+fn is_embedded_widget(u: &tauri::Url) -> bool {
+    if u.scheme() == "about" {
+        return matches!(u.path(), "blank" | "srcdoc");
+    }
+    u.scheme() == "https"
+        && u.host_str().is_some_and(|h| {
+            EMBED_WIDGETS
+                .iter()
+                .any(|(host, path)| h.eq_ignore_ascii_case(host) && u.path().starts_with(path))
+        })
+}
+
 fn on_allowed_site(u: &tauri::Url, allowed: &Mutex<HashSet<String>>) -> bool {
     u.scheme() == "https"
         && u.host_str().is_some_and(|h| {
@@ -1085,7 +1112,7 @@ pub async fn open_form_assistant(app: AppHandle, args: FormWindowArgs) -> Res<()
         .on_navigation({
             let (app, allowed, text) = (app.clone(), allowed.clone(), args.leave.clone());
             move |u| {
-                if on_allowed_site(u, &allowed) {
+                if on_allowed_site(u, &allowed) || is_embedded_widget(u) {
                     return true;
                 }
                 if u.scheme() == "https" {
@@ -1155,4 +1182,30 @@ pub async fn reveal_evidence(app: AppHandle, db: State<'_, Db>, request_id: Stri
 #[tauri::command]
 pub async fn discard_draft(db: State<'_, Db>, id: String) -> Res<()> {
     with(&db, |e| e.discard_draft(&id))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn captcha_frames_load_but_other_sites_do_not() {
+        let u = |s: &str| tauri::Url::parse(s).unwrap();
+        assert!(is_embedded_widget(&u(
+            "https://www.google.com/recaptcha/api2/anchor?k=x"
+        )));
+        assert!(is_embedded_widget(&u(
+            "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/x"
+        )));
+        assert!(is_embedded_widget(&u("about:blank")));
+        assert!(!is_embedded_widget(&u("https://www.google.com/search?q=x")));
+        assert!(!is_embedded_widget(&u("https://consent.tracker.example/cmp?uid=1")));
+        assert!(!is_embedded_widget(&u("http://www.google.com/recaptcha/api2/anchor")));
+        assert!(!is_embedded_widget(&u(
+            "https://www.google.com.evil.example/recaptcha/"
+        )));
+        let allowed = Mutex::new(HashSet::from(["broker.de".to_string()]));
+        assert!(on_allowed_site(&u("https://www.broker.de/optout"), &allowed));
+        assert!(!on_allowed_site(&u("https://evil.example/"), &allowed));
+    }
 }

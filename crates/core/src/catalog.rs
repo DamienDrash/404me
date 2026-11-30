@@ -202,7 +202,8 @@ impl Catalog {
         let mut brokers = Vec::new();
         let mut authorities = Vec::new();
         collect_embedded(&EMBEDDED, &mut brokers, &mut authorities)?;
-        Self::finish(brokers, authorities)
+        let version = EMBEDDED.get_file("VERSION").and_then(|f| f.contents_utf8());
+        Self::finish(brokers, authorities, version)
     }
 
     /// Load from a directory laid out like `catalog/` in the repository.
@@ -213,18 +214,27 @@ impl Catalog {
             let rel = path.strip_prefix(root).unwrap_or(path);
             parse_file(&rel.to_string_lossy(), text, &mut brokers, &mut authorities)
         })?;
-        Self::finish(brokers, authorities)
+        let version = std::fs::read_to_string(root.join("VERSION")).ok();
+        Self::finish(brokers, authorities, version.as_deref())
     }
 
-    fn finish(mut brokers: Vec<Broker>, mut authorities: Vec<Authority>) -> Result<Self> {
+    /// The version comes from `catalog/VERSION`, raised with every change to the catalog
+    /// (CI checks it). It used to be the newest `last_verified`, which a correction or a
+    /// removed broker does not raise, so signed corrections were refused (security arena A5).
+    fn finish(mut brokers: Vec<Broker>, mut authorities: Vec<Authority>, version: Option<&str>) -> Result<Self> {
         brokers.sort_by_key(|b| b.name.to_lowercase());
         authorities.sort_by(|a, b| a.id.cmp(&b.id));
-        let version = brokers
-            .iter()
-            .map(|b| b.last_verified)
-            .max()
-            .map(|d| d.format("%Y.%m.%d").to_string())
-            .unwrap_or_else(|| "0".into());
+        let version = version
+            .map(|v| v.trim().to_string())
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| {
+                brokers
+                    .iter()
+                    .map(|b| b.last_verified)
+                    .max()
+                    .map(|d| d.format("%Y.%m.%d").to_string())
+                    .unwrap_or_else(|| "0".into())
+            });
         Ok(Self {
             version,
             brokers,
@@ -266,8 +276,28 @@ impl Catalog {
     pub fn validate(&self) -> Vec<String> {
         let mut issues = Vec::new();
         let mut seen = HashSet::new();
+        // Security arena A5: an explicit version, not below the newest check, and no
+        // check dated in the future (it would have pushed the old version out of reach).
+        if !VERSION_RE.is_match(&self.version) {
+            issues.push(format!(
+                "VERSION `{}` must look like 2026.12.01 or 2026.12.01.2",
+                self.version
+            ));
+        }
+        let tomorrow = chrono::Utc::now().date_naive() + chrono::Days::new(1);
+        if let Some(newest) = self.brokers.iter().map(|b| b.last_verified).max()
+            && version_key(&self.version) < version_key(&newest.format("%Y.%m.%d").to_string())
+        {
+            issues.push(format!(
+                "VERSION `{}` is older than the newest last_verified ({newest})",
+                self.version
+            ));
+        }
         for b in &self.brokers {
             let p = format!("broker `{}`", b.id);
+            if b.last_verified > tomorrow {
+                issues.push(format!("{p}: last_verified lies in the future"));
+            }
             if !ID_RE.is_match(&b.id) {
                 issues.push(format!("{p}: id must be kebab-case"));
             }
@@ -319,6 +349,12 @@ impl Catalog {
         issues
     }
 
+    /// Is this catalog newer than `other`? Versions compare part by part as numbers
+    /// (`2026.12.01.2` > `2026.12.01` > `2026.11.30`).
+    pub fn is_newer_than(&self, other: &Catalog) -> bool {
+        version_key(&self.version) > version_key(&other.version)
+    }
+
     pub fn to_json(&self) -> Result<String> {
         Ok(serde_json::to_string_pretty(self)?)
     }
@@ -326,6 +362,13 @@ impl Catalog {
         Ok(serde_json::from_str(s)?)
     }
 }
+
+/// Numeric parts of a catalog version; anything unparsable sorts lowest.
+fn version_key(v: &str) -> Vec<u64> {
+    v.trim().split('.').map(|p| p.parse().unwrap_or(0)).collect()
+}
+
+static VERSION_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"^\d{4}\.\d{2}\.\d{2}(\.\d+)?$").unwrap());
 
 fn parse_file(path: &str, text: &str, brokers: &mut Vec<Broker>, authorities: &mut Vec<Authority>) -> Result<()> {
     let yaml_err = |source| Error::Yaml {

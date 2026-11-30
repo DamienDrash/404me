@@ -197,6 +197,8 @@
     "alreadySentStays": "{a} a déjà été envoyé et reste dans le dossier.",
     "beingSent": "{a} est en cours d’envoi.",
     "draftNotSent": "{a} est un brouillon – envoie-le ou indique que tu l’as envoyé toi-même.",
+    "notOverdueYet": "Le délai de {a} court jusqu’au {b} – le dossier n’est en retard qu’après cette date.",
+    "refoundNeedsFinding": "Indique d’abord où tes données ont été retrouvées pour {a}.",
     "outcomeOnCompleted": "Le résultat ne peut être enregistré que pour un dossier terminé.",
     "recheckRange": "L’intervalle de revérification doit être compris entre 1 et 24 mois.",
     "syncBusy": "Les réponses sont déjà en cours de récupération.",

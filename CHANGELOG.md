@@ -11,6 +11,8 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - **Source archive for the letters** (`docs/legal/sources/`): SHA-256 and Wayback Machine snapshot for every model letter the templates were compared with, unmodified copies where the licence allows (CC0, EDPB, CNIL CC BY-ND, ICO OGL v3). Lawyers are invited to review the letters in issue #7.
 
 ### Security
+- **Agent arena (docs/THREAT-MODEL.md section 4c):** nine low-severity findings fixed. An assistant can no longer mark a case "found again" without a recorded finding, or "overdue" before the deadline; a "no response" complaint needs a passed deadline. Finding addresses are stored normalised. The dossier escapes text from brokers. Discarding a draft removes its exports. The sender check parses From per RFC 5322, counts only a pass for the sender's own domain, also flags SPF failures without DMARC, and also runs for replies added by hand. The form window loads captcha frames without asking.
+- **Catalog version** is an explicit `catalog/VERSION`, compared numerically; CI requires a raise with every catalog change, so signed corrections and removals reach users.
 - **Sender check for replies (R19):** a reply from a domain that is none of the broker's, or whose DMARC/DKIM check failed at the user's provider, is kept but marked with a warning.
 - **Form window stays on the broker's site (R20):** links and pop-ups to other sites ask first.
 - **SMTP checks certificates with the operating system (R21),** like IMAP.

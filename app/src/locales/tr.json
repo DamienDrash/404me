@@ -195,6 +195,8 @@
     "alreadySentStays": "{a} zaten gönderildi ve dosyada kalır.",
     "beingSent": "{a} şu anda gönderiliyor.",
     "draftNotSent": "{a} bir taslak – gönder ya da kendin gönderdiğini kaydet.",
+    "notOverdueYet": "{a} için süre {b} tarihine kadar sürüyor – dava ancak bundan sonra gecikmiş sayılır.",
+    "refoundNeedsFinding": "Önce {a} için verilerinin nerede yeniden bulunduğunu kaydet.",
     "outcomeOnCompleted": "Sonuç yalnızca tamamlanmış bir dosya için kaydedilebilir.",
     "recheckRange": "Yeniden kontrol aralığı 1 ile 24 ay arasında olmalıdır.",
     "syncBusy": "Yanıtlar zaten alınıyor.",

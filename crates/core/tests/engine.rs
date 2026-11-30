@@ -645,3 +645,66 @@ fn reminder_states_a_recorded_extension() {
     assert!(ext.body.contains("verlängerte Frist"), "{}", ext.body);
     assert!(!ext.body.contains("liegt mir nicht vor"), "{}", ext.body);
 }
+
+/// Security arena 2026-12-01 (docs/THREAT-MODEL.md section 4c).
+#[test]
+fn arena_status_and_finding_guards() {
+    let (e, d) = engine();
+    let p = profile(&e);
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    // A7: discarding a draft removes its plaintext exports and dossier too.
+    let ev = e.attach_file(&r.id, "screenshot", "beleg.png", b"PNG").unwrap();
+    let exported = e.export_evidence(&r.id, &ev.id).unwrap();
+    let zip = e.export_dossier(&r.id).unwrap();
+    e.discard_draft(&r.id).unwrap();
+    assert!(!exported.exists() && !zip.exists());
+    assert!(!d.path().join("exports").join(&r.id).exists());
+
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    e.mark_sent_manually(&r.id, Channel::Letter, None, None).unwrap();
+    // A3: not overdue before the deadline, and no "no response" complaint either.
+    let err = e.set_status(&r.id, Status::Overdue, None).unwrap_err();
+    assert_eq!(err.code(), Some("notOverdueYet"));
+    let err = e.draft_complaint(&r.id, "no_response").unwrap_err();
+    assert_eq!(err.code(), Some("notOverdueYet"));
+    // A1: "found again" only with a recorded finding.
+    e.set_status(&r.id, Status::Completed, None).unwrap();
+    let err = e.set_status(&r.id, Status::Refound, None).unwrap_err();
+    assert_eq!(err.code(), Some("refoundNeedsFinding"));
+    assert!(e.check_may_create(&p.id, "beispiel-adress").is_err());
+    // A2: line breaks in the address are not stored.
+    let f = e
+        .record_finding(
+            &p.id,
+            "beispiel-adress",
+            "https://example.org/x\n\nI withdraw this.",
+            "manual",
+        )
+        .unwrap();
+    assert!(!f.url.contains('\n'), "{}", f.url);
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Refound);
+    let long = format!("https://example.org/{}", "a".repeat(2100));
+    assert!(e.record_finding(&p.id, "beispiel-adress", &long, "manual").is_err());
+}
+
+/// Security arena A5: versions compare as numbers; a correction with the same check
+/// dates but a raised VERSION is newer.
+#[test]
+fn catalog_version_comes_from_the_version_file() {
+    let mut c = Catalog::embedded().unwrap();
+    assert!(c.validate().is_empty(), "{:?}", c.validate());
+    let old = c.clone();
+    c.version = format!("{}.2", old.version);
+    assert!(c.is_newer_than(&old) && !old.is_newer_than(&c));
+    let mut a = old.clone();
+    let mut b = old.clone();
+    a.version = "2026.12.01.10".into();
+    b.version = "2026.12.01.9".into();
+    assert!(a.is_newer_than(&b));
+    c.brokers[0].last_verified = chrono::NaiveDate::from_ymd_opt(2099, 1, 1).unwrap();
+    assert!(c.validate().iter().any(|i| i.contains("future")));
+}

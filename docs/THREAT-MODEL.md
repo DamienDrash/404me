@@ -113,6 +113,22 @@ Five reviewers with one lens each (mail and network, storage and secrets, deskto
 | R20 | Broker pages can open https links in the system browser (pop-ups) | info | Fixed: the form window navigates freely only within the broker's domain; links and pop-ups to other sites ask first (open here, in the browser, or not at all) |
 | R21 | SMTP (bundled roots) and IMAP (OS verifier) use different certificate trust | info | Fixed: SMTP verifies certificates with the operating system, like IMAP; test `smtp_refuses_a_certificate_for_another_host` |
 
+## 4c. Agent arena 2026-12-01 (adversarial review)
+
+Instead of a further read-through by the maintainer (decision 2026-11-30), five attackers – one per attack surface (MCP server, mail in and out, Tauri boundary and frontend, local storage and files, network/catalog/release pipeline) – tried to break the current code with proofs of concept in throwaway copies; for each attacker an independent skeptic tried to refute every finding and reran the proofs. 9 findings survived, all low (the catalog finding was claimed as medium and rated low by its skeptic); none was high. The attackers found nothing in: CSP and IPC of the main window, the form window's missing IPC access, profile import, zip/dossier paths, people search (redirects, size cap, robots.txt), catalog signature check, workflow injection. This is still an internal review; the independent external review remains a GitHub issue.
+
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| A1 | MCP `set_status` could move a completed case to "found again" without a recorded finding – irreversible, and it reopened new requests to the broker | low | Fixed: the core refuses "found again" without a finding for that case (`refoundNeedsFinding`); MCP no longer offers it |
+| A2 | `record_finding` stored the raw address; line breaks (dropped by the URL parser) injected paragraphs into the complaint | low | Fixed: the parsed address is stored (max. 2,000 characters); the timeline text is one line |
+| A3 | "Overdue" could be set right after sending, and a "no response" complaint drafted before the deadline | low | Fixed: both are refused before the deadline (`notOverdueYet`); MCP no longer offers "overdue" (the deadline check sets it) |
+| A4 | macOS reports frame loads in the form window like page changes: captcha frames raised the "leaves the broker's site" question before any click | low | Fixed: captcha widgets (reCAPTCHA, hCaptcha, Cloudflare Turnstile) and `about:blank` frames load without asking; other third-party frames stay blocked. Residual: a page embedding other third-party frames still shows the question |
+| A5 | Catalog version was the newest `last_verified`: signed corrections or removals were refused, a future date blocked all later catalogs | low | Fixed: explicit `catalog/VERSION`, compared numerically; CI requires a raise with every catalog change (`scripts/check-catalog-version.sh`); `last_verified` may not lie in the future |
+| A6 | Broker-controlled subjects went unescaped into the dossier Markdown (images, links, HTML) | low | Fixed: table cells and subjects are escaped |
+| A7 | Discarding a draft left its plaintext evidence exports and dossier zip on disk | low | Fixed: discarding removes them, like deleting a person |
+| A8 | Sender check (R19) read an address inside a From comment or a second mailbox | low | Fixed: From is parsed per RFC 5322; exactly one mailbox is required |
+| A9 | Sender check (R19) ignored SPF failures without DMARC, counted a DKIM pass of any domain, and was missing for replies added by hand | low | Fixed: without DMARC only a pass for the From domain verifies; if the provider checked and nothing passed for it, the reply is marked; replies added by hand get the same check |
+
 ## 5. Out of scope
 
 - Security of the user's mail provider, operating system, keychain implementation and browser.

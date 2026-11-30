@@ -9,6 +9,7 @@ catalog/
   brokers/<country>/<id>.yaml  one company per file, file name = id
   authorities/authorities.yaml data protection supervisory authorities
   schema/broker.schema.json    JSON schema for editors
+  VERSION                      catalog version, raised with every change
 ```
 
 ## Broker entry
@@ -47,7 +48,8 @@ The letter language follows `jurisdiction` (see `letter_language_for` in the cor
 2. **No personal data** of employees. If only a personal mailbox is published, set `privacy_email: null` and use the postal address.
 3. **Stay neutral.** `known_tactics` only with traceable experience.
 4. **Search** (`search`) is only enabled by maintainers, after checking robots.txt and the terms of use (`robots_ok: true`).
-5. Entries older than 12 months produce a warning and should be re-checked.
+5. Entries older than 12 months produce a warning and should be re-checked. `last_verified` may not lie in the future.
+6. **Raise `catalog/VERSION` with every change** (date of the change, e.g. `2026.12.01`; a second change on the same day `2026.12.01.2`). The app takes an online catalog or the one in a new release only if its version is higher than the one in use, so a correction or a removed broker without a new version would never reach users. CI checks this (`scripts/check-catalog-version.sh`), and the version may not be older than the newest `last_verified`.
 
 ## Validate
 

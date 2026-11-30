@@ -197,6 +197,8 @@
     "alreadySentStays": "{a} è già stato inviato e resta nel fascicolo.",
     "beingSent": "{a} è in fase di invio.",
     "draftNotSent": "{a} è una bozza – inviala o registra di averla inviata tu stesso.",
+    "notOverdueYet": "Il termine di {a} scade il {b}: solo dopo il caso è scaduto.",
+    "refoundNeedsFinding": "Registra prima dove sono ricomparsi i tuoi dati per {a}.",
     "outcomeOnCompleted": "L’esito può essere registrato solo per una pratica conclusa.",
     "recheckRange": "L’intervallo di ricontrollo deve essere compreso tra 1 e 24 mesi.",
     "syncBusy": "Le risposte sono già in fase di recupero.",

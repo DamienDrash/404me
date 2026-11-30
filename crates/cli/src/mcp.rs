@@ -567,11 +567,18 @@ pub fn serve(read_only: bool, lang: &str) -> anyhow::Result<()> {
 }
 
 /// Statuses an AI assistant may not set through MCP (internal review: text in a
-/// broker reply could talk it into closing a case or recording a complaint).
+/// broker reply could talk it into closing a case or recording a complaint). "Found
+/// again" comes only from `record_finding`, "overdue" only from the deadline check
+/// (security arena A1, A3).
 fn assistant_may_not_set(s: Status) -> bool {
     matches!(
         s,
-        Status::Completed | Status::ComplaintFiled | Status::Escalated | Status::Rejected
+        Status::Completed
+            | Status::ComplaintFiled
+            | Status::Escalated
+            | Status::Rejected
+            | Status::Refound
+            | Status::Overdue
     )
 }
 

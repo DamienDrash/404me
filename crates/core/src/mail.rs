@@ -175,6 +175,11 @@ pub struct SenderAuth {
     pub dkim: Option<bool>,
     pub spf: Option<bool>,
     pub dmarc: Option<bool>,
+    /// Domains with a passing DKIM signature (`header.d` / `header.i`) or SPF check
+    /// (`smtp.mailfrom`): a pass only verifies the sender if it is for the From domain
+    /// (security arena A9).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub passed: Vec<String>,
 }
 
 impl SenderAuth {
@@ -196,21 +201,44 @@ impl SenderAuth {
                 None
             }
         };
+        let prop = regex::Regex::new(
+            r"(?i)^\s*(dkim|spf)\s*=\s*pass\b.*?\b(?:header\.d|header\.i|smtp\.mailfrom)\s*=\s*([^\s;]+)",
+        )
+        .ok();
+        let mut passed: Vec<String> = header
+            .split(';')
+            .filter_map(|seg| prop.as_ref()?.captures(seg))
+            .filter_map(|c| {
+                let v = c[2].trim_matches('"').to_ascii_lowercase();
+                let d = v.rsplit_once('@').map_or(v.as_str(), |(_, d)| d).to_string();
+                (!d.is_empty()).then_some(d)
+            })
+            .collect();
+        passed.sort();
+        passed.dedup();
         Self {
             dkim: result("dkim"),
             spf: result("spf"),
             dmarc: result("dmarc"),
+            passed,
         }
+    }
+
+    /// The provider reported no check at all.
+    pub fn is_empty(&self) -> bool {
+        self.dkim.is_none() && self.spf.is_none() && self.dmarc.is_none()
     }
 }
 
-/// The address part of a `From` value: `Name <a@b.c>` → `a@b.c`.
+/// The address of a `From` value with exactly one mailbox: `Name <a@b.c>` → `a@b.c`.
+/// Parsed per RFC 5322, so an address inside a comment or a second mailbox cannot stand
+/// in for the real sender (security arena A8). Groups and several mailboxes → `None`.
 pub fn address_of(from: &str) -> Option<String> {
-    let inner = match (from.rfind('<'), from.rfind('>')) {
-        (Some(a), Some(b)) if a < b => &from[a + 1..b],
-        _ => from,
+    let list = mailparse::addrparse(from).ok()?;
+    let [mailparse::MailAddr::Single(one)] = &list[..] else {
+        return None;
     };
-    let addr = inner.trim().trim_matches('"').to_ascii_lowercase();
+    let addr = one.addr.trim().to_ascii_lowercase();
     (addr.contains('@') && !addr.contains(char::is_whitespace)).then_some(addr)
 }
 
