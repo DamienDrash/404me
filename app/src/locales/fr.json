@@ -44,7 +44,21 @@
     },
     "localOnly": "Toutes les données restent sur cet appareil.",
     "catalogVersion": "Catalogue {version}",
-    "dashboard": "Tableau de bord"
+    "dashboard": "Tableau de bord",
+    "search": "Rechercher",
+    "searchPlaceholder": "Rechercher des dossiers",
+    "collapse": "Réduire",
+    "expand": "Développer",
+    "addProfile": "Ajouter un profil",
+    "openCases": {
+      "one": "{count} dossier ouvert",
+      "many": "{count} dossiers ouverts",
+      "other": "{count} dossiers ouverts"
+    },
+    "progressAria": "Progression {percent} % : {done} sur {contacted}",
+    "progressNone": "Rien envoyé pour l’instant",
+    "progressOf": "{done} sur {contacted}",
+    "railLabel": "Actions de cette page"
   },
   "toast": {
     "errorPrefix": "Erreur :",
@@ -385,7 +399,15 @@
       "one": "Envoyer {count} e-mail maintenant",
       "many": "Envoyer {count} e-mails maintenant",
       "other": "Envoyer {count} e-mails maintenant"
-    }
+    },
+    "tab": {
+      "all": "Tous",
+      "attention": "Vous attend",
+      "draft": "Brouillons",
+      "open": "En cours",
+      "done": "Terminés"
+    },
+    "successTitle": "Envoyé"
   },
   "catalog": {
     "title": "Catalogue des courtiers",
@@ -441,7 +463,8 @@
       "skipped": "Ignorés ({count})",
       "hint": "Vous trouverez les brouillons dans la vue d'ensemble. Vous pouvez y envoyer toutes les demandes par e-mail en une fois ; les demandes par formulaire ou par courrier se traitent dans la démarche concernée.",
       "continue": "Continuer la sélection",
-      "toOverview": "Vers la vue d'ensemble"
+      "toOverview": "Vers la vue d'ensemble",
+      "successTitle": "Créé"
     }
   },
   "profiles": {
@@ -870,7 +893,19 @@
     },
     "historyTitle": "Historique",
     "historyEmpty": "Pas encore d'historique.",
-    "showMore": "Afficher plus"
+    "showMore": "Afficher plus",
+    "range": {
+      "w4": "4 semaines",
+      "m3": "3 mois",
+      "all": "Tout"
+    },
+    "rangeLabel": "Période du graphique",
+    "evidenceOnly": "Preuves uniquement",
+    "queueTitle": "Vous attend",
+    "queueEmpty": "Rien ne vous attend pour l’instant.",
+    "open": "Ouvrir",
+    "today": "Aujourd’hui",
+    "refresh": "Actualiser"
   },
   "listing": {
     "unknown": "Inconnu",

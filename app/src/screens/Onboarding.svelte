@@ -39,12 +39,11 @@
 </script>
 
 <main class="onboarding">
+  <div class="sheet smoke on-glass">
   <div class="head">
-    <picture>
-      <source srcset="/logo-black.png" media="(prefers-color-scheme: light)" />
-      <img src="/logo-white.png" alt="404ME" width="72" height="72" />
-    </picture>
-    <ol class="steps" aria-label={t("onboarding.stepsLabel")}>
+    <img src="/logo-white.png" alt="404ME" width="56" height="56" />
+    <!-- Step indicator as a glass bar with a spotlight on the current step (R3). -->
+    <ol class="steps" aria-label={t("onboarding.stepsLabel")} style:--active={steps.findIndex((s) => s.id === step)}>
       {#each steps as s, i (s.id)}
         <li class:current={s.id === step} aria-current={s.id === step ? "step" : undefined}>
           <span class="mono">{i + 1}</span> {t(s.label)}
@@ -96,59 +95,123 @@
       <button onclick={finish}>{t("onboarding.mail.continueWithout")}</button>
     </div>
   {/if}
+  </div>
 </main>
 
 <style>
+  /* Glass card over the space backdrop (docs/DESIGN-LANGUAGE.md §10). */
   .onboarding {
+    height: 100vh;
+    overflow-y: auto;
+    padding: 48px 24px 80px;
+    background:
+      radial-gradient(900px 520px at 20% -10%, rgba(50, 90, 149, 0.55), transparent 70%),
+      radial-gradient(700px 480px at 110% 110%, rgba(38, 75, 61, 0.45), transparent 70%),
+      var(--space);
+  }
+  .sheet {
     max-width: 760px;
     margin: 0 auto;
-    padding: 40px 28px 80px;
-    overflow-y: auto;
-    height: 100vh;
+    padding: 28px 32px 32px;
+    border-radius: var(--r-glass);
+    animation: sheet-in var(--t-slow) var(--ease-out) both;
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(6px);
+    }
   }
   .head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 32px;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
   }
   .head img {
-    width: 72px;
-    height: 72px;
+    width: 56px;
+    height: 56px;
     display: block;
   }
   .steps {
-    display: flex;
-    gap: 18px;
+    --w: calc(100% / 3);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     list-style: none;
-    padding: 0;
+    padding: 4px;
     margin: 0;
-    font-size: 0.9rem;
-    color: var(--muted);
+    font-size: 13px;
+    color: var(--glass-muted);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-rim);
+    min-width: 420px;
+  }
+  /* Spotlight: light cone (::before) and mint strip (::after) slide together. */
+  .steps::before,
+  .steps::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    transition: left var(--t-slow) var(--ease-out);
+  }
+  .steps::before {
+    top: 0;
+    bottom: 0;
+    left: calc(4px + var(--active) * (100% - 8px) / 3);
+    width: calc((100% - 8px) / 3);
+    background: linear-gradient(180deg, rgba(156, 252, 222, 0.3), transparent 75%);
+  }
+  .steps::after {
+    top: -1px;
+    height: 3px;
+    width: calc((100% - 8px) / 3 * 0.56);
+    left: calc(4px + var(--active) * (100% - 8px) / 3 + (100% - 8px) / 3 * 0.22);
+    border-radius: 0 0 3px 3px;
+    background: var(--glow);
+    box-shadow: 0 0 12px var(--glow);
+  }
+  .steps li {
+    position: relative;
+    padding: 8px 12px;
+    text-align: center;
+    white-space: nowrap;
   }
   .steps li.current {
-    color: var(--text);
-  }
-  .steps li.current .mono {
-    background: var(--accent);
-    color: var(--accent-ink);
+    color: var(--glass-text);
+    font-weight: 600;
   }
   .steps .mono {
     display: inline-block;
-    border: 1px solid var(--border-strong);
+    width: 20px;
+    height: 20px;
+    line-height: 18px;
     border-radius: 999px;
-    width: 22px;
-    height: 22px;
+    border: 1px solid var(--glass-rim);
     text-align: center;
-    line-height: 20px;
     margin-right: 4px;
+    font-size: 11px;
+  }
+  .steps li.current .mono {
+    background: var(--glow);
+    border-color: var(--glow);
+    color: var(--pill-ink);
   }
   h1 {
-    font-size: 2rem;
+    font-size: 34px;
   }
   .lead {
-    font-size: 1.05rem;
+    font-size: 15px;
+    color: var(--glass-text);
     margin-bottom: 24px;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-rim);
   }
   .promise {
     margin: 0;
@@ -159,5 +222,11 @@
   }
   .spaced {
     margin-top: 18px;
+  }
+  @media (max-width: 640px) {
+    .steps {
+      min-width: 0;
+      width: 100%;
+    }
   }
 </style>

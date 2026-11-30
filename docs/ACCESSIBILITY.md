@@ -11,14 +11,15 @@
 | Landmarks | `nav` with label, `main`, one `h1` per screen | `App.svelte`, `app/src/screens/*` |
 | Screen change | Focus moves to the new screen's `h1`, so it is announced | `App.svelte` |
 | Current page | `aria-current="page"` in the navigation | `App.svelte` |
-| Shortcuts | `Ctrl`/`⌘` + `1`–`6` for the main screens | `App.svelte` |
+| Shortcuts | `Ctrl`/`⌘` + `1`–`6` for the main screens, `⌘B` collapses the sidebar, `⌘K` focuses the case search; every shown key hint works | `app/src/components/Sidebar.svelte` |
+| Glass | Focus ring white with a dark halo on glass; solid fallback under `prefers-reduced-transparency` and forced colours; decorative shapes (liquid tab, rail label, ripple) are `aria-hidden` | `app.css`, `Sidebar.svelte` |
 | Dialogs | Native `<dialog>` with `showModal()`: focus trap, `Esc`, inert background | `app/src/components/Modal.svelte` |
 | Messages | Toasts and results in live regions (`role="status"` / `aria-live`) | `app/src/components/Toasts.svelte`, screens |
 | Focus | Visible `:focus-visible` ring on all controls | `app/src/app.css` |
 | Colour | States always as text plus a colour swatch; chart palette checked for colour-vision deficiency and contrast in light and dark mode | `app/src/screens/Dashboard.svelte` |
 | Chart | Table alternative ("Show as table"); tooltip reachable by keyboard | `Dashboard.svelte` |
 | High contrast | Swatches and badges keep a visible border under `forced-colors` | `app.css` |
-| Motion | Blinking cursor off under `prefers-reduced-motion` | `app.css` |
+| Motion | Under `prefers-reduced-motion` every morph, stagger and the success animation become a short fade; no dock magnification; blinking cursor off | `app.css`, components |
 | Build check | `svelte-check --fail-on-warnings` fails the build on any a11y warning | `app/package.json`, CI |
 
 ## Screen reader test protocol (B6)

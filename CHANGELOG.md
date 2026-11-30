@@ -4,6 +4,10 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Changed
+- **New design language** ([docs/DESIGN-LANGUAGE.md](docs/DESIGN-LANGUAGE.md)): a dark glass sidebar with a liquid active tab, a context rail with the actions of each screen and a collapsible icon rail (`⌘B`, search with `⌘K`); calm content cards with mono metadata, status pills, deadline bars, tabs with counts, a "Needs you" queue and step timelines; glass dialogs, toasts and onboarding; a success animation after sending and creating. Every animation has a reduced-motion path; glass falls back to solid under reduced transparency and forced colours.
+- Fonts Manrope and JetBrains Mono (OFL) and Lucide icons (ISC) are bundled locally; licence texts ship in `licenses/`.
+
 ### Added (towards alpha)
 - **Dashboard** as the start screen (app), `404me dashboard`, `history`, `outcome`, `recheck` (CLI) and the MCP tool `get_dashboard`. It shows where you are listed, progress and history, using only states backed by evidence (a finding or the broker's reply). The history is replayed from the event log ([docs/DASHBOARD.md](docs/DASHBOARD.md)).
 - Reply class "no data held", recorded separately from "deleted" as the outcome of a completed case; can be corrected by the user.

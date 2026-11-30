@@ -1,18 +1,25 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { api } from "../lib/api";
-  import { app, attempt } from "../lib/app.svelte";
+  import { app, attempt, useRail } from "../lib/app.svelte";
+  import { Clock, Library, Send } from "../lib/icons";
   import { ALL_STATUSES, ATTENTION, channelLabel, compare, fmtDate, fmtDateTime, isPast, kindLabel, localizeError, nextStepLabel, statusLabel } from "../lib/format";
   import { i18n, t } from "../lib/i18n.svelte";
   import type { CaseSummary, DraftItem, SendResult } from "../lib/types";
   import StatusBadge from "../components/StatusBadge.svelte";
   import Modal from "../components/Modal.svelte";
+  import PageHeader from "../components/PageHeader.svelte";
+  import Barcode from "../components/Barcode.svelte";
+  import Success from "../components/Success.svelte";
 
+  const DONE: string[] = ["completed", "escalated"];
   let cases = $state<CaseSummary[]>([]);
   let loading = $state(true);
   let statusFilter = $state<string>("all");
   let profileFilter = $state<string>("all");
-  let query = $state("");
+  // The sidebar search hands its text over once.
+  let query = $state(app.caseQuery);
+  app.caseQuery = "";
 
   let sendOpen = $state(false);
   let drafts = $state<DraftItem[]>([]);
@@ -43,7 +50,15 @@
     cases
       .filter((c) => profileFilter === "all" || c.case.profile_id === profileFilter)
       .filter((c) =>
-        statusFilter === "all" ? true : statusFilter === "attention" ? ATTENTION.includes(c.case.status) : c.case.status === statusFilter,
+        statusFilter === "all"
+          ? true
+          : statusFilter === "attention"
+            ? ATTENTION.includes(c.case.status)
+            : statusFilter === "open"
+              ? !DONE.includes(c.case.status) && c.case.status !== "draft"
+              : statusFilter === "done"
+                ? DONE.includes(c.case.status)
+                : c.case.status === statusFilter,
       )
       .filter((c) => !query || `${c.broker_name} ${c.case.reference}`.toLocaleLowerCase(i18n.locale).includes(query.toLocaleLowerCase(i18n.locale)))
       .sort((a, b) => {
@@ -60,6 +75,19 @@
     return m;
   });
   const attentionCount = $derived(cases.filter((c) => ATTENTION.includes(c.case.status)).length);
+  const TABS = $derived([
+    { id: "all", label: t("overview.tab.all"), n: cases.length },
+    { id: "attention", label: t("overview.tab.attention"), n: attentionCount },
+    { id: "draft", label: t("overview.tab.draft"), n: counts.get("draft") ?? 0 },
+    { id: "open", label: t("overview.tab.open"), n: cases.filter((c) => !DONE.includes(c.case.status) && c.case.status !== "draft").length },
+    { id: "done", label: t("overview.tab.done"), n: cases.filter((c) => DONE.includes(c.case.status)).length },
+  ]);
+
+  useRail(() => [
+    { id: "send", label: t("overview.sendAll"), icon: Send, run: openSend, primary: true, disabled: !app.status?.mail_configured },
+    { id: "tick", label: t("overview.tick"), icon: Clock, run: tick, disabled: ticking },
+    { id: "catalog", label: t("nav.catalog"), icon: Library, run: () => app.go({ name: "catalog" }) },
+  ]);
 
   async function openSend() {
     results = null;
@@ -106,18 +134,15 @@
   }
 </script>
 
-<header class="top">
-  <div>
-    <h1 tabindex="-1">{t("overview.title")}</h1>
-    <p class="muted">
-      {t("overview.caseCount", { count: cases.length })}{attentionCount ? ` · ${t("overview.attentionCount", { count: attentionCount })}` : ""}
-    </p>
-  </div>
-  <div class="actions">
+<PageHeader crumb={t("nav.overview")} title={t("overview.title")}>
+  {#snippet sub()}
+    {t("overview.caseCount", { count: cases.length })}{attentionCount ? ` · ${t("overview.attentionCount", { count: attentionCount })}` : ""}
+  {/snippet}
+  {#snippet actions()}
     <button onclick={tick} disabled={ticking}>{ticking ? t("overview.ticking") : t("overview.tick")}</button>
     <button class="primary" onclick={openSend} disabled={!app.status?.mail_configured}>{t("overview.sendAll")}</button>
-  </div>
-</header>
+  {/snippet}
+</PageHeader>
 
 {#if !app.status?.mail_configured && cases.some((c) => c.case.status === "draft")}
   <div class="notice small">
@@ -156,6 +181,14 @@
   <div class="error">{t("overview.tickError", { error: localizeError(app.notices.last_error) })}</div>
 {/if}
 
+<div class="tabs" role="tablist" aria-label={t("overview.col.status")}>
+  {#each TABS as tab (tab.id)}
+    <button role="tab" aria-selected={statusFilter === tab.id} onclick={() => (statusFilter = tab.id)}>
+      {tab.label}<span class="count">{tab.n}</span>
+    </button>
+  {/each}
+</div>
+
 <div class="filters" role="search">
   <div>
     <label for="ov-q">{t("common.search")}</label>
@@ -166,6 +199,8 @@
     <select id="ov-status" bind:value={statusFilter}>
       <option value="all">{t("overview.filterAll", { count: cases.length })}</option>
       <option value="attention">{t("overview.filterAttention", { count: attentionCount })}</option>
+      <option value="open" hidden>{t("overview.tab.open")}</option>
+      <option value="done" hidden>{t("overview.tab.done")}</option>
       {#each ALL_STATUSES as s (s)}
         {#if counts.get(s)}<option value={s}>{statusLabel(s)} ({counts.get(s)})</option>{/if}
       {/each}
@@ -195,6 +230,7 @@
 {:else if filtered.length === 0}
   <p class="muted">{t("overview.noMatch")}</p>
 {:else}
+  <div class="table-card">
   <table>
     <caption class="sr-only">{t("overview.caption")}</caption>
     <thead>
@@ -208,25 +244,31 @@
       </tr>
     </thead>
     <tbody>
-      {#each filtered as c (c.case.id)}
-        <tr>
+      {#each filtered as c, i (c.case.id)}
+        <tr class="enter" style:--i={i}>
           <td>
             <button class="link strong" onclick={() => app.go({ name: "case", id: c.case.id })}>{c.broker_name}</button>
             <div class="small muted mono">{c.case.reference} · {kindLabel(c.case.kind)}</div>
           </td>
           <td><StatusBadge status={c.case.status} /></td>
           <td>{nextStepLabel(c.case.status)}</td>
-          <td class:overdue={isPast(c.due)}>{fmtDate(c.due)}</td>
+          <td class="due">
+            <span class="mono" class:overdue={isPast(c.due)}>{fmtDate(c.due)}</span>
+            {#if c.case.sent_at && c.due && !DONE.includes(c.case.status)}<Barcode from={c.case.sent_at} to={c.due} max={30} />{/if}
+          </td>
           {#if app.profiles.length > 1}<td>{app.profileName(c.case.profile_id)}</td>{/if}
           <td class="small">{channelLabel(c.case.channel)}</td>
         </tr>
       {/each}
     </tbody>
   </table>
+  </div>
 {/if}
 
 <Modal bind:open={sendOpen} title={t("overview.sendAll")} wide>
   {#if results}
+    {@const ok = results.filter((x) => x.ok).length}
+    {#if ok > 0}<Success title={t("overview.successTitle")} text={t("overview.sentCount", { ok, count: results.length })} />{/if}
     <ul class="results">
       {#each results as r (r.id)}
         {@const d = drafts.find((x) => x.id === r.id)}
@@ -256,43 +298,39 @@
 </Modal>
 
 <style>
-  .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
   .filters {
     display: flex;
     gap: 12px;
-    margin: 8px 0 16px;
+    margin: 16px 0;
     flex-wrap: wrap;
   }
   .filters > div {
-    min-width: 200px;
+    min-width: 220px;
   }
   .strong {
     font-weight: 600;
+    text-decoration: none;
   }
-  td.overdue {
-    font-weight: 700;
-    color: var(--accent);
+  td.due {
+    white-space: nowrap;
+  }
+  td.due .mono {
+    display: inline-block;
+    min-width: 6.5em;
+    font-size: 13px;
+  }
+  .overdue {
+    font-weight: 600;
+    color: var(--danger);
   }
   .notice ul {
     margin: 0 0 10px;
     padding-left: 20px;
-  }
-  .notice h2 {
-    margin-top: 0;
   }
   .drafts,
   .results {
     max-height: 320px;
     overflow: auto;
     padding-left: 20px;
-  }
-  .empty {
-    text-align: left;
   }
 </style>

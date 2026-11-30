@@ -43,7 +43,20 @@
     },
     "localOnly": "Alle Daten bleiben auf diesem Gerät.",
     "catalogVersion": "Katalog {version}",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "search": "Suchen",
+    "searchPlaceholder": "Fälle durchsuchen",
+    "collapse": "Einklappen",
+    "expand": "Erweitern",
+    "addProfile": "Profil hinzufügen",
+    "openCases": {
+      "one": "{count} offener Fall",
+      "other": "{count} offene Fälle"
+    },
+    "progressAria": "Fortschritt {percent} %: {done} von {contacted}",
+    "progressNone": "Noch nichts gesendet",
+    "progressOf": "{done} von {contacted}",
+    "railLabel": "Aktionen dieser Seite"
   },
   "toast": {
     "errorPrefix": "Fehler:",
@@ -380,7 +393,15 @@
     "sendNow": {
       "one": "{count} E-Mail jetzt senden",
       "other": "{count} E-Mails jetzt senden"
-    }
+    },
+    "tab": {
+      "all": "Alle",
+      "attention": "Braucht dich",
+      "draft": "Entwürfe",
+      "open": "Offen",
+      "done": "Erledigt"
+    },
+    "successTitle": "Versendet"
   },
   "catalog": {
     "title": "Broker-Katalog",
@@ -434,7 +455,8 @@
       "skipped": "Übersprungen ({count})",
       "hint": "Die Entwürfe findest du in der Übersicht. E-Mail-Anträge kannst du dort gesammelt senden; Formular- und Brief-Anträge erledigst du im jeweiligen Vorgang.",
       "continue": "Weiter auswählen",
-      "toOverview": "Zur Übersicht"
+      "toOverview": "Zur Übersicht",
+      "successTitle": "Angelegt"
     }
   },
   "profiles": {
@@ -860,7 +882,19 @@
     },
     "historyTitle": "Verlauf der Ereignisse",
     "historyEmpty": "Noch kein Verlauf.",
-    "showMore": "Mehr anzeigen"
+    "showMore": "Mehr anzeigen",
+    "range": {
+      "w4": "4 Wochen",
+      "m3": "3 Monate",
+      "all": "Alles"
+    },
+    "rangeLabel": "Zeitraum des Verlaufs",
+    "evidenceOnly": "Nur Belegtes",
+    "queueTitle": "Braucht dich",
+    "queueEmpty": "Gerade wartet nichts auf dich.",
+    "open": "Öffnen",
+    "today": "Heute",
+    "refresh": "Aktualisieren"
   },
   "listing": {
     "unknown": "Unbekannt",

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from "../components/PageHeader.svelte";
   import { onMount } from "svelte";
   import { api } from "../lib/api";
   import { app, attempt } from "../lib/app.svelte";
@@ -67,7 +68,7 @@
   }
 </script>
 
-<h1 tabindex="-1">{t("settings.title")}</h1>
+<PageHeader crumb={t("nav.settings")} title={t("settings.title")} />
 
 <section class="card" aria-labelledby="lang-h">
   <h2 id="lang-h" class="first">{t("settings.language.title")}</h2>
@@ -122,7 +123,7 @@
   <h2 id="recheck-h" class="first">{t("settings.recheck.title")}</h2>
   <p class="small">{t("settings.recheck.text")}</p>
   <label for="recheck-m">{t("settings.recheck.label")}</label>
-  <input id="recheck-m" type="number" min="1" max="24" step="1" bind:value={recheck} style="max-width: 6em" />
+  <input id="recheck-m" type="number" min="1" max="24" step="1" bind:value={recheck} class="narrow" />
   <button onclick={saveRecheck}>{t("common.save")}</button>
 </section>
 

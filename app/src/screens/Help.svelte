@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from "../components/PageHeader.svelte";
   import { api } from "../lib/api";
   import { attempt } from "../lib/app.svelte";
   import { statusLabel } from "../lib/format";
@@ -23,7 +24,7 @@
   const open = (url: string) => attempt(() => api.openExternal(url));
 </script>
 
-<h1 tabindex="-1">{t("nav.help")}</h1>
+<PageHeader crumb={t("nav.help")} title={t("nav.help")} />
 
 <div class="notice warn">
   <p><strong>{t("help.disclaimerTitle")}</strong> {t("help.disclaimerText")}</p>

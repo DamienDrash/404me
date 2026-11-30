@@ -82,7 +82,7 @@ The structure is the same as light, on a navy page. Use `--page` `#0b0f17`, `--c
 
 ## 3. Typography
 
-- **Sans:** a geometric grotesque with a high x-height, bundled locally. The default is **Plus Jakarta Sans** (variable, OFL). Fonts are self-hosted under `app/public/fonts/` with their licence files; no CDN, as the CSP forbids it.
+- **Sans:** a geometric grotesque with a high x-height, bundled locally. The default is **Manrope** (variable, OFL) – chosen over Plus Jakarta Sans because it covers Cyrillic, which RU and BG need. Fonts come from the `@fontsource-variable` packages and are bundled by Vite into the app (`font-src 'self'`); no CDN, as the CSP forbids it.
 - **Mono:** **JetBrains Mono** (OFL), with the slashed zero switched on (`font-feature-settings: "zero"`). R2 shows a slashed zero in `01 / 30`.
 - **Mono is for metadata, never for prose:**
   - eyebrows and breadcrumbs (`404ME / FÄLLE`),

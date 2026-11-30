@@ -76,8 +76,8 @@
 {#if !d}
   <p class="muted mono cursor">{t("common.loading")}</p>
 {:else}
-  <nav class="crumb small"><button class="link" onclick={() => app.go({ name: "case", id: d!.case.id })}>← {t("form.back")}</button></nav>
-  <h1 tabindex="-1">{t("form.title", { name: d.broker?.name ?? "" })}</h1>
+  <p class="crumb"><button class="link back" onclick={() => app.go({ name: "case", id: d!.case.id })}>404ME / {t("nav.overview")} / {d.case.reference}</button></p>
+  <h1 tabindex="-1" class="fa-title">{t("form.title", { name: d.broker?.name ?? "" })}</h1>
 
   <div class="notice">
     <p>
@@ -159,6 +159,13 @@
 {/if}
 
 <style>
+  .back {
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .fa-title {
+    margin-bottom: 20px;
+  }
   .crumb {
     margin-bottom: 8px;
   }

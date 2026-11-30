@@ -179,7 +179,7 @@ Letters are written in the language of the broker's country by default; you can 
 
 ## Keyboard and screen readers
 
-- **Shortcuts:** the main screens can be reached with `Ctrl`/`⌘` + `1` to `6`: Dashboard, Cases, Catalog, Profiles, Settings, Help.
+- **Shortcuts:** the main screens can be reached with `Ctrl`/`⌘` + `1` to `6`: Dashboard, Cases, Catalog, Profiles, Settings, Help. `⌘B` collapses or expands the sidebar, `⌘K` jumps to the case search.
 - **Labels:** all controls have text labels, and states never rely on colour alone.
 - **Charts:** every chart has a table version.
 

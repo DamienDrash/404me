@@ -1,11 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { api } from "../lib/api";
-  import { app, attempt } from "../lib/app.svelte";
+  import { app, attempt, useRail } from "../lib/app.svelte";
+  import { FilePlus, ListChecks } from "../lib/icons";
   import { brokerChannelLabel, categoryLabel, compare, fmtDate, localizeError } from "../lib/format";
   import { i18n, t } from "../lib/i18n.svelte";
   import type { Broker, CategoryView, CreateResult } from "../lib/types";
   import Modal from "../components/Modal.svelte";
+  import PageHeader from "../components/PageHeader.svelte";
+  import Success from "../components/Success.svelte";
 
   let brokers = $state<Broker[]>([]);
   let categories = $state<CategoryView[]>([]);
@@ -42,6 +45,18 @@
       return true;
     }),
   );
+  /** Category tabs with counts (only categories that have brokers). */
+  const catTabs = $derived(
+    categories
+      .map((c) => ({ id: c.id, n: brokers.filter((b) => b.categories.includes(c.id)).length }))
+      .filter((c) => c.n > 0),
+  );
+
+  useRail(() => [
+    { id: "create", label: t("catalog.create", { count: selected.size }), icon: FilePlus, run: create, primary: true, disabled: selected.size === 0 || creating || !profileId },
+    { id: "all", label: t("catalog.selectAllVisible"), icon: ListChecks, run: toggleAll, disabled: visible.length === 0 },
+  ]);
+
   const allVisibleSelected = $derived(visible.length > 0 && visible.every((b) => selected.has(b.id)));
 
   function toggle(id: string) {
@@ -76,22 +91,25 @@
   }
 </script>
 
-<h1 tabindex="-1">{t("catalog.title")}</h1>
-<p class="muted">{t("catalog.intro", { count: brokers.length })}</p>
+<PageHeader crumb={t("nav.catalog")} title={t("catalog.title")}>
+  {#snippet sub()}{t("catalog.intro", { count: brokers.length })}{/snippet}
+</PageHeader>
+
+<div class="tabs" role="tablist" aria-label={t("catalog.category")}>
+  <button role="tab" aria-selected={category === "all"} onclick={() => (category = "all")}>
+    {t("catalog.allCategories")}<span class="count">{brokers.length}</span>
+  </button>
+  {#each catTabs as c (c.id)}
+    <button role="tab" aria-selected={category === c.id} onclick={() => (category = c.id)}>
+      {categoryLabel(c.id)}<span class="count">{c.n}</span>
+    </button>
+  {/each}
+</div>
 
 <div class="filters" role="search">
   <div class="grow">
     <label for="cat-q">{t("common.search")}</label>
     <input id="cat-q" type="search" bind:value={query} placeholder={t("catalog.searchPlaceholder")} />
-  </div>
-  <div>
-    <label for="cat-cat">{t("catalog.category")}</label>
-    <select id="cat-cat" bind:value={category}>
-      <option value="all">{t("catalog.allCategories")}</option>
-      {#each categories as c (c.id)}
-        <option value={c.id}>{categoryLabel(c.id)}</option>
-      {/each}
-    </select>
   </div>
   <div>
     <label for="cat-ch">{t("catalog.channel")}</label>
@@ -127,6 +145,7 @@
   <p class="small muted">{t("catalog.oneOpenRule")}</p>
 </section>
 
+<div class="table-card">
 <table>
   <caption class="sr-only">{t("catalog.caption")}</caption>
   <thead>
@@ -164,7 +183,7 @@
           </details>
         </td>
         <td class="small">{b.categories.map(categoryLabel).join(", ")}</td>
-        <td><span class="badge" class:attention={b.channel !== "smtp"}>{brokerChannelLabel(b.channel)}</span></td>
+        <td><span class="chip">{brokerChannelLabel(b.channel)}</span></td>
         <td class="small mono">{b.jurisdiction}{b.eu_establishment ? "" : ` (${t("catalog.noEuSeat")})`}</td>
       </tr>
     {:else}
@@ -172,10 +191,15 @@
     {/each}
   </tbody>
 </table>
+</div>
 
 <Modal bind:open={resultOpen} title={t("catalog.result.title")} wide>
   {#if result}
-    <p>{t("catalog.result.created", { count: result.created.length })}</p>
+    {#if result.created.length > 0}
+      <Success title={t("catalog.result.successTitle")} text={t("catalog.result.created", { count: result.created.length })} />
+    {:else}
+      <p>{t("catalog.result.created", { count: result.created.length })}</p>
+    {/if}
     {#if result.skipped.length}
       <h3>{t("catalog.result.skipped", { count: result.skipped.length })}</h3>
       <ul>
@@ -196,7 +220,7 @@
   .filters {
     display: flex;
     gap: 12px;
-    margin: 12px 0 16px;
+    margin: 16px 0;
     flex-wrap: wrap;
   }
   .filters > div {
@@ -207,7 +231,7 @@
   }
   .sticky {
     position: sticky;
-    top: -28px;
+    top: -32px;
     z-index: 2;
   }
   .create {
@@ -229,8 +253,8 @@
     margin: 10px 0 0;
   }
   .name {
-    color: var(--text);
-    font-size: 0.98rem;
+    color: var(--ink);
+    font-size: 14px;
     font-weight: 600;
     margin: 0;
     cursor: pointer;
@@ -242,6 +266,6 @@
     margin-top: 6px;
   }
   tr.selected td {
-    background: var(--accent-soft);
+    background: color-mix(in srgb, var(--lime) 22%, transparent);
   }
 </style>

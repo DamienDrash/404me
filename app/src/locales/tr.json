@@ -43,7 +43,20 @@
     },
     "localOnly": "Tüm veriler bu cihazda kalır.",
     "catalogVersion": "Katalog {version}",
-    "dashboard": "Pano"
+    "dashboard": "Pano",
+    "search": "Ara",
+    "searchPlaceholder": "Vakalarda ara",
+    "collapse": "Daralt",
+    "expand": "Genişlet",
+    "addProfile": "Profil ekle",
+    "openCases": {
+      "one": "{count} açık vaka",
+      "other": "{count} açık vaka"
+    },
+    "progressAria": "İlerleme %{percent}: {contacted} içinden {done}",
+    "progressNone": "Henüz bir şey gönderilmedi",
+    "progressOf": "{contacted} içinden {done}",
+    "railLabel": "Bu sayfadaki işlemler"
   },
   "toast": {
     "errorPrefix": "Hata:",
@@ -380,7 +393,15 @@
     "sendNow": {
       "one": "{count} e-postayı şimdi gönder",
       "other": "{count} e-postayı şimdi gönder"
-    }
+    },
+    "tab": {
+      "all": "Tümü",
+      "attention": "Seni bekliyor",
+      "draft": "Taslaklar",
+      "open": "Açık",
+      "done": "Tamamlanan"
+    },
+    "successTitle": "Gönderildi"
   },
   "catalog": {
     "title": "Simsar kataloğu",
@@ -434,7 +455,8 @@
       "skipped": "Atlananlar ({count})",
       "hint": "Taslakları genel bakışta bulabilirsiniz. E-posta başvurularını orada toplu olarak gönderebilirsiniz; form ve mektup başvurularını ilgili işlemin içinden tamamlarsınız.",
       "continue": "Seçmeye devam et",
-      "toOverview": "Genel bakışa git"
+      "toOverview": "Genel bakışa git",
+      "successTitle": "Oluşturuldu"
     }
   },
   "profiles": {
@@ -860,7 +882,19 @@
     },
     "historyTitle": "Geçmiş",
     "historyEmpty": "Henüz geçmiş yok.",
-    "showMore": "Daha fazla göster"
+    "showMore": "Daha fazla göster",
+    "range": {
+      "w4": "4 hafta",
+      "m3": "3 ay",
+      "all": "Tümü"
+    },
+    "rangeLabel": "Grafiğin zaman aralığı",
+    "evidenceOnly": "Yalnızca kanıtlı",
+    "queueTitle": "Seni bekliyor",
+    "queueEmpty": "Şu anda seni bekleyen bir şey yok.",
+    "open": "Aç",
+    "today": "Bugün",
+    "refresh": "Yenile"
   },
   "listing": {
     "unknown": "Bilinmiyor",

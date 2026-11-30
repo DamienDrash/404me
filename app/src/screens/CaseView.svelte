@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { api } from "../lib/api";
-  import { app, attempt } from "../lib/app.svelte";
+  import { app, attempt, useRail, type RailAction } from "../lib/app.svelte";
+  import { ArrowLeft, Camera, FileArchive, FileText, MailCheck, Send } from "../lib/icons";
   import {
     COMPLAINT_REASONS,
     addMonths,
@@ -10,6 +11,7 @@
     evidenceKindLabel,
     fmtDate,
     fmtDateTime,
+    fmtRelative,
     isPast,
     kindLabel,
     localizeError,
@@ -25,6 +27,7 @@
   import StatusBadge from "../components/StatusBadge.svelte";
   import Modal from "../components/Modal.svelte";
   import CopyField from "../components/CopyField.svelte";
+  import Barcode from "../components/Barcode.svelte";
 
   let { id }: { id: string } = $props();
 
@@ -263,6 +266,25 @@
     if (ev) app.toast(t("case.toast.evidenceSaved"));
   }
 
+  // Context rail: back, the one next step (blue), evidence and dossier.
+  useRail(() => {
+    const cur = c;
+    if (!cur) return [];
+    const list: RailAction[] = [{ id: "back", label: t("nav.overview"), icon: ArrowLeft, run: () => app.go({ name: "overview" }) }];
+    if (cur.status === "draft" && hasEmail(cur) && d?.mail_configured) {
+      list.push({ id: "send", label: t("case.btn.sendNow"), icon: Send, run: () => askSend(cur), primary: true, disabled: busy });
+    } else if (isOpen) {
+      list.push({ id: "reply", label: t("case.btn.replyReceived"), icon: MailCheck, run: askReply, primary: true, disabled: busy });
+    } else if (cur.status === "draft") {
+      list.push({ id: "save", label: t("common.saveAsFile"), icon: FileText, run: () => saveText(cur, "letter") });
+    }
+    list.push(
+      { id: "attach", label: cur.channel === "letter" ? t("case.btn.attachReceipt") : t("case.btn.attachScreenshot"), icon: Camera, run: () => attach(cur.channel === "letter" ? "letter_receipt" : "screenshot") },
+      { id: "dossier", label: t("case.btn.exportDossierZip"), icon: FileArchive, run: dossier },
+    );
+    return list;
+  });
+
   async function dossier() {
     if (!c) return;
     const caseId = c.id;
@@ -274,15 +296,15 @@
 {#if !d || !c}
   <p class="muted mono cursor">{t("common.loading")}</p>
 {:else}
-  <nav class="crumb small"><button class="link" onclick={() => app.go({ name: "overview" })}>← {t("nav.overview")}</button></nav>
-  <header class="head">
-    <div>
-      <h1 tabindex="-1">{d.broker?.name ?? c.broker_id}</h1>
-      <p class="muted mono small">
-        {c.reference} · {kindLabel(c.kind)} · {d.profile?.full_name ?? ""}
-      </p>
-    </div>
+  <p class="crumb"><button class="link back" onclick={() => app.go({ name: "overview" })}>404ME / {t("nav.overview")}</button></p>
+  <div class="meta-row">
+    <span class="chip">{c.reference}</span>
     <StatusBadge status={c.status} />
+    <span class="when mono">{fmtRelative(c.sent_at ?? c.created_at)}</span>
+  </div>
+  <header class="head">
+    <h1 tabindex="-1">{d.broker?.name ?? c.broker_id}</h1>
+    <p class="muted">{kindLabel(c.kind)} · {channelLabel(c.channel)} · {d.profile?.full_name ?? ""}</p>
   </header>
 
   <div class="cols">
@@ -367,9 +389,13 @@
 
       <section aria-labelledby="timeline-h">
         <h2 id="timeline-h">{t("case.timeline")}</h2>
-        <ol class="timeline">
-          {#each d.events as e (e.id)}
-            <li><span class="mono small muted">{fmtDateTime(e.at)}</span> {describeEvent(e)}</li>
+        <ol class="timeline card">
+          {#each d.events as e, i (e.id)}
+            <li class="enter" class:fail={e.kind === "status" && ["overdue", "rejected"].includes(String((e.payload as { to?: string } | null)?.to ?? ""))} style:--i={i}>
+              <span class="step-dot" aria-hidden="true"></span>
+              <span class="step-text">{describeEvent(e)}</span>
+              <time class="mono small" datetime={e.at}>{fmtDateTime(e.at)}</time>
+            </li>
           {/each}
         </ol>
       </section>
@@ -389,6 +415,10 @@
           <dd class:hot={isPast(deadline) && isOpen}>
             {fmtDate(deadline)}{c.extended_until ? ` (${t("case.extended")})` : ""}
           </dd>
+          {#if c.sent_at && deadline && isOpen}
+            <dt class="sr-only">{t("case.deadline")}</dt>
+            <dd class="bc"><Barcode from={c.sent_at} to={deadline} /></dd>
+          {/if}
         </dl>
       </section>
 
@@ -630,18 +660,37 @@
 
 <style>
   .crumb {
-    margin-bottom: 8px;
+    margin: 0 0 14px;
+  }
+  .back {
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .when {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
   }
   .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .head h1 {
+    font-size: 40px;
+    margin: 0 0 6px;
+  }
+  .head p {
+    margin: 0;
   }
   .cols {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
     align-items: start;
   }
   @media (max-width: 1100px) {
@@ -649,8 +698,14 @@
       grid-template-columns: 1fr;
     }
   }
+  .main > section > h2:first-child {
+    margin-top: 0;
+  }
+  .main > section + section {
+    margin-top: 28px;
+  }
   .side .card {
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
   h2.first {
     margin-top: 0;
@@ -670,12 +725,19 @@
   }
   hr {
     border: none;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line);
     width: 100%;
-    margin: 4px 0;
+    margin: 6px 0;
   }
   .spaced {
-    margin-top: 10px;
+    margin-top: 12px;
+  }
+  dl.facts {
+    margin-bottom: 14px;
+  }
+  dd.bc {
+    grid-column: 1 / -1;
+    text-align: left;
   }
   .child summary {
     display: flex;
@@ -688,25 +750,57 @@
     margin-top: 10px;
     max-height: 320px;
   }
+  /* Step timeline (R2): dots on a vertical line, date right in mono. */
   .timeline {
     list-style: none;
-    padding: 0;
     margin: 0;
-    border-left: 2px solid var(--border-strong);
+    padding: 18px 24px;
   }
   .timeline li {
-    padding: 4px 0 8px 14px;
     position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    padding: 0 0 16px 24px;
+  }
+  .timeline li:last-child {
+    padding-bottom: 0;
   }
   .timeline li::before {
     content: "";
     position: absolute;
-    left: -5px;
-    top: 11px;
-    width: 8px;
-    height: 8px;
-    background: var(--accent);
+    left: 4px;
+    top: 14px;
+    bottom: -2px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .timeline li:last-child::before {
+    display: none;
+  }
+  .step-dot {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
+    background: var(--ink);
+  }
+  .timeline li:last-child .step-dot {
+    background: var(--card);
+    border: 2px solid var(--ink);
+  }
+  .timeline li.fail .step-dot {
+    background: var(--danger);
+    border-color: var(--danger);
+  }
+  .timeline li.fail time {
+    color: var(--danger);
+  }
+  .timeline time {
+    color: var(--muted);
+    white-space: nowrap;
   }
   .evidence {
     list-style: none;
@@ -714,11 +808,11 @@
     margin: 0;
   }
   .evidence li {
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     word-break: break-all;
   }
   .hot {
-    font-weight: 700;
-    color: var(--accent);
+    font-weight: 600;
+    color: var(--danger);
   }
 </style>

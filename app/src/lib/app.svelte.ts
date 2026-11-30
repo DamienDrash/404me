@@ -2,7 +2,8 @@
 
 import { api, errorText } from "./api";
 import { localizeError } from "./format";
-import type { AppStatus, Notices, Profile } from "./types";
+import type { Component } from "svelte";
+import type { AppStatus, Notices, Profile, Totals } from "./types";
 
 export type Route =
   | { name: "dashboard" }
@@ -13,6 +14,17 @@ export type Route =
   | { name: "profiles" }
   | { name: "settings" }
   | { name: "help" };
+
+/** One action in the white context rail (docs/DESIGN-LANGUAGE.md §6.1). */
+export interface RailAction {
+  id: string;
+  label: string;
+  icon: Component;
+  run: () => void;
+  /** The one blue main action of the screen (at most one). */
+  primary?: boolean;
+  disabled?: boolean;
+}
 
 export interface Toast {
   id: number;
@@ -26,6 +38,14 @@ class AppState {
   profiles = $state<Profile[]>([]);
   notices = $state<Notices | null>(null);
   toasts = $state<Toast[]>([]);
+  /** Actions of the current screen, shown in the context rail. */
+  rail = $state<RailAction[]>([]);
+  /** Dashboard totals for the progress card in the sidebar. */
+  totals = $state<Totals | null>(null);
+  /** Open-case counts per profile id (sidebar). */
+  openByProfile = $state<Record<string, number>>({});
+  /** Search text handed from the sidebar search to the cases screen. */
+  caseQuery = $state("");
   /** Set when onboarding finished in this session (skip the mail step afterwards). */
   onboardingDone = $state(false);
   private nextToast = 1;
@@ -63,6 +83,22 @@ class AppState {
     }
   }
 
+  /** Progress for the sidebar card; cheap, local only. */
+  async refreshProgress() {
+    if (!this.status?.initialized) return;
+    try {
+      const d = await api.getDashboard(null);
+      this.totals = d.totals;
+      const open: Record<string, number> = {};
+      for (const r of d.brokers) {
+        if (r.contacted && r.state !== "removed" && r.state !== "not_listed") open[r.profile_id] = (open[r.profile_id] ?? 0) + 1;
+      }
+      this.openByProfile = open;
+    } catch {
+      // The card simply stays empty; the dashboard reports errors itself.
+    }
+  }
+
   async refreshProfiles() {
     this.profiles = await api.listProfiles();
   }
@@ -73,6 +109,19 @@ class AppState {
 }
 
 export const app = new AppState();
+
+/**
+ * Register the context-rail actions of a screen while it is shown.
+ * Call at component init; the function is re-run when its state changes.
+ */
+export function useRail(actions: () => RailAction[]) {
+  $effect(() => {
+    app.rail = actions();
+    return () => {
+      app.rail = [];
+    };
+  });
+}
 
 /** Run an action, report errors as toast. Returns the result or undefined. */
 export async function attempt<T>(fn: () => Promise<T>, success?: string): Promise<T | undefined> {

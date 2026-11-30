@@ -305,16 +305,18 @@ export interface FeedItem {
   text: string;
 }
 
+export interface Totals {
+  counts: [ListingState, number][];
+  contacted: number;
+  done: number;
+  attention: number;
+  progress: number | null;
+}
+
 export interface Dashboard {
   generated_at: string;
   profile_id: string | null;
-  totals: {
-    counts: [ListingState, number][];
-    contacted: number;
-    done: number;
-    attention: number;
-    progress: number | null;
-  };
+  totals: Totals;
   brokers: BrokerRow[];
   history: HistoryPoint[];
   feed: FeedItem[];

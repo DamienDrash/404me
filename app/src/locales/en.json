@@ -43,7 +43,20 @@
     },
     "localOnly": "All data stays on this device.",
     "catalogVersion": "Catalog {version}",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "search": "Search",
+    "searchPlaceholder": "Search cases",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "addProfile": "Add profile",
+    "openCases": {
+      "one": "{count} open case",
+      "other": "{count} open cases"
+    },
+    "progressAria": "Progress {percent} %: {done} of {contacted}",
+    "progressNone": "Nothing sent yet",
+    "progressOf": "{done} of {contacted}",
+    "railLabel": "Actions on this page"
   },
   "toast": {
     "errorPrefix": "Error:",
@@ -380,7 +393,15 @@
     "sendNow": {
       "one": "Send {count} email now",
       "other": "Send {count} emails now"
-    }
+    },
+    "tab": {
+      "all": "All",
+      "attention": "Needs you",
+      "draft": "Drafts",
+      "open": "Open",
+      "done": "Done"
+    },
+    "successTitle": "Sent"
   },
   "catalog": {
     "title": "Broker catalog",
@@ -434,7 +455,8 @@
       "skipped": "Skipped ({count})",
       "hint": "You will find the drafts in the overview. Email requests can be sent there in one go; requests by web form or letter are handled in each case.",
       "continue": "Keep selecting",
-      "toOverview": "Go to overview"
+      "toOverview": "Go to overview",
+      "successTitle": "Created"
     }
   },
   "profiles": {
@@ -860,7 +882,19 @@
     },
     "historyTitle": "History",
     "historyEmpty": "No history yet.",
-    "showMore": "Show more"
+    "showMore": "Show more",
+    "range": {
+      "w4": "4 weeks",
+      "m3": "3 months",
+      "all": "All"
+    },
+    "rangeLabel": "Time range of the chart",
+    "evidenceOnly": "Evidence only",
+    "queueTitle": "Needs you",
+    "queueEmpty": "Nothing is waiting for you right now.",
+    "open": "Open",
+    "today": "Today",
+    "refresh": "Refresh"
   },
   "listing": {
     "unknown": "Unknown",

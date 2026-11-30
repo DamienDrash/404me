@@ -1,0 +1,23 @@
+// Lucide icons (ISC), imported one by one so only these end up in the bundle.
+export { default as ArrowLeft } from "@lucide/svelte/icons/arrow-left";
+export { default as Camera } from "@lucide/svelte/icons/camera";
+export { default as ChevronLeft } from "@lucide/svelte/icons/chevron-left";
+export { default as ChevronRight } from "@lucide/svelte/icons/chevron-right";
+export { default as CircleCheck } from "@lucide/svelte/icons/circle-check";
+export { default as Clock } from "@lucide/svelte/icons/clock";
+export { default as FileArchive } from "@lucide/svelte/icons/file-archive";
+export { default as FilePlus } from "@lucide/svelte/icons/file-plus";
+export { default as FileText } from "@lucide/svelte/icons/file-text";
+export { default as Inbox } from "@lucide/svelte/icons/inbox";
+export { default as LayoutDashboard } from "@lucide/svelte/icons/layout-dashboard";
+export { default as Library } from "@lucide/svelte/icons/library";
+export { default as LifeBuoy } from "@lucide/svelte/icons/life-buoy";
+export { default as ListChecks } from "@lucide/svelte/icons/list-checks";
+export { default as MailCheck } from "@lucide/svelte/icons/mail-check";
+export { default as Plus } from "@lucide/svelte/icons/plus";
+export { default as RefreshCw } from "@lucide/svelte/icons/refresh-cw";
+export { default as Search } from "@lucide/svelte/icons/search";
+export { default as Send } from "@lucide/svelte/icons/send";
+export { default as Settings } from "@lucide/svelte/icons/settings";
+export { default as Users } from "@lucide/svelte/icons/users";
+export { default as X } from "@lucide/svelte/icons/x";

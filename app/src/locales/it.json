@@ -44,7 +44,21 @@
     },
     "localOnly": "Tutti i dati restano su questo dispositivo.",
     "catalogVersion": "Catalogo {version}",
-    "dashboard": "Cruscotto"
+    "dashboard": "Cruscotto",
+    "search": "Cerca",
+    "searchPlaceholder": "Cerca pratiche",
+    "collapse": "Comprimi",
+    "expand": "Espandi",
+    "addProfile": "Aggiungi profilo",
+    "openCases": {
+      "one": "{count} pratica aperta",
+      "many": "{count} pratiche aperte",
+      "other": "{count} pratiche aperte"
+    },
+    "progressAria": "Avanzamento {percent} %: {done} su {contacted}",
+    "progressNone": "Ancora nulla inviato",
+    "progressOf": "{done} su {contacted}",
+    "railLabel": "Azioni di questa pagina"
   },
   "toast": {
     "errorPrefix": "Errore:",
@@ -385,7 +399,15 @@
       "one": "Invia ora {count} e-mail",
       "many": "Invia ora {count} e-mail",
       "other": "Invia ora {count} e-mail"
-    }
+    },
+    "tab": {
+      "all": "Tutte",
+      "attention": "Serve a te",
+      "draft": "Bozze",
+      "open": "Aperte",
+      "done": "Concluse"
+    },
+    "successTitle": "Inviato"
   },
   "catalog": {
     "title": "Catalogo dei broker",
@@ -441,7 +463,8 @@
       "skipped": "Saltati ({count})",
       "hint": "Trovi le bozze nella panoramica. Lì puoi inviare in blocco le richieste via e-mail; quelle tramite modulo o lettera le gestisci nella rispettiva pratica.",
       "continue": "Continua a selezionare",
-      "toOverview": "Vai alla panoramica"
+      "toOverview": "Vai alla panoramica",
+      "successTitle": "Creato"
     }
   },
   "profiles": {
@@ -870,7 +893,19 @@
     },
     "historyTitle": "Cronologia",
     "historyEmpty": "Ancora nessuna cronologia.",
-    "showMore": "Mostra altro"
+    "showMore": "Mostra altro",
+    "range": {
+      "w4": "4 settimane",
+      "m3": "3 mesi",
+      "all": "Tutto"
+    },
+    "rangeLabel": "Periodo del grafico",
+    "evidenceOnly": "Solo il documentato",
+    "queueTitle": "Serve a te",
+    "queueEmpty": "Al momento non c’è nulla in attesa.",
+    "open": "Apri",
+    "today": "Oggi",
+    "refresh": "Aggiorna"
   },
   "listing": {
     "unknown": "Sconosciuto",

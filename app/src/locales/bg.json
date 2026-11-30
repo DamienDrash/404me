@@ -43,7 +43,20 @@
     },
     "localOnly": "Всички данни остават на това устройство.",
     "catalogVersion": "Каталог {version}",
-    "dashboard": "Табло"
+    "dashboard": "Табло",
+    "search": "Търсене",
+    "searchPlaceholder": "Търсене в случаите",
+    "collapse": "Свиване",
+    "expand": "Разгъване",
+    "addProfile": "Добавяне на профил",
+    "openCases": {
+      "one": "{count} отворен случай",
+      "other": "{count} отворени случая"
+    },
+    "progressAria": "Напредък {percent} %: {done} от {contacted}",
+    "progressNone": "Още нищо не е изпратено",
+    "progressOf": "{done} от {contacted}",
+    "railLabel": "Действия на тази страница"
   },
   "toast": {
     "errorPrefix": "Грешка:",
@@ -380,7 +393,15 @@
     "sendNow": {
       "one": "Изпрати {count} имейл сега",
       "other": "Изпрати {count} имейла сега"
-    }
+    },
+    "tab": {
+      "all": "Всички",
+      "attention": "Чака теб",
+      "draft": "Чернови",
+      "open": "Отворени",
+      "done": "Приключени"
+    },
+    "successTitle": "Изпратено"
   },
   "catalog": {
     "title": "Каталог на брокерите",
@@ -434,7 +455,8 @@
       "skipped": "Пропуснати ({count})",
       "hint": "Черновите ще намерите в прегледа. Имейл исканията можете да изпратите оттам наведнъж; исканията чрез формуляр или писмо обработвате в съответната преписка.",
       "continue": "Продължи с избора",
-      "toOverview": "Към прегледа"
+      "toOverview": "Към прегледа",
+      "successTitle": "Създадено"
     }
   },
   "profiles": {
@@ -860,7 +882,19 @@
     },
     "historyTitle": "История",
     "historyEmpty": "Все още няма история.",
-    "showMore": "Покажи още"
+    "showMore": "Покажи още",
+    "range": {
+      "w4": "4 седмици",
+      "m3": "3 месеца",
+      "all": "Всичко"
+    },
+    "rangeLabel": "Период на графиката",
+    "evidenceOnly": "Само доказаното",
+    "queueTitle": "Чака теб",
+    "queueEmpty": "В момента нищо не те чака.",
+    "open": "Отвори",
+    "today": "Днес",
+    "refresh": "Обнови"
   },
   "listing": {
     "unknown": "Неизвестно",

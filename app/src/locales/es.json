@@ -44,7 +44,21 @@
     },
     "localOnly": "Todos los datos se quedan en este dispositivo.",
     "catalogVersion": "Catálogo {version}",
-    "dashboard": "Panel"
+    "dashboard": "Panel",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar casos",
+    "collapse": "Contraer",
+    "expand": "Expandir",
+    "addProfile": "Añadir perfil",
+    "openCases": {
+      "one": "{count} caso abierto",
+      "many": "{count} casos abiertos",
+      "other": "{count} casos abiertos"
+    },
+    "progressAria": "Progreso {percent} %: {done} de {contacted}",
+    "progressNone": "Nada enviado aún",
+    "progressOf": "{done} de {contacted}",
+    "railLabel": "Acciones de esta página"
   },
   "toast": {
     "errorPrefix": "Error:",
@@ -385,7 +399,15 @@
       "one": "Enviar {count} correo ahora",
       "many": "Enviar {count} correos ahora",
       "other": "Enviar {count} correos ahora"
-    }
+    },
+    "tab": {
+      "all": "Todos",
+      "attention": "Te necesita",
+      "draft": "Borradores",
+      "open": "Abiertos",
+      "done": "Terminados"
+    },
+    "successTitle": "Enviado"
   },
   "catalog": {
     "title": "Catálogo de brokers",
@@ -441,7 +463,8 @@
       "skipped": "Omitidos ({count})",
       "hint": "Encontrarás los borradores en el resumen. Allí puedes enviar todas las solicitudes por correo de una vez; las de formulario y carta se gestionan desde cada caso.",
       "continue": "Seguir seleccionando",
-      "toOverview": "Ir al resumen"
+      "toOverview": "Ir al resumen",
+      "successTitle": "Creado"
     }
   },
   "profiles": {
@@ -870,7 +893,19 @@
     },
     "historyTitle": "Historial",
     "historyEmpty": "Todavía no hay historial.",
-    "showMore": "Mostrar más"
+    "showMore": "Mostrar más",
+    "range": {
+      "w4": "4 semanas",
+      "m3": "3 meses",
+      "all": "Todo"
+    },
+    "rangeLabel": "Periodo del gráfico",
+    "evidenceOnly": "Solo lo probado",
+    "queueTitle": "Te necesita",
+    "queueEmpty": "Ahora mismo nada te espera.",
+    "open": "Abrir",
+    "today": "Hoy",
+    "refresh": "Actualizar"
   },
   "listing": {
     "unknown": "Desconocido",

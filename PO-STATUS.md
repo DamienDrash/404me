@@ -78,6 +78,9 @@
   - Markenprüfung (S3),
   - Testende (B2, B6).
 
+- Designsprache aus vier Referenzaufnahmen festgelegt ([docs/DESIGN-LANGUAGE.md](docs/DESIGN-LANGUAGE.md), verbindlich) und die App umgebaut: Glas-Seitenleiste mit flüssigem Tab, Kontextleiste und ⌘B-Icon-Leiste; Seitenkopf mit Mono-Breadcrumb; Status-Pillen, Fristbalken, Tabs mit Zählern, „Braucht dich“-Warteschlange, Schritt-Zeitleisten; Glas-Dialoge, -Toasts und -Einrichtung; Erfolgs-Animation nach Versand/Anlegen. Schriften Manrope + JetBrains Mono lokal (Kyrillisch für RU/BG), Icons Lucide; Lizenztexte in `app/public/licenses/`. Kontraste und Diagrammpalette gegen die neuen Flächen geprüft (Validator grün). `npm run build` ohne Fehler/Warnungen von svelte-check, Sichtprüfung im Dunkelmodus mit Testdatenbank. Nicht geprüft: heller Modus und erzwungene Farben in der echten App, Screenreader (B6).
+- B5 abgehakt: CI-Lauf 46439388440 komplett grün (der ältere Lauf 46434130314 scheiterte nur am fehlenden macOS-Runner).
+
 ## WORKER-ENDE
 
 - *(kein Watchdog — App-Projekt)*

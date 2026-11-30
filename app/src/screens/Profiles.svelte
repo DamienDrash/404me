@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Plus } from "../lib/icons";
+  import PageHeader from "../components/PageHeader.svelte";
   import { api } from "../lib/api";
   import { app, attempt } from "../lib/app.svelte";
   import { addMonths, compare, fmtDate, today } from "../lib/format";
@@ -68,13 +70,14 @@
   }
 </script>
 
-<header class="top">
-  <h1 tabindex="-1">{t("profiles.title")}</h1>
-  {#if !adding && !editing}
-    <button class="primary" onclick={() => (adding = true)}>{t("profiles.add")}</button>
-  {/if}
-</header>
-<p class="muted">{t("profiles.intro")}</p>
+<PageHeader crumb={t("nav.profiles")} title={t("profiles.title")}>
+  {#snippet sub()}{t("profiles.intro")}{/snippet}
+  {#snippet actions()}
+    {#if !adding && !editing}
+      <button class="primary" onclick={() => (adding = true)}><Plus size={16} aria-hidden="true" />{t("profiles.add")}</button>
+    {/if}
+  {/snippet}
+</PageHeader>
 
 {#if adding}
   <section class="card">
@@ -174,7 +177,6 @@
 </Modal>
 
 <style>
-  .top,
   .row {
     display: flex;
     justify-content: space-between;

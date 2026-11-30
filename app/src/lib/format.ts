@@ -251,3 +251,18 @@ export function localizeError(msg: string): string {
   }
   return prefix ? `${t(prefix)}: ${out}` : out;
 }
+
+/** "3 days ago" / "in 2 weeks" in the UI language (mono metadata, R2). */
+export function fmtRelative(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return "–";
+  const ms = new Date(iso).getTime() - now;
+  if (Number.isNaN(ms)) return "–";
+  const rtf = new Intl.RelativeTimeFormat(i18n.locale, { numeric: "auto" });
+  const abs = Math.abs(ms);
+  const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+  if (abs < HOUR) return rtf.format(Math.round(ms / MIN), "minute");
+  if (abs < DAY) return rtf.format(Math.round(ms / HOUR), "hour");
+  if (abs < 14 * DAY) return rtf.format(Math.round(ms / DAY), "day");
+  if (abs < 60 * DAY) return rtf.format(Math.round(ms / (7 * DAY)), "week");
+  return rtf.format(Math.round(ms / (30 * DAY)), "month");
+}
