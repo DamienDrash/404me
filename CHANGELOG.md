@@ -8,6 +8,8 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 First release, stage alpha: all features for 1.0 work end to end (docs/VERSIONING.md). For testers with real cases; bugs are expected.
 
+- Windows is offered as an NSIS installer (`setup.exe`) only; the MSI format cannot carry pre-release versions such as `1.0.0-alpha.1`.
+
 ### Changed
 - **New design language** ([docs/DESIGN-LANGUAGE.md](docs/DESIGN-LANGUAGE.md)): a dark glass sidebar with a liquid active tab, a context rail with the actions of each screen and a collapsible icon rail (`⌘B`, search with `⌘K`); calm content cards with mono metadata, status pills, deadline bars, tabs with counts, a "Needs you" queue and step timelines; glass dialogs, toasts and onboarding; a success animation after sending and creating. Every animation has a reduced-motion path; glass falls back to solid under reduced transparency and forced colours.
 - Fonts Manrope and JetBrains Mono (OFL) and Lucide icons (ISC) are bundled locally; licence texts ship in `licenses/`.

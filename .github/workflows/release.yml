@@ -159,7 +159,8 @@ jobs:
         include:
           - { os: macos-latest, args: "--target universal-apple-darwin" }
           - { os: ubuntu-22.04, args: "" }
-          - { os: windows-latest, args: "" }
+          # NSIS only: MSI accepts no pre-release versions such as 1.0.0-alpha.1.
+          - { os: windows-latest, args: "--bundles nsis" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

@@ -6,7 +6,7 @@
 4. Tag: `git tag v<version> && git push origin v<version>`.
 5. The `release.yml` action checks version and tag again and builds:
    - CLI binaries for macOS (arm64, x64), Linux (x64), Windows (x64),
-   - desktop installers (dmg, msi/nsis, AppImage/deb) via `tauri-action`,
+   - desktop installers (dmg, NSIS setup.exe, AppImage/deb) via `tauri-action`,
    - `catalog.json` and – if the secret `CATALOG_MINISIGN_KEY` is set – `catalog.json.minisig`,
    - one `*.buildinfo.txt` per CLI target (toolchain, flags, `SOURCE_DATE_EPOCH`),
    - after all of the above, in the only job with write access: `SHA256SUMS` over every file the build jobs produced, GitHub build-provenance attestations for those files, and the **draft release** with exactly these files.
@@ -120,4 +120,4 @@ Compare the binary itself (unpack the release tarball), not the tarball. Known l
 
   Checked on 2026-11-30 (release dry run, commit `d232196`): a rebuild in `ubuntu:26.04` (GCC 15.2.0) from a different checkout path and cargo home was bit-for-bit identical to the CI binary (SHA-256 `166c26a1…acbf8c22a`). The same rebuild in `ubuntu:24.04` (GCC 13.3.0) was not – only the C compiler differed, no build paths were left in the binary.
 - The build directory must be the same path (`CARGO_TARGET_DIR`): OpenSSL stores its absolute build path in the binary, which `--remap-path-prefix` does not reach. The checkout itself may live anywhere. Checked on 2026-11-30: two builds from checkouts in different directories differed only in these OpenSSL paths; with the same `CARGO_TARGET_DIR` they were identical.
-- Desktop installers (dmg, msi/nsis, AppImage/deb) are **not** bit-for-bit reproducible: they contain bundler timestamps and, when configured, code signatures. Verify them with `SHA256SUMS` and the attestation.
+- Desktop installers (dmg, NSIS setup.exe, AppImage/deb) are **not** bit-for-bit reproducible: they contain bundler timestamps and, when configured, code signatures. Verify them with `SHA256SUMS` and the attestation.
