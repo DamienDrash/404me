@@ -63,7 +63,7 @@ The reasoning is documented in [docs/legal/LEGAL-FRAMEWORK.md](docs/legal/LEGAL-
 
 > **The letter templates are not legal advice and have not been reviewed by a lawyer.** They are derived from documented, published model letters (data protection authorities, consumer advice centres, datenanfragen.de) and official guidance (GDPR text, EDPB guidelines). Every clause and its source is listed in [docs/legal/TEMPLATE-SOURCES.md](docs/legal/TEMPLATE-SOURCES.md). Read each letter before you send it and adapt it to your case.
 >
-> **Lawyers in the community are invited to improve them** – see issue (link follows).
+> **Lawyers in the community are invited to improve them** – see [issue #7](https://github.com/DamienDrash/404me/issues/7).
 
 ## Installation
 

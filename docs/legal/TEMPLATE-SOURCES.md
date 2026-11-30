@@ -2,13 +2,13 @@
 
 > **Not legal advice. Not reviewed by a lawyer.** The letter templates in `templates/<lang>/*.j2` are derived from documented, published model letters (data protection authorities, consumer advice centres, datenanfragen.de) and from official guidance (the GDPR text and EDPB guidelines). Nobody with legal qualifications has checked them in writing; `templates/reviews.json` is therefore empty. Agreement with a model letter does not mean a clause is effective, and a clause that no model letter contains is not necessarily wrong. Read each letter before you send it and adapt it to your case.
 >
-> **Lawyers in the community are invited to improve the templates** – see issue (link follows). Please cite a source for every change, in the same form as below.
+> **Lawyers in the community are invited to improve the templates** – see [issue #7](https://github.com/DamienDrash/404me/issues/7). Please cite a source for every change, in the same form as below.
 
 German (`templates/de/`) is the reference version. The other seven languages (en, fr, es, it, ru, bg, tr) carry the same clauses; for French, Spanish, Italian and Bulgarian the wording follows the terms of the official GDPR text in that language (e.g. *droit d'opposition / prospection*, *derecho de oposición / mercadotecnia directa*, *diritto di opposizione / marketing diretto*, *право на възражение / директен маркетинг*). There is no official Russian or Turkish GDPR text; those versions use common legal terms and need a native-speaker legal review. The English version cites the EU GDPR, not the UK GDPR.
 
 ## 1. Sources
 
-All sources were retrieved on **30 November 2026**. The source documents are not stored in this repository.
+All sources were retrieved on **30 November 2026**. The archive in [`sources/`](sources/README.md) holds, for every source, the SHA-256 of the bytes retrieved and a Wayback Machine snapshot; the 12 documents whose licence allows it (datenanfragen.de CC0, EDPB, CNIL CC BY-ND, ICO OGL v3) are stored there unmodified.
 
 | Key | Publisher | Document | URL | Date per document |
 |---|---|---|---|---|
