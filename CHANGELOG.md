@@ -19,11 +19,14 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - README section "Support 404ME" (what sponsoring pays for, that it unlocks nothing); the app's support text says where the money goes, in all eight languages.
 
 ### Changed (README and CLI output)
+- **Own grounds for the objection in the app and over MCP:** the broker catalog has an optional field *Add your own reasons*; the MCP tool `create_requests` takes `objection_reasons`. As with `--objection-reasons`, only then does the letter add the Art. 21(1) objection.
+- When a search site is off because its terms are unclear, the app says why and where to switch it on.
 - README has sections for the **desktop app**, the **command line** and the **AI assistant (MCP)**, each with an animation (`assets/demo/`): the app in mock mode with invented sample data, and real `404me` / `404me mcp` output from a throwaway database. `scripts/demo/record.sh` re-creates them from the current code.
 - CLI tables are compact (rounded frame, no lines between rows).
 - The note about unreviewed letter templates names the language in parentheses instead of inside the sentence.
 
 ### Fixed
+- MCP `create_requests` created duplicates when a broker was named twice or both by id and by category.
 - Dashboard rows are sorted by broker name without regard to case.
 - The app's mock data showed the stage "pre-alpha" instead of "alpha".
 

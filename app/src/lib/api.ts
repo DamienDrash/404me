@@ -61,7 +61,7 @@ export const api = {
     invoke<void>("set_mail_config", { config, password, imapPassword }),
   testSmtp: (config: MailConfig, password: string | null) => invoke<void>("test_smtp", { config, password }),
 
-  createRequests: (profileId: string, brokerIds: string[], options: { with_access: boolean; access_only: boolean }) =>
+  createRequests: (profileId: string, brokerIds: string[], options: { with_access: boolean; access_only: boolean; objection_reasons?: string | null }) =>
     invoke<CreateResult>("create_requests", { profileId, brokerIds, options }),
   getDashboard: (profileId: string | null) => invoke<Dashboard>("get_dashboard", { profileId, lang: i18n.locale }),
   setOutcome: (id: string, outcome: Outcome) => invoke<Request>("set_outcome", { id, outcome }),

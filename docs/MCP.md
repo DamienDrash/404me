@@ -27,6 +27,8 @@ If that is too much, don't connect 404ME to an assistant. `--read-only` prevents
 
 Status changes by the assistant follow the same rules as in the app. In particular a draft never becomes "sent" by a status change: only sending it, or you recording that you sent it yourself, does that.
 
+`create_requests` takes optional `objection_reasons`: your own grounds relating to your particular situation, which add an objection under Art. 21(1) GDPR. They should be your words; tell your assistant what they are rather than letting it phrase grounds for you, and read the draft before you send it.
+
 ## Setup
 
 First set up 404ME normally (`404me init`, a profile). The server uses the same encrypted database and keychain key.

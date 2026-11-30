@@ -134,7 +134,8 @@ fn tools(read_only: bool) -> Vec<Value> {
                     "profile": {"type": "string", "description": "Profile id or its first characters"},
                     "brokers": {"type": "array", "items": {"type": "string"}, "description": "Broker ids"},
                     "category": {"type": "string", "enum": categories, "description": "All brokers of a category"},
-                    "with_access": {"type": "boolean", "description": "Add an Art. 15 access request"}
+                    "with_access": {"type": "boolean", "description": "Add an Art. 15 access request"},
+                    "objection_reasons": {"type": "string", "description": "The person's own grounds relating to their particular situation, in their words (adds an Art. 21(1) objection). Only what the person said; never invent or embellish grounds."}
                 }),
                 &["profile"],
             ),
@@ -436,14 +437,15 @@ impl Server {
                             .map(|b| b.id.clone()),
                     );
                 }
-                ids.dedup();
+                let mut seen = std::collections::HashSet::new();
+                ids.retain(|id| seen.insert(id.clone()));
                 if ids.is_empty() {
                     return Err("give `brokers` or `category`".into());
                 }
                 let opts = CreateOptions {
                     with_access: args.get("with_access").and_then(|v| v.as_bool()).unwrap_or(false),
                     access_only: false,
-                    ..Default::default()
+                    objection_reasons: arg(args, "objection_reasons").map(str::to_string),
                 };
                 let (ok, skipped) = e.create_many(&profile, &ids, &opts).map_err(err)?;
                 Ok(json!({
@@ -676,6 +678,22 @@ mod tests {
         let (_, r) = call(&s, "list_profiles", json!({}));
         let text = r["content"][0]["text"].as_str().unwrap();
         assert!(!text.contains("Musterstr") && !text.contains("1980"));
+    }
+
+    #[test]
+    fn objection_reasons_reach_the_letter() {
+        let (s, pid, _d) = server(false);
+        let why = "Ich werde seit Jahren von Werbung belästigt.";
+        let (err, r) = call(
+            &s,
+            "create_requests",
+            json!({"profile": pid, "brokers": ["schufa", "schufa"], "objection_reasons": why}),
+        );
+        assert!(!err);
+        let drafts = r["structuredContent"]["drafts"].as_array().unwrap();
+        assert_eq!(drafts.len(), 1, "duplicate ids are created once");
+        let (_, r) = call(&s, "get_case", json!({"reference": drafts[0]["reference"]}));
+        assert!(r.to_string().contains(why));
     }
 
     #[test]

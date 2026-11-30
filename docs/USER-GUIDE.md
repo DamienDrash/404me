@@ -55,6 +55,8 @@ There are three types of request:
 - **… plus access (Art. 15):** also asks which data the broker holds, where it came from, and who received it.
 - **Access only.**
 
+For the first two you can add **your own reasons** (app: *Add your own reasons*; CLI: `--objection-reasons "…"`). Only with reasons relating to your particular situation does the letter also object under Art. 21(1) GDPR and ask the broker to restrict use while it checks them; without reasons it objects to advertising under Art. 21(2), which needs none.
+
 Credit agencies receive an adapted letter, because their scoring is subject to separate rules.
 
 ```bash

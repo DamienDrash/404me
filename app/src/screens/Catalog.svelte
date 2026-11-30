@@ -19,6 +19,8 @@
   // svelte-ignore state_referenced_locally
   let profileId = $state(app.profiles[0]?.id ?? "");
   let mode = $state<"bundle" | "with_access" | "access_only">("bundle");
+  let reasons = $state("");
+  let reasonsOpen = $state(false);
   let creating = $state(false);
   let result = $state<CreateResult | null>(null);
   let resultOpen = $state(false);
@@ -80,7 +82,11 @@
     }
     creating = true;
     const r = await attempt(() =>
-      api.createRequests(profileId, [...selected], { with_access: mode === "with_access", access_only: mode === "access_only" }),
+      api.createRequests(profileId, [...selected], {
+        with_access: mode === "with_access",
+        access_only: mode === "access_only",
+        objection_reasons: mode !== "access_only" && reasons.trim() ? reasons.trim() : null,
+      }),
     );
     creating = false;
     if (r) {
@@ -122,7 +128,7 @@
   </div>
 </div>
 
-<section class="card sticky" aria-label={t("catalog.createLabel")}>
+<section class="card" class:sticky={!reasonsOpen} aria-label={t("catalog.createLabel")}>
   <div class="create">
     <div>
       <label for="cat-profile">{t("catalog.for")}</label>
@@ -142,6 +148,14 @@
       {creating ? t("catalog.creating") : t("catalog.create", { count: selected.size })}
     </button>
   </div>
+  {#if mode !== "access_only"}
+    <details class="reasons" bind:open={reasonsOpen}>
+      <summary>{t("catalog.reasonsToggle")}</summary>
+      <label for="cat-reasons">{t("catalog.reasonsLabel")}</label>
+      <textarea id="cat-reasons" rows="3" maxlength="2000" bind:value={reasons} aria-describedby="cat-reasons-hint"></textarea>
+      <p id="cat-reasons-hint" class="small muted">{t("catalog.reasonsHint")}</p>
+    </details>
+  {/if}
   <p class="small muted">{t("catalog.oneOpenRule")}</p>
 </section>
 
@@ -249,8 +263,22 @@
     margin: 0;
     padding: 6px 12px 8px;
   }
-  .create + p {
+  .create ~ p {
     margin: 10px 0 0;
+  }
+  .reasons {
+    margin-top: 12px;
+  }
+  .reasons label {
+    display: block;
+    margin: 8px 0 4px;
+  }
+  .reasons textarea {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .reasons p {
+    margin: 6px 0 0;
   }
   .name {
     color: var(--ink);
