@@ -6,7 +6,11 @@
   import { Clock, Library, RefreshCw } from "../lib/icons";
   import PageHeader from "../components/PageHeader.svelte";
   import { i18n, t } from "../lib/i18n.svelte";
-  import type { BrokerRow, Dashboard, HistoryPoint, ListingState } from "../lib/types";
+  import FlowChart from "../components/insights/FlowChart.svelte";
+  import PhaseMatrix from "../components/insights/PhaseMatrix.svelte";
+  import ResponseSpace from "../components/insights/ResponseSpace.svelte";
+  import { PHASES, daysBetween, phaseCounts, responseStats } from "../lib/phases";
+  import type { BrokerRow, BrokerTrack, Dashboard, ListingState, Phase } from "../lib/types";
 
   let data = $state<Dashboard | null>(null);
   let loading = $state(true);
@@ -36,7 +40,6 @@
   // ---------------------------------------------------------------- groups
   // The chart folds seven states into five groups so it stays readable.
   type Group = "done" | "progress" | "listed" | "stuck" | "unknown";
-  const GROUPS: Group[] = ["done", "progress", "listed", "stuck", "unknown"];
   const GROUP_OF: Record<ListingState, Group> = {
     removed: "done",
     not_listed: "done",
@@ -49,18 +52,8 @@
   const STATE_ORDER: ListingState[] = ["listed_again", "stuck", "listed", "in_progress", "unknown", "removed", "not_listed"];
 
   const count = (pairs: [ListingState, number][], s: ListingState) => pairs.find(([k]) => k === s)?.[1] ?? 0;
-  function grouped(p: HistoryPoint): Record<Group, number> {
-    const g: Record<Group, number> = { done: 0, progress: 0, listed: 0, stuck: 0, unknown: 0 };
-    for (const [s, n] of p.counts) g[GROUP_OF[s]] += n;
-    return g;
-  }
 
-  // ---------------------------------------------------------------- chart
-  let width = $state(720);
-  const H = 220;
-  const PAD = { l: 36, r: 16, t: 12, b: 28 };
-  let hover = $state<number | null>(null);
-
+  // ---------------------------------------------------------------- insights
   // Time range (segmented control): last 4 weeks, 13 weeks, or everything.
   let range = $state<"4" | "13" | "all">("all");
   const RANGES = [
@@ -68,66 +61,23 @@
     { id: "13", label: "dashboard.range.m3" },
     { id: "all", label: "dashboard.range.all" },
   ] as const;
-  const history = $derived.by(() => {
-    const h = data?.history ?? [];
-    return range === "all" ? h : h.slice(-Number(range));
-  });
-  const series = $derived(history.map(grouped));
-  const yMax = $derived.by(() => {
-    const m = Math.max(1, ...series.map((g) => GROUPS.reduce((a, k) => a + g[k], 0)));
-    const step = m <= 5 ? 1 : m <= 20 ? 5 : 10;
-    return Math.ceil(m / step) * step;
-  });
-  const x = (i: number) => PAD.l + (series.length > 1 ? (i * (width - PAD.l - PAD.r)) / (series.length - 1) : 0);
-  const y = (v: number) => PAD.t + (H - PAD.t - PAD.b) * (1 - v / yMax);
-
-  /** Stacked area paths, bottom group first. */
-  const areas = $derived.by(() => {
-    const base = series.map(() => 0);
-    return GROUPS.map((g) => {
-      const lower = [...base];
-      series.forEach((p, i) => (base[i] += p[g]));
-      const upper = [...base];
-      const top = upper.map((v, i) => `${x(i)},${y(v)}`).join(" L");
-      const bottom = lower
-        .map((v, i) => `${x(i)},${y(v)}`)
-        .reverse()
-        .join(" L");
-      return { g, d: `M${top} L${bottom} Z`, line: `M${top}`, last: upper[upper.length - 1], lastLow: lower[lower.length - 1] };
+  const weeks = $derived((data?.history ?? []).map((h) => h.week));
+  const from = $derived(range === "all" ? 0 : Math.max(0, weeks.length - Number(range)));
+  const rangeWeeks = $derived(weeks.slice(from));
+  const nowCounts = $derived(phaseCounts(data?.tracks ?? [], weeks.length - 1));
+  /** Done now minus done at the start of the shown range (delta chip). */
+  const doneDelta = $derived(weeks.length > 1 ? nowCounts.done - phaseCounts(data?.tracks ?? [], from).done : 0);
+  const stats = $derived(responseStats(data?.tracks ?? [], data ? new Date(data.generated_at).getTime() : Date.now()));
+  /** "Found 12.10. → Requested 14.10. → Done 30.10." for the table view. */
+  function pathText(tr: BrokerTrack): string {
+    const out: string[] = [];
+    let prev: Phase | null = null;
+    tr.phases.forEach((p, i) => {
+      if (p && p !== prev) out.push(`${t(`phase.${p}`)} ${fmtDate(weeks[i])}`);
+      prev = p;
     });
-  });
-
-  function onMove(e: PointerEvent) {
-    const svg = e.currentTarget as SVGSVGElement;
-    const r = svg.getBoundingClientRect();
-    const px = ((e.clientX - r.left) / r.width) * width;
-    if (series.length < 2) return;
-    const step = (width - PAD.l - PAD.r) / (series.length - 1);
-    hover = Math.max(0, Math.min(series.length - 1, Math.round((px - PAD.l) / step)));
+    return out.join(" → ") || "–";
   }
-
-  // Keyboard: the chart is a week slider (arrows, Home/End); the announced
-  // value is the same text the tooltip shows (B6).
-  function onChartKey(e: KeyboardEvent) {
-    const last = series.length - 1;
-    const cur = hover ?? last;
-    const next =
-      e.key === "ArrowLeft" || e.key === "ArrowDown" ? cur - 1
-      : e.key === "ArrowRight" || e.key === "ArrowUp" ? cur + 1
-      : e.key === "Home" ? 0
-      : e.key === "End" ? last
-      : null;
-    if (next === null) return;
-    e.preventDefault();
-    hover = Math.max(0, Math.min(last, next));
-  }
-  const weekText = $derived.by(() => {
-    if (!data || series.length === 0) return "";
-    const i = hover ?? series.length - 1;
-    const g = series[i];
-    const parts = [...GROUPS].reverse().map((k) => `${t(`dashboard.group.${k}`)}: ${g[k]}`);
-    return `${t("dashboard.weekOf", { date: fmtDate(history[i].week) })} – ${parts.join(", ")}`;
-  });
 
   // ---------------------------------------------------------------- table
   const rows = $derived(
@@ -148,8 +98,6 @@
     if (r.case_id) app.go({ name: "case", id: r.case_id });
   }
 
-  /** Done now minus done at the start of the shown range (lime delta chip). */
-  const delta = $derived(series.length > 1 ? series[series.length - 1].done - series[0].done : 0);
 
   /** "Needs you" queue: brokers whose case waits on the user. */
   const queue = $derived(
@@ -209,7 +157,7 @@
       {#if percent !== null}
         <div class="hero-row">
           <p class="hero-num">{percent}<span class="unit">%</span></p>
-          {#if delta > 0}<span class="chip lime">↑ +{delta}</span>{/if}
+          {#if doneDelta > 0}<span class="chip lime">↑ +{doneDelta}</span>{/if}
         </div>
         <p class="small muted">{t("dashboard.progressText", { done: data.totals.done, contacted: data.totals.contacted })}</p>
       {:else}
@@ -254,93 +202,129 @@
     </section>
   </div>
 
-  <!-- History chart -->
-  <section class="card" aria-labelledby="db-chart">
-    <div class="card-head">
-      <div>
-        <h2 id="db-chart">{t("dashboard.chartTitle")}</h2>
-        <p class="small muted desc">{t("dashboard.chartDesc")}</p>
-      </div>
-      {#if series.length >= 2}
-        <ul class="legend label" aria-hidden="true">
-          {#each [...GROUPS].reverse() as g (g)}
-            <li><span class="swatch g-{g}" aria-hidden="true"></span>{t(`dashboard.group.${g}`)}</li>
-          {/each}
-        </ul>
-      {/if}
-    </div>
-    {#if series.length < 2}
+  <!-- Insights (R5): three instruments on dark cards -->
+  {#if weeks.length < 2}
+    <section class="card" aria-labelledby="db-chart">
+      <h2 id="db-chart">{t("insights.flowTitle")}</h2>
       <p class="small muted">{t("dashboard.chartTooFew")}</p>
-    {:else}
-      <div
-        class="chart viz"
-        bind:clientWidth={width}
-        role="slider"
-        tabindex="0"
-        aria-label={t("dashboard.chartDesc")}
-        aria-valuemin={0}
-        aria-valuemax={Math.max(0, series.length - 1)}
-        aria-valuenow={hover ?? series.length - 1}
-        aria-valuetext={weekText}
-        onkeydown={onChartKey}
-        onfocus={() => (hover ??= series.length - 1)}
-        onblur={() => (hover = null)}
-      >
-        <svg
-          width={width}
-          height={H}
-          aria-hidden="true"
-          onpointermove={onMove}
-          onpointerleave={() => (hover = null)}
-        >
-          <line class="grid" x1={PAD.l} x2={width - PAD.r} y1={y(0)} y2={y(0)} />
-          <line class="grid faint" x1={PAD.l} x2={width - PAD.r} y1={y(yMax)} y2={y(yMax)} />
-          <text class="axis" x={PAD.l - 6} y={y(0)} text-anchor="end" dominant-baseline="middle">0</text>
-          <text class="axis" x={PAD.l - 6} y={y(yMax)} text-anchor="end" dominant-baseline="middle">{yMax}</text>
-          {#each areas as a (a.g)}
-            <path class="area g-{a.g}" d={a.d} />
-            <path class="edge" d={a.line} />
-          {/each}
-          <text class="axis" x={x(0)} y={H - 8} text-anchor="start">{fmtDate(series.length ? history[0].week : "")}</text>
-          <line class="now" x1={x(series.length - 1)} x2={x(series.length - 1)} y1={PAD.t} y2={y(0)} />
-          {#if hover !== null}
-            <line class="cross" x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={y(0)} />
-          {/if}
-        </svg>
-        <span class="chip black now-chip" aria-hidden="true">{t("dashboard.today")}</span>
-        {#if hover !== null}
-          {@const g = series[hover]}
-          <div class="tip small" style:left={`${Math.max(0, Math.min(x(hover) + 12, width - 220))}px`}>
-            <strong>{t("dashboard.weekOf", { date: fmtDate(history[hover].week) })}</strong>
-            {#each [...GROUPS].reverse() as k (k)}
-              <div><span class="swatch g-{k}" aria-hidden="true"></span>{t(`dashboard.group.${k}`)} <span class="mono">{g[k]}</span></div>
-            {/each}
-          </div>
-        {/if}
+    </section>
+  {:else}
+    <section class="instrument wide" aria-labelledby="db-chart">
+      <div class="i-head">
+        <div>
+          <p class="eyebrow">{t("insights.eyebrow")}</p>
+          <h2 id="db-chart">{t("insights.flowTitle")}</h2>
+          <p class="i-desc">{t("insights.flowDesc")}</p>
+        </div>
       </div>
-    {/if}
-    {#if series.length > 0}
+      <FlowChart tracks={data.tracks} weeks={rangeWeeks} from={from} />
+      <div class="stats">
+        <div class="stat">
+          <p class="s-label"><span class="mk" style:background="var(--ph-done)"></span>{t("phase.done")}</p>
+          <p class="s-num">{nowCounts.done}{#if doneDelta > 0}<span class="up">↑ +{doneDelta}</span>{/if}</p>
+          <p class="s-sub">{t("insights.inRange")}</p>
+        </div>
+        <div class="stat">
+          <p class="s-label"><span class="mk" style:background="var(--ph-answered)"></span>{t("insights.running")}</p>
+          <p class="s-num">{nowCounts.requested + nowCounts.answered + nowCounts.found}</p>
+          <p class="s-sub">{t("insights.runningSub", { answered: nowCounts.answered })}</p>
+        </div>
+        <div class="stat">
+          <p class="s-label"><span class="mk" style:background="var(--ph-stuck)"></span>{t("phase.stuck")}</p>
+          <p class="s-num">{nowCounts.stuck + nowCounts.refound}</p>
+          <p class="s-sub">{t("insights.stuckSub", { refound: nowCounts.refound })}</p>
+        </div>
+      </div>
+      <dl class="i-kv">
+        <dt>{t("insights.median")}</dt>
+        <dd>{stats.median === null ? "–" : t("insights.days", { days: stats.median })}</dd>
+        <dt>{t("insights.fastest")}</dt>
+        <dd>{stats.fastest ? `${stats.fastest.name} · ${t("insights.days", { days: stats.fastest.days })}` : "–"}</dd>
+        <dt>{t("insights.longestWait")}</dt>
+        <dd class:late={(stats.longestWait?.days ?? 0) > 30}>{stats.longestWait ? `${stats.longestWait.name} · ${t("insights.days", { days: stats.longestWait.days })}` : "–"}</dd>
+      </dl>
       <details>
-        <summary class="small">{t("dashboard.tableToggle")}</summary>
+        <summary>{t("dashboard.tableToggle")}</summary>
         <table class="small">
           <thead>
             <tr>
               <th scope="col">{t("dashboard.colWeek")}</th>
-              {#each GROUPS as g (g)}<th scope="col">{t(`dashboard.group.${g}`)}</th>{/each}
+              {#each PHASES as ph (ph)}<th scope="col">{t(`phase.${ph}`)}</th>{/each}
             </tr>
           </thead>
           <tbody>
-            {#each series as g, i (history[i].week)}
+            {#each rangeWeeks as w, i (w)}
+              {@const c = phaseCounts(data.tracks, from + i)}
               <tr>
-                <th scope="row" class="mono">{fmtDate(history[i].week)}</th>
-                {#each GROUPS as k (k)}<td class="mono">{g[k]}</td>{/each}
+                <th scope="row" class="mono">{fmtDate(w)}</th>
+                {#each PHASES as ph (ph)}<td class="mono">{c[ph]}</td>{/each}
               </tr>
             {/each}
           </tbody>
         </table>
       </details>
-    {/if}
-  </section>
+    </section>
+
+    <div class="grid-insights">
+      <section class="instrument" aria-labelledby="db-matrix">
+        <div class="i-head">
+          <div>
+            <p class="eyebrow">{t("insights.eyebrowMatrix")}</p>
+            <h2 id="db-matrix">{t("insights.matrixTitle")}</h2>
+            <p class="i-desc">{t("insights.matrixDesc")}</p>
+          </div>
+        </div>
+        <PhaseMatrix tracks={data.tracks} weeks={rangeWeeks} from={from} onopen={(tr) => tr.case_id && app.go({ name: "case", id: tr.case_id })} />
+        <details>
+          <summary>{t("dashboard.tableToggle")}</summary>
+          <table class="small">
+            <thead>
+              <tr><th scope="col">{t("dashboard.colBroker")}</th><th scope="col">{t("insights.colPath")}</th></tr>
+            </thead>
+            <tbody>
+              {#each data.tracks as tr (tr.profile_id + tr.broker_id)}
+                <tr><th scope="row">{tr.broker_name}</th><td>{pathText(tr)}</td></tr>
+              {/each}
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="instrument" aria-labelledby="db-space">
+        <div class="i-head">
+          <div>
+            <p class="eyebrow">{t("insights.eyebrowSpace")}</p>
+            <h2 id="db-space">{t("insights.spaceTitle")}</h2>
+            <p class="i-desc">{t("insights.spaceDesc")}</p>
+          </div>
+        </div>
+        <ResponseSpace tracks={data.tracks} now={now.getTime()} />
+        <details>
+          <summary>{t("dashboard.tableToggle")}</summary>
+          <table class="small">
+            <thead>
+              <tr>
+                <th scope="col">{t("dashboard.colBroker")}</th>
+                <th scope="col">{t("catalog.category")}</th>
+                <th scope="col">{t("insights.colSent")}</th>
+                <th scope="col">{t("insights.colDays")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each data.tracks.filter((x) => x.sent_at) as tr (tr.profile_id + tr.broker_id)}
+                <tr>
+                  <th scope="row">{tr.broker_name}</th>
+                  <td>{tr.category ? t(`category.${tr.category}`) : "–"}</td>
+                  <td class="mono">{fmtDate(tr.sent_at)}</td>
+                  <td class="mono">{tr.replied_at ? t("insights.answeredDays", { days: daysBetween(tr.sent_at!, tr.replied_at) }) : t("insights.waitingDays", { days: daysBetween(tr.sent_at!, now.getTime()) })}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </details>
+      </section>
+    </div>
+  {/if}
 
   {#if recheck.length > 0}
     <section class="notice attention" aria-labelledby="db-recheck">
@@ -431,11 +415,8 @@
 
 <style>
   /* Validated data-viz palette (dataviz validator, against --card in both themes). */
-  .viz,
   .kpi,
-  .legend,
-  table,
-  .tip {
+  table {
     --g-done: #008300;
     --g-progress: #2a78d6;
     --g-listed: #eb6834;
@@ -443,16 +424,139 @@
     --g-unknown: #8a8a8a;
   }
   @media (prefers-color-scheme: dark) {
-    .viz,
     .kpi,
-    .legend,
-    table,
-    .tip {
+    table {
       --g-done: #0ca30c;
       --g-progress: #3987e5;
       --g-listed: #d95926;
       --g-stuck: #9085e9;
       --g-unknown: #737b88;
+    }
+  }
+  /* Insight instruments (R5, docs/DESIGN-LANGUAGE.md §6.8): dark cards in both themes. */
+  .instrument {
+    position: relative;
+    background:
+      radial-gradient(120% 80% at 85% -10%, rgba(156, 252, 222, 0.08), transparent 60%),
+      var(--inst);
+    color: var(--inst-ink);
+    border-radius: var(--r-card);
+    border: 1px solid var(--inst-line);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 18px 40px rgba(6, 9, 18, 0.28);
+    padding: 22px 24px 18px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .instrument h2 {
+    color: var(--inst-ink);
+    margin: 0;
+  }
+  .instrument :global(:focus-visible) {
+    outline: 2px solid var(--glow);
+    outline-offset: 3px;
+  }
+  .i-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .eyebrow {
+    margin: 0 0 4px;
+    font: 500 11px var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--glow);
+  }
+  .i-desc {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--inst-muted);
+  }
+  .grid-insights {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--inst-line);
+  }
+  .s-label {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--inst-muted);
+  }
+  .mk {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .s-num {
+    margin: 4px 0 0;
+    font: 400 34px/1.1 var(--mono);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .up {
+    font: 600 11px var(--mono);
+    color: var(--ph-done);
+  }
+  .s-sub {
+    margin: 2px 0 0;
+    font: 400 11px var(--mono);
+    color: var(--inst-muted);
+  }
+  .i-kv {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin: 14px 0 0;
+  }
+  .i-kv dt,
+  .i-kv dd {
+    margin: 0;
+    padding: 9px 0;
+    border-top: 1px solid var(--inst-line);
+    font-size: 13px;
+  }
+  .i-kv dt {
+    color: var(--inst-muted);
+  }
+  .i-kv dd {
+    text-align: right;
+    font-family: var(--mono);
+  }
+  .i-kv dd.late {
+    color: var(--ph-stuck);
+  }
+  .instrument details {
+    margin-top: 12px;
+  }
+  .instrument summary {
+    font-size: 12px;
+    color: var(--inst-muted);
+  }
+  .instrument table {
+    color: var(--inst-ink);
+  }
+  .instrument :global(th),
+  .instrument :global(td) {
+    border-color: var(--inst-line);
+  }
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .instrument {
+      background: var(--inst);
     }
   }
   .grid-top {
@@ -578,84 +682,6 @@
   .g-listed { background: var(--g-listed); fill: var(--g-listed); }
   .g-stuck { background: var(--g-stuck); fill: var(--g-stuck); }
   .g-unknown { background: var(--g-unknown); fill: var(--g-unknown); }
-  .legend {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-  }
-  .legend li {
-    display: inline-flex;
-    align-items: center;
-  }
-  .legend .swatch {
-    margin-right: 6px;
-  }
-  .chart {
-    position: relative;
-    width: 100%;
-    border-radius: 12px;
-  }
-  svg {
-    display: block;
-    touch-action: none;
-  }
-  .area {
-    opacity: 0.92;
-  }
-  .edge {
-    fill: none;
-    stroke: var(--card);
-    stroke-width: 2;
-  }
-  .grid {
-    stroke: var(--line-strong);
-    stroke-width: 1;
-  }
-  .grid.faint {
-    stroke-dasharray: 2 4;
-  }
-  .now {
-    stroke: var(--ink);
-    stroke-width: 1;
-    stroke-dasharray: 2 3;
-  }
-  .now-chip {
-    position: absolute;
-    top: 0;
-    right: 0;
-    font-size: 10px;
-    padding: 2px 8px;
-  }
-  .cross {
-    stroke: var(--ink);
-    stroke-width: 1;
-  }
-  .axis {
-    fill: var(--muted);
-    font-size: 11px;
-    font-family: var(--mono);
-  }
-  .tip {
-    position: absolute;
-    top: 8px;
-    background: var(--card-raised);
-    border-radius: 14px;
-    box-shadow: var(--shadow-raised), 0 12px 32px rgba(16, 20, 20, 0.12);
-    padding: 10px 12px;
-    pointer-events: none;
-    min-width: 200px;
-  }
-  .tip div {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .tip .mono {
-    margin-left: auto;
-  }
   details {
     margin-top: 12px;
   }
@@ -716,7 +742,133 @@
     background: var(--ink);
   }
   @media (max-width: 980px) {
-    .grid-top {
+    /* Insight instruments (R5, docs/DESIGN-LANGUAGE.md §6.8): dark cards in both themes. */
+  .instrument {
+    position: relative;
+    background:
+      radial-gradient(120% 80% at 85% -10%, rgba(156, 252, 222, 0.08), transparent 60%),
+      var(--inst);
+    color: var(--inst-ink);
+    border-radius: var(--r-card);
+    border: 1px solid var(--inst-line);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 18px 40px rgba(6, 9, 18, 0.28);
+    padding: 22px 24px 18px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .instrument h2 {
+    color: var(--inst-ink);
+    margin: 0;
+  }
+  .instrument :global(:focus-visible) {
+    outline: 2px solid var(--glow);
+    outline-offset: 3px;
+  }
+  .i-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .eyebrow {
+    margin: 0 0 4px;
+    font: 500 11px var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--glow);
+  }
+  .i-desc {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--inst-muted);
+  }
+  .grid-insights {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--inst-line);
+  }
+  .s-label {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--inst-muted);
+  }
+  .mk {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .s-num {
+    margin: 4px 0 0;
+    font: 400 34px/1.1 var(--mono);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .up {
+    font: 600 11px var(--mono);
+    color: var(--ph-done);
+  }
+  .s-sub {
+    margin: 2px 0 0;
+    font: 400 11px var(--mono);
+    color: var(--inst-muted);
+  }
+  .i-kv {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin: 14px 0 0;
+  }
+  .i-kv dt,
+  .i-kv dd {
+    margin: 0;
+    padding: 9px 0;
+    border-top: 1px solid var(--inst-line);
+    font-size: 13px;
+  }
+  .i-kv dt {
+    color: var(--inst-muted);
+  }
+  .i-kv dd {
+    text-align: right;
+    font-family: var(--mono);
+  }
+  .i-kv dd.late {
+    color: var(--ph-stuck);
+  }
+  .instrument details {
+    margin-top: 12px;
+  }
+  .instrument summary {
+    font-size: 12px;
+    color: var(--inst-muted);
+  }
+  .instrument table {
+    color: var(--inst-ink);
+  }
+  .instrument :global(th),
+  .instrument :global(td) {
+    border-color: var(--inst-line);
+  }
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .instrument {
+      background: var(--inst);
+    }
+  }
+  .grid-top {
       grid-template-columns: 1fr;
     }
   }

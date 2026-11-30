@@ -6,6 +6,7 @@ import type {
   AppStatus,
   Broker,
   BrokerRow,
+  BrokerTrack,
   CaseDetail,
   CaseSummary,
   CategoryView,
@@ -14,6 +15,7 @@ import type {
   HistoryPoint,
   ListingState,
   Notices,
+  Phase,
   Profile,
   Request,
   Status,
@@ -109,6 +111,12 @@ export const brokers: Broker[] = [
   broker("postdaten", "Postdaten Muster GmbH", ["address-broker"], "smtp"),
   broker("profilnetz", "Profilnetz Europa SA", ["people-search"], "smtp", "FR"),
   broker("zielgruppe", "Zielgruppe Plus GmbH", ["address-broker"], "smtp"),
+  broker("meinungsbild", "Meinungsbild Institut GmbH", ["market-research"], "smtp"),
+  broker("bonitas", "Bonitas Prüfdienst AG", ["credit-agency"], "smtp"),
+  broker("werbewerk", "Werbewerk Digital GmbH", ["adtech"], "smtp"),
+  broker("suchdich", "Suchdich Verzeichnis KG", ["people-search"], "smtp"),
+  broker("datenmarkt", "Datenmarkt Muster SE", ["data-marketplace"], "smtp", "NL"),
+  broker("briefkraft", "Briefkraft Lettershop GmbH", ["address-broker"], "smtp"),
 ];
 
 const LETTER = `Sehr geehrte Damen und Herren,
@@ -137,7 +145,18 @@ const SEEDS: Seed[] = [
   { id: "c6", broker: "postdaten", status: "rejected", sentDaysAgo: 33 },
   { id: "c7", broker: "profilnetz", status: "draft", sentDaysAgo: null, profile: "p2" },
   { id: "c8", broker: "zielgruppe", status: "refound", sentDaysAgo: 120 },
+  { id: "c9", broker: "meinungsbild", status: "completed", sentDaysAgo: 75 },
+  { id: "c10", broker: "bonitas", status: "completed", sentDaysAgo: 96 },
+  { id: "c11", broker: "werbewerk", status: "sent", sentDaysAgo: 44 },
+  { id: "c12", broker: "suchdich", status: "query", sentDaysAgo: 27 },
+  { id: "c13", broker: "datenmarkt", status: "completed", sentDaysAgo: 51 },
+  { id: "c14", broker: "briefkraft", status: "sent", sentDaysAgo: 5 },
 ];
+
+/** Days after sending until the first reply (mock), null = none yet. */
+const REPLY_AFTER: Record<string, number | null> = {
+  c1: 12, c2: null, c3: 6, c5: null, c6: 18, c8: 9, c9: 21, c10: 34, c11: null, c12: 4, c13: 15, c14: null,
+};
 
 export const requests: Request[] = SEEDS.map((s, i) => {
   const b = brokers.find((x) => x.id === s.broker)!;
@@ -159,7 +178,12 @@ export const requests: Request[] = SEEDS.map((s, i) => {
     deadline_at: sent ? new Date(new Date(sent).getTime() + 30 * DAY).toISOString() : null,
     extended_until: null,
     parent_id: null,
-    status_changed_at: iso(Math.max(0, (s.sentDaysAgo ?? 1) - 5)),
+    status_changed_at: iso(
+      Math.max(
+        0,
+        (s.sentDaysAgo ?? 1) - (s.status === "overdue" ? 31 : (REPLY_AFTER[s.id] ?? 5) + (s.status === "completed" ? 4 : 0)),
+      ),
+    ),
   };
 });
 
@@ -238,6 +262,19 @@ const STATE: Record<Status, ListingState> = {
   escalated: "stuck",
   refound: "listed_again",
 };
+const PHASE_OF: Partial<Record<Status, Phase>> = {
+  draft: "found",
+  sent: "requested",
+  query: "answered",
+  completed: "done",
+  rejected: "stuck",
+  overdue: "stuck",
+  reminded: "stuck",
+  complaint_drafted: "stuck",
+  complaint_filed: "stuck",
+  escalated: "stuck",
+  refound: "refound",
+};
 const ALL: ListingState[] = ["unknown", "listed", "in_progress", "removed", "not_listed", "listed_again", "stuck"];
 
 export function dashboard(profileId: string | null): Dashboard {
@@ -276,12 +313,52 @@ export function dashboard(profileId: string | null): Dashboard {
       ],
     });
   }
+  // Tracks: phase per week, replayed from the seed timeline.
+  const WEEKS = 18;
+  const weekStart = (w: number) => now - (WEEKS - 1 - w) * 7 * DAY;
+  const tracks: BrokerTrack[] = rs.map((r) => {
+    const sentDays = r.sent_at ? (now - new Date(r.sent_at).getTime()) / DAY : null;
+    const replyAfter = REPLY_AFTER[r.id] ?? null;
+    const createdDays = (now - new Date(r.created_at).getTime()) / DAY;
+    const finalDays = (now - new Date(r.status_changed_at).getTime()) / DAY;
+    const phases: (Phase | null)[] = [];
+    for (let w = 0; w < WEEKS; w++) {
+      const ago = (now - weekStart(w)) / DAY - 7;
+      let p: Phase | null = null;
+      if (ago < createdDays + 10) p = "found";
+      if (sentDays !== null && ago <= sentDays) p = "requested";
+      if (sentDays !== null && replyAfter !== null && ago <= sentDays - replyAfter) p = "answered";
+      if (ago <= finalDays) p = PHASE_OF[r.status] ?? p;
+      if (w === WEEKS - 1) p = PHASE_OF[r.status] ?? p;
+      phases.push(p);
+    }
+    const sent = r.sent_at;
+    return {
+      profile_id: r.profile_id,
+      broker_id: r.broker_id,
+      broker_name: brokers.find((b) => b.id === r.broker_id)!.name,
+      category: brokers.find((b) => b.id === r.broker_id)!.categories[0],
+      case_id: r.id,
+      phases,
+      sent_at: sent,
+      replied_at: sent && replyAfter !== null ? new Date(new Date(sent).getTime() + replyAfter * DAY).toISOString() : null,
+      done_at: r.status === "completed" ? r.status_changed_at : null,
+    };
+  });
+  history.length = 0;
+  for (let w = 0; w < WEEKS; w++) {
+    history.push({
+      week: new Date(weekStart(w)).toISOString().slice(0, 10),
+      counts: ALL.map((s) => [s, rows.filter((x) => x.state === s).length] as [ListingState, number]),
+    });
+  }
   return {
     generated_at: new Date(now).toISOString(),
     profile_id: profileId,
     totals: { counts, contacted, done, attention: rows.filter((x) => x.state === "stuck" || x.state === "listed_again").length, progress: contacted ? done / contacted : null },
     brokers: rows,
     history,
+    tracks,
     feed: rs
       .filter((r) => r.sent_at)
       .map((r) => ({

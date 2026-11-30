@@ -47,6 +47,7 @@ Each state shows its source ("according to the broker's reply of …", "your fin
   - `brokers: Vec<BrokerRow>` – broker, country, category, state, since, last event, next step, due date, evidence ids
   - `totals` per state, plus **progress** = (Removed + NotListed) / (all brokers contacted), shown together with the absolute numbers, never alone
   - `history: Vec<HistoryPoint>` – per week: count per state, computed by replaying events in order
+  - `tracks: Vec<BrokerTrack>` – per broker: the `Phase` at the end of each history week (found, requested, answered, stuck, done, refound; it follows the case, not the listing evidence), plus when the request was sent, first answered and completed
   - `feed: Vec<FeedItem>` – latest changes, dated with the real event date (`event_date()` already used for complaints)
 - Pure function over stored data; no new table. Migration 3 only if the `outcome` cannot live in the event payload (it can).
 
@@ -55,7 +56,10 @@ Each state shows its source ("according to the broker's reply of …", "your fin
 New first screen **Dashboard** (the current Overview stays as "Cases"):
 
 - **Summary row:** contacted · listed · in progress · removed · not listed · needs attention, plus the progress figure.
-- **Progress over time:** stacked area chart of listing states per week, drawn as plain SVG in Svelte (no chart library from a CDN, no network). With a table view for screen readers (counts per week).
+- **Insight instruments** (design language §6.8), drawn as plain SVG in Svelte (no chart library, no network), each with a table view for screen readers:
+  - *Flow:* brokers per phase per week, plus median time to first reply, fastest reply and longest wait.
+  - *Status heatmap:* broker × week, colour and dot size show the phase.
+  - *Response space (3D):* sent date × broker category × days to first reply, with the one-month deadline (Art. 12(3) GDPR) as a plane.
 - **Where you are listed:** table of brokers with state badge, since-date, next step; filter by profile, country, category, state; click opens the case.
 - **History:** chronological feed ("18 Nov – SCHUFA confirmed deletion"), filterable by broker.
 - **Re-check due:** brokers whose removal is older than the re-check interval.

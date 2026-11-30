@@ -123,6 +123,76 @@ pub fn listing_state(status: Option<Status>, outcome: Option<Outcome>, listed_ev
     }
 }
 
+/// Where a broker stands in the removal process, for the status heatmap.
+///
+/// Unlike [`ListingState`] this follows the case, not the evidence about the
+/// listing: it answers "what happened when", not "is the data still there".
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    /// Found or drafted, nothing sent yet.
+    Found,
+    /// Request sent, no answer yet.
+    Requested,
+    /// The broker answered (or asked back), not finished.
+    Answered,
+    /// Rejected, overdue, reminded, complaint or escalated.
+    Stuck,
+    /// Completed: deleted or no data.
+    Done,
+    /// Found again after completion.
+    Refound,
+}
+
+impl Phase {
+    pub const ALL: [Phase; 6] = [
+        Self::Found,
+        Self::Requested,
+        Self::Answered,
+        Self::Stuck,
+        Self::Done,
+        Self::Refound,
+    ];
+    /// Phase from the case status at a moment and whether the broker had replied by then.
+    pub fn of(status: Option<Status>, replied: bool) -> Phase {
+        match status {
+            None | Some(Status::Draft) => Self::Found,
+            Some(Status::Sent) if replied => Self::Answered,
+            Some(Status::Sent) => Self::Requested,
+            Some(Status::Query) => Self::Answered,
+            Some(Status::Completed) => Self::Done,
+            Some(Status::Refound) => Self::Refound,
+            Some(
+                Status::Rejected
+                | Status::Overdue
+                | Status::Reminded
+                | Status::ComplaintDrafted
+                | Status::ComplaintFiled
+                | Status::Escalated,
+            ) => Self::Stuck,
+        }
+    }
+}
+
+/// One broker's path through the weeks of [`Dashboard::history`].
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BrokerTrack {
+    pub profile_id: String,
+    pub broker_id: String,
+    pub broker_name: String,
+    /// First catalog category (e.g. "people-search"), empty if unknown.
+    pub category: String,
+    pub case_id: Option<String>,
+    /// Phase at the end of each history week; None before anything existed.
+    pub phases: Vec<Option<Phase>>,
+    /// When the latest request was sent.
+    pub sent_at: Option<DateTime<Utc>>,
+    /// First reply to that request.
+    pub replied_at: Option<DateTime<Utc>>,
+    /// When it was completed.
+    pub done_at: Option<DateTime<Utc>>,
+}
+
 /// Where a state comes from – shown next to it ("according to …").
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Source {
@@ -192,6 +262,8 @@ pub struct Dashboard {
     pub totals: Totals,
     pub brokers: Vec<BrokerRow>,
     pub history: Vec<HistoryPoint>,
+    /// Per broker, aligned with `history`.
+    pub tracks: Vec<BrokerTrack>,
     pub feed: Vec<FeedItem>,
     pub recheck_months: u32,
 }

@@ -1538,10 +1538,47 @@ impl Engine {
             })
             .min();
         let mut history = Vec::new();
+        let mut tracks: Vec<dashboard::BrokerTrack> = facts
+            .iter()
+            .map(|f| {
+                let broker = self.catalog.broker(&f.broker_id);
+                let latest = f.cases.last();
+                let case_time = |kind: &str, to: Option<&str>| {
+                    latest.and_then(|(c, ev)| {
+                        ev.iter()
+                            .filter(|e| {
+                                e.kind == kind
+                                    && to.is_none_or(|t| e.payload.get("to").and_then(|v| v.as_str()) == Some(t))
+                            })
+                            .map(|e| event_date(e, c))
+                            .filter(|t| *t <= now)
+                            .min()
+                    })
+                };
+                dashboard::BrokerTrack {
+                    profile_id: f.profile_id.clone(),
+                    broker_id: f.broker_id.clone(),
+                    broker_name: broker.map(|b| b.name.clone()).unwrap_or(f.broker_id.clone()),
+                    category: broker
+                        .and_then(|b| b.categories.first())
+                        .map(|c| c.as_str().to_string())
+                        .unwrap_or_default(),
+                    case_id: latest.map(|(c, _)| c.id.clone()),
+                    phases: Vec::new(),
+                    sent_at: latest.and_then(|(c, _)| c.sent_at).filter(|t| *t <= now),
+                    replied_at: case_time("reply", None),
+                    done_at: case_time("status", Some(Status::Completed.as_str())),
+                }
+            })
+            .collect();
         if let Some(first) = first {
             for w in dashboard::weeks(first, now) {
                 let at = dashboard::week_end(w).min(now);
-                let states: Vec<ListingState> = facts.iter().filter_map(|f| f.state_at(at)).map(|s| s.state).collect();
+                let snaps: Vec<Option<Snapshot>> = facts.iter().map(|f| f.state_at(at)).collect();
+                for (t, s) in tracks.iter_mut().zip(&snaps) {
+                    t.phases.push(s.as_ref().map(|s| s.phase));
+                }
+                let states: Vec<ListingState> = snaps.iter().flatten().map(|s| s.state).collect();
                 history.push(HistoryPoint {
                     week: w,
                     counts: ListingState::ALL
@@ -1589,6 +1626,7 @@ impl Engine {
             totals: dashboard::totals(&brokers),
             brokers,
             history,
+            tracks,
             feed,
             recheck_months: self.recheck_months()?,
         })
@@ -2110,6 +2148,8 @@ struct Snapshot {
     /// The latest case as it is now (for links and next steps).
     case: Option<Request>,
     contacted: bool,
+    /// Phase at that moment (status and replies known then).
+    phase: dashboard::Phase,
 }
 
 impl BrokerFacts {
@@ -2170,6 +2210,8 @@ impl BrokerFacts {
                 .filter(|t| *t <= at)
                 .max()
         });
+        let replied = latest.is_some_and(|(c, ev)| ev.iter().any(|e| e.kind == "reply" && event_date(e, c) <= at));
+        let phase = dashboard::Phase::of(status, replied);
         let listed = finding.is_some() || reply_confirmed.is_some();
         let state = dashboard::listing_state(
             status,
@@ -2237,6 +2279,7 @@ impl BrokerFacts {
             ),
         };
         Some(Snapshot {
+            phase,
             state,
             since,
             source,

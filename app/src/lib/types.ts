@@ -307,6 +307,22 @@ export interface HistoryPoint {
   counts: [ListingState, number][];
 }
 
+/** Where a broker stands in the removal process (status heatmap). */
+export type Phase = "found" | "requested" | "answered" | "stuck" | "done" | "refound";
+
+/** One broker's path through the weeks of `Dashboard.history`. */
+export interface BrokerTrack {
+  profile_id: string;
+  broker_id: string;
+  broker_name: string;
+  category: string;
+  case_id: string | null;
+  phases: (Phase | null)[];
+  sent_at: string | null;
+  replied_at: string | null;
+  done_at: string | null;
+}
+
 export interface FeedItem {
   at: string;
   profile_id: string;
@@ -331,6 +347,7 @@ export interface Dashboard {
   totals: Totals;
   brokers: BrokerRow[];
   history: HistoryPoint[];
+  tracks: BrokerTrack[];
   feed: FeedItem[];
   recheck_months: number;
 }

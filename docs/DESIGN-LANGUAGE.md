@@ -7,6 +7,7 @@
 | **R1** Glass sidebar | Dark blue glass sidebar with a liquid active tab and a white context rail. It collapses to an icon rail with dock magnification. | Navigation, material, liquid motion |
 | **R2** Dashboard kit (light) | Light, dense, calm operations dashboard: mono metadata, status pills, queue cards with keyboard hints, key–value detail views, step timeline, barcode sparklines, hatched "planned" areas | Information design, typography, components, light theme |
 | **R3** Glass tab bars | Smoked glass bars with three active indicators: a glowing liquid arch, a spotlight cone, and a bubble that lifts out | Active indicators, glow |
+| **R5** Chart cards (maintainer, 30 Nov 2026) | Black instrument cards with glowing smooth curves, dot matrices and 3D scatter/ridge charts; mono hero numbers with deltas and key–value rows under the chart | Insight charts on the dashboard (§6.8) |
 | **R4** Glass verification card | Frosted card over a blurred backdrop, digit tiles that converge and merge into a success tick, ripple, and a blur cross-fade to the next state | Dialogs, success choreography, state transitions |
 
 ## 1. The synthesis (the one rule to remember)
@@ -78,7 +79,7 @@ The structure is the same as light, on a navy page. Use `--page` `#0b0f17`, `--c
 5. **Blue** is the one primary action inside the glass context rail only.
 6. **Mint glow** is the active indicator on glass only.
 7. **Profile colours:** amber `#f6b34a`, green `#4acb92` and pink `#f177a3` (measured, in this order), then the validated chart order for more. These are dots next to profile names, as with R1's projects.
-8. **Charts:** keep using the validated data-viz palette (`app/src/screens/Dashboard.svelte`). Re-run the validator against `--card` in both themes whenever a surface token changes.
+8. **Charts:** state swatches in content cards use the validated data-viz palette (`app/src/screens/Dashboard.svelte`). Insight instruments use the phase palette `--ph-*` (§6.8). Re-run the validator against the surface whenever a surface token changes.
 
 ## 3. Typography
 
@@ -263,6 +264,30 @@ Use exactly one style per component:
   4. The confirm button morphs to green "Erledigt".
   5. The card cross-fades with blur to the result state: a large green circle, a title ("Versendet") and a summary list in glass rows.
 
+### 6.8 Insight instruments (R5)
+
+Charts that explain the course of the cases live on **instrument cards**: the one place where content may be dark, glow and use gradients. Reason: the maintainer's chart references (R5) and the request for "many useful insights, good-looking, not flooded" (30 Nov 2026).
+
+- **Card:** `--inst` (`#0d1118`) in **both** themes, radius 20 px, a 1 px `--inst-line` rim, a faint mint radial light in the top right. Text `--inst-ink`, secondary `--inst-muted` (7.4:1). Under reduced transparency or forced colours the light is dropped.
+- **Layout:** mono eyebrow in `--glow`, h2 title, one muted line; then the chart; then at most **three hero numbers** (mono, 34 px / 400) with a small delta and a mono sub-line; then at most **three key–value rows**. Nothing more – a card answers one question.
+- **Phase palette** (validated against `--inst`, dataviz validator, 30 Nov 2026):
+
+| Token | Value | Phase |
+|---|---|---|
+| `--ph-found` | `#1f7a6b` | Found / drafted |
+| `--ph-requested` | `#2fae94` | Request sent |
+| `--ph-answered` | `#66d9bc` | Answered |
+| `--ph-done` | `#a6fde2` | Removed / no data |
+| `--ph-stuck` | `#e0703f` | Stuck (overdue, rejected, complaint) |
+| `--ph-refound` | `#8a7cf0` | Back again |
+
+  The first four form an **ordinal ramp** (one hue, rising lightness: passes the ordinal check). Stuck and back-again are exceptions in their own hues; every pair is ≥ 9.3 ΔE apart under colour-vision deficiency. Dot size is a second channel (found smallest, removed largest).
+- **Marks:** 2 px lines with a soft glow (blur 3 px), monotone smooth curves (never overshooting the data), fills fading from 55 % to 6 % opacity. Dots ≥ 3 px radius. The current week glows; future is never drawn.
+- **3D:** only where three real axes exist (time × kind × duration). Light perspective (pitch ≈ 29°), grid walls in faint mint, drop lines to the floor, hollow points for "no answer yet", a dashed plane for a legal deadline. It turns by dragging or with ← →, never on its own.
+- **Interaction:** crosshair or nearest-point tooltip as a smoked-glass card; arrow keys for the flow chart; row names open the case.
+- **Motion:** lines draw in over 900 ms, dots pop in staggered by 14 ms (`--ease-spring`). Reduced motion: a 120 ms fade.
+- **Accessibility:** every instrument has a table view and a text summary for screen readers; colour is never the only signal.
+
 ## 7. Motion
 
 Motion is **liquid and physical**: shapes stretch, merge and settle. They never pop or slide rigidly. The timings below were measured at 60 fps in the references.
@@ -315,7 +340,7 @@ Line icons with a 1.75 px stroke, rounded caps and joins, on a 20 px grid (24 px
 | Screen | Pattern |
 |---|---|
 | Sidebar | §6.1, with Dashboard, Fälle, Katalog, Profile, Einstellungen and Hilfe. Profiles are listed as coloured rows. The progress card is in the footer |
-| Dashboard | Header (§6.2) with the time segments "4 Wochen · 3 Monate · Alles". KPI card: progress as a hero numeral, a lime delta, and a key–value list of states. Chart card with a mono legend and a "HEUTE" chip. "Braucht dich" queue. Broker table with status pills. Chronicle as a step timeline |
+| Dashboard | Header (§6.2) with the time segments "4 Wochen · 3 Monate · Alles". KPI card: progress as a hero numeral, a lime delta, and a key–value list of states. Three instruments (§6.8): flow, status heatmap, response space. "Braucht dich" queue. Broker table with status pills. Chronicle as a step timeline |
 | Fälle | Table (§6.5) with a deadline barcode per case, tabs with counts (Entwürfe, Offen, Braucht dich, Erledigt) and the primary button "Alle Entwürfe senden ⏎" |
 | Case | Detail view: ID chip, status pill and time; big broker name; the unreviewed-template notice as a callout; a key–value table (An, Kanal, Frist); the letter in a card; events as a step timeline; actions in the context rail (blue = next step) |
 | Katalog | Table with category tabs and counts. "Anträge erstellen" as the primary button with a kbd hint |
@@ -334,7 +359,8 @@ Line icons with a 1.75 px stroke, rounded caps and joins, on a 20 px grid (24 px
   - Say "who needs to act" in lime.
 - **Don't:**
   - Use glass for content cards.
-  - Use gradients on content.
+  - Rotate 3D charts automatically or add a third axis without a real third variable.
+  - Use gradients on content (exception: instrument cards, §6.8).
   - Put more than one primary button per view, or more than one accent colour in one component.
   - Write prose in mono.
   - Use emoji in the UI.

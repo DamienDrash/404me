@@ -427,6 +427,17 @@ fn dashboard_shows_only_evidenced_states() {
         .unwrap()
         .1;
     assert_eq!((removed, not_listed), (1, 1));
+    // Tracks follow the weeks; both cases end done, with send and completion dates.
+    for t in &d.tracks {
+        assert_eq!(t.phases.len(), d.history.len());
+        assert_eq!(
+            t.phases.last().copied().flatten(),
+            Some(four04me_core::dashboard::Phase::Done)
+        );
+        assert!(t.sent_at.is_some() && t.done_at.is_some());
+    }
+    let auskunft = d.tracks.iter().find(|t| t.broker_id == "beispiel-auskunft").unwrap();
+    assert!(auskunft.replied_at.is_some());
     // Feed is newest first and dated with real dates (sent 20 days ago).
     assert!(d.feed.windows(2).all(|w| w[0].at >= w[1].at));
     assert!(

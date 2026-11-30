@@ -50,6 +50,21 @@
   --shadow-card: 0 1px 2px rgba(16, 20, 20, 0.04), 0 8px 24px rgba(16, 20, 20, 0.06);
   --shadow-raised: 0 2px 8px rgba(16, 20, 20, 0.08);
 
+  /* ---- insight instruments (R5): dark chart cards in both themes.
+     Phase palette validated against --inst (dataviz validator, 30 Nov 2026):
+     ordinal ramp found→done passes; stuck/refound vs all others CVD ΔE ≥ 9.3. */
+  --inst: #0d1118;
+  --inst-raised: #151b25;
+  --inst-line: rgba(255, 255, 255, 0.08);
+  --inst-ink: #eef1f6;
+  --inst-muted: #9aa3b2;
+  --ph-found: #1f7a6b;
+  --ph-requested: #2fae94;
+  --ph-answered: #66d9bc;
+  --ph-done: #a6fde2;
+  --ph-stuck: #e0703f;
+  --ph-refound: #8a7cf0;
+
   /* ---- profile dots (R1 order) */
   --dot-1: #f6b34a;
   --dot-2: #4acb92;

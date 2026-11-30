@@ -4,6 +4,14 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Changed (dashboard)
+- The weekly chart is replaced by three **insight instruments** on dark cards (docs/DESIGN-LANGUAGE.md §6.8):
+  - **Flow:** brokers per phase each week, as smooth bands with glowing edges, with the counts below (removed, in progress, stuck), the median time to the first reply, the fastest reply and the longest wait.
+  - **Status heatmap:** one row per broker and one column per week; colour and dot size show the phase (found, requested, answered, removed, stuck, back again).
+  - **Response space (3D):** when a request was sent, the kind of broker and the days until the first reply, with the one-month deadline as a plane. Drag or use the arrow keys to turn it.
+  - Every instrument has a table view; the palette is checked for contrast and colour-vision deficiency.
+- The core dashboard has per-broker `tracks` (phase per week, sent, first reply, completion) next to the weekly counts.
+
 ## [1.0.0-alpha.1] – 2026-11-30
 
 First release, stage alpha: all features for 1.0 work end to end (docs/VERSIONING.md). For testers with real cases; bugs are expected.
