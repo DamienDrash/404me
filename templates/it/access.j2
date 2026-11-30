@@ -6,18 +6,23 @@ Gentili Signore e Signori,
 
 {% endif %}Ai sensi dell'articolo 15 del GDPR Vi chiedo di confermare se trattate dati personali {{ "che mi riguardano" if not mandate else "che riguardano la persona rappresentata" }} e, in caso affermativo, di fornirmi:
 
-- una copia di tali dati (articolo 15, paragrafo 3, del GDPR),
-- le finalità e le basi giuridiche del trattamento,
-- l'origine dei dati (articolo 15, paragrafo 1, lettera g), del GDPR),
-- i destinatari o le categorie di destinatari,
-- il periodo di conservazione previsto.
+- una copia gratuita di tali dati (articolo 15, paragrafo 3, del GDPR),
+- le finalità del trattamento e le categorie di dati personali in questione (articolo 15, paragrafo 1, lettere a) e b), del GDPR),
+- i destinatari a cui i dati sono stati o saranno comunicati, possibilmente indicandoli nominativamente (articolo 15, paragrafo 1, lettera c), del GDPR), e, per i destinatari di paesi terzi, le garanzie adeguate (articolo 15, paragrafo 2, del GDPR),
+- il periodo di conservazione previsto oppure, se non è possibile, i criteri utilizzati per determinare tale periodo (articolo 15, paragrafo 1, lettera d), del GDPR),
+- tutte le informazioni disponibili sull'origine dei dati (articolo 15, paragrafo 1, lettera g), del GDPR),
+- l'esistenza o meno di un processo decisionale automatizzato, compresa la profilazione, e, in caso affermativo, informazioni significative sulla logica utilizzata (articolo 15, paragrafo 1, lettera h), del GDPR).
+
+A titolo facoltativo Vi chiedo inoltre di indicare la base giuridica su cui fondate il trattamento.
+
+La presente richiesta riguarda anche tutti i marchi e servizi di cui siete titolari del trattamento.
 
 Ai fini dell'identificazione:
 Nome e cognome: {{ profile.full_name }}
 Indirizzo: {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Indirizzo precedente: {{ a }}
 {% endfor %}
-Vi prego di rispondere entro il {{ request.deadline }} (articolo 12, paragrafo 3, del GDPR), indicando il riferimento {{ request.ref }}.
+Vi prego di rispondere senza ingiustificato ritardo e, comunque, al più tardi entro un mese dal ricevimento della richiesta (articolo 12, paragrafo 3, del GDPR), ossia entro il {{ request.deadline }}, indicando il riferimento {{ request.ref }}.
 
 Distinti saluti
 {{ sender.name }}

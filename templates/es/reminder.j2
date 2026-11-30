@@ -2,7 +2,7 @@ Asunto: Recordatorio: mi solicitud del {{ parent.sent_date }} – Ref. {{ parent
 
 Muy señores míos:
 
-El {{ parent.sent_date }} les remití una solicitud con arreglo al RGPD (ref. {{ parent.ref }}). El plazo previsto en el artículo 12, apartado 3, del RGPD venció el {{ parent.deadline }} sin que haya recibido una respuesta definitiva.
+El {{ parent.sent_date }} les remití una solicitud con arreglo al RGPD (ref. {{ parent.ref }}). {% if parent.extended %}El plazo prorrogado por ustedes conforme al artículo 12, apartado 3, segunda frase, del RGPD venció el {{ parent.deadline }} sin que haya recibido una respuesta definitiva.{% else %}El plazo previsto en el artículo 12, apartado 3, del RGPD venció el {{ parent.deadline }} sin que haya recibido una respuesta definitiva. No me consta ninguna comunicación de su parte sobre una prórroga del plazo conforme al artículo 12, apartado 3, segunda frase, del RGPD.{% endif %}
 
 Les ruego que den cumplimiento a la solicitud en un plazo de 14 días y me lo confirmen. De lo contrario, presentaré una reclamación ante la autoridad de control competente (artículo 77 del RGPD).
 

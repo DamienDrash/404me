@@ -2,16 +2,18 @@ Asunto: RE: Acreditación de la identidad – Ref. {{ parent.ref }}
 
 Muy señores míos:
 
-Les agradezco su respuesta. Para que puedan vincular mi solicitud (ref. {{ parent.ref }}), les facilito los siguientes datos, de los que, según entiendo, ya disponen:
+{% if mandate %}Les agradezco su respuesta. Actúo en nombre y con mandato de {{ profile.full_name }}; el mandato se adjuntó a la solicitud. Para que puedan vincular la solicitud de la persona representada (ref. {{ parent.ref }}), les facilito los siguientes datos, de los que, según entiendo, ya disponen:{% else %}Les agradezco su respuesta. Para que puedan vincular mi solicitud (ref. {{ parent.ref }}), les facilito los siguientes datos, de los que, según entiendo, ya disponen:{% endif %}
 
 Nombre: {{ profile.full_name }}
 Dirección: {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Dirección anterior: {{ a }}
-{% endfor %}{% if profile.birthdate %}Fecha de nacimiento: {{ profile.birthdate }}
+{% endfor %}{% if profile.birthdate and "birthdate" in broker.matching_fields %}Fecha de nacimiento: {{ profile.birthdate }}
 {% endif %}
 Conforme al artículo 12, apartado 6, del RGPD, solo puede solicitarse información adicional cuando existan dudas razonables en relación con la identidad. A juicio del Comité Europeo de Protección de Datos (CEPD), una copia de un documento de identidad no es, por regla general, adecuada (Directrices 01/2022 del CEPD, sección 3.3). Si, no obstante, tienen dudas concretas, les ruego que las indiquen.
 
-El plazo previsto en el artículo 12, apartado 3, del RGPD sigue corriendo.
+{% if mandate %}La persona representada también puede confirmar su identidad mediante un enlace o código de confirmación enviado a una de sus direcciones de correo electrónico.{% else %}Con gusto confirmaré mi identidad mediante un enlace o código de confirmación enviado a la dirección de correo electrónico desde la que les escribo.{% endif %} Si, no obstante, consideran imprescindible un documento de identidad, podrá facilitarse una copia en la que se oculten todos los datos no necesarios para la identificación; en tal caso, les ruego que supriman la copia inmediatamente después de la comprobación.
+
+A mi juicio, con estos datos es posible la vinculación. Por ello, les ruego que tramiten la solicitud sin más demora dentro del plazo previsto en el artículo 12, apartado 3, del RGPD.
 
 Atentamente,
 {{ sender.name }}

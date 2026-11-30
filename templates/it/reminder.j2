@@ -2,7 +2,7 @@ Oggetto: Sollecito: mia richiesta del {{ parent.sent_date }} – Rif. {{ parent.
 
 Gentili Signore e Signori,
 
-In data {{ parent.sent_date }} Vi ho inviato una richiesta ai sensi del GDPR (rif. {{ parent.ref }}). Il termine di cui all'articolo 12, paragrafo 3, del GDPR è scaduto il {{ parent.deadline }} senza che io abbia ricevuto una risposta definitiva.
+In data {{ parent.sent_date }} Vi ho inviato una richiesta ai sensi del GDPR (rif. {{ parent.ref }}). {% if parent.extended %}Il termine da Voi prorogato ai sensi dell'articolo 12, paragrafo 3, seconda frase, del GDPR è scaduto il {{ parent.deadline }} senza che io abbia ricevuto una risposta definitiva.{% else %}Il termine di cui all'articolo 12, paragrafo 3, del GDPR è scaduto il {{ parent.deadline }} senza che io abbia ricevuto una risposta definitiva. Non mi risulta alcuna Vostra comunicazione relativa a una proroga del termine ai sensi dell'articolo 12, paragrafo 3, seconda frase, del GDPR.{% endif %}
 
 Vi prego di dare seguito alla richiesta entro 14 giorni e di darmene conferma. In caso contrario, proporrò reclamo all'autorità di controllo competente (articolo 77 del GDPR).
 

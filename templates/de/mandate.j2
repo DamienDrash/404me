@@ -16,9 +16,15 @@ in meinem Namen folgende Rechte nach der Datenschutz-Grundverordnung geltend zu 
 
 [x] Widerspruch (Art. 21 DSGVO)
 [x] Löschung (Art. 17 DSGVO) und Mitteilung an Empfänger (Art. 19 DSGVO)
+[x] Einschränkung der Verarbeitung (Art. 18 DSGVO)
+[x] Widerruf einer Einwilligung (Art. 7 Abs. 3 DSGVO)
 [{{ "x" if with_access else " " }}] Auskunft (Art. 15 DSGVO)
 
 Die Vollmacht umfasst die Entgegennahme von Antworten. Der Verantwortliche darf Auskünfte stattdessen auch direkt an mich übermitteln.
+
+Der Bevollmächtigte darf zur Zuordnung folgende Angaben übermitteln: Name, Anschriften, E-Mail-Adressen, Telefonnummern{% if profile.birthdate and "birthdate" in broker.matching_fields %}, Geburtsdatum{% endif %}. Die Übermittlung einer Ausweiskopie umfasst diese Vollmacht nicht.
+
+Der Bevollmächtigte informiert mich über den Fortgang, insbesondere über Fristverlängerungen. Widerrufe ich die Vollmacht, teilt er dies dem Verantwortlichen mit.
 
 Zweck: Entfernung meiner personenbezogenen Daten aus Adress-, Marketing- und Personensuchbeständen.
 Gültig bis: {{ valid_until }} (längstens bis zum Widerruf).

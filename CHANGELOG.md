@@ -4,6 +4,19 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Changed (letters)
+Derived from published model letters (data protection authorities, Verbraucherzentralen, datenanfragen.de, CNIL) and the GDPR/EDPB texts – **not** from a lawyer's review; `templates/reviews.json` stays empty. Every clause and its source: [docs/legal/TEMPLATE-SOURCES.md](docs/legal/TEMPLATE-SOURCES.md). Applied in all eight languages; EU languages use the terms of the official GDPR text.
+- Objection letter: covers profiling linked to direct marketing and names the consequence of Art. 21(3); fundraising and market research only insofar as they serve direct marketing; precautionary withdrawal of consent (Art. 7(3)); erasure based on Art. 17(1)(c) (and (b)) instead of a blanket claim of unlawful processing; reasons on refusal (Art. 12(4), 17(3)); no further direct marketing even on refusal; the suppression list is no longer worded as consent.
+- The Art. 21(1) objection is only included with the person's own grounds (new `objection_reasons` option, CLI `--objection-reasons`), together with restriction while it is assessed (Art. 18(1)(d)); without grounds the letter objects under Art. 21(2) only.
+- People-search sites and directories: Art. 17(2) request to inform search engines and other controllers.
+- Access letter: free copy, categories, named recipients and third-country safeguards, retention criteria, automated decisions (Art. 15(1)(h)); legal basis asked for voluntarily; deadline "without undue delay, at the latest one month after receipt"; all brands of the controller. Credit agencies: recipients of scores in the last twelve months.
+- Reminder: names an extended deadline when one was recorded, otherwise says no extension notice is on record.
+- Identity reply: no longer claims the deadline runs unchanged (EDPB Guidelines 01/2022, 5.3); birthdate only for brokers that match on it; offers a confirmation link or code and a redacted ID copy as fallback; representative branch.
+- Complaint: states the requested remedy; "despite a reminder" only when one was sent; obstruction worded as the complainant's view; representative branch with the mandate as attachment.
+- Mandate: restriction and withdrawal of consent, which data the representative may provide (no ID copy), duty to report progress and to inform the controller on revocation (after the CNIL model).
+- English letters close with "Yours faithfully".
+- README: notice that the letters are not legal advice and not reviewed by a lawyer, with an invitation to lawyers to improve them.
+
 ## [1.0.0-alpha.1] – 2026-11-30
 
 First release, stage alpha: all features for 1.0 work end to end (docs/VERSIONING.md). For testers with real cases; bugs are expected.

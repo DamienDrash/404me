@@ -136,6 +136,9 @@ enum Cmd {
         /// Only Art. 15 access, no objection/erasure.
         #[arg(long)]
         access_only: bool,
+        /// Your own grounds for an additional Art. 21(1) objection (your particular situation).
+        #[arg(long)]
+        objection_reasons: Option<String>,
     },
     /// Show a request with its letter and history.
     Show { reference: String },
@@ -672,6 +675,7 @@ fn run() -> Result<()> {
             all,
             with_access,
             access_only,
+            objection_reasons,
         } => {
             let e = engine()?;
             let p = pick_profile(&e, profile)?;
@@ -698,6 +702,7 @@ fn run() -> Result<()> {
                 &CreateOptions {
                     with_access,
                     access_only,
+                    objection_reasons,
                 },
             )?;
             for r in &ok {

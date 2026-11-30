@@ -97,6 +97,8 @@ fn full_case_lifecycle() {
     assert_eq!(complaint.channel, Channel::Portal);
     assert!(complaint.body.contains("Art. 77"));
     assert!(complaint.body.contains("LDI NRW"));
+    // The reminder was sent, so the complaint may say so.
+    assert!(complaint.body.contains("trotz Erinnerung"), "{}", complaint.body);
     assert_eq!(e.store.request(&r.id).unwrap().status, Status::ComplaintDrafted);
 
     let parent = e.mark_complaint_filed(&complaint.id, None).unwrap();
@@ -260,6 +262,9 @@ fn complaint_timeline_is_readable() {
     );
     e.add_reply_manually(&r.id, reply.as_bytes()).unwrap();
     let c = e.draft_complaint(&r.id, "no_response").unwrap();
+    // No reminder was sent: the complaint must not claim one.
+    assert!(!c.body.contains("trotz Erinnerung"), "{}", c.body);
+    assert!(c.body.contains("die Daten löscht"), "{}", c.body);
     let de = |d| four04me_core::i18n::fmt_date(d, "de");
     assert!(
         c.body.contains(&four04me_core::i18n::t("de", "letter.bundle")),
@@ -535,4 +540,55 @@ fn stored_password_does_not_follow_a_new_host() {
     imap.imap_host = Some("imap.attacker.example".into());
     assert!(e.check_host_change(&imap, true, false).is_err());
     e.check_host_change(&imap, false, true).unwrap();
+}
+
+#[test]
+fn objection_reasons_add_art_21_1_and_restriction() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    // Without own grounds: Art. 21(2) only, no Art. 21(1) objection.
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    assert!(r.body.contains("Art. 21 Abs. 2"));
+    assert!(r.body.contains("Art. 21 Abs. 3"));
+    assert!(r.body.contains("Art. 7 Abs. 3"));
+    assert!(!r.body.contains("Art. 21 Abs. 1"), "{}", r.body);
+    assert!(!r.body.contains("Art. 18"), "{}", r.body);
+    e.discard_draft(&r.id).unwrap();
+    // Blank grounds count as none.
+    let opts = CreateOptions {
+        objection_reasons: Some("   ".into()),
+        ..Default::default()
+    };
+    let r = e.create_request(&p.id, "beispiel-adress", &opts).unwrap();
+    assert!(!r.body.contains("Art. 21 Abs. 1"), "{}", r.body);
+    e.discard_draft(&r.id).unwrap();
+    let opts = CreateOptions {
+        objection_reasons: Some("Ich werde seit Jahren von Werbung belästigt.".into()),
+        ..Default::default()
+    };
+    let r = e.create_request(&p.id, "beispiel-adress", &opts).unwrap();
+    assert!(r.body.contains("Art. 21 Abs. 1"), "{}", r.body);
+    assert!(r.body.contains("Ich werde seit Jahren von Werbung belästigt."));
+    assert!(r.body.contains("Art. 18 Abs. 1 lit. d"), "{}", r.body);
+}
+
+#[test]
+fn reminder_states_a_recorded_extension() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    let r = e
+        .mark_sent_manually(&r.id, Channel::Draft, Some(Utc::now() - Duration::days(100)), None)
+        .unwrap();
+    let plain = e.draft_reminder(&r.id).unwrap();
+    assert!(plain.body.contains("liegt mir nicht vor"), "{}", plain.body);
+    assert!(!plain.body.contains("verlängerte Frist"), "{}", plain.body);
+    e.record_extension(&r.id, Utc::now() - Duration::days(10)).unwrap();
+    let ext = e.draft_reminder(&r.id).unwrap();
+    assert!(ext.body.contains("verlängerte Frist"), "{}", ext.body);
+    assert!(!ext.body.contains("liegt mir nicht vor"), "{}", ext.body);
 }

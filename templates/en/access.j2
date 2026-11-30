@@ -4,20 +4,25 @@ Dear Sir or Madam,
 
 {% if mandate %}I am acting on behalf of {{ profile.full_name }} (mandate attached).
 
-{% endif %}Please confirm whether you process personal data about {{ "me" if not mandate else "them" }} and, if so, provide:
+{% endif %}Please confirm under Art. 15 GDPR whether you process personal data concerning {{ "me" if not mandate else "them" }} and, if so, provide:
 
-- a copy of the data (Art. 15(3) GDPR),
-- the purposes and legal bases of processing,
-- the source of the data (Art. 15(1)(g) GDPR),
-- the recipients or categories of recipients,
-- the envisaged retention period.
+- a copy of the data free of charge (Art. 15(3) GDPR),
+- the purposes of the processing and the categories of personal data concerned (Art. 15(1)(a) and (b) GDPR),
+- the recipients to whom the data have been or will be disclosed, by name where possible (Art. 15(1)(c) GDPR), and for recipients in third countries the appropriate safeguards (Art. 15(2) GDPR),
+- the envisaged retention period or, if that is not possible, the criteria used to determine it (Art. 15(1)(d) GDPR),
+- any available information as to the source of the data (Art. 15(1)(g) GDPR),
+- whether automated decision-making, including profiling, takes place and, if so, meaningful information about the logic involved (Art. 15(1)(h) GDPR).
+
+On a voluntary basis I also ask you to state the legal basis on which you rely for the processing.
+
+This request also covers all brands and services for which you are the controller.
 
 For identification:
 Name: {{ profile.full_name }}
 Address: {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Previous address: {{ a }}
 {% endfor %}
-Please reply by {{ request.deadline }} (Art. 12(3) GDPR), quoting reference {{ request.ref }}.
+Please respond without undue delay and in any event within one month of receipt (Art. 12(3) GDPR), i.e. by {{ request.deadline }}, quoting reference {{ request.ref }}.
 
-Kind regards
+Yours faithfully
 {{ sender.name }}

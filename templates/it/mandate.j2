@@ -16,9 +16,15 @@ i seguenti diritti previsti dal Regolamento generale sulla protezione dei dati (
 
 [x] Opposizione (articolo 21 del GDPR)
 [x] Cancellazione (articolo 17 del GDPR) e comunicazione ai destinatari (articolo 19 del GDPR)
+[x] Limitazione del trattamento (articolo 18 del GDPR)
+[x] Revoca del consenso (articolo 7, paragrafo 3, del GDPR)
 [{{ "x" if with_access else " " }}] Accesso (articolo 15 del GDPR)
 
 La presente delega comprende la ricezione delle risposte. Il titolare del trattamento può in alternativa fornire le informazioni direttamente a me.
+
+Ai fini dell'identificazione il delegato può comunicare i seguenti dati: nome e cognome, indirizzi, indirizzi e-mail, numeri di telefono{% if profile.birthdate and "birthdate" in broker.matching_fields %}, data di nascita{% endif %}. La presente delega non comprende la trasmissione di una copia di un documento d'identità.
+
+Il delegato mi informa sull'andamento, in particolare su eventuali proroghe dei termini. Se revoco la delega, il delegato ne informa il titolare del trattamento.
 
 Finalità: rimozione dei miei dati personali da banche dati di indirizzi, di marketing e di ricerca di persone.
 Valida fino al: {{ valid_until }} (o fino alla revoca, se anteriore).

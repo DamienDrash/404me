@@ -166,7 +166,8 @@ mod tests {
         let l = t.render("de", "bundle", ctx(false, false)).unwrap();
         assert!(l.subject.contains("404ME-ABCDEF"));
         assert!(l.body.contains("Art. 21 Abs. 2 DSGVO"));
-        assert!(l.body.contains("Art. 19 DSGVO"));
+        assert!(l.body.contains("Art. 19 Satz 1 DSGVO"));
+        assert!(l.body.contains("Art. 19 Satz 2 DSGVO"));
         assert!(l.body.contains("meiner"));
         // birthdate only when the broker holds it
         assert!(!l.body.contains("1980-01-01"));
@@ -175,6 +176,106 @@ mod tests {
         assert!(m.body.contains("ihrer"));
         let c = t.render("de", "bundle", ctx(true, false)).unwrap();
         assert!(c.body.contains("Art. 15 Abs. 1 lit. h"));
+        // Art. 21(1) only with the person's own grounds (none here).
+        assert!(!l.body.contains("Art. 21 Abs. 1"));
+        assert!(!c.body.contains("Art. 21 Abs. 1"));
+        // The suppression list is not worded as consent.
+        assert!(!l.body.contains("einverstanden"));
+        // Art. 17(2) only for brokers that publish.
+        assert!(!l.body.contains("Art. 17 Abs. 2"));
+    }
+
+    fn with(mut v: serde_json::Value, path: &[&str], val: serde_json::Value) -> serde_json::Value {
+        let mut cur = &mut v;
+        for k in &path[..path.len() - 1] {
+            cur = &mut cur[*k];
+        }
+        cur[path[path.len() - 1]] = val;
+        v
+    }
+
+    /// Every language reacts to the optional variables in the same way.
+    #[test]
+    fn optional_clauses_in_all_languages() {
+        let t = Templates::new().unwrap();
+        for lang in LANGUAGES {
+            for credit in [false, true] {
+                let base = t.render(lang, "bundle", ctx(credit, false)).unwrap();
+                let reasons = "GROUNDS-XYZ";
+                let r = t
+                    .render(
+                        lang,
+                        "bundle",
+                        with(ctx(credit, false), &["objection_reasons"], json!(reasons)),
+                    )
+                    .unwrap();
+                assert!(!base.body.contains(reasons), "{lang}");
+                assert!(r.body.contains(reasons), "{lang}");
+                assert!(r.body.contains("18"), "{lang}: restriction missing");
+                let p = t
+                    .render(
+                        lang,
+                        "bundle",
+                        with(ctx(credit, false), &["broker", "publishes"], json!(true)),
+                    )
+                    .unwrap();
+                // Art. 17(2) is added only in the objection/erasure letter.
+                assert_eq!(p.body != base.body, !credit, "{lang} credit={credit}");
+            }
+            // Identity reply: birthdate only when the broker matches on it.
+            let id = t.render(lang, "identity_reply", ctx(false, false)).unwrap();
+            assert!(!id.body.contains("1980-01-01"), "{lang}");
+            let id2 = t
+                .render(
+                    lang,
+                    "identity_reply",
+                    with(ctx(false, false), &["broker", "matching_fields"], json!(["birthdate"])),
+                )
+                .unwrap();
+            assert!(id2.body.contains("1980-01-01"), "{lang}");
+            let idm = t.render(lang, "identity_reply", ctx(false, true)).unwrap();
+            assert!(idm.body.contains("Erika Mustermann") && idm.body != id.body, "{lang}");
+            // Reminder: a recorded extension changes the wording.
+            let rem = t.render(lang, "reminder", ctx(false, false)).unwrap();
+            let ext = t
+                .render(
+                    lang,
+                    "reminder",
+                    with(ctx(false, false), &["parent", "extended"], json!(true)),
+                )
+                .unwrap();
+            assert!(rem.body != ext.body, "{lang}");
+            // Complaint: "despite a reminder" only when reminded; mandate names the agent.
+            let c = t.render(lang, "complaint", ctx(false, false)).unwrap();
+            let cr = t
+                .render(
+                    lang,
+                    "complaint",
+                    with(ctx(false, false), &["parent", "reminded"], json!(true)),
+                )
+                .unwrap();
+            assert!(c.body.len() < cr.body.len(), "{lang}");
+            let cm = t.render(lang, "complaint", ctx(false, true)).unwrap();
+            assert!(cm.body.contains("Verein X"), "{lang}");
+            let ca = t
+                .render(
+                    lang,
+                    "complaint",
+                    with(ctx(false, false), &["parent", "kind"], json!("access")),
+                )
+                .unwrap();
+            assert!(ca.body != c.body, "{lang}");
+        }
+    }
+
+    #[test]
+    fn identity_reply_does_not_claim_the_deadline_runs_unchanged() {
+        let t = Templates::new().unwrap();
+        let l = t.render("de", "identity_reply", ctx(false, false)).unwrap();
+        assert!(!l.body.contains("unverändert"));
+        assert!(l.body.contains("Bestätigungslink"));
+        let e = t.render("en", "identity_reply", ctx(false, false)).unwrap();
+        assert!(!e.body.contains("continues to run"));
     }
 }
 

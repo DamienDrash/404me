@@ -2,28 +2,45 @@ Oggetto: {% if broker.credit_agency %}Richiesta di accesso (articolo 15 del GDPR
 
 Gentili Signore e Signori,
 
-{% set poss = "dei dati personali della persona rappresentata" if mandate else "dei miei dati personali" %}{% set about = "che riguardano la persona rappresentata" if mandate else "che mi riguardano" %}{% if mandate %}Agisco in nome e per conto di {{ profile.full_name }}, in forza di delega scritta. La delega è allegata alla presente; l'originale Vi sarà esibito su richiesta. Vi prego di inviare la risposta all'indirizzo indicato di seguito.
+{% set poss = "dei dati personali della persona rappresentata" if mandate else "dei miei dati personali" %}{% set about = "che riguardano la persona rappresentata" if mandate else "che mi riguardano" %}{% set sit = "sua" if mandate else "mia" %}{% set behalf = ", in nome e per conto della persona rappresentata," if mandate else "" %}{% if mandate %}Agisco in nome e per conto di {{ profile.full_name }}, in forza di delega scritta. La delega è allegata alla presente; l'originale Vi sarà esibito su richiesta. Vi prego di inviare la risposta all'indirizzo indicato di seguito.
 
 {% endif %}{% if broker.credit_agency %}Con la presente{% if mandate %}, in nome e per conto della persona rappresentata{% endif %}:
 
-1. Chiedo l'accesso, ai sensi dell'articolo 15 del GDPR, a tutti i dati personali {{ about }} e che conservate, alla loro origine, ai destinatari e al periodo di conservazione nonché – qualora calcoliate valori di probabilità (punteggi o «score») – a informazioni significative sulla logica utilizzata (articolo 15, paragrafo 1, lettera h), del GDPR).
+1. Chiedo l'accesso, ai sensi dell'articolo 15 del GDPR, a tutti i dati personali {{ about }} e che conservate, compresa una copia gratuita (articolo 15, paragrafo 3, del GDPR), alla loro origine, ai destinatari (compresi quelli a cui negli ultimi dodici mesi avete trasmesso valori di probabilità {{ about }}) e al periodo di conservazione nonché – qualora calcoliate valori di probabilità (punteggi o «score») – a informazioni significative sulla logica utilizzata (articolo 15, paragrafo 1, lettera h), del GDPR).
 
-2. Mi oppongo, ai sensi dell'articolo 21, paragrafo 2, del GDPR, a qualsiasi trattamento per finalità di marketing diretto nonché, ai sensi dell'articolo 21, paragrafo 1, del GDPR, a qualsiasi trattamento fondato sull'articolo 6, paragrafo 1, lettera f), del GDPR, salvo che dimostriate l'esistenza di motivi legittimi cogenti.
+2. Mi oppongo, ai sensi dell'articolo 21, paragrafo 2, del GDPR, a qualsiasi trattamento per finalità di marketing diretto, compresa la profilazione nella misura in cui sia connessa a tale marketing diretto.
 
 3. Chiedo la cancellazione di tutti i dati per i quali non sussiste (più) una base giuridica o il cui periodo di conservazione è scaduto (articolo 17, paragrafo 1, del GDPR), nonché la comunicazione della cancellazione a tutti i destinatari (articolo 19 del GDPR).
-{% else %}Con la presente mi oppongo{% if mandate %}, in nome e per conto della persona rappresentata{% endif %}:
-
-- al trattamento {{ poss }} per finalità di marketing diretto, compreso il commercio di indirizzi (articolo 21, paragrafo 2, del GDPR), e
-- a qualsiasi altro trattamento fondato sull'articolo 6, paragrafo 1, lettera f), del GDPR (articolo 21, paragrafo 1, del GDPR).
-
-Chiedo inoltre la cancellazione senza ingiustificato ritardo di tutti i dati personali {{ about }} e che conservate (articolo 17, paragrafo 1, lettere c) e d), del GDPR).
-
-Qualora abbiate comunicato i dati a terzi, Vi prego di informarli della cancellazione e di comunicarmi chi sono tali destinatari (articolo 19 del GDPR).
-
-Affinché l'opposizione possa essere rispettata in modo permanente, acconsento a che conserviate i dati strettamente necessari a tale scopo (preferibilmente in forma di hash) esclusivamente in una lista di esclusione.
-{% endif %}{% if with_access and not broker.credit_agency %}
-Chiedo altresì l'accesso ai sensi dell'articolo 15 del GDPR, in particolare all'origine dei dati (articolo 15, paragrafo 1, lettera g), del GDPR).
+{% if objection_reasons %}
+Mi oppongo inoltre{{ behalf }} ai sensi dell'articolo 21, paragrafo 1, del GDPR, a qualsiasi trattamento {{ poss }} fondato sull'articolo 6, paragrafo 1, lettera f), del GDPR, per i seguenti motivi connessi alla {{ sit }} situazione particolare:
+{{ objection_reasons }}
+In attesa della verifica in merito all'eventuale prevalenza dei Vostri motivi legittimi, chiedo la limitazione del trattamento (articolo 18, paragrafo 1, lettera d), del GDPR).
 {% endif %}
+Nella misura in cui Vi basiate su un consenso, lo revoco{{ behalf }} in via cautelativa con effetto per il futuro (articolo 7, paragrafo 3, del GDPR).
+
+Qualora rifiutiate in tutto o in parte la cancellazione, Vi prego di indicarmi concretamente i motivi e la base giuridica (articolo 12, paragrafo 4, e articolo 17, paragrafo 3, del GDPR).
+{% else %}Con la presente mi oppongo{{ behalf }} al trattamento {{ poss }} per finalità di marketing diretto, compreso il commercio di indirizzi e la profilazione nella misura in cui sia connessa a tale marketing diretto (articolo 21, paragrafo 2, del GDPR). L'opposizione riguarda anche la raccolta di donazioni nonché le ricerche di mercato e i sondaggi d'opinione, nella misura in cui servano al marketing diretto. Ai sensi dell'articolo 21, paragrafo 3, del GDPR, i dati non possono più essere oggetto di trattamento per tali finalità.
+{% if objection_reasons %}
+Mi oppongo inoltre{{ behalf }} ai sensi dell'articolo 21, paragrafo 1, del GDPR, a qualsiasi altro trattamento {{ poss }} fondato sull'articolo 6, paragrafo 1, lettera f), del GDPR, per i seguenti motivi connessi alla {{ sit }} situazione particolare:
+{{ objection_reasons }}
+In attesa della verifica in merito all'eventuale prevalenza dei Vostri motivi legittimi, chiedo la limitazione del trattamento (articolo 18, paragrafo 1, lettera d), del GDPR).
+{% endif %}
+Nella misura in cui Vi basiate su un consenso, lo revoco{{ behalf }} in via cautelativa con effetto per il futuro (articolo 7, paragrafo 3, del GDPR).
+
+Chiedo inoltre la cancellazione senza ingiustificato ritardo di tutti i dati personali {{ about }} e che conservate (in particolare articolo 17, paragrafo 1, lettera c), del GDPR; nella misura in cui Vi siate basati su un consenso, anche lettera b)).
+
+Qualora abbiate comunicato i dati a destinatari, Vi prego di comunicare loro la cancellazione (articolo 19, prima frase, del GDPR) e di indicarmi tali destinatari (articolo 19, seconda frase, del GDPR).
+{% if broker.publishes %}
+Qualora abbiate reso pubblici i dati, Vi prego di adottare, ai sensi dell'articolo 17, paragrafo 2, del GDPR, misure ragionevoli per informare gli altri titolari del trattamento, ad esempio i gestori di motori di ricerca, che è stata richiesta la cancellazione di qualsiasi link, copia o riproduzione di tali dati.
+{% endif %}
+Qualora rifiutiate in tutto o in parte la cancellazione, Vi prego di indicarmi concretamente i motivi e la base giuridica (articolo 12, paragrafo 4, e articolo 17, paragrafo 3, del GDPR). Anche in tal caso i dati non possono più essere trattati per finalità di marketing diretto, compresa la loro comunicazione per tali finalità (articolo 21, paragrafo 3, del GDPR); Vi prego di bloccarli di conseguenza.
+
+Non ho obiezioni{{ behalf }} a che i soli dati strettamente necessari (preferibilmente in forma di hash) siano inseriti in una lista di esclusione destinata esclusivamente a rispettare in modo permanente la presente opposizione.
+{% endif %}{% if with_access and not broker.credit_agency %}
+Chiedo altresì l'accesso ai sensi dell'articolo 15 del GDPR, compresa una copia gratuita dei dati (articolo 15, paragrafo 3, del GDPR), in particolare a tutte le informazioni disponibili sulla loro origine (articolo 15, paragrafo 1, lettera g), del GDPR).
+{% endif %}
+La presente richiesta riguarda anche tutti i marchi e servizi di cui siete titolari del trattamento.
+
 Ai fini dell'identificazione:
 Nome e cognome: {{ profile.full_name }}
 Indirizzo: {{ profile.primary_address }}
@@ -32,9 +49,9 @@ Indirizzo: {{ profile.primary_address }}
 {% endif %}{% for e in profile.emails %}E-mail: {{ e }}
 {% endfor %}{% for p in profile.phones %}Telefono: {{ p }}
 {% endfor %}
-Questi dati servono esclusivamente all'abbinamento. Ai sensi dell'articolo 12, paragrafo 6, del GDPR, una copia di un documento d'identità può essere richiesta solo in caso di ragionevoli dubbi circa l'identità (cfr. Linee guida 01/2022 del Comitato europeo per la protezione dei dati (EDPB), sezione 3.3).
+Questi dati servono esclusivamente all'abbinamento. Ai sensi dell'articolo 12, paragrafo 6, del GDPR, ulteriori informazioni necessarie per confermare l'identità possono essere richieste solo in caso di ragionevoli dubbi; una copia di un documento d'identità di norma non è adeguata a tale scopo (cfr. Linee guida 01/2022 del Comitato europeo per la protezione dei dati (EDPB), sezione 3.3).
 
-Vi prego di confermare l'esecuzione entro il termine di cui all'articolo 12, paragrafo 3, del GDPR, ossia entro il {{ request.deadline }}, a questo indirizzo e-mail, indicando il riferimento {{ request.ref }}.
+Vi prego di informarmi delle iniziative intraprese senza ingiustificato ritardo e, comunque, al più tardi entro un mese dal ricevimento della richiesta (articolo 12, paragrafo 3, del GDPR), ossia entro il {{ request.deadline }}, a questo indirizzo e-mail, indicando il riferimento {{ request.ref }}.
 
 Distinti saluti
 {{ sender.name }}

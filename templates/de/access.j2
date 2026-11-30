@@ -4,20 +4,25 @@ Sehr geehrte Damen und Herren,
 
 {% if mandate %}ich handle im Namen und mit Vollmacht von {{ profile.full_name }} (Vollmacht anbei).
 
-{% endif %}ich bitte um Auskunft nach Art. 15 DSGVO, ob Sie personenbezogene Daten zu {{ "meiner" if not mandate else "ihrer" }} Person verarbeiten, und falls ja:
+{% endif %}{{ "Ich" if mandate else "ich" }} bitte um Auskunft nach Art. 15 DSGVO, ob Sie personenbezogene Daten zu {{ "meiner" if not mandate else "ihrer" }} Person verarbeiten, und falls ja:
 
-- eine Kopie dieser Daten (Art. 15 Abs. 3 DSGVO),
-- die Verarbeitungszwecke und Rechtsgrundlagen,
-- die Herkunft der Daten (Art. 15 Abs. 1 lit. g DSGVO),
-- die Empfänger oder Kategorien von Empfängern,
-- die geplante Speicherdauer.
+- eine unentgeltliche Kopie dieser Daten (Art. 15 Abs. 3 DSGVO),
+- die Verarbeitungszwecke und die Kategorien der Daten (Art. 15 Abs. 1 lit. a und b DSGVO),
+- die Empfänger, denen die Daten offengelegt wurden oder werden, möglichst namentlich (Art. 15 Abs. 1 lit. c DSGVO), bei Empfängern in Drittländern auch die geeigneten Garantien (Art. 15 Abs. 2 DSGVO),
+- die geplante Speicherdauer oder, falls das nicht möglich ist, die Kriterien für ihre Festlegung (Art. 15 Abs. 1 lit. d DSGVO),
+- alle verfügbaren Informationen über die Herkunft der Daten (Art. 15 Abs. 1 lit. g DSGVO),
+- ob eine automatisierte Entscheidungsfindung einschließlich Profiling stattfindet und, falls ja, aussagekräftige Informationen über die involvierte Logik (Art. 15 Abs. 1 lit. h DSGVO).
+
+Freiwillig bitte ich außerdem um Angabe der Rechtsgrundlage, auf die Sie die Verarbeitung stützen.
+
+Der Antrag umfasst auch alle Marken und Angebote, für die Sie Verantwortlicher sind.
 
 Zur Identifizierung:
 Name: {{ profile.full_name }}
 Anschrift: {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Frühere Anschrift: {{ a }}
 {% endfor %}
-Bitte antworten Sie bis spätestens {{ request.deadline }} (Art. 12 Abs. 3 DSGVO) und geben Sie die Referenz {{ request.ref }} an.
+Bitte erteilen Sie die Auskunft unverzüglich, spätestens innerhalb eines Monats nach Eingang (Art. 12 Abs. 3 DSGVO), also bis zum {{ request.deadline }}, und geben Sie die Referenz {{ request.ref }} an.
 
 Mit freundlichen Grüßen
 {{ sender.name }}

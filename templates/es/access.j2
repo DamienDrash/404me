@@ -6,18 +6,23 @@ Muy señores míos:
 
 {% endif %}Conforme al artículo 15 del RGPD, les ruego que me confirmen si están tratando datos personales {{ "relativos a mi persona" if not mandate else "relativos a la persona representada" }} y, en tal caso, que me faciliten:
 
-- una copia de dichos datos (artículo 15, apartado 3, del RGPD),
-- los fines y las bases jurídicas del tratamiento,
-- el origen de los datos (artículo 15, apartado 1, letra g), del RGPD),
-- los destinatarios o las categorías de destinatarios,
-- el plazo de conservación previsto.
+- una copia gratuita de dichos datos (artículo 15, apartado 3, del RGPD),
+- los fines del tratamiento y las categorías de datos personales de que se trate (artículo 15, apartado 1, letras a) y b), del RGPD),
+- los destinatarios a los que se comunicaron o serán comunicados los datos, a ser posible por su nombre (artículo 15, apartado 1, letra c), del RGPD), y, en el caso de destinatarios en terceros países, las garantías adecuadas (artículo 15, apartado 2, del RGPD),
+- el plazo previsto de conservación o, de no ser posible, los criterios utilizados para determinar este plazo (artículo 15, apartado 1, letra d), del RGPD),
+- cualquier información disponible sobre el origen de los datos (artículo 15, apartado 1, letra g), del RGPD),
+- la existencia o no de decisiones automatizadas, incluida la elaboración de perfiles, y, en su caso, información significativa sobre la lógica aplicada (artículo 15, apartado 1, letra h), del RGPD).
+
+Con carácter voluntario, les ruego asimismo que indiquen la base jurídica en la que fundamentan el tratamiento.
+
+La presente solicitud abarca también todas las marcas y servicios de los que sean responsables del tratamiento.
 
 A efectos de identificación:
 Nombre: {{ profile.full_name }}
 Dirección: {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Dirección anterior: {{ a }}
 {% endfor %}
-Les ruego que respondan a más tardar el {{ request.deadline }} (artículo 12, apartado 3, del RGPD), indicando la referencia {{ request.ref }}.
+Les ruego que respondan sin dilación indebida y, en cualquier caso, en el plazo de un mes a partir de la recepción de la solicitud (artículo 12, apartado 3, del RGPD), es decir, a más tardar el {{ request.deadline }}, indicando la referencia {{ request.ref }}.
 
 Atentamente,
 {{ sender.name }}

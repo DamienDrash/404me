@@ -5,7 +5,7 @@ Destinatario: {{ authority.name }}
 
 Gentili Signore e Signori,
 
-Con la presente propongo reclamo ai sensi dell'articolo 77 del GDPR nei confronti del seguente titolare del trattamento:
+Con la presente propongo{% if mandate %}, in nome e per conto di {{ profile.full_name }} (delega allegata),{% endif %} reclamo ai sensi dell'articolo 77 del GDPR nei confronti del seguente titolare del trattamento:
 
 {{ broker.name }}
 {{ broker.postal }}
@@ -13,17 +13,27 @@ Con la presente propongo reclamo ai sensi dell'articolo 77 del GDPR nei confront
 Fatti:
 {% for e in timeline %}- {{ e.date }}: {{ e.text }}
 {% endfor %}
-{% if reason == "no_response" %}Il titolare del trattamento non ha dato riscontro alla mia richiesta (rif. {{ parent.ref }}) entro il termine di cui all'articolo 12, paragrafo 3, del GDPR, nonostante un sollecito.{% elif reason == "rejected" %}Il titolare del trattamento ha respinto la mia richiesta (rif. {{ parent.ref }}). Ritengo il rigetto infondato e Vi chiedo di esaminarlo.{% elif reason == "obstruction" %}Il titolare del trattamento ostacola l'esercizio dei miei diritti, in quanto tratta le richieste solo tramite un modulo web oppure solo previa presentazione di una copia di un documento d'identità. Ciò è in contrasto con l'articolo 12, paragrafi 2 e 6, del GDPR.{% elif reason == "refound" %}Dopo la cancellazione confermata, i miei dati sono stati nuovamente pubblicati o trattati in data {{ finding.date }} ({{ finding.url }}).{% endif %}
+{% set ric = "alla richiesta" if mandate else "alla mia richiesta" %}{% set ric2 = "la richiesta" if mandate else "la mia richiesta" %}{% if reason == "no_response" %}Il titolare del trattamento non ha dato riscontro {{ ric }} (rif. {{ parent.ref }}) entro il termine di cui all'articolo 12, paragrafo 3, del GDPR{% if parent.reminded %}, nonostante un sollecito{% endif %}.{% elif reason == "rejected" %}Il titolare del trattamento ha respinto {{ ric2 }} (rif. {{ parent.ref }}). Ritengo il rigetto infondato e Vi chiedo di esaminarlo.{% elif reason == "obstruction" %}Il titolare del trattamento tratta le richieste solo tramite un modulo web oppure solo previa presentazione di una copia di un documento d'identità. A mio avviso ciò non è compatibile con l'articolo 12, paragrafi 2 e 6, del GDPR (cfr. Linee guida 01/2022 dell'EDPB).{% elif reason == "refound" %}Dopo la cancellazione confermata, {{ "i dati della persona rappresentata" if mandate else "i miei dati" }} sono stati nuovamente pubblicati o trattati in data {{ finding.date }} ({{ finding.url }}).{% endif %}
 
-Vi chiedo di esaminare il caso, di adottare le misure necessarie e di informarmi sullo stato del reclamo (articolo 77, paragrafo 2, del GDPR).
+Vi chiedo di esaminare il caso, di adottare le misure necessarie e di informarmi sullo stato del reclamo (articolo 77, paragrafo 2, del GDPR). In particolare, Vi chiedo di adoperarVi affinché il titolare del trattamento {% if parent.kind == "access" %}fornisca l'accesso in modo completo{% elif broker.credit_agency %}fornisca l'accesso in modo completo e si pronunci sull'opposizione e sulla cancellazione{% else %}rispetti l'opposizione, cancelli i dati e indichi i destinatari{% endif %}.
 
 Allegati:
-{% for a in attachments %}- {{ a }}
+- Richiesta (rif. {{ parent.ref }}) e ulteriore corrispondenza con il titolare del trattamento (date e indirizzi: vedi i fatti)
+{% if mandate %}- Delega
+{% endif %}{% for a in attachments %}- {{ a }}
 {% endfor %}
-I miei recapiti:
+{% if mandate %}Interessato:
+{{ profile.full_name }}
+{{ profile.primary_address }}
+
+Rappresentato da:
+{{ agent.name }}
+{{ agent.address }}
+{{ sender.email }}
+{% else %}I miei recapiti:
 {{ profile.full_name }}
 {{ profile.primary_address }}
 {{ sender.email }}
-
+{% endif %}
 Distinti saluti
 {{ sender.name }}

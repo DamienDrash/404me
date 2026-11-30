@@ -2,16 +2,18 @@ Konu: RE: Kimlik doğrulama – Ref. {{ parent.ref }}
 
 Sayın Yetkili,
 
-Yanıtınız için teşekkür ederim. Talebimin (Ref. {{ parent.ref }}) eşleştirilebilmesi için, anladığım kadarıyla zaten elinizde bulunan aşağıdaki bilgileri sunuyorum:
+{% if mandate %}Yanıtınız için teşekkür ederim. {{ profile.full_name }} adına, talebe eklenmiş olan vekâletnameye dayanarak hareket ediyorum. Temsil ettiğim kişinin talebinin (Ref. {{ parent.ref }}) eşleştirilebilmesi için, anladığım kadarıyla zaten elinizde bulunan aşağıdaki bilgileri sunuyorum:{% else %}Yanıtınız için teşekkür ederim. Talebimin (Ref. {{ parent.ref }}) eşleştirilebilmesi için, anladığım kadarıyla zaten elinizde bulunan aşağıdaki bilgileri sunuyorum:{% endif %}
 
 Ad soyad: {{ profile.full_name }}
 Adres: {{ profile.primary_address }}
 {% for a in profile.previous_addresses %}Önceki adres: {{ a }}
-{% endfor %}{% if profile.birthdate %}Doğum tarihi: {{ profile.birthdate }}
+{% endfor %}{% if profile.birthdate and "birthdate" in broker.matching_fields %}Doğum tarihi: {{ profile.birthdate }}
 {% endif %}
 GDPR m. 12/6 uyarınca ek bilgi ancak kimlik konusunda makul şüpheler bulunması halinde istenebilir. Avrupa Veri Koruma Kurulu'na (EDPB) göre kimlik belgesi kopyası istenmesi kural olarak uygun değildir (EDPB'nin 01/2022 sayılı Rehberi, bölüm 3.3). Buna rağmen somut şüpheleriniz varsa, lütfen bunları belirtiniz.
 
-GDPR m. 12/3'te öngörülen süre işlemeye devam etmektedir.
+{% if mandate %}Temsil ettiğim kişi, kimliğini e-posta adreslerinden birine gönderilecek bir onay bağlantısı veya kodu aracılığıyla da teyit edebilir.{% else %}Kimliğimi, size yazdığım e-posta adresine gönderilecek bir onay bağlantısı veya kodu aracılığıyla da memnuniyetle teyit edebilirim.{% endif %} Buna rağmen bir kimlik belgesini zorunlu görüyorsanız, kimlik tespiti için gerekmeyen tüm bilgileri karartılmış bir kopya sunulabilir; bu durumda kopyanın kontrolden hemen sonra silinmesini rica ederim.
+
+Kanaatimce bu bilgilerle eşleştirme mümkündür. Bu nedenle talebin daha fazla gecikmeden GDPR m. 12/3'te öngörülen süre içinde işleme alınmasını rica ederim.
 
 Saygılarımla,
 {{ sender.name }}

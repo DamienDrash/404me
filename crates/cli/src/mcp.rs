@@ -443,6 +443,7 @@ impl Server {
                 let opts = CreateOptions {
                     with_access: args.get("with_access").and_then(|v| v.as_bool()).unwrap_or(false),
                     access_only: false,
+                    ..Default::default()
                 };
                 let (ok, skipped) = e.create_many(&profile, &ids, &opts).map_err(err)?;
                 Ok(json!({
