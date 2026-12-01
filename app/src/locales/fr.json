@@ -199,6 +199,8 @@
     "draftNotSent": "{a} est un brouillon – envoie-le ou indique que tu l’as envoyé toi-même.",
     "notOverdueYet": "Le délai de {a} court jusqu’au {b} – le dossier n’est en retard qu’après cette date.",
     "refoundNeedsFinding": "Indique d’abord où tes données ont été retrouvées pour {a}.",
+    "caseNotSent": "{a} n’a pas encore été envoyée – un courrier de suivi ferait référence à une demande jamais partie.",
+    "complaintNeedsRejection": "{a} n’a pas été refusée – enregistre d’abord le refus.",
     "outcomeOnCompleted": "Le résultat ne peut être enregistré que pour un dossier terminé.",
     "recheckRange": "L’intervalle de revérification doit être compris entre 1 et 24 mois.",
     "syncBusy": "Les réponses sont déjà en cours de récupération.",

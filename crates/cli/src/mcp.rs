@@ -209,8 +209,28 @@ fn need<'a>(args: &'a Value, key: &str) -> Result<&'a str, String> {
     arg(args, key).ok_or_else(|| format!("missing argument `{key}`"))
 }
 
+/// `arguments` must be an object with only the properties the tool's input schema
+/// declares (every schema sets `additionalProperties: false`). Unknown tools pass here
+/// and are reported by the call itself.
+fn check_arguments(name: &str, args: &Value) -> Result<(), String> {
+    let Some(given) = args.as_object() else {
+        return Err("invalid params: `arguments` must be an object".into());
+    };
+    let Some(tool) = tools(false).into_iter().find(|t| t["name"] == name) else {
+        return Ok(());
+    };
+    let declared = &tool["inputSchema"]["properties"];
+    match given.keys().find(|k| declared.get(k.as_str()).is_none()) {
+        Some(k) => Err(format!(
+            "invalid params: unknown argument `{}` for tool {name}",
+            clip(k)
+        )),
+        None => Ok(()),
+    }
+}
+
 fn category(s: &str) -> Result<Category, String> {
-    serde_json::from_value(json!(s)).map_err(|_| format!("unknown category {s}"))
+    serde_json::from_value(json!(s)).map_err(|_| format!("unknown category {}", clip(s)))
 }
 
 impl Server {
@@ -258,15 +278,15 @@ impl Server {
             .collect();
         match hits.as_slice() {
             [p] => Ok(p.id.clone()),
-            [] => Err(format!("no profile {prefix}")),
-            _ => Err(format!("profile id {prefix} is ambiguous")),
+            [] => Err(format!("no profile {}", clip(prefix))),
+            _ => Err(format!("profile id {} is ambiguous", clip(prefix))),
         }
     }
 
     fn call(&self, name: &str, args: &Value) -> Result<Value, String> {
         let is_write = !tools(true).iter().any(|t| t["name"] == name);
         if is_write && self.read_only {
-            return Err(format!("{name} is not available: server runs with --read-only"));
+            return Err(format!("{} is not available: server runs with --read-only", clip(name)));
         }
         let e = self.engine()?;
         let l = self.lang.as_str();
@@ -493,12 +513,20 @@ impl Server {
                     .map_err(err)?;
                 Ok(json!({"recorded": true, "new_request_possible": e.check_may_create(&profile, broker).is_ok()}))
             }
-            other => Err(format!("unknown tool {other}")),
+            other => Err(format!("unknown tool {}", clip(other))),
         }
     }
 
     /// Handle one JSON-RPC message; `None` for notifications.
     pub fn handle(&self, msg: &Value) -> Option<Value> {
+        // `42`, `"hello"`, `null`: not a request object at all (JSON-RPC 2.0 §5).
+        if !msg.is_object() {
+            return Some(rpc_error(
+                Value::Null,
+                -32600,
+                "invalid request: a message must be a JSON object",
+            ));
+        }
         let id = msg.get("id").cloned();
         let method = msg.get("method").and_then(|m| m.as_str()).unwrap_or_default();
         let id = id?; // notifications get no answer
@@ -518,17 +546,23 @@ impl Server {
             "tools/list" => Ok(json!({"tools": tools(self.read_only)})),
             "tools/call" => {
                 let name = params.get("name").and_then(|v| v.as_str()).unwrap_or_default();
-                let args = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
-                Ok(match self.call(name, &args) {
-                    Ok(v) => json!({
-                        "content": [{"type": "text", "text": serde_json::to_string_pretty(&v).unwrap_or_default()}],
-                        "structuredContent": v,
-                        "isError": false
+                let args = match params.get("arguments") {
+                    None | Some(Value::Null) => json!({}),
+                    Some(a) => a.clone(),
+                };
+                match check_arguments(name, &args) {
+                    Err(message) => Err(json!({"code": -32602, "message": message})),
+                    Ok(()) => Ok(match self.call(name, &args) {
+                        Ok(v) => json!({
+                            "content": [{"type": "text", "text": serde_json::to_string_pretty(&v).unwrap_or_default()}],
+                            "structuredContent": v,
+                            "isError": false
+                        }),
+                        Err(e) => json!({"content": [{"type": "text", "text": clip_message(&e)}], "isError": true}),
                     }),
-                    Err(e) => json!({"content": [{"type": "text", "text": e}], "isError": true}),
-                })
+                }
             }
-            _ => Err(json!({"code": -32601, "message": format!("method not found: {method}")})),
+            _ => Err(json!({"code": -32601, "message": format!("method not found: {}", clip(method))})),
         };
         Some(match result {
             Ok(r) => json!({"jsonrpc": "2.0", "id": id, "result": r}),
@@ -543,27 +577,69 @@ pub fn serve(read_only: bool, lang: &str) -> anyhow::Result<()> {
     if let Some(e) = &server.open_error {
         eprintln!("404me mcp: database not available ({e}); tools will report this");
     }
-    let stdin = std::io::stdin();
-    let mut out = std::io::stdout().lock();
-    for line in stdin.lock().lines() {
-        let line = line?;
-        if line.trim().is_empty() {
-            continue;
+    serve_io(&server, std::io::stdin().lock(), std::io::stdout().lock())
+}
+
+/// The message loop. A bad line (invalid UTF-8, invalid JSON) is answered with a
+/// parse error and the server keeps running; only a closed input or a broken
+/// output ends it.
+fn serve_io(server: &Server, mut input: impl BufRead, mut out: impl Write) -> anyhow::Result<()> {
+    let mut buf = Vec::new();
+    loop {
+        buf.clear();
+        if input.read_until(b'\n', &mut buf)? == 0 {
+            return Ok(());
         }
-        let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(Value::Array(batch)) => {
-                let r: Vec<Value> = batch.iter().filter_map(|m| server.handle(m)).collect();
-                (!r.is_empty()).then_some(Value::Array(r))
-            }
-            Ok(msg) => server.handle(&msg),
-            Err(e) => Some(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": e.to_string()}})),
+        let reply = match std::str::from_utf8(&buf) {
+            Err(_) => Some(rpc_error(
+                Value::Null,
+                -32700,
+                "parse error: the line is not valid UTF-8",
+            )),
+            Ok(line) if line.trim().is_empty() => continue,
+            Ok(line) => match serde_json::from_str::<Value>(line) {
+                Ok(Value::Array(batch)) if batch.is_empty() => {
+                    Some(rpc_error(Value::Null, -32600, "invalid request: empty batch"))
+                }
+                Ok(Value::Array(batch)) => {
+                    let r: Vec<Value> = batch.iter().filter_map(|m| server.handle(m)).collect();
+                    (!r.is_empty()).then_some(Value::Array(r))
+                }
+                Ok(msg) => server.handle(&msg),
+                Err(e) => Some(rpc_error(Value::Null, -32700, &format!("parse error: {e}"))),
+            },
         };
         if let Some(r) = reply {
             writeln!(out, "{r}")?;
             out.flush()?;
         }
     }
-    Ok(())
+}
+
+fn rpc_error(id: Value, code: i64, message: &str) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
+}
+
+/// Longest piece of client input echoed in an error message.
+const ECHO_MAX: usize = 200;
+
+/// Client input as it may appear in an error message: at most [`ECHO_MAX`]
+/// characters, cut with "…".
+fn clip(s: &str) -> String {
+    clip_to(s, ECHO_MAX)
+}
+
+/// A whole tool error message: messages from the core may quote an argument (an
+/// unknown reference or status); a fixed text plus one clipped value fits easily.
+fn clip_message(s: &str) -> String {
+    clip_to(s, ECHO_MAX + 100)
+}
+
+fn clip_to(s: &str, max: usize) -> String {
+    match s.char_indices().nth(max) {
+        Some((i, _)) => format!("{}…", &s[..i]),
+        None => s.to_string(),
+    }
 }
 
 /// Statuses an AI assistant may not set through MCP (internal review: text in a
@@ -701,6 +777,49 @@ mod tests {
         assert_eq!(drafts.len(), 1, "duplicate ids are created once");
         let (_, r) = call(&s, "get_case", json!({"reference": drafts[0]["reference"]}));
         assert!(r.to_string().contains(why));
+    }
+
+    #[test]
+    fn bad_lines_do_not_end_the_loop() {
+        let (s, _, _d) = server(false);
+        let input: &[u8] = b"\xff\xfe\n42\n\n{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n";
+        let mut out = Vec::new();
+        serve_io(&s, input, &mut out).unwrap();
+        let lines: Vec<Value> = String::from_utf8(out)
+            .unwrap()
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect();
+        assert_eq!(lines.len(), 3, "{lines:?}");
+        assert_eq!(lines[0]["error"]["code"], -32700);
+        assert_eq!(lines[1]["error"]["code"], -32600);
+        assert_eq!(lines[2]["id"], 1);
+        assert_eq!(lines[2]["result"], json!({}));
+    }
+
+    #[test]
+    fn arguments_follow_the_schema() {
+        let (s, pid, _d) = server(false);
+        let r = rpc(&s, 1, "tools/call", json!({"name": "list_cases", "arguments": 5}));
+        assert_eq!(r["error"]["code"], -32602);
+        let r = rpc(
+            &s,
+            2,
+            "tools/call",
+            json!({"name": "list_cases", "arguments": {"profile": pid, "x": 1}}),
+        );
+        assert_eq!(r["error"]["code"], -32602);
+        assert!(r["error"]["message"].as_str().unwrap().contains("`x`"));
+        // Missing or null arguments are an empty object.
+        let r = rpc(&s, 3, "tools/call", json!({"name": "list_profiles"}));
+        assert_eq!(r["result"]["isError"], false);
+        let r = rpc(&s, 4, "tools/call", json!({"name": "list_profiles", "arguments": null}));
+        assert_eq!(r["result"]["isError"], false);
+        // Every declared property passes.
+        let (err, _) = call(&s, "list_cases", json!({"profile": pid, "status": "draft"}));
+        assert!(!err);
+        assert_eq!(clip(&"ä".repeat(500)).chars().count(), ECHO_MAX + 1);
+        assert_eq!(clip("short"), "short");
     }
 
     #[test]

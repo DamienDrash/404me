@@ -664,13 +664,22 @@ impl Engine {
     /// and then confirms with `mark_sent_manually`.
     pub fn export_eml(&self, request_id: &str) -> Result<PathBuf> {
         let mut r = self.store.request(request_id)?;
-        let from = self
-            .mail_config()?
-            .map(|c| c.from_email)
-            .or_else(|| self.store.profile(&r.profile_id).ok()?.emails.first().cloned())
-            .unwrap_or_else(|| "absender@example.invalid".into());
+        let profile = self.store.profile(&r.profile_id)?;
+        let (from_name, sender_email) = self.sender(&profile)?;
+        // A representative writes from their own address, as the letter says (its
+        // signature and "represented by" block carry the agent's email); the From line
+        // must not pair the agent's name with the person's or the account's address.
+        let agent_writes = profile.agent.as_ref().is_some_and(|a| a.email.contains('@'));
+        let from = if agent_writes {
+            sender_email
+        } else {
+            self.mail_config()?
+                .map(|c| c.from_email)
+                .or_else(|| profile.emails.first().cloned())
+                .unwrap_or_else(|| "absender@example.invalid".into())
+        };
         let cfg = MailConfig {
-            from_name: self.sender(&self.store.profile(&r.profile_id)?)?.0,
+            from_name,
             from_email: from.clone(),
             smtp_host: String::new(),
             smtp_port: 0,
@@ -938,8 +947,44 @@ impl Engine {
         }})
     }
 
+    /// Follow-up letters refer to a request that went out ("On … I sent you"): a case
+    /// that was never sent (still a draft) gets none, or the letter would state
+    /// something that did not happen.
+    fn require_sent(parent: &Request) -> Result<()> {
+        if parent.sent_at.is_some() && parent.status != Status::Draft {
+            return Ok(());
+        }
+        Err(Error::Policy(Msg::new(
+            "caseNotSent",
+            [parent.reference.clone()],
+            format!(
+                "{} has not been sent yet – a follow-up letter would refer to a request that never left",
+                parent.reference
+            ),
+        )))
+    }
+
+    /// The letter says the deadline has expired: only once it has (security arena A3).
+    fn require_deadline_passed(parent: &Request) -> Result<()> {
+        Self::require_sent(parent)?;
+        match parent.effective_deadline() {
+            Some(d) if Utc::now() > d => Ok(()),
+            d => {
+                let d = d.map(|d| d.format("%Y-%m-%d").to_string()).unwrap_or_default();
+                Err(Error::Policy(Msg::new(
+                    "notOverdueYet",
+                    [parent.reference.clone(), d.clone()],
+                    format!("the deadline of {} runs until {d}", parent.reference),
+                )))
+            }
+        }
+    }
+
+    /// A reminder states that the request was sent and that the deadline expired
+    /// without a final answer: only for a sent case whose deadline has passed.
     pub fn draft_reminder(&self, case_id: &str) -> Result<Request> {
         let parent = self.store.request(case_id)?;
+        Self::require_deadline_passed(&parent)?;
         let p = self.store.profile(&parent.profile_id)?;
         let b = self.broker(&parent.broker_id)?;
         let lang = self.letter_language(&p, b);
@@ -953,8 +998,11 @@ impl Engine {
         )
     }
 
+    /// Answers the broker's identity query ("thank you for your reply"): only once the
+    /// request was sent – a broker can only have asked after that.
     pub fn draft_identity_reply(&self, case_id: &str) -> Result<Request> {
         let parent = self.store.request(case_id)?;
+        Self::require_sent(&parent)?;
         let p = self.store.profile(&parent.profile_id)?;
         let b = self.broker(&parent.broker_id)?;
         let lang = self.letter_language(&p, b);
@@ -1000,20 +1048,47 @@ impl Engine {
             return Err(Error::Invalid(format!("unknown complaint reason {reason}").into()));
         }
         let mut parent = self.store.request(case_id)?;
-        // A complaint about no response only after the deadline (security arena A3).
-        if reason == "no_response"
-            && let Some(d) = parent.effective_deadline()
-            && Utc::now() <= d
-        {
-            return Err(Error::Policy(Msg::new(
-                "notOverdueYet",
-                [parent.reference.clone(), d.format("%Y-%m-%d").to_string()],
-                format!(
-                    "the deadline of {} runs until {}",
-                    parent.reference,
-                    d.format("%Y-%m-%d")
-                ),
-            )));
+        // Every complaint describes a request that was sent; each reason also needs
+        // the fact it states to be on record.
+        Self::require_sent(&parent)?;
+        match reason {
+            // "Did not respond within the time limit" only after the deadline (security arena A3).
+            "no_response" => Self::require_deadline_passed(&parent)?,
+            // "The controller rejected my request" only with a recorded rejection.
+            "rejected" => {
+                let rejected = parent.status == Status::Rejected
+                    || self.store.events(&parent.id)?.iter().any(|e| {
+                        e.kind == "status"
+                            && e.payload.get("to").and_then(|v| v.as_str()) == Some(Status::Rejected.as_str())
+                    });
+                if !rejected {
+                    return Err(Error::Policy(Msg::new(
+                        "complaintNeedsRejection",
+                        [parent.reference.clone()],
+                        format!(
+                            "{} was not rejected – record the broker's rejection first",
+                            parent.reference
+                        ),
+                    )));
+                }
+            }
+            // "Published again on <date> (<url>)" only with a finding after this request.
+            "refound" => {
+                let found = self
+                    .store
+                    .findings(&parent.profile_id, &parent.broker_id)?
+                    .iter()
+                    .any(|f| f.after_request_id.as_deref() == Some(parent.id.as_str()));
+                if !found {
+                    return Err(Error::Policy(Msg::new(
+                        "refoundNeedsFinding",
+                        [parent.reference.clone()],
+                        format!("record where the data was found again for {} first", parent.reference),
+                    )));
+                }
+            }
+            // Obstruction (web form only, ID copy demanded): the sent request is enough.
+            _ => {}
         }
         let p = self.store.profile(&parent.profile_id)?;
         let b = self.broker(&parent.broker_id)?;
@@ -1128,7 +1203,12 @@ impl Engine {
         // keeps them and they would inject lines into the complaint (security arena A2).
         let url = parsed.as_str();
         let cases = self.store.cases(profile_id, broker_id)?;
-        let last = cases.into_iter().rfind(|c| c.kind.is_primary());
+        // "Found again after the request" only refers to a request that was sent: an
+        // unsent draft is not linked, so no history, complaint or dossier says a
+        // request had gone out. The finding itself is always kept.
+        let last = cases
+            .into_iter()
+            .rfind(|c| c.kind.is_primary() && c.sent_at.is_some() && c.status != Status::Draft);
         let f = Finding {
             id: new_id(),
             profile_id: profile_id.to_string(),

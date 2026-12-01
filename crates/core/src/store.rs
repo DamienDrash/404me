@@ -124,6 +124,14 @@ fn parse_ts(s: &str) -> rusqlite::Result<DateTime<Utc>> {
 fn opt_ts(s: Option<String>) -> rusqlite::Result<Option<DateTime<Utc>>> {
     s.map(|s| parse_ts(&s)).transpose()
 }
+/// Owner read/write only (0600).
+#[cfg(unix)]
+fn restrict(path: &Path) -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
+    Ok(())
+}
+
 fn conv<E: std::error::Error + Send + Sync + 'static>(e: E) -> rusqlite::Error {
     rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, Box::new(e))
 }
@@ -131,6 +139,20 @@ fn conv<E: std::error::Error + Send + Sync + 'static>(e: E) -> rusqlite::Error {
 impl Store {
     /// Open (or create) the database encrypted with a 32-byte key.
     pub fn open(path: &Path, key: &[u8; 32]) -> Result<Self> {
+        // Owner-only, like the folders around it (0700): created as 0600, and an older
+        // file created with the default 0644 is tightened on the next open.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            std::fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .create(true)
+                .truncate(false)
+                .mode(0o600)
+                .open(path)?;
+            restrict(path)?;
+        }
         let conn = Connection::open(path)?;
         conn.pragma_update(None, "key", format!("x'{}'", hex::encode(key)))?;
         // Fails here if the key is wrong.
@@ -140,6 +162,17 @@ impl Store {
         s.conn
             .execute_batch("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA secure_delete = ON;")?;
         s.migrate()?;
+        // SQLite gives the WAL sidecars the database file's mode; tighten any left
+        // over from a database that was still 0644.
+        #[cfg(unix)]
+        for suffix in ["-wal", "-shm", "-journal"] {
+            let mut side = path.as_os_str().to_owned();
+            side.push(suffix);
+            let side = std::path::PathBuf::from(side);
+            if side.exists() {
+                restrict(&side)?;
+            }
+        }
         Ok(s)
     }
 

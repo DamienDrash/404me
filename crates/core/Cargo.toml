@@ -11,6 +11,8 @@ rust-version.workspace = true
 [dependencies]
 chrono = { version = "0.4.45", features = ["serde"] }
 directories = "6.0.0"
+# Replies without a declared charset: Windows-1252 fallback when the bytes are not UTF-8.
+encoding_rs = "0.8.44"
 getrandom = "0.4.3"
 hex = "0.4.3"
 # imap 3.0 (alpha, but the maintained line): imap-proto 0.16 instead of 0.10 (future-incompat

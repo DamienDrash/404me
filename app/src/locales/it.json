@@ -199,6 +199,8 @@
     "draftNotSent": "{a} è una bozza – inviala o registra di averla inviata tu stesso.",
     "notOverdueYet": "Il termine di {a} scade il {b}: solo dopo il caso è scaduto.",
     "refoundNeedsFinding": "Registra prima dove sono ricomparsi i tuoi dati per {a}.",
+    "caseNotSent": "{a} non è ancora stata inviata: una lettera di seguito farebbe riferimento a una richiesta mai partita.",
+    "complaintNeedsRejection": "{a} non è stata respinta: registra prima il rifiuto.",
     "outcomeOnCompleted": "L’esito può essere registrato solo per una pratica conclusa.",
     "recheckRange": "L’intervallo di ricontrollo deve essere compreso tra 1 e 24 mesi.",
     "syncBusy": "Le risposte sono già in fase di recupero.",

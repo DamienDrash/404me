@@ -533,9 +533,14 @@ fn stored_password_does_not_follow_a_new_host() {
         imap_port: 993,
         max_per_hour: 20,
     };
-    // First setup: nothing stored yet, nothing to protect.
-    e.check_host_change(&cfg, false, false).unwrap();
+    // First setup with the passwords entered (as setup asks for them). Without a saved
+    // account the check would otherwise look for passwords left in the OS keychain,
+    // which tests never touch; with both passwords given it does not read it, and
+    // `set_mail_config` without a password neither writes nor deletes there.
+    e.check_host_change(&cfg, true, true).unwrap();
     e.set_mail_config(&cfg, None).unwrap();
+    // From here on a saved account exists: every check below compares hosts only
+    // (passwords for sending come from FOUR04ME_SMTP_PASSWORD, as in the other tests).
     // Same hosts (case does not matter): the stored passwords may be kept.
     let mut same = cfg.clone();
     same.smtp_host = "SMTP.example.org".into();
@@ -644,6 +649,146 @@ fn reminder_states_a_recorded_extension() {
     let ext = e.draft_reminder(&r.id).unwrap();
     assert!(ext.body.contains("verlängerte Frist"), "{}", ext.body);
     assert!(!ext.body.contains("liegt mir nicht vor"), "{}", ext.body);
+}
+
+/// Follow-up letters only state what happened: nothing for an unsent draft ("On  I
+/// sent you…", "despite a reminder … did not respond"), and each complaint reason
+/// needs its fact on record.
+#[test]
+fn follow_up_letters_need_a_sent_request() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    let not_sent = |res: four04me_core::Result<four04me_core::model::Request>| {
+        let err = res.unwrap_err();
+        assert_eq!(err.code(), Some("caseNotSent"), "{err}");
+        assert_eq!(err.kind(), "notAllowed");
+        assert_eq!(err.args(), std::slice::from_ref(&r.reference));
+    };
+    not_sent(e.draft_reminder(&r.id));
+    not_sent(e.draft_identity_reply(&r.id));
+    for reason in ["no_response", "rejected", "obstruction", "refound"] {
+        not_sent(e.draft_complaint(&r.id, reason));
+    }
+    // Nothing was drafted and the case is unchanged.
+    assert!(e.store.children(&r.id).unwrap().is_empty());
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Draft);
+    // check_deadlines leaves drafts alone as well.
+    let rep = e.tick(Utc::now()).unwrap();
+    assert!(rep.reminders_drafted.is_empty() && rep.complaints_drafted.is_empty());
+
+    // A finding while only a draft exists is kept, but not tied to the draft: no
+    // "found again after the request" in its history.
+    let f = e
+        .record_finding(&p.id, "beispiel-adress", "https://x.example/erika", "manual")
+        .unwrap();
+    assert_eq!(f.after_request_id, None);
+    assert!(e.store.events(&r.id).unwrap().iter().all(|ev| ev.kind != "found"));
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Draft);
+
+    // Sent, deadline still running: identity reply and obstruction complaint only.
+    let r = e
+        .mark_sent_manually(&r.id, Channel::Letter, Some(Utc::now() - Duration::days(3)), None)
+        .unwrap();
+    assert_eq!(e.draft_reminder(&r.id).unwrap_err().code(), Some("notOverdueYet"));
+    assert_eq!(
+        e.draft_complaint(&r.id, "no_response").unwrap_err().code(),
+        Some("notOverdueYet")
+    );
+    let err = e.draft_complaint(&r.id, "rejected").unwrap_err();
+    assert_eq!(err.code(), Some("complaintNeedsRejection"));
+    assert_eq!(
+        e.draft_complaint(&r.id, "refound").unwrap_err().code(),
+        Some("refoundNeedsFinding")
+    );
+    let id = e.draft_identity_reply(&r.id).unwrap();
+    assert!(id.body.contains(&r.reference));
+    let c = e.draft_complaint(&r.id, "obstruction").unwrap();
+    e.discard_draft(&c.id).unwrap();
+
+    // Rejected: the rejection complaint, also after the status moved on.
+    e.set_status(&r.id, Status::Rejected, None).unwrap();
+    let c = e.draft_complaint(&r.id, "rejected").unwrap();
+    assert!(c.body.contains(&r.reference));
+    e.discard_draft(&c.id).unwrap();
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::ComplaintDrafted);
+    e.draft_complaint(&r.id, "rejected").unwrap();
+
+    // Overdue: reminder and "no response" complaint with real dates.
+    let r = e
+        .create_request(&p.id, "beispiel-auskunft", &CreateOptions::default())
+        .unwrap();
+    let sent = Utc::now() - Duration::days(45);
+    let r = e.mark_sent_manually(&r.id, Channel::Letter, Some(sent), None).unwrap();
+    let rem = e.draft_reminder(&r.id).unwrap();
+    let de = |d| four04me_core::i18n::fmt_date(d, "de");
+    assert!(rem.body.contains(&format!("am {}", de(sent))), "{}", rem.body);
+    let c = e.draft_complaint(&r.id, "no_response").unwrap();
+    assert!(!c.body.contains("trotz Erinnerung"), "{}", c.body);
+}
+
+/// A represented person's letters come from the agent: the exported mail's From
+/// carries the agent's name and the agent's own address, as the letter does.
+#[test]
+fn exported_mail_from_matches_the_letter() {
+    use four04me_core::mail::{MailConfig, Security};
+    let (e, _d) = engine();
+    let mut p = profile(&e);
+    p.id = String::new();
+    p.full_name = "Max Muster".into();
+    p.emails = vec!["max@example.org".into()];
+    p.agent = Some(four04me_core::model::Agent {
+        name: "Verein Beispiel e.V.".into(),
+        address: "Vereinsweg 1, 10115 Berlin".into(),
+        email: "verein@example.org".into(),
+    });
+    let max = e.add_profile(p).unwrap();
+    // A mail account of someone else is set up (the account owner's address).
+    e.set_mail_config(
+        &MailConfig {
+            from_name: "Erika Beispiel".into(),
+            from_email: "erika@example.org".into(),
+            smtp_host: "smtp.example.org".into(),
+            smtp_port: 587,
+            smtp_security: Security::Starttls,
+            username: "erika".into(),
+            imap_host: None,
+            imap_port: 993,
+            max_per_hour: 20,
+        },
+        None,
+    )
+    .unwrap();
+    let r = e
+        .create_request(&max.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    // Signed by the agent, answers asked "to this email address".
+    assert!(r.body.trim_end().ends_with("Verein Beispiel e.V."), "{}", r.body);
+    let eml = std::fs::read_to_string(e.export_eml(&r.id).unwrap()).unwrap();
+    let from = eml
+        .lines()
+        .find(|l| l.to_ascii_lowercase().starts_with("from:"))
+        .unwrap();
+    assert!(from.contains("verein@example.org"), "{from}");
+    assert!(from.contains("Verein Beispiel"), "{from}");
+    assert!(!from.contains("erika@") && !from.contains("max@"), "{from}");
+
+    // Without an agent: the person's name with the account's address, as before.
+    let erika = profile(&e);
+    let r = e
+        .create_request(&erika.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    let eml = std::fs::read_to_string(e.export_eml(&r.id).unwrap()).unwrap();
+    let from = eml
+        .lines()
+        .find(|l| l.to_ascii_lowercase().starts_with("from:"))
+        .unwrap();
+    assert!(
+        from.contains("erika@example.org") && from.contains("Erika Mustermann"),
+        "{from}"
+    );
 }
 
 /// Security arena 2026-12-01 (docs/THREAT-MODEL.md section 4c).

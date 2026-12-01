@@ -197,6 +197,8 @@
     "draftNotSent": "{a} ist ein Entwurf – sende ihn oder halte fest, dass du ihn selbst verschickt hast.",
     "notOverdueYet": "Die Frist von {a} läuft bis {b} – erst danach ist der Fall überfällig.",
     "refoundNeedsFinding": "Halte zuerst fest, wo deine Daten für {a} wieder aufgetaucht sind.",
+    "caseNotSent": "{a} ist noch nicht versendet – ein Folgeschreiben würde sich auf einen Antrag beziehen, der nie verschickt wurde.",
+    "complaintNeedsRejection": "{a} wurde nicht abgelehnt – halte zuerst die Ablehnung fest.",
     "outcomeOnCompleted": "Das Ergebnis lässt sich nur bei einem erledigten Fall festhalten.",
     "recheckRange": "Die Nachkontrolle muss zwischen 1 und 24 Monaten liegen.",
     "syncBusy": "Antworten werden gerade schon abgerufen.",

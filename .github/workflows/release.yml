@@ -82,7 +82,9 @@ jobs:
           # Intel build on an Apple Silicon runner (the macos-13 Intel image is retired).
           - { os: macos-latest, target: x86_64-apple-darwin }
           # Fixed image: the C compiler (vendored OpenSSL/SQLCipher) is part of the build result.
-          - { os: ubuntu-26.04, target: x86_64-unknown-linux-gnu }
+          # The oldest supported image: the binary needs the glibc it was linked against
+          # or newer (22.04: glibc 2.35), so it also runs on Debian 12 and Ubuntu 22.04.
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
