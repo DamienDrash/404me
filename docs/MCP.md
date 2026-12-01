@@ -12,14 +12,18 @@
 | Create request drafts | Bypass the rules: one open case per broker, new request only after a re-finding, allowed status changes only |
 | Check deadlines; draft reminders, identity replies and complaints | |
 | Record a status you decided, or a re-finding | |
+| Data leaks: list your leaks and show one (what leaked, the company, steps, letters); search the downloaded leak list | **Download** the leak list, **search HIBP** or **scan your mailbox** – the server opens no network connection |
+| Match services you name against the downloaded leak list; tick off steps, record the company's contact or that it confirmed the leak; draft the access request and, for a confirmed leak, the separate compensation claim | Draft a compensation claim on its own initiative, for an unconfirmed leak or for someone else |
 
-With `404me mcp --read-only` only the five reading tools are offered (`list_cases`, `get_case`, `list_brokers`, `list_profiles`, `get_dashboard`).
+With `404me mcp --read-only` only the eight reading tools are offered (`list_cases`, `get_case`, `list_brokers`, `list_profiles`, `get_dashboard`, `list_leaks`, `get_leak`, `search_breaches`).
+
+Leak tools: `list_leaks`, `get_leak`, `search_breaches` (reading); `check_leaks_by_domain`, `update_leak`, `draft_leak_request`, `draft_leak_damages` (writing); `draft_complaint` also accepts the reason `breach`. Background: [LEAKS.md](LEAKS.md).
 
 ## Privacy
 
 The server runs on your device and opens no network connection. But **whatever a tool returns goes to the AI provider your assistant uses**:
 
-- `get_case` returns the full letter texts of a case. They contain your name, postal address, email address and – when the broker identifies people by it, and in an identity reply – your **birth date**. This is also true with `--read-only`.
+- `get_case` returns the full letter texts of a case. They contain your name, postal address, email address and – when the broker identifies people by it, and in an identity reply – your **birth date**. This is also true with `--read-only`. `get_leak` and `list_leaks` show which leaks concern a person and what leaked (for example passwords or card data).
 - Replies from brokers appear in the case history with sender and subject (cut to one line of at most 200 characters).
 - Profile listings deliberately leave out address and birth date.
 
