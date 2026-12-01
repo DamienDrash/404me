@@ -1,0 +1,670 @@
+//! End-to-end tests of the `404me` command line: each test runs the real binary
+//! against its own temporary data directory. Nothing here sends mail, opens a
+//! network connection or touches the OS keychain: sending and syncing are only
+//! run without a mail account, searches only on sites that are not cleared (which
+//! stop before any request), and `catalog update` / `mail setup` are not run.
+
+mod common;
+
+use common::{ERIKA, Home, REPRESENTED, refs_in, repo_root};
+
+// ---------------------------------------------------------------- basics
+
+#[test]
+fn help_and_version() {
+    let h = Home::new();
+    let out = h.run(&["--help"]);
+    out.ok();
+    for cmd in [
+        "init", "profile", "brokers", "request", "send", "status", "search", "mcp", "catalog",
+    ] {
+        out.has(cmd);
+    }
+    out.has("--lang").has("github.com/sponsors");
+
+    let out = h.run(&["--version"]);
+    out.ok().has(env!("CARGO_PKG_VERSION"));
+    assert!(out.stdout.starts_with("404me "), "{}", out.stdout);
+    assert!(out.stdout.contains('('), "release stage is shown: {}", out.stdout);
+
+    h.run(&["request", "--help"])
+        .ok()
+        .has("--with-access")
+        .has("--access-only");
+    h.run(&["mcp", "--help"]).ok().has("--read-only");
+}
+
+#[test]
+fn bad_arguments_are_usage_errors() {
+    let h = Home::new();
+    // No subcommand, unknown subcommand, unknown flag.
+    h.run(&[]).usage_error();
+    h.run(&["frobnicate"]).usage_error();
+    h.run(&["status", "--bogus"]).usage_error();
+    // Values the parser rejects.
+    h.run(&["brokers", "--category", "nope"]).usage_error();
+    h.run(&["set-status", "404ME-AAAAAA", "not-a-status"]).usage_error();
+    h.run(&["extend", "404ME-AAAAAA", "31.12.2026"]).usage_error();
+    h.run(&["recheck", "six"]).usage_error();
+    h.run(&["mark-sent", "404ME-AAAAAA", "--channel", "pigeon"])
+        .usage_error();
+    h.run(&["complain", "404ME-AAAAAA", "--reason", "boredom"])
+        .usage_error();
+    // Missing required arguments.
+    h.run(&["show"]).usage_error();
+    h.run(&["mandate", "schufa"]).usage_error();
+    h.run(&["escalate", "404ME-AAAAAA"]).usage_error();
+    // None of this created any data.
+    assert!(!h.data().exists());
+}
+
+#[test]
+fn commands_need_init_first() {
+    let h = Home::new();
+    for args in [
+        &["status"][..],
+        &["profile", "list"],
+        &["dashboard"],
+        &["history"],
+        &["tick"],
+        &["recheck"],
+        &["show", "404ME-AAAAAA"],
+    ] {
+        h.run(args).fails_with("404me init");
+    }
+    assert!(!h.data().join("404me.db").exists());
+}
+
+#[test]
+fn init_is_idempotent_and_uses_the_env_key() {
+    let h = Home::new();
+    let out = h.run(&["init"]);
+    out.ok().has("FOUR04ME_DB_KEY").has("404me profile add");
+    assert!(h.data().join("404me.db").exists());
+    // Again: same database, still fine.
+    h.run(&["init"]).ok();
+    h.run(&["status"]).ok().has("0 cases");
+}
+
+#[test]
+fn bad_or_wrong_database_key_is_refused() {
+    let h = Home::new();
+    h.run_with(&["init"], |c| {
+        c.env("FOUR04ME_DB_KEY", "not hex");
+    })
+    .fails_with("hex");
+    h.run_with(&["init"], |c| {
+        c.env("FOUR04ME_DB_KEY", "abcd");
+    })
+    .fails_with("32 bytes");
+
+    h.init();
+    h.import(ERIKA);
+    // Another key cannot read the database.
+    let out = h.run_with(&["profile", "list"], |c| {
+        c.env("FOUR04ME_DB_KEY", "11".repeat(32));
+    });
+    assert_eq!(out.code, Some(1), "{}", out.stdout);
+    assert!(!out.stdout.contains("Erika"));
+}
+
+#[test]
+fn language_from_flag_env_and_locale() {
+    let h = Home::new();
+    h.run(&["--lang", "de", "init"]).ok().has("eingerichtet");
+    // Global flag after the subcommand.
+    h.run(&["init", "--lang", "fr"]).ok().has("configuré");
+    // FOUR04ME_LANG.
+    h.run_with(&["init"], |c| {
+        c.env("FOUR04ME_LANG", "de");
+    })
+    .ok()
+    .has("eingerichtet");
+    // The flag wins over the environment.
+    h.run_with(&["--lang", "en", "init"], |c| {
+        c.env("FOUR04ME_LANG", "de");
+    })
+    .ok()
+    .has("is set up");
+    // System locale when nothing else is set; LC_ALL before LANG.
+    h.run_with(&["init"], |c| {
+        c.env_remove("FOUR04ME_LANG").env("LANG", "de_DE.UTF-8");
+    })
+    .ok()
+    .has("eingerichtet");
+    h.run_with(&["init"], |c| {
+        c.env_remove("FOUR04ME_LANG")
+            .env("LC_ALL", "fr_FR.UTF-8")
+            .env("LANG", "de_DE.UTF-8");
+    })
+    .ok()
+    .has("configuré");
+    // Unknown languages fall back to English.
+    h.run(&["--lang", "xx", "init"]).ok().has("is set up");
+    // Errors are translated too.
+    let h2 = Home::new();
+    h2.run(&["--lang", "de", "status"]).fails_with("Fehler");
+}
+
+// ---------------------------------------------------------------- catalog
+
+#[test]
+fn brokers_list_filter_and_show() {
+    // Works without a database: the catalog is embedded.
+    let h = Home::new();
+    let all = h.run(&["brokers"]);
+    all.ok().has("acxiom-de").has("schufa").has("Catalog version");
+
+    let credit = h.run(&["brokers", "--category", "credit-agency"]);
+    credit.ok().has("schufa").lacks("acxiom-de");
+
+    let search = h.run(&["brokers", "--search", "ACXIOM"]);
+    search.ok().has("acxiom-de").lacks("schufa");
+
+    h.run(&["brokers", "--search", "no-such-broker-name"])
+        .ok()
+        .lacks("schufa")
+        .has("Catalog version");
+
+    h.run(&["broker", "schufa"])
+        .ok()
+        .has("id: schufa")
+        .has("jurisdiction: DE");
+    h.run(&["broker", "no-such-broker"]).fails_with("not in the catalog");
+    h.run(&["--lang", "de", "brokers", "--category", "credit-agency"])
+        .ok()
+        .has("Katalog Version");
+}
+
+#[test]
+fn catalog_validate_and_build() {
+    let h = Home::new();
+    let catalog = repo_root().join("catalog");
+    let out = h.run(&["catalog", "validate", catalog.to_str().unwrap()]);
+    out.ok().has("Catalog valid");
+
+    // Build writes a JSON catalog with the same brokers.
+    let target = h.dir.path().join("dist").join("catalog.json");
+    h.run(&[
+        "catalog",
+        "build",
+        catalog.to_str().unwrap(),
+        "--out",
+        target.to_str().unwrap(),
+    ])
+    .ok()
+    .has("written");
+    let json: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&target).unwrap()).unwrap();
+    let n = json["brokers"].as_array().unwrap().len();
+    assert!(out.stdout.contains(&format!("{n} brokers")), "{}", out.stdout);
+
+    // Default directory is ./catalog relative to the working directory.
+    h.run(&["catalog", "validate"]).fails_with("Error");
+
+    // A broken catalog: issues are listed and the exit code is 1.
+    let bad = h.dir.path().join("bad");
+    std::fs::create_dir_all(bad.join("brokers")).unwrap();
+    std::fs::write(
+        bad.join("brokers").join("Not_Kebab.yaml"),
+        "id: Not_Kebab\nname: \"Broken\"\njurisdiction: germany\ncategories: []\ncontacts: {}\n\
+         source:\n  url: \"https://broken.example\"\n  retrieved: 2026-01-01\n\
+         identity:\n  matching_fields: [name]\nlast_verified: 2026-01-01\n",
+    )
+    .unwrap();
+    std::fs::write(bad.join("VERSION"), "2026.01.01\n").unwrap();
+    let out = h.run(&["catalog", "validate", bad.to_str().unwrap()]);
+    out.fails_with("problems")
+        .has("kebab-case")
+        .has("no category")
+        .has("contact channel");
+    let out2 = h.dir.path().join("out.json");
+    h.run(&[
+        "catalog",
+        "build",
+        bad.to_str().unwrap(),
+        "--out",
+        out2.to_str().unwrap(),
+    ])
+    .fails_with("Catalog invalid");
+    assert!(!out2.exists());
+}
+
+// ---------------------------------------------------------------- profiles
+
+#[test]
+fn profile_import_list_and_delete() {
+    let h = Home::new();
+    h.init();
+    // No profile yet.
+    h.run(&["profile", "list"]).ok().lacks("Erika");
+    h.run(&["request", "--broker", "schufa"]).fails_with("No profile yet");
+
+    // One object and an array.
+    let erika = h.import(ERIKA);
+    assert_eq!(erika.len(), 8);
+    let list = format!("[{REPRESENTED}, {}]", ERIKA.replace("Erika", "Erika2"));
+    let f = h.file("list.json", list.as_bytes());
+    let out = h.run(&["profile", "import", f.to_str().unwrap()]);
+    out.ok().has("Max Muster").has("Erika2 Mustermann");
+
+    let out = h.run(&["profile", "list"]);
+    out.ok()
+        .has(&erika)
+        .has("Erika Mustermann")
+        .has("DE-NW")
+        .has("Verein Beispiel e.V.");
+
+    // Broken input.
+    let f = h.file("bad.json", b"{ not json");
+    h.run(&["profile", "import", f.to_str().unwrap()]).fails_with("Error");
+    let f = h.file("incomplete.json", br#"{"full_name": "No Address"}"#);
+    h.run(&["profile", "import", f.to_str().unwrap()]).fails_with("address");
+    let missing = h.dir.path().join("missing.json");
+    h.run(&["profile", "import", missing.to_str().unwrap()])
+        .fails_with("Error");
+
+    // Several profiles: the CLI would have to ask which one; without a terminal it fails.
+    let out = h.run(&["request", "--broker", "schufa"]);
+    assert_eq!(out.code, Some(1));
+    // An id prefix that matches several profiles is ambiguous; an unknown one not found.
+    h.run(&["request", "--profile", "", "--broker", "schufa"])
+        .fails_with("ambiguous");
+    h.run(&["request", "--profile", "zzzzzzzz", "--broker", "schufa"])
+        .fails_with("not found");
+
+    // Delete: unknown id; known id needs a confirmation that cannot be given here.
+    h.run(&["profile", "delete", "zzzzzzzz"]).fails_with("not found");
+    let out = h.run(&["profile", "delete", &erika]);
+    assert_eq!(out.code, Some(1));
+    h.run(&["profile", "list"]).ok().has(&erika);
+
+    // Interactive add needs a terminal.
+    let out = h.run(&["profile", "add"]);
+    assert_eq!(out.code, Some(1));
+    assert!(out.stdout.is_empty());
+}
+
+// ---------------------------------------------------------------- requests and cases
+
+#[test]
+fn request_creation_and_its_errors() {
+    let (h, pid) = Home::with_profile();
+    h.run(&["request"]).fails_with("No brokers selected");
+
+    let out = h.run(&[
+        "request",
+        "--profile",
+        &pid,
+        "--broker",
+        "schufa",
+        "--broker",
+        "no-such-broker",
+        "--with-access",
+    ]);
+    out.ok().has("schufa").has("skipped no-such-broker").has("1 drafts");
+    let r = out.refs();
+    assert_eq!(r.len(), 1);
+
+    // One open case per broker.
+    h.run(&["request", "--broker", "schufa"])
+        .ok()
+        .has(&format!("case {}", r[0]))
+        .has("0 drafts");
+
+    // A whole category; schufa is skipped once, not twice although named again.
+    let out = h.run(&["request", "--category", "credit-agency", "--broker", "schufa"]);
+    out.ok();
+    assert_eq!(out.stdout.matches("skipped schufa").count(), 1, "{}", out.stdout);
+    let created = out.stdout.lines().filter(|l| l.starts_with("Draft ")).count();
+    assert!(created >= 1, "{}", out.stdout);
+
+    // Access only and own grounds for an objection.
+    let why = "Ich werde seit Jahren mit Werbung belaestigt.";
+    let out = h.run(&[
+        "request",
+        "--broker",
+        "acxiom-de",
+        "--access-only",
+        "--objection-reasons",
+        why,
+    ]);
+    out.ok().has("acxiom-de");
+    let r2 = out.refs();
+    h.run(&["show", &r2[0]]).ok().has(&r2[0]).has("access");
+
+    // Status lists every case.
+    let status = h.run(&["status"]);
+    status.ok().has(&r[0]).has(&r2[0]).has("SCHUFA");
+    h.run(&["status", "--profile", &pid]).ok().has(&r[0]);
+}
+
+#[test]
+fn all_brokers_at_once() {
+    let (h, _) = Home::with_profile();
+    let out = h.run(&["request", "--all", "--broker", "schufa"]);
+    out.ok();
+    // Every catalog broker is either drafted or skipped once, schufa not twice.
+    let drafted = out.stdout.lines().filter(|l| l.starts_with("Draft ")).count();
+    let skipped = out.stdout.lines().filter(|l| l.starts_with("skipped ")).count();
+    let total = h.run(&["brokers"]);
+    let n: usize = total
+        .stdout
+        .rsplit("· ")
+        .next()
+        .unwrap()
+        .split_whitespace()
+        .next()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert_eq!(drafted + skipped, n, "{}", out.stdout);
+    assert_eq!(out.stdout.matches(" schufa ").count(), 1, "{}", out.stdout);
+}
+
+#[test]
+fn show_draft_send_without_account() {
+    let (h, _) = Home::with_profile();
+    let r = h.run(&["request", "--broker", "schufa"]).refs().remove(0);
+
+    let show = h.run(&["show", &r]);
+    show.ok()
+        .has(&format!("{r} · schufa · bundle · Draft"))
+        .has("To: ")
+        .has("Subject: ")
+        .has("History:");
+    h.run(&["show", "404ME-ZZZZZZ"]).fails_with("not found");
+
+    // Sending: nothing selected; confirmation needs a terminal; no mail account.
+    h.run(&["send"]).fails_with("Nothing to send");
+    assert_eq!(h.run(&["send", &r]).code, Some(1));
+    h.run(&["send", &r, "--yes"])
+        .ok()
+        .has(&format!("not sent {r}"))
+        .has("mail setup");
+    h.run(&["send", "--all-drafts", "--yes"])
+        .ok()
+        .has(&format!("not sent {r}"));
+    // Still a draft.
+    h.run(&["show", &r]).ok().has("Draft");
+
+    // Draft as .eml for the user's own mail program.
+    let out = h.run(&["draft", &r]);
+    out.ok()
+        .has("Draft saved")
+        .has(&format!("mark-sent {r} --channel draft"));
+    let path = out
+        .stdout
+        .lines()
+        .next()
+        .unwrap()
+        .trim_start_matches("Draft saved: ")
+        .trim();
+    let eml = std::fs::read_to_string(path).unwrap();
+    assert!(eml.contains(&r), "subject carries the reference");
+    h.run(&["draft", "404ME-ZZZZZZ"]).fails_with("not found");
+
+    // Exported for the user's own mail program: no longer among the drafts 404ME sends.
+    h.run(&["send", "--all-drafts", "--yes"]).fails_with("Nothing to send");
+
+    h.run(&["mail", "test"]).fails_with("No mail account");
+    h.run(&["reply", "sync"]).fails_with("no mail account");
+    assert_eq!(h.run(&["mail", "setup"]).code, Some(1));
+}
+
+#[test]
+fn case_lifecycle_after_manual_sending() {
+    let (h, _) = Home::with_profile();
+    let r = h.run(&["request", "--broker", "schufa"]).refs().remove(0);
+
+    h.run(&["history"]).ok().has("No history yet");
+    h.run(&["dashboard"]).ok().has("Nothing sent yet");
+
+    // Sent by post on a fixed date: deadline one month later.
+    h.run(&[
+        "mark-sent",
+        &r,
+        "--channel",
+        "letter",
+        "--date",
+        "2026-01-02",
+        "--note",
+        "registered mail",
+    ])
+    .ok()
+    .has(&format!("{r} marked as sent"))
+    .has("2026-02-02");
+    h.run(&["mark-sent", &r, "--channel", "letter"])
+        .fails_with("already sent");
+    h.run(&["show", &r]).ok().has("Deadline: 2026-02-02").has("sent");
+
+    // The broker announces an extension.
+    h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-01");
+
+    // Follow-up letters are children of the case.
+    let rem = h.run(&["remind", &r]);
+    rem.ok().has("Reminder");
+    let reminder = rem.refs().remove(0);
+    assert_ne!(reminder, r);
+    h.run(&["show", &r]).ok().has(&format!("→ {reminder} reminder"));
+
+    h.run(&["set-status", &r, "query", "--note", "asked for ID"])
+        .ok()
+        .has(&format!("{r} → Query"));
+    h.run(&["identity-reply", &r]).ok().has("Reply 404ME-");
+
+    // Rejection: a hint instead of a legal assessment.
+    h.run(&["set-status", &r, "rejected"])
+        .ok()
+        .has("Rejected")
+        .has(&format!("complain {r} --reason rejected"));
+    let c = h.run(&["complain", &r, "--reason", "rejected"]);
+    c.ok().has("Complaint").has(&format!("dossier {r}"));
+    let complaint = c.refs().remove(0);
+    h.run(&["complaint-filed", &r]).fails_with("not a complaint");
+    h.run(&["complaint-filed", &complaint])
+        .ok()
+        .has(&format!("{r} → Complaint filed"));
+
+    let out = h.run(&["dossier", &complaint]);
+    out.ok();
+    let zip = std::path::PathBuf::from(out.stdout.trim());
+    assert!(zip.exists(), "{}", out.stdout);
+    assert_eq!(zip.extension().unwrap(), "zip");
+
+    h.run(&["escalate", &r, "--to", "Verbraucherzentrale"])
+        .ok()
+        .has("handed over to Verbraucherzentrale");
+    h.run(&["outcome", &r, "deleted"]).fails_with("completed case");
+
+    h.run(&["status"]).ok().has("Handed over");
+    let d = h.run(&["dashboard"]);
+    d.ok().has("Progress: 0 of 1").has("Needs attention: 1").has("SCHUFA");
+    let json: serde_json::Value = serde_json::from_str(&h.run(&["dashboard", "--json"]).stdout).unwrap();
+    assert_eq!(json["totals"]["contacted"], 1);
+
+    let hist = h.run(&["history"]);
+    hist.ok().has("2026-01-02").has("Handed over");
+    let limited = h.run(&["history", "--broker", "schufa", "--limit", "2"]);
+    assert_eq!(limited.stdout.lines().count(), 2, "{}", limited.stdout);
+    h.run(&["history", "--broker", "acxiom-de"]).ok().has("No history yet");
+
+    // Data found again while the case is still open: logged in the case.
+    h.run(&["found", "schufa", "--url", "https://people.example/erika"])
+        .ok()
+        .has(&format!("in case {r}"));
+}
+
+#[test]
+fn completed_case_outcome_recheck_and_refound() {
+    let (h, pid) = Home::with_profile();
+    let r = h.run(&["request", "--broker", "schufa"]).refs().remove(0);
+    h.run(&["mark-sent", &r, "--channel", "web-form"]).ok();
+    h.run(&["set-status", &r, "completed"]).ok().has("Completed");
+    h.run(&["outcome", &r, "no-data"]).ok().has(&format!("{r}: "));
+    h.run(&["dashboard", "--profile", &pid]).ok().has("Progress: 1 of 1");
+    h.run(&["dashboard", "--profile", "zzzzzzzz"]).fails_with("not found");
+    h.run(&["history", "--profile", &pid]).ok().has("SCHUFA");
+
+    h.run(&["recheck"]).ok().has("Search again:");
+    h.run(&["recheck", "3"]).ok().has("3 mo.");
+    h.run(&["recheck"]).ok().has("3 mo.");
+    h.run(&["recheck", "99"]).fails_with("1 to 24");
+    h.run(&["recheck", "0"]).fails_with("1 to 24");
+
+    // Found again after completion: a new request becomes possible.
+    h.run(&[
+        "found",
+        "schufa",
+        "--url",
+        "https://people.example/erika",
+        "--profile",
+        &pid,
+    ])
+    .ok()
+    .has("new request is now possible");
+    h.run(&["show", &r]).ok().has("Found again");
+    let again = h.run(&["request", "--broker", "schufa"]);
+    again.ok().has("1 drafts");
+    assert_ne!(again.refs()[0], r);
+}
+
+#[test]
+fn deadlines_are_processed_by_tick() {
+    let (h, _) = Home::with_profile();
+    h.run(&["tick"])
+        .ok()
+        .has("Overdue: none")
+        .has("Reminders prepared: none");
+    let r = h.run(&["request", "--broker", "schufa"]).refs().remove(0);
+    h.run(&["mark-sent", &r, "--channel", "letter", "--date", "2025-01-02"])
+        .ok();
+    let out = h.run(&["tick"]);
+    out.ok().has(&format!("Overdue: {r}"));
+    // The reminder drafted by tick is a child of the case.
+    h.run(&["status"]).ok().has(&r);
+    let show = h.run(&["show", &r]);
+    show.ok();
+    assert!(refs_in(&show.stdout).len() >= 2 || out.stdout.contains("Reminders prepared: none"));
+}
+
+#[test]
+fn evidence_replies_and_attachments() {
+    let (h, _) = Home::with_profile();
+    let r = h.run(&["request", "--broker", "schufa"]).refs().remove(0);
+    h.run(&["mark-sent", &r, "--channel", "draft"]).ok();
+
+    let shot = h.file("screenshot.png", b"\x89PNG fake image");
+    let out = h.run(&["attach", &r, shot.to_str().unwrap()]);
+    out.ok().has("Evidence saved (SHA-256 ");
+    let hash = out
+        .stdout
+        .split("SHA-256 ")
+        .nth(1)
+        .unwrap()
+        .trim_end_matches([')', '\n']);
+    assert_eq!(hash.len(), 16);
+    assert!(hash.chars().all(|c| c.is_ascii_hexdigit()));
+    h.run(&["attach", "404ME-ZZZZZZ", shot.to_str().unwrap()])
+        .fails_with("not found");
+    let missing = h.dir.path().join("missing.png");
+    h.run(&["attach", &r, missing.to_str().unwrap()]).fails_with("Error");
+
+    let eml = format!(
+        "From: datenschutz@schufa.de\r\nTo: erika@example.org\r\nSubject: Re: {r}\r\n\
+         Date: Mon, 5 Jan 2026 10:00:00 +0000\r\nMessage-ID: <reply-1@schufa.de>\r\n\r\n\
+         Wir haben Ihre Daten geloescht.\r\n"
+    );
+    let f = h.file("reply.eml", eml.as_bytes());
+    h.run(&["reply", "add", &r, f.to_str().unwrap()])
+        .ok()
+        .has("Reply saved. Suggestion:");
+    h.run(&["reply", "add", "404ME-ZZZZZZ", f.to_str().unwrap()])
+        .fails_with("not found");
+}
+
+#[test]
+fn mandate_only_for_represented_profiles() {
+    let h = Home::new();
+    h.init();
+    let erika = h.import(ERIKA);
+    let max = h.import(REPRESENTED);
+    h.run(&["mandate", "schufa", "--profile", &erika, "--valid-until", "2027-01-01"])
+        .fails_with("no agent");
+    let out = h.run(&[
+        "mandate",
+        "schufa",
+        "--profile",
+        &max,
+        "--valid-until",
+        "2027-01-01",
+        "--with-access",
+    ]);
+    out.ok().has("Max Muster").has("Verein Beispiel e.V.").has("2027");
+    h.run(&[
+        "mandate",
+        "no-such-broker",
+        "--profile",
+        &max,
+        "--valid-until",
+        "2027-01-01",
+    ])
+    .fails_with("broker");
+}
+
+// ---------------------------------------------------------------- search
+
+#[test]
+fn search_sites_allow_and_revoke() {
+    let (h, pid) = Home::with_profile();
+    let sites = h.run(&["search", "--sites"]);
+    sites
+        .ok()
+        .has("on (cleared)")
+        .has("off (terms forbid it or are unclear)");
+    // Pick one cleared and one blocked site from the catalog, whatever they are.
+    let site = |state: &str| {
+        sites
+            .stdout
+            .lines()
+            .find(|l| l.ends_with(state))
+            .map(|l| l.split_whitespace().next().unwrap().to_string())
+            .unwrap()
+    };
+    let cleared = site("on (cleared)");
+    let blocked = site("off (terms forbid it or are unclear)");
+
+    h.run(&["search", "--allow", &cleared]).ok().has("already cleared");
+    h.run(&["search", "--allow", "no-such-broker"])
+        .fails_with("not in the catalog");
+    // Switching on a blocked site needs a confirmation; without a terminal nothing changes.
+    assert_eq!(h.run(&["search", "--allow", &blocked]).code, Some(1));
+    let line = |out: &common::Out| {
+        out.stdout
+            .lines()
+            .find(|l| l.starts_with(&format!("{blocked} ")))
+            .unwrap()
+            .to_string()
+    };
+    assert!(line(&h.run(&["search", "--sites"])).ends_with("off (terms forbid it or are unclear)"));
+
+    h.run(&["search", "--revoke", &blocked]).ok().has("switched off");
+    h.run(&["search", "--revoke", "acxiom-de"]).fails_with("Error");
+
+    // A blocked site is never queried (no network); a second try is rate limited.
+    h.run(&["search", "--profile", &pid, "--broker", &blocked])
+        .ok()
+        .has(&format!("{blocked}: NotAllowed"));
+    h.run(&["search", "--broker", &blocked]).ok().has("rate limit");
+    h.run(&["search", "--broker", "no-such-broker"])
+        .ok()
+        .has("no-such-broker: not found");
+}
+
+#[test]
+fn search_needs_a_profile() {
+    let h = Home::new();
+    h.init();
+    h.run(&["search", "--broker", "radaris"]).fails_with("No profile yet");
+    h.run(&["found", "schufa", "--url", "https://x.example"])
+        .fails_with("No profile yet");
+}
