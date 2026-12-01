@@ -131,6 +131,18 @@ jobs:
           done
           sudo apt-get remove -y -q 404me
           ! command -v 404me-app
+      - name: Diagnosis (window tree, app output, WebKit helpers)
+        if: always()
+        run: |
+          sudo apt-get install -y -q x11-utils >/dev/null
+          ls /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/ || true
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+            RUST_BACKTRACE=1 G_MESSAGES_DEBUG=all 404me-app > app.log 2>&1 & app=$!
+            sleep 20
+            xwininfo -root -tree | head -40
+            ps -eo pid,ppid,comm,args | grep -iE "404me|webkit|bwrap" | grep -v grep
+            kill $app' || true
+          grep -vE "^\s*$" app.log | tail -60
       - name: AppImage – start
         run: |
           chmod +x "404ME_${V}_amd64.AppImage"
