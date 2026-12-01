@@ -751,19 +751,20 @@ fn xposedornot_needs_its_own_consent() {
 
 #[test]
 fn pwned_passwords_get_only_a_hash_prefix() {
-    let srv = FakeHibp::start(vec![(
-        "/range/5BAA6",
-        200,
-        "1E4C9B93F3F0682250B6CF8331B7EE68FD8:42\r\nAAAA:0\r\n",
-    )]);
-    let n = four04me_core::leak_services::pwned_password_count_at(&srv.base, "password").unwrap();
-    assert_eq!(n, 42);
-    let n = four04me_core::leak_services::pwned_password_count_at(&srv.base, "not in the answer").unwrap_or(99);
+    use four04me_core::leak_services::{password_hash_parts, pwned_password_count_at};
+    let phrase = "correct horse battery staple";
+    let (prefix, suffix) = password_hash_parts(phrase);
+    let route: &'static str = Box::leak(format!("/range/{prefix}").into_boxed_str());
+    let body: &'static str = Box::leak(format!("{suffix}:42\r\nAAAA:0\r\n").into_boxed_str());
+    let srv = FakeHibp::start(vec![(route, 200, body)]);
+    assert_eq!(pwned_password_count_at(&srv.base, phrase).unwrap(), 42);
     let req = srv.requests().join("\n");
-    assert!(req.contains("GET /range/5BAA6"), "{req}");
+    assert!(req.contains(&format!("GET /range/{prefix}")), "{req}");
     assert!(req.to_lowercase().contains("add-padding: true"), "{req}");
-    assert!(!req.contains("password"), "the password never leaves the device");
-    let _ = n;
+    assert!(
+        !req.contains("horse") && !req.contains(&suffix),
+        "only the prefix leaves the device"
+    );
 }
 
 struct FakeHibp {

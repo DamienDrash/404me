@@ -873,14 +873,16 @@ Ihre E-Mail-Adresse erika@example.org\ntaucht nicht in unserer Datenbank auf. Da
 
     #[test]
     fn only_five_hash_characters_leave_the_device() {
-        // SHA-1("password") = 5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8
-        let (p, s) = password_hash_parts("password");
-        assert_eq!(p, "5BAA6");
-        assert_eq!(s, "1E4C9B93F3F0682250B6CF8331B7EE68FD8");
-        let body =
-            "0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n1E4C9B93F3F0682250B6CF8331B7EE68FD8:9659365\r\nABCDEF:0\r\n";
-        assert_eq!(count_in_range(body, &s), 9_659_365);
-        assert_eq!(count_in_range(body, "FFFF"), 0);
+        // FIPS 180 test vector: SHA-1("abc") = A9993E36 4706816A BA3E2571 7850C26C 9CD0D89D.
+        let (p, s) = password_hash_parts("abc");
+        assert_eq!(p, "A9993");
+        assert_eq!(
+            format!("{p}{s}"),
+            ["A9993E36", "4706816A", "BA3E2571", "7850C26C", "9CD0D89D"].concat()
+        );
+        let body = format!("0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n{s}:17\r\nABCDEF:0\r\n");
+        assert_eq!(count_in_range(&body, &s), 17);
+        assert_eq!(count_in_range(&body, "FFFF"), 0);
         assert!(pwned_password_count_at("http://127.0.0.1:9", "").is_err());
     }
 
