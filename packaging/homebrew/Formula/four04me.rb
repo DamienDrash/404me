@@ -2,7 +2,6 @@
 class Four04me < Formula
   desc "Ask data brokers to delete your personal data under the GDPR"
   homepage "https://github.com/DamienDrash/404me"
-  version "1.0.0-alpha.1"
   license any_of: ["MIT", "Apache-2.0"]
 
   livecheck do
@@ -12,18 +11,18 @@ class Four04me < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/DamienDrash/404me/releases/download/v#{version}/404me-v#{version}-aarch64-apple-darwin.tar.gz"
+      url "https://github.com/DamienDrash/404me/releases/download/v1.0.0-alpha.1/404me-v1.0.0-alpha.1-aarch64-apple-darwin.tar.gz"
       sha256 "814f65e3bfd6a8ad5b383acbb553eb6f1bbb43490d89ede7b96cad37dbe886d0"
     end
     on_intel do
-      url "https://github.com/DamienDrash/404me/releases/download/v#{version}/404me-v#{version}-x86_64-apple-darwin.tar.gz"
+      url "https://github.com/DamienDrash/404me/releases/download/v1.0.0-alpha.1/404me-v1.0.0-alpha.1-x86_64-apple-darwin.tar.gz"
       sha256 "53cd52cfde1db2a741156c8b5c88be900ff9ce61d9e8362fb254306b3f26afa6"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/DamienDrash/404me/releases/download/v#{version}/404me-v#{version}-x86_64-unknown-linux-gnu.tar.gz"
+      url "https://github.com/DamienDrash/404me/releases/download/v1.0.0-alpha.1/404me-v1.0.0-alpha.1-x86_64-unknown-linux-gnu.tar.gz"
       sha256 "94fe8a8d63f997c73f6d9a1cef1532d243336d64e3d14279044dadae38779651"
     end
   end
