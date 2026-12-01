@@ -453,7 +453,7 @@ fn every_older_version_upgrades() {
             fill_v1(&db, dir.path());
         }
         let before = dump(&db);
-        drop(Store::open(&db, &KEY).unwrap_or_else(|e| panic!("v{v} database does not open: {e}")));
+        drop(Store::open(&db, &KEY).unwrap_or_else(|e| panic!("v{v} database does not open: {}", e.kind())));
         assert_eq!(
             user_version(&db),
             SCHEMA_VERSION,
@@ -491,7 +491,7 @@ fn wrong_key_fails_cleanly_and_leaves_file_untouched() {
     let before = dump(&db);
 
     let err = Store::open(&db, &WRONG_KEY).err().expect("wrong key must fail");
-    assert!(matches!(err, Error::Secret(_)), "unexpected error: {err}");
+    assert!(matches!(err, Error::Secret(_)), "unexpected error kind: {}", err.kind());
     assert_eq!(file_hashes(dir.path()), before_files, "files changed by a failed open");
 
     assert_eq!(user_version(&db), 1);
@@ -510,7 +510,7 @@ fn newer_database_is_refused_unchanged() {
         .unwrap();
     let before = dump(&db);
     let err = Store::open(&db, &KEY).err().expect("newer schema must be refused");
-    assert!(matches!(err, Error::Invalid(_)), "unexpected error: {err}");
+    assert!(matches!(err, Error::Invalid(_)), "unexpected error kind: {}", err.kind());
     assert_eq!(user_version(&db), SCHEMA_VERSION + 1);
     assert_eq!(dump(&db), before);
 }
