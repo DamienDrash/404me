@@ -510,7 +510,11 @@ fn newer_database_is_refused_unchanged() {
         .unwrap();
     let before = dump(&db);
     let err = Store::open(&db, &KEY).err().expect("newer schema must be refused");
-    assert!(matches!(err, Error::Invalid(_)), "unexpected error kind: {}", err.kind());
+    assert!(
+        matches!(err, Error::Invalid(_)),
+        "unexpected error kind: {}",
+        err.kind()
+    );
     assert_eq!(user_version(&db), SCHEMA_VERSION + 1);
     assert_eq!(dump(&db), before);
 }
