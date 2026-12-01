@@ -116,6 +116,8 @@
 - Eigene Gründe für den Widerspruch (Art. 21 Abs. 1) jetzt auch in der App (Broker-Katalog, aufklappbares Feld) und per MCP; Hinweis bei gesperrten Suchseiten sagt, wo man sie einschaltet.
 - **Agenten-Arena (M3.5 erledigt):** 5 Angreifer, 5 Skeptiker, 9 bestätigte Funde, alle „niedrig“ – alle behoben (docs/THREAT-MODEL.md 4c, Commit 4ac48f3). Wichtigste: Assistent konnte einen erledigten Fall ohne Beleg auf „wieder aufgetaucht“ setzen; Absenderprüfung (R19) ließ sich mit einem Kommentar im From-Feld umgehen; Katalog-Korrekturen kamen online nie an (jetzt `catalog/VERSION`).
 - Dependabot-PRs einzeln mit Release-Probelauf (Reihenfolge checkout, setup-node, download-artifact, attest-build-provenance, tauri-action).
+- **Verbreitung:** im offiziellen MCP-Registry als `io.github.DamienDrash/404me` (1.0.0-alpha.1, MCP-Bundle `.mcpb` am Release, reproduzierbar). Badges für Scorecard, REUSE, MCP-Registry. PR bei TensorBlock/awesome-mcp-servers offen (#7494, Kategorie Security). Nicht eingereicht, weil Regeln es ausschließen: appcypher (archiviert), awesome-tauri (keine Apps mehr), Big-Ass Data Broker List (US-Fokus, Tool-PRs abgelehnt), pluja/awesome-privacy (≥ 6 Monate, stabile Version), Lissy93/awesome-privacy (stabil ≥ 4 Monate, nur von Menschen geschrieben). Cline-Marktplatz vorbereitet (`llms-install.md`, Logo 400×400), braucht Damiens Cline-Test und seine Entscheidung zum Häkchen „stable“. punkpeye/awesome-mcp-servers braucht vorher den Glama-Eintrag (Damiens Login).
+- Scorecard 5.4: serde_with-Warnung behoben (3.25), SECURITY.md mit Meldeweg und Fristen.
 - Nicht erledigt, braucht Damien: Wiederholung des echten Mail-Laufs nach R21 – der Zugriff auf das App-Passwort in Vaultwarden wurde von der Rechteprüfung abgelehnt.
 
 ## WORKER-ENDE
