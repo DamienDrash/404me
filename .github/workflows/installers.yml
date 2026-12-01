@@ -113,7 +113,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q xvfb imagemagick "./404ME_${V}_amd64.deb"
-          xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
             404me-app & app=$!
             sleep 20
             kill -0 $app || { echo "app is not running"; exit 1; }
@@ -123,7 +123,7 @@ jobs:
           # Diagnosis for a blank window: the same start with WebKitGTK's DMA-BUF renderer
           # and accelerated compositing switched off (known Tauri issue on some GPUs and in Xvfb).
           for v in WEBKIT_DISABLE_DMABUF_RENDERER WEBKIT_DISABLE_COMPOSITING_MODE; do
-            env "$v=1" xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+            env "$v=1" dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
               404me-app & app=$!
               sleep 20
               kill -0 $app && import -window root "linux-deb-'"$v"'.png"
@@ -131,22 +131,20 @@ jobs:
           done
           sudo apt-get remove -y -q 404me
           ! command -v 404me-app
-      - name: Diagnosis (window tree, app output, WebKit helpers)
+      - name: Diagnosis – without a D-Bus session, waiting 60 s
         if: always()
         run: |
           sudo apt-get install -y -q x11-utils >/dev/null
-          ls /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/ || true
+          chmod +x ./404ME_*_amd64.AppImage
           xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
-            chmod +x ./404ME_*_amd64.AppImage; RUST_BACKTRACE=1 G_MESSAGES_DEBUG=all APPIMAGE_EXTRACT_AND_RUN=1 ./404ME_*_amd64.AppImage > app.log 2>&1 & app=$!
-            sleep 20
-            xwininfo -root -tree | head -40
-            ps -eo pid,ppid,comm,args | grep -iE "404me|webkit|bwrap" | grep -v grep
+            APPIMAGE_EXTRACT_AND_RUN=1 ./404ME_*_amd64.AppImage > app.log 2>&1 & app=$!
+            for t in 10 20 30 40 50 60; do sleep 10; echo "after ${t}s: $(xwininfo -root -tree | grep -c 404me) windows, webkit: $(pgrep -c -f WebKitWebProcess)"; done
+            import -window root linux-nodbus-60s.png
             kill $app' || true
-          grep -vE "^\s*$" app.log | tail -60
       - name: AppImage – start
         run: |
           chmod +x "404ME_${V}_amd64.AppImage"
-          xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
             APPIMAGE_EXTRACT_AND_RUN=1 ./404ME_'"$V"'_amd64.AppImage & app=$!
             sleep 25
             kill -0 $app || { echo "AppImage is not running"; exit 1; }
