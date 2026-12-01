@@ -55,6 +55,14 @@ jobs:
           tool: cargo-audit
       # Policy and documented exceptions: .cargo/audit.toml (every ignored ID has a reason).
       - run: cargo audit
+      # osv-scanner.toml (read by OpenSSF Scorecard) may only hide notices documented in
+      # .cargo/audit.toml and must not hide anything cargo audit treats as a vulnerability.
+      - name: osv-scanner.toml matches .cargo/audit.toml
+        run: |
+          for id in $(sed -n 's/^id = "\(.*\)"/\1/p' osv-scanner.toml); do
+            grep -q "$id" .cargo/audit.toml || { echo "$id is in osv-scanner.toml but not explained in .cargo/audit.toml"; exit 1; }
+          done
+          cargo audit --json | python3 -c "import json,sys; v=[x['advisory']['id'] for x in json.load(sys.stdin)['vulnerabilities']['list']]; print('vulnerabilities:', v); sys.exit(1 if v else 0)"
 
   test:
     name: Tests (${{ matrix.os }})

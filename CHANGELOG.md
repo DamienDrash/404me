@@ -17,6 +17,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - **Form window stays on the broker's site (R20):** links and pop-ups to other sites ask first.
 - **SMTP checks certificates with the operating system (R21),** like IMAP.
 - **Fuzzing:** cargo-fuzz targets for broker replies, the sender check and the online catalog (`fuzz/`), run weekly with AddressSanitizer (`.github/workflows/fuzz.yml`); about 530,000 inputs locally without a crash. The sender check now compiles its patterns once (about 12× faster).
+- `osv-scanner.toml` lists the 12 known unmaintained/unsound notices from Tauri, keyring and YAML dependencies with reasons and an expiry date, for OSV-Scanner and the OpenSSF Scorecard; CI checks that each is explained in `.cargo/audit.toml` and that `cargo audit` finds no vulnerability.
 - Every release carries its signed provenance bundle `404me-<tag>.intoto.jsonl` for offline verification; added to v1.0.0-alpha.1 afterwards.
 - `serde_with` 3.17 → 3.25 (GHSA-7gcf-g7xr-8hxj, build-time dependency of Tauri). SECURITY.md states response times and coordinated disclosure.
 
