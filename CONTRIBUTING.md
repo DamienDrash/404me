@@ -32,7 +32,7 @@ To look at or test the interface without the Rust backend, `cd app && npm run pr
 
 New functionality and bug fixes come with tests in the same pull request: unit tests next to the code, integration tests in `crates/*/tests/`, and for parsers of untrusted input a fuzz target or seed in `fuzz/`. CI runs the whole suite on Linux, macOS and Windows for every pull request; a pull request is merged only when it is green. Warnings count as errors (`clippy -D warnings`).
 
-Test coverage is measured with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) (`cargo llvm-cov -p four04me-core -p four04me-cli --summary-only`); CI reports it for every pull request. On 2026-12-01 the core library was at about 81 % of lines, core and command line together at 68.6 %. The command line's argument handling (`crates/cli/src/main.rs`) has no tests yet.
+Test coverage is measured with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) (`cargo llvm-cov -p four04me-core -p four04me-cli --summary-only`); CI reports it for every pull request. On 2026-12-01 core and command line together were at 93.2 % of lines (core library 95 %, MCP server 99 %, command line 76 %). Not covered: paths that need a terminal, the network or the OS keychain.
 
 App errors carry a stable code (`errors.<code>` in `app/src/locales/`). A new error that users can see gets a code in Rust (`Msg::new`/`Msg::code` in the core, `AppError::coded` in the app) and a text in all languages; `npm run check:i18n` fails otherwise.
 

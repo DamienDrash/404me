@@ -22,6 +22,8 @@
 - 2026-11-30: Katalog-Schlüssel als GitHub-Secret mit Sicherung in Vaultwarden (Frage 2); Markenprüfung entfällt (Frage 4); Suchseiten nur nach AGB-Prüfung, unklare Seiten aus und zuschaltbar (Frage 8); Vorlagen „so gut wie möglich“ aus belegten Musterbriefen, Quellen im Repo archiviert, offenes Issue für Jurist:innen, bis dahin keine Rechtsberatung (Frage 5, Issue #7); Agenten-Arena statt eigener Sicherheitsdurchsicht; S2 mit 7 manuellen CI-Läufen und nächtlichem Wächter; Dependabot-PRs einzeln mit Probelauf.
 - 2026-11-30: **GO-1** – Damien: „Alpha-Release jetzt“. Alle alpha-Kriterien A1–A6 belegt; Release `v1.0.0-alpha.1` (Reifegrad alpha) wird getaggt, vor dem Veröffentlichen Installer aus dem Tag-Entwurf auf allen drei Systemen erneut gestartet.
 
+- 2026-12-01: Der Agent merged jeden PR selbst, sobald alle Checks grün sind (Admin-Merge, `--squash`) – Generalvollmacht für das Projektziel. Cline-Marketplace erst ab stable; bis dahin Installationstest mit simulierten Nutzern (Einsteiger, Fortgeschritten, Profi). Testabdeckung über 80 %.
+
 ## Offene Fragen
 
 1. **Roadmap übernehmen?** Erstfassung aus dem Aufbau am 2026-11-30. *Default:* übernehmen.
@@ -33,6 +35,8 @@
 7. **`imap` 3 ist eine Vorabversion – für stable akzeptieren?** Der Ersatz für `imap` 2.4 (M2.5) nutzt `imap` 3.0.0-alpha.15, die einzige gepflegte Linie (rustls, keine Future-Incompat-Warnung). Für 1.0 bleibt ein Restrisiko bei API-Änderungen. *Default:* akzeptieren, Version in `Cargo.lock` festhalten, vor 1.0 erneut prüfen.
 
 8. ~~**Suchseiten freigeben (M1.11)?**~~ *Erledigt 2026-11-30, siehe ROADMAP M1.11.* Vorprüfung der robots.txt am 2026-11-30 für die Personensuch-/Verzeichnis-Broker im Katalog: *erlaubt* Such-/Eintragsseiten bei Das Örtliche (`dasoertliche.de`, robots.txt sperrt nichts), 11880 (`11880.com`, sperrt nur Formulare/PDF/AJAX) und Radaris (`radaris.de`); *gesperrt* bei Spokeo (`/search`) und BeenVerified (`/reports/`), also ausgeschlossen; Pipl sucht nur mit Konto. robots.txt allein reicht nicht – die Nutzungsbedingungen (automatisierte Abfragen) muss ein Maintainer prüfen und `robots_ok: true` setzen. *Default:* zuerst Das Örtliche und 11880 nach AGB-Prüfung, US-Anbieter nicht.
+
+9. **Datenlecks aufnehmen?** Vorschlag: Prüfung, ob die eigenen Adressen in bekannten Datenlecks stecken (Quelle Have I Been Pwned: Liste der Lecks frei, Abfrage pro E-Mail nur mit kostenpflichtigem Schlüssel des Nutzers, ab 4,39 $/Monat; Namensnennung nach CC BY 4.0), dazu je Leck die Folgebriefe (Auskunft Art. 15, Löschung Art. 17, Schadensersatz Art. 82, Beschwerde Art. 77) und praktische Schritte. Neue Briefe brauchen das juristische Review wie die übrigen Vorlagen. *Default:* nach stable als 1.1 planen, damit stable nicht wartet.
 
 ## ESKALIERT-Flags
 
@@ -126,6 +130,13 @@
 - **Listen:** 10 weitere PRs offen (MobinX/awesome-mcp-list, habitoai/awesome-mcp-servers, awesome-rust-apps, awesome-rust-tools, KevinColemanInc/awesome-privacy, paulaime/awesome-privacy, awesome-svelte, awesome-cli-apps-in-a-csv, awesome-tauri-apps, bundestag/awesome-germany); 13 Listen nach ihren Regeln ausgelassen (Alter, Sterne, stabile Version, keine KI-PRs).
 - Wartet auf Damien: Merge von PR #9 und #10 (das neue Regelwerk verlangt ein Review; den Admin-Merge habe ich bewusst nicht selbst gemacht), winget-Einreichung (Microsoft-CLA), OpenSSF-Best-Practices-Badge, Glama und Web-Formulare (mcpservers.org, mcp.so).
 - Nicht erledigt, braucht Damien: Wiederholung des echten Mail-Laufs nach R21 – der Zugriff auf das App-Passwort in Vaultwarden wurde von der Rechteprüfung abgelehnt.
+
+### 2026-12-01 (Nachmittag)
+- **OpenSSF Best Practices „passing“** (Projekt 17349, alle Kriterien mit Beleg); Badge in der README; Testregel in CONTRIBUTING.md. Scorecard 5,8 → 7,1; osv-scanner-Ausnahmen jetzt auch für `fuzz/Cargo.lock`.
+- **Testabdeckung** gemessen und ausgebaut: 68,6 % → 93,2 % der Zeilen (Kern 95 %, `mcp.rs` 99 %, CLI `main.rs` 76 %); CI-Job „Test coverage“ (cargo-llvm-cov). Die neuen Tests fanden 3 Fehler, behoben: `status --profile <Kurz-ID>` zeigte 0 Fälle; `request` versuchte einen Broker doppelt; robots.txt wurde ohne Port der Seite geholt.
+- **Installationstest mit drei simulierten Nutzern** (Einsteiger, Fortgeschritten, Profi; Sandbox, Testdaten, keine Mail): alle drei richteten den MCP-Server allein aus README und llms-install.md ein; Netz-Behauptung bestätigt (keine Verbindung, auch unter Netzsperre); Prüfsummen, Provenance und MCP-Bundle stimmen. Doku-Lücken behoben (PR #15). Fehler im Produkt gefunden, Behebung läuft: Erinnerung/Beschwerde/Identitätsantwort ließen sich für nie versandte Anträge erzeugen (Briefe mit unwahren Aussagen); MCP-Server beendet sich bei ungültigem UTF-8; Linux-Programm braucht glibc ≥ 2.39 (läuft nicht auf Debian 12/Ubuntu 22.04); `.mcpb` nicht aus dem Tag gebaut; Datenbankdatei 0644.
+- **Glama:** freigegeben, beansprucht, Dockerfile hinterlegt, Build-Test grün, Bewertung B; Container-Image `packaging/docker` mit CI-Handshake-Test. Danach Eintrag in punkpeye/awesome-mcp-servers beantragt (#21305).
+- Merges heute: #11–#16.
 
 ## WORKER-ENDE
 
