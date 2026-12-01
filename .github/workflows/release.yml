@@ -209,7 +209,7 @@ jobs:
             { echo "$v<<SIGNING_EOF"; printf '%s\n' "${!v}"; echo "SIGNING_EOF"; } >> "$GITHUB_ENV"
           done
       # Build only (no tag name): the publishing job uploads what was built here.
-      - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         with:
           projectPath: app
           args: ${{ matrix.args }}
