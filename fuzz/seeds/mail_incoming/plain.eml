@@ -1,0 +1,11 @@
+From: "Datenschutz" <datenschutz@acxiom.de>
+To: erika@example.org
+Subject: Re: Widerspruch [404ME-AB12CD]
+Message-ID: <a1@acxiom.de>
+In-Reply-To: <404me-AB12CD@example.org>
+Date: Tue, 01 Dec 2026 10:00:00 +0100
+Authentication-Results: mx.example; dkim=pass header.d=acxiom.de; spf=pass smtp.mailfrom=acxiom.de; dmarc=pass header.from=acxiom.de
+Content-Type: text/plain; charset=utf-8
+
+Sehr geehrte Frau Mustermann,
+wir haben Ihre Daten gelöscht.

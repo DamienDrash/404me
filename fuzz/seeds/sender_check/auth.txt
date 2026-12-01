@@ -1,0 +1,1 @@
+mx.google.com; dkim=pass header.i=@beispiel.de; spf=pass smtp.mailfrom=beispiel.de; dmarc=pass (p=REJECT) header.from=beispiel.de

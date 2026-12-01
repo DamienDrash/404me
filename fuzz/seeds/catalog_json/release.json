@@ -1,0 +1,2094 @@
+{
+  "version": "2026.11.30",
+  "brokers": [
+    {
+      "id": "11880-internet-services",
+      "name": "11880 Internet Services AG",
+      "jurisdiction": "DE",
+      "categories": [
+        "directory",
+        "people-search"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz.internet-services@11880.com",
+        "dpo_email": "bdsb@11880.com",
+        "postal": "11880 Internet Services AG, Baumstraße 23, 45128 Essen, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://unternehmen.11880.com/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "phone"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Operates 11880.com, werkenntdenBESTEN and klicktel directory services using subscriber directory data.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "abis",
+      "name": "ABIS GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@abis-online.de",
+        "dpo_email": "datenschutz@abis-online.de",
+        "postal": "ABIS GmbH, Abteilung Datenschutz, Lyoner Str. 20, 60528 Frankfurt am Main, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.abis-online.de/betroffenenanfrage/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Deutsche Post Adress subsidiary providing address verification and address data services.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "acxiom-de",
+      "name": "Acxiom Deutschland GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker",
+        "data-marketplace"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@acxiom.com",
+        "dpo_email": "datenschutz@acxiom.com",
+        "postal": "Acxiom Deutschland GmbH, Speicherstraße 57-59, 60327 Frankfurt am Main, Deutschland",
+        "web_form": "https://www.acxiom.de/datenschutzanfragen/"
+      },
+      "source": {
+        "url": "https://www.acxiom.de/datenschutz/datenschutzinformationen-fuer-verbraucher-und-firmendatenbank/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Operates a consumer database (name, address, birth year, estimated household data) used for marketing and data services.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "adsquare",
+      "name": "Adsquare GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "adtech",
+        "data-marketplace"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "privacy@adsquare.com",
+        "dpo_email": "privacy@adsquare.com",
+        "postal": "Adsquare GmbH, Saarbrücker Str. 36, 10405 Berlin, Germany",
+        "web_form": "https://adsquare.com/privacy"
+      },
+      "source": {
+        "url": "https://adsquare.com/privacy/platform-privacy-policy",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Location-data and audience platform processing mobile advertising IDs and location signals.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "arnold-demmerer",
+      "name": "Arnold, Demmerer & Partner GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": null,
+        "dpo_email": null,
+        "postal": "Arnold, Demmerer & Partner GmbH, Bayerstraße 24, 80335 München, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.zielgruppenmarketing.de/datenschutzerklaerung.html",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "List broker for consumer address rental; the privacy policy publishes only a personal staff e-mail address, so no privacy e-mail is recorded.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "az-direct",
+      "name": "AZ Direct GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker",
+        "lettershop"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@az-direct.com",
+        "dpo_email": null,
+        "postal": "AZ Direct GmbH, Datenschutzbeauftragter, Carl-Bertelsmann-Str. 161s, 33311 Gütersloh, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.az-direct.com/site/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Bertelsmann subsidiary that rents and enriches consumer address data for direct marketing.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "bedirect",
+      "name": "beDirect GmbH & Co. KG",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@bedirect.de",
+        "dpo_email": "datenschutz@bedirect.de",
+        "postal": "beDirect GmbH & Co. KG, Carl-Bertelsmann-Str. 161 S, 33311 Gütersloh, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.bedirect-online.de/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Bertelsmann and Deutsche Post joint venture providing consumer address and target-group data for marketing.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "besurance-his",
+      "name": "Besurance HIS GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@besurance-his.de",
+        "dpo_email": "datenschutz@besurance-his.de",
+        "postal": "Besurance HIS GmbH, Daimlerring 4, 65205 Wiesbaden, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://besurance-his.de/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Operates the insurance industry's Hinweis- und Informationssystem (HIS) used in underwriting and claims checks. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "capaneo",
+      "name": "Capaneo GmbH (formerly Schober)",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@capaneo.de",
+        "dpo_email": "datenschutz@capaneo.de",
+        "postal": "Capaneo GmbH, Datenschutzbeauftragte, Meisenweg 37, 70771 Leinfelden-Echterdingen, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://capaneo.de/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Successor of the Schober address business; provides consumer and business address data for marketing.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "crif",
+      "name": "CRIF GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency",
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz.de@crif.com",
+        "dpo_email": "datenschutz.de@crif.com",
+        "postal": "CRIF GmbH, Abteilung Datenschutz, Victor-Gollancz-Straße 5, 76137 Karlsruhe, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.crif.de/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Credit reference agency (formerly CRIF Bürgel) providing consumer credit and identity information. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "deutsche-post-adress",
+      "name": "Deutsche Post Adress GmbH & Co. KG",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "auskunft@postadress.de",
+        "dpo_email": "datenschutz@postadress.de",
+        "postal": "Deutsche Post Adress GmbH & Co. KG, Abteilung Datenschutz, Am Anger 33, 33332 Gütersloh, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://img.postadress.de/datenschutz/selbstauskunft.pdf",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Maintains relocation and address-update data used by companies to correct and update customer addresses.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "deutsche-post-direkt",
+      "name": "Deutsche Post Direkt GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker",
+        "lettershop"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@postdirekt.de",
+        "dpo_email": "datenschutz@postdirekt.de",
+        "postal": "Deutsche Post Direkt GmbH, Datenschutzbeauftragter, Junkersring 57, 53844 Troisdorf, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.deutschepost.de/dam/jcr:d2c20ba5-1b40-45c3-ab68-5ab2373b4119/dp-ddp-informationen-zur-dv-fuer-av-und-adressabgleich.pdf",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Processes consumer address data for third-party direct marketing (address rental via lettershop procedure) and address matching.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "dtm-das-telefonbuch",
+      "name": "DTM Deutsche Tele Medien GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "directory"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@dtme.de",
+        "dpo_email": "datenschutz@dtme.de",
+        "postal": "DTM Deutsche Tele Medien GmbH, z. Hd. Der Datenschutzbeauftragte, Wiesenhüttenstr. 18, 60329 Frankfurt, Deutschland",
+        "web_form": "https://www.dtme.de/ihr-eintrag/ihr-privater-eintrag/"
+      },
+      "source": {
+        "url": "https://www.dtme.de/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "phone"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Publisher of Das Telefonbuch and co-publisher of Das Örtliche and Gelbe Seiten, listing subscriber names, addresses and phone numbers.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "dnb-de",
+      "name": "Dun & Bradstreet Deutschland GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency",
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz.de@dnb.com",
+        "dpo_email": null,
+        "postal": "Dun & Bradstreet Deutschland GmbH, z.H. Customerservice, Brüsseler Straße 1-3, 60327 Frankfurt am Main, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.dnb.com/de-de/warum-dnb/datenschutz/ihre-rechte-als-betroffener/selbstauskunft-widerspruch/selbstauskunft-privatperson.html",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Business information and credit agency (including the former Bisnode Deutschland) holding data on business-related persons. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "egentic",
+      "name": "eGENTIC GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker",
+        "adtech"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "info@egentic.com",
+        "dpo_email": "info@egentic.com",
+        "postal": "eGENTIC GmbH, Am Unisys-Park 1, 65843 Sulzbach/Ts., Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.egentic.com/privacy-policy/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "email",
+          "phone"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Lead generation company that collects consumer contact data via online campaigns and provides leads to advertisers.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "emetriq",
+      "name": "emetriq GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "adtech",
+        "data-marketplace"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@emetriq.com",
+        "dpo_email": "datenschutz@telekom.de",
+        "postal": "emetriq GmbH, Vorsetzen 35, 20459 Hamburg, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.emetriq.com/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Deutsche Telekom subsidiary that builds and sells online audience segments for targeted advertising.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "europro",
+      "name": "EURO-PRO Gesellschaft für Data Processing mbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency",
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@europro.de",
+        "dpo_email": null,
+        "postal": "EURO-PRO Gesellschaft für Data Processing mbH, Lindenhof 1-3, 61279 Grävenwiesbach, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.europro.de/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Business information agency offering address investigation and credit reports on private persons. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "experian-de",
+      "name": "Experian GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency",
+        "data-marketplace"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "businessdach@experian.com",
+        "dpo_email": null,
+        "postal": "Experian GmbH, Rheinstraße 99, 76532 Baden-Baden, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.experian.de/legal/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Provides business information, analytics and data services; consumer credit data in Germany is held by infoscore Consumer Data GmbH. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "gfk",
+      "name": "GfK GmbH, an NIQ company",
+      "jurisdiction": "DE",
+      "categories": [
+        "market-research"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "connect.privacy@nielseniq.com",
+        "dpo_email": "niq@hewardmills.com",
+        "postal": "GfK GmbH, an NIQ company, Attn: Legal Dept., Sophie-Germain-Str. 3-5, 90443 Nuremberg, Germany",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://nielseniq.com/global/en/legal/privacy-policy/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "email",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Market research company operating consumer panels and collecting purchase and media-usage data.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "global-group",
+      "name": "Global Group TDA Germany GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@global-group.de",
+        "dpo_email": "datenschutz@global-group.de",
+        "postal": "Global Group TDA Germany GmbH, Serviceware-Kreisel 1, 65510 Idstein, Deutschland",
+        "web_form": "https://www.global-group.de/datenschutz"
+      },
+      "source": {
+        "url": "https://cdn.prod.website-files.com/699dc238abf2cf5dff7dae8d/69dce64efcf059f076cb6d96_global-group-datenschutzhinweise-personen-mai-2024.pdf",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Processes private consumer and business contact data from public directories for marketing and data quality services.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "ihd",
+      "name": "IHD Gesellschaft für Kredit- und Forderungsmanagement mbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@ihd.de",
+        "dpo_email": "datenschutz@ihd.de",
+        "postal": "IHD Gesellschaft für Kredit- und Forderungsmanagement mbH, Abteilung Datenschutz, Augustinusstr. 9 d, 50226 Frechen, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.ihd.de/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Business information agency and debt collection service provider. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "infas360",
+      "name": "infas 360 GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker",
+        "market-research"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@infas360.de",
+        "dpo_email": "datenschutz@infas360.de",
+        "postal": "infas 360 GmbH, Kurt-Schumacher-Straße 24, 53113 Bonn, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.infas360.de/datenschutzhinweise/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Provides address, building, socio-demographic and purchasing-power data for marketing and analysis.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "infoscore-consumer-data",
+      "name": "infoscore Consumer Data GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "ICD-Datenschutz@experian.com",
+        "dpo_email": "ICD-Datenschutz@experian.com",
+        "postal": "infoscore Consumer Data GmbH, Abteilung Datenschutz, Rheinstrasse 99, 76532 Baden-Baden, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.experian.de/icd-artikel-13",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Experian consumer credit reference agency storing payment-behaviour data about consumers. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "intrum-information-services",
+      "name": "Intrum Information Services Deutschland GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz.de@intrum.com",
+        "dpo_email": "datenschutz.de@intrum.com",
+        "postal": "Intrum Information Services Deutschland GmbH, Datenschutzbeauftragter, Donnersbergstraße 1, 64646 Heppenheim, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.intrum.de/zahlungserinnerung-erhalten/uber-intrum/datenschutz/datenschutzerklarung/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Intrum group company providing credit and payment-behaviour information. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "ipsos-de",
+      "name": "Ipsos GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "market-research"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "dpo.germany@ipsos.com",
+        "dpo_email": "dpo.germany@ipsos.com",
+        "postal": "Ipsos GmbH, Datenschutz, Amerigo-Vespucci-Platz 1, 20457 Hamburg, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.ipsos.com/de-de/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "email",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Market and opinion research company processing survey and panel participant data.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "kantar-de",
+      "name": "Kantar GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "market-research"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@kantar.com",
+        "dpo_email": null,
+        "postal": "Kantar GmbH, Landsberger Str. 346, 80687 München, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.kantar.com/de/impressum",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "email",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Market research company processing survey, panel and media-measurement participant data.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "liveramp",
+      "name": "LiveRamp (EU: LiveRamp France)",
+      "jurisdiction": "FR",
+      "categories": [
+        "adtech",
+        "data-marketplace"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "privacy.de@liveramp.com",
+        "dpo_email": null,
+        "postal": "LiveRamp France (attn: DPO), 25 rue Anatole France, 92300 Levallois Perret, France",
+        "web_form": "https://liveramp.com/privacy/my-privacy-choices/"
+      },
+      "source": {
+        "url": "https://liveramp.com/service-privacy-policy/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Identity resolution and data connectivity provider linking online and offline consumer identifiers for advertisers.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "media-information-systems",
+      "name": "Media Information Systems Deutschland GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@mismail.de",
+        "dpo_email": "mismail.de@extdsb.org",
+        "postal": "Media Information Systems Deutschland GmbH, Fritz-Kneidl-Str. 5a, 82031 Grünwald, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.mediainformationsystems.de/datenschutzerklaerung/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Collects consumers' names, postal addresses and stated interests and transmits them to selected companies for postal advertising.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "microm",
+      "name": "microm Micromarketing-Systeme u. Consult GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker",
+        "market-research"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@microm.de",
+        "dpo_email": "datenschutz@microm.de",
+        "postal": "microm Micromarketing-Systeme u. Consult GmbH, Datenschutz, Hammfelddamm 13, 41460 Neuss, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.microm.de/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Creditreform group company providing micro-geographic and consumer segmentation data for marketing.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "datarade",
+      "name": "Monda Labs GmbH (Datarade)",
+      "jurisdiction": "DE",
+      "categories": [
+        "data-marketplace"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": null,
+        "dpo_email": null,
+        "postal": "Monda Labs GmbH, to the attention of the Data Protection Officer, Mollstr. 32, 10249 Berlin, Germany",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://datarade.ai/company/privacy-policy",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Operates the Datarade marketplace where data providers list datasets, including consumer data products; no privacy e-mail is published.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "nexiga",
+      "name": "Nexiga GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker",
+        "market-research"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutzbeauftragter@nexiga.com",
+        "dpo_email": "datenschutzbeauftragter@nexiga.com",
+        "postal": "Nexiga GmbH, Mozartstraße 4-10, 53115 Bonn, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://nexiga.com/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Provides geomarketing, micro-geographic and address data for marketing and location analysis.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "optilyz",
+      "name": "optilyz GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "lettershop"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@optilyz.com",
+        "dpo_email": "datenschutz@optilyz.com",
+        "postal": "optilyz GmbH, Neue Schönhauser Str. 19, 10178 Berlin, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://about.optilyz.com/datenschutzerklarung",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Platform for automated print mailings that processes recipient address data on behalf of advertisers.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "panadress",
+      "name": "panadress marketing intelligence GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@panadress.de",
+        "dpo_email": "datenschutz@panadress.de",
+        "postal": "panadress marketing intelligence GmbH, Datenschutzbeauftragte, Nymphenburger Str. 14, 80335 München, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.panadress.de/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Provides consumer and business addresses and micro-geographic data for direct marketing.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "das-oertliche",
+      "name": "pdm solutions GmbH (Das Örtliche)",
+      "jurisdiction": "DE",
+      "categories": [
+        "directory",
+        "people-search"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@dasoertliche-marketing.de",
+        "dpo_email": "datenschutz@dasoertliche-marketing.de",
+        "postal": "pdm solutions GmbH, Boxhagener Straße 78, 10245 Berlin, Deutschland",
+        "web_form": "https://www.dtme.de/ihr-eintrag/ihr-privater-eintrag/"
+      },
+      "source": {
+        "url": "https://www.dasoertliche.de/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "phone"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Operates the Das Örtliche online directory together with DTM and partner publishers, including reverse phone lookup.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "gelbe-seiten",
+      "name": "pdm solutions GmbH (Gelbe Seiten)",
+      "jurisdiction": "DE",
+      "categories": [
+        "directory"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@gelbeseiten.de",
+        "dpo_email": "datenschutz@gelbeseiten.de",
+        "postal": "pdm solutions GmbH, Boxhagener Straße 78, 10245 Berlin, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.gelbeseiten.de/gsservice/datenschutzhinweis",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "phone"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Operates the Gelbe Seiten online business directory together with DTM and partner publishers.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "peopleconnect",
+      "name": "PeopleConnect, Inc.",
+      "jurisdiction": "US",
+      "categories": [
+        "people-search"
+      ],
+      "eu_establishment": false,
+      "art27_representative": "missing",
+      "contacts": {
+        "privacy_email": "privacy@peopleconnect.us",
+        "dpo_email": null,
+        "postal": "PeopleConnect, 2261 Market Street, STE 46169, San Francisco, CA 94114, USA",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://peopleconnect.us/privacy-policy/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "phone",
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Operator of US people-search brands including Intelius, TruthFinder, Instant Checkmate and US Search.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "pipl",
+      "name": "Pipl, Inc.",
+      "jurisdiction": "US",
+      "categories": [
+        "people-search"
+      ],
+      "eu_establishment": false,
+      "art27_representative": "missing",
+      "contacts": {
+        "privacy_email": "privacy@pipl.com",
+        "dpo_email": null,
+        "postal": null,
+        "web_form": "https://pipl.com/personal-information-removal-request"
+      },
+      "source": {
+        "url": "https://pipl.com/privacy-center",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "phone",
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Identity data and people-search provider aggregating online identity information for business customers.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "quadress",
+      "name": "QUADRESS GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "dsb.quadress@zb-datenschutz.de",
+        "dpo_email": "dsb.quadress@zb-datenschutz.de",
+        "postal": "QUADRESS GmbH, Sophie-Opel-Str. 17, 44803 Bochum, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://quadress.de/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Provides address data and address-quality services for direct marketing.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "radaris",
+      "name": "Radaris",
+      "jurisdiction": "US",
+      "categories": [
+        "people-search"
+      ],
+      "eu_establishment": false,
+      "art27_representative": "missing",
+      "contacts": {
+        "privacy_email": null,
+        "dpo_email": null,
+        "postal": null,
+        "web_form": "https://radaris.de/data_privacy_center"
+      },
+      "source": {
+        "url": "https://radaris.de/page/privacy",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "phone",
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "People-search site operating a German-language domain (radaris.de); no privacy e-mail, postal address or EU representative is published.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "regis24",
+      "name": "Regis24 GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency",
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@regis24.de",
+        "dpo_email": "datenschutzbeauftragter@regis24.de",
+        "postal": "Regis24 GmbH, Alte Rhinstr. 16, 12681 Berlin, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.regis24.de/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Provides address investigation, identity and credit information services. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "schufa",
+      "name": "SCHUFA Holding AG",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "datenschutz@schufa.de",
+        "dpo_email": "datenschutz@schufa.de",
+        "postal": "SCHUFA Holding AG, Abteilung Datenschutz, Kormoranweg 5, 65201 Wiesbaden, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.schufa.de/global/datenschutz/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Germany's largest consumer credit reference agency, storing credit-related data and calculating scores. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "spokeo",
+      "name": "Spokeo, Inc.",
+      "jurisdiction": "US",
+      "categories": [
+        "people-search"
+      ],
+      "eu_establishment": false,
+      "art27_representative": "missing",
+      "contacts": {
+        "privacy_email": "CustomerCare@spokeo.com",
+        "dpo_email": "privacy@spokeo.com",
+        "postal": "Spokeo, Inc., 556 S. Fair Oaks Ave., Suite #101-179, Pasadena, CA 91105, USA",
+        "web_form": "https://www.spokeo.com/optout"
+      },
+      "source": {
+        "url": "https://www.spokeo.com/privacy-policy",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "phone",
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "US people-search site aggregating public and third-party records; its policy states it does not consider itself controller of EU public-listing data.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "beenverified",
+      "name": "The Lifetime Value Co. LLC (BeenVerified)",
+      "jurisdiction": "US",
+      "categories": [
+        "people-search"
+      ],
+      "eu_establishment": false,
+      "art27_representative": "European Data Protection Office (EDPO), Avenue Huart Hamoir 71, 1030 Brussels, Belgium",
+      "contacts": {
+        "privacy_email": "privacy@beenverified.com",
+        "dpo_email": "dpo@beenverified.com",
+        "postal": null,
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.beenverified.com/faq/privacy/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "phone",
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "US people-search and background-check service compiling public-record data.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "utiq",
+      "name": "Utiq SA/NV",
+      "jurisdiction": "BE",
+      "categories": [
+        "adtech"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "privacy@utiq.com",
+        "dpo_email": "privacy@utiq.com",
+        "postal": "Utiq SA/NV, Rue aux Laines 70, 1000 Brussels, Belgium",
+        "web_form": "https://consenthub.utiq.com/"
+      },
+      "source": {
+        "url": "https://utiq.com/privacy-policy",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Telco-backed consent-based advertising identifier derived from network data, active in Germany.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "creditreform",
+      "name": "Verband der Vereine Creditreform e.V.",
+      "jurisdiction": "DE",
+      "categories": [
+        "credit-agency"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "Datenschutz@verband.creditreform.de",
+        "dpo_email": "Datenschutz@verband.creditreform.de",
+        "postal": "Verband der Vereine Creditreform e.V., Datenschutzbeauftragter, Hammfelddamm 13, 41460 Neuss, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.creditreform.de/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address",
+          "birthdate"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Umbrella organisation of the Creditreform business information and credit agencies. Deletion is limited by legitimate retention obligations (Art. 17(3) GDPR); the tool sends objection and access requests rather than demanding deletion.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "virtual-minds",
+      "name": "Virtual Minds GmbH (theADEX)",
+      "jurisdiction": "DE",
+      "categories": [
+        "adtech",
+        "data-marketplace"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "data.privacy@virtualminds.com",
+        "dpo_email": "data.privacy@virtualminds.com",
+        "postal": "Virtual Minds GmbH, Ellen-Gottlieb-Straße 16, 79106 Freiburg im Breisgau, Germany",
+        "web_form": "https://virtualminds.com/opt-in-opt-out/"
+      },
+      "source": {
+        "url": "https://virtualminds.com/platform-privacy-policy/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "email"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Ad-tech group (including the former theADEX data exchange) processing cookie and device identifiers for advertising.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "yougov",
+      "name": "YouGov plc",
+      "jurisdiction": "GB",
+      "categories": [
+        "market-research"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "dataprotection@yougov.com",
+        "dpo_email": "dataprotection@yougov.com",
+        "postal": "Der Datenschutzbeauftragte, YouGov Plc, 50 Featherstone Street, London EC1Y 8RT, Vereinigtes Königreich",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://yougov.com/de-de/uber/bedingungen/datenschutz",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "email",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Online research company operating a survey panel in Germany and processing panelist profile data.",
+      "last_verified": "2026-11-30"
+    },
+    {
+      "id": "yourdata",
+      "name": "yourdata GmbH",
+      "jurisdiction": "DE",
+      "categories": [
+        "address-broker"
+      ],
+      "eu_establishment": true,
+      "art27_representative": null,
+      "contacts": {
+        "privacy_email": "info@yourdata.de",
+        "dpo_email": "beratung@walliser-datenschutz.de",
+        "postal": "yourdata GmbH, Büchsenstr. 28, 70174 Stuttgart, Deutschland",
+        "web_form": null
+      },
+      "source": {
+        "url": "https://www.yourdata.de/datenschutzerklaerung/",
+        "retrieved": "2026-11-30"
+      },
+      "identity": {
+        "matching_fields": [
+          "name",
+          "address"
+        ],
+        "known_id_demand": false
+      },
+      "search": null,
+      "behaviour": {
+        "known_tactics": [],
+        "avg_response_days": null
+      },
+      "supervisory_authority": null,
+      "notes": "Provides address data and data-quality services for marketing.",
+      "last_verified": "2026-11-30"
+    }
+  ],
+  "authorities": [
+    {
+      "id": "at-dsb",
+      "country": "AT",
+      "region": null,
+      "scope": "both",
+      "name": "Österreichische Datenschutzbehörde",
+      "short_name": "DSB",
+      "postal": null,
+      "email": null,
+      "website": "https://www.dsb.gv.at",
+      "complaint_url": "https://www.dsb.gv.at/eingabe-an-die-dsb/beschwerde",
+      "source": "https://www.dsb.gv.at/eingabe-an-die-dsb/beschwerde"
+    },
+    {
+      "id": "be-apd",
+      "country": "BE",
+      "region": null,
+      "scope": "both",
+      "name": "Autorité de protection des données / Gegevensbeschermingsautoriteit",
+      "short_name": "APD/GBA",
+      "postal": null,
+      "email": null,
+      "website": "https://www.autoriteprotectiondonnees.be",
+      "complaint_url": "https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte",
+      "source": "https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte"
+    },
+    {
+      "id": "ch-edoeb",
+      "country": "CH",
+      "region": null,
+      "scope": "both",
+      "name": "Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter",
+      "short_name": "EDÖB / FDPIC",
+      "postal": null,
+      "email": null,
+      "website": "https://www.edoeb.admin.ch",
+      "complaint_url": "https://www.edoeb.admin.ch/de/anzeige-einreichen",
+      "source": "https://www.edoeb.admin.ch/de/kontakt"
+    },
+    {
+      "id": "de-bb",
+      "country": "DE",
+      "region": "BB",
+      "scope": "both",
+      "name": "Die Landesbeauftragte für den Datenschutz und für das Recht auf Akteneinsicht Brandenburg",
+      "short_name": "LDA Brandenburg",
+      "postal": "Stahnsdorfer Damm 77, 14532 Kleinmachnow",
+      "email": "poststelle@lda.brandenburg.de",
+      "website": "https://www.lda.brandenburg.de",
+      "complaint_url": "https://www.lda.brandenburg.de/lda/de/service/formulare-und-musterschreiben/beschwerdeformular/",
+      "source": "https://www.lda.brandenburg.de/lda/de/ueber-uns/kontaktanreise/"
+    },
+    {
+      "id": "de-be",
+      "country": "DE",
+      "region": "BE",
+      "scope": "both",
+      "name": "Berliner Beauftragte für Datenschutz und Informationsfreiheit",
+      "short_name": "BlnBDI",
+      "postal": "Alt-Moabit 59-61, 10555 Berlin",
+      "email": "mailbox@datenschutz-berlin.de",
+      "website": "https://www.datenschutz-berlin.de",
+      "complaint_url": "https://www.datenschutz-berlin.de/buergerinnen-und-buerger/beschwerde/einreichen-einer-beschwerde/",
+      "source": "https://www.datenschutz-berlin.de/impressum/"
+    },
+    {
+      "id": "de-bfdi",
+      "country": "DE",
+      "region": null,
+      "scope": "telecom",
+      "name": "Der Bundesbeauftragte für den Datenschutz und die Informationsfreiheit",
+      "short_name": "BfDI",
+      "postal": "Graurheindorfer Str. 153, 53117 Bonn",
+      "email": "poststelle@bfdi.bund.de",
+      "website": "https://www.bfdi.bund.de",
+      "complaint_url": "https://www.bfdi.bund.de/DE/Service/Formulare/Formulare_node.html",
+      "source": "https://www.bfdi.bund.de/DE/Service/Kontakt/kontakt_node.html"
+    },
+    {
+      "id": "de-bw",
+      "country": "DE",
+      "region": "BW",
+      "scope": "both",
+      "name": "Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg",
+      "short_name": "LfDI BW",
+      "postal": "Heilbronner Straße 35, 70191 Stuttgart",
+      "email": "poststelle@lfdi.bwl.de",
+      "website": "https://www.baden-wuerttemberg.datenschutz.de",
+      "complaint_url": "https://www.baden-wuerttemberg.datenschutz.de/beschwerde/",
+      "source": "https://www.baden-wuerttemberg.datenschutz.de/kontakt-aufnehmen/"
+    },
+    {
+      "id": "de-by",
+      "country": "DE",
+      "region": "BY",
+      "scope": "public",
+      "name": "Der Bayerische Landesbeauftragte für den Datenschutz",
+      "short_name": "BayLfD",
+      "postal": "Wagmüllerstraße 18, 80538 München",
+      "email": "poststelle@datenschutz-bayern.de",
+      "website": "https://www.datenschutz-bayern.de",
+      "complaint_url": "https://www.datenschutz-bayern.de/service/complaint.html",
+      "source": "https://www.datenschutz-bayern.de/vorstell/impressum.html"
+    },
+    {
+      "id": "de-by-lda",
+      "country": "DE",
+      "region": "BY",
+      "scope": "private",
+      "name": "Bayerisches Landesamt für Datenschutzaufsicht",
+      "short_name": "BayLDA",
+      "postal": "Promenade 18, 91522 Ansbach",
+      "email": "poststelle@lda.bayern.de",
+      "website": "https://www.lda.bayern.de",
+      "complaint_url": "https://www.lda.bayern.de/de/beschwerde.html",
+      "source": "https://www.lda.bayern.de/de/impressum.html"
+    },
+    {
+      "id": "de-hb",
+      "country": "DE",
+      "region": "HB",
+      "scope": "both",
+      "name": "Der Landesbeauftragte für Datenschutz und Informationsfreiheit",
+      "short_name": "LfDI Bremen",
+      "postal": "Georgstraße 122-124, 27570 Bremerhaven",
+      "email": "office@datenschutz.bremen.de",
+      "website": "https://www.datenschutz.bremen.de",
+      "complaint_url": "https://www.datenschutz.bremen.de/wir-ueber-uns/online-meldungen/beschwerdeformular-15253",
+      "source": "https://www.datenschutz.bremen.de/impressum-1478"
+    },
+    {
+      "id": "de-he",
+      "country": "DE",
+      "region": "HE",
+      "scope": "both",
+      "name": "Der Hessische Beauftragte für Datenschutz und Informationsfreiheit",
+      "short_name": "HBDI",
+      "postal": "Wilhelmstraße 7, 65185 Wiesbaden",
+      "email": "poststelle@datenschutz.hessen.de",
+      "website": "https://datenschutz.hessen.de",
+      "complaint_url": "https://datenschutz.hessen.de/service/beschwerde-uebermitteln",
+      "source": "https://datenschutz.hessen.de/impressum"
+    },
+    {
+      "id": "de-hh",
+      "country": "DE",
+      "region": "HH",
+      "scope": "both",
+      "name": "Der Hamburgische Beauftragte für Datenschutz und Informationsfreiheit",
+      "short_name": "HmbBfDI",
+      "postal": "Ludwig-Erhard-Str. 22, 20459 Hamburg",
+      "email": "mailbox@datenschutz.hamburg.de",
+      "website": "https://datenschutz-hamburg.de",
+      "complaint_url": "https://datenschutz-hamburg.de/service-information/beschwerde-oder-hinweis-einreichen",
+      "source": "https://datenschutz-hamburg.de/impressum"
+    },
+    {
+      "id": "de-mv",
+      "country": "DE",
+      "region": "MV",
+      "scope": "both",
+      "name": "Der Landesbeauftragte für Datenschutz und Informationsfreiheit Mecklenburg-Vorpommern",
+      "short_name": "LfDI MV",
+      "postal": "Schloss Schwerin, Lennéstraße 1, 19053 Schwerin",
+      "email": "info@datenschutz-mv.de",
+      "website": "https://www.datenschutz-mv.de",
+      "complaint_url": "https://www.datenschutz-mv.de/kontakt/online-beschwerdeformular-mitteilung-ueber-einen-datenschutzverstoss/",
+      "source": "https://www.datenschutz-mv.de/kontakt/"
+    },
+    {
+      "id": "de-ni",
+      "country": "DE",
+      "region": "NI",
+      "scope": "both",
+      "name": "Der Landesbeauftragte für den Datenschutz Niedersachsen",
+      "short_name": "LfD Niedersachsen",
+      "postal": "Prinzenstraße 5, 30159 Hannover",
+      "email": "poststelle@lfd.niedersachsen.de",
+      "website": "https://www.lfd.niedersachsen.de",
+      "complaint_url": "https://www.lfd.niedersachsen.de/beschwerde/beschwerdeformular-191364.html",
+      "source": "https://www.lfd.niedersachsen.de/startseite/wir_uber_uns/impressum/impressum-56113.html"
+    },
+    {
+      "id": "de-nw",
+      "country": "DE",
+      "region": "NW",
+      "scope": "both",
+      "name": "Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen",
+      "short_name": "LDI NRW",
+      "postal": "Kavalleriestr. 2-4, 40213 Düsseldorf",
+      "email": "poststelle@ldi.nrw.de",
+      "website": "https://www.ldi.nrw.de",
+      "complaint_url": "https://www.ldi.nrw.de/beschwerde",
+      "source": "https://www.ldi.nrw.de/impressum"
+    },
+    {
+      "id": "de-rp",
+      "country": "DE",
+      "region": "RP",
+      "scope": "both",
+      "name": "Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz",
+      "short_name": "LfDI RLP",
+      "postal": "Hintere Bleiche 34, 55116 Mainz",
+      "email": "poststelle@datenschutz.rlp.de",
+      "website": "https://www.datenschutz.rlp.de",
+      "complaint_url": "https://www.datenschutz.rlp.de/themen/online-services/beschwerdeformular",
+      "source": "https://www.datenschutz.rlp.de/ueber-den-lfdi/impressum"
+    },
+    {
+      "id": "de-sh",
+      "country": "DE",
+      "region": "SH",
+      "scope": "both",
+      "name": "Unabhängiges Landeszentrum für Datenschutz Schleswig-Holstein",
+      "short_name": "ULD",
+      "postal": "Postfach 71 16, 24171 Kiel",
+      "email": "mail@datenschutzzentrum.de",
+      "website": "https://www.datenschutzzentrum.de",
+      "complaint_url": "https://form.datenschutzzentrum.de/beschwerde/",
+      "source": "https://www.datenschutzzentrum.de/impressum/"
+    },
+    {
+      "id": "de-sl",
+      "country": "DE",
+      "region": "SL",
+      "scope": "both",
+      "name": "Unabhängiges Datenschutzzentrum Saarland",
+      "short_name": "UDZ Saarland",
+      "postal": "Fritz-Dobisch-Straße 12, 66111 Saarbrücken",
+      "email": "poststelle@datenschutz.saarland.de",
+      "website": "https://www.datenschutz.saarland.de",
+      "complaint_url": "https://www.datenschutz.saarland.de/online-dienste/beschwerde-kontrollanregung/beschwerdeformular",
+      "source": "https://www.datenschutz.saarland.de/impressum"
+    },
+    {
+      "id": "de-sn",
+      "country": "DE",
+      "region": "SN",
+      "scope": "both",
+      "name": "Sächsische Datenschutz- und Transparenzbeauftragte",
+      "short_name": "SDTB",
+      "postal": "Maternistraße 17, 01067 Dresden",
+      "email": "post@sdtb.sachsen.de",
+      "website": "https://www.datenschutz.sachsen.de",
+      "complaint_url": "https://www.datenschutz.sachsen.de/beschwerde-einreichen.html",
+      "source": "https://www.datenschutz.sachsen.de/impressum.html"
+    },
+    {
+      "id": "de-st",
+      "country": "DE",
+      "region": "ST",
+      "scope": "both",
+      "name": "Landesbeauftragte für den Datenschutz Sachsen-Anhalt",
+      "short_name": "LfD Sachsen-Anhalt",
+      "postal": "Otto-von-Guericke-Straße 34a, 39104 Magdeburg",
+      "email": "poststelle@lfd.sachsen-anhalt.de",
+      "website": "https://datenschutz.sachsen-anhalt.de",
+      "complaint_url": "https://datenschutz.sachsen-anhalt.de/service/online-formulare/beschwerde",
+      "source": "https://datenschutz.sachsen-anhalt.de/landesbeauftragte/kontakt/wichtige-hinweise-zum-e-mail-versand"
+    },
+    {
+      "id": "de-th",
+      "country": "DE",
+      "region": "TH",
+      "scope": "both",
+      "name": "Thüringer Landesbeauftragter für den Datenschutz und die Informationsfreiheit",
+      "short_name": "TLfDI",
+      "postal": "Häßlerstraße 8, 99096 Erfurt",
+      "email": "poststelle@datenschutz.thueringen.de",
+      "website": "https://www.tlfdi.de",
+      "complaint_url": "https://www.tlfdi.de/fileadmin/tlfdi/Infothek/Musterformulare/Beschwerdeformular_Stand_Dezember_2025.pdf",
+      "source": "https://www.tlfdi.de/impressum/"
+    },
+    {
+      "id": "es-aepd",
+      "country": "ES",
+      "region": null,
+      "scope": "both",
+      "name": "Agencia Española de Protección de Datos",
+      "short_name": "AEPD",
+      "postal": null,
+      "email": null,
+      "website": "https://www.aepd.es",
+      "complaint_url": "https://www.aepd.es/preguntas-frecuentes/13-reclamaciones-ante-aepd-y-ante-otros-organismos-competentes/FAQ-1301-como-puedo-interponer-una-reclamacion-si-han-vulnerado-mis-datos-de-caracter-personal",
+      "source": "https://www.aepd.es/preguntas-frecuentes/13-reclamaciones-ante-aepd-y-ante-otros-organismos-competentes/FAQ-1301-como-puedo-interponer-una-reclamacion-si-han-vulnerado-mis-datos-de-caracter-personal"
+    },
+    {
+      "id": "fr-cnil",
+      "country": "FR",
+      "region": null,
+      "scope": "both",
+      "name": "Commission nationale de l'informatique et des libertés",
+      "short_name": "CNIL",
+      "postal": null,
+      "email": null,
+      "website": "https://www.cnil.fr",
+      "complaint_url": "https://www.cnil.fr/fr/adresser-une-plainte",
+      "source": "https://www.cnil.fr/fr/adresser-une-plainte"
+    },
+    {
+      "id": "ie-dpc",
+      "country": "IE",
+      "region": null,
+      "scope": "both",
+      "name": "Data Protection Commission",
+      "short_name": "DPC",
+      "postal": null,
+      "email": null,
+      "website": "https://www.dataprotection.ie",
+      "complaint_url": "https://www.dataprotection.ie/en/individuals/exercising-your-rights/raising-concern-commission",
+      "source": "https://www.dataprotection.ie/en/individuals/exercising-your-rights/raising-concern-commission"
+    },
+    {
+      "id": "it-garante",
+      "country": "IT",
+      "region": null,
+      "scope": "both",
+      "name": "Garante per la protezione dei dati personali",
+      "short_name": "Garante Privacy",
+      "postal": null,
+      "email": null,
+      "website": "https://www.garanteprivacy.it",
+      "complaint_url": "https://www.garanteprivacy.it/diritti/come-agire-per-tutelare-i-tuoi-dati-personali/reclamo",
+      "source": "https://www.garanteprivacy.it/diritti/come-agire-per-tutelare-i-tuoi-dati-personali/reclamo"
+    },
+    {
+      "id": "lu-cnpd",
+      "country": "LU",
+      "region": null,
+      "scope": "both",
+      "name": "Commission nationale pour la protection des données",
+      "short_name": "CNPD",
+      "postal": null,
+      "email": null,
+      "website": "https://cnpd.public.lu",
+      "complaint_url": "https://cnpd.public.lu/fr/particuliers/faire-valoir/formulaire-plainte.html",
+      "source": "https://cnpd.public.lu/fr/particuliers/faire-valoir/formulaire-plainte.html"
+    },
+    {
+      "id": "nl-ap",
+      "country": "NL",
+      "region": null,
+      "scope": "both",
+      "name": "Autoriteit Persoonsgegevens",
+      "short_name": "AP",
+      "postal": null,
+      "email": null,
+      "website": "https://www.autoriteitpersoonsgegevens.nl",
+      "complaint_url": "https://www.autoriteitpersoonsgegevens.nl/een-tip-of-klacht-indienen-bij-de-ap",
+      "source": "https://www.autoriteitpersoonsgegevens.nl/een-tip-of-klacht-indienen-bij-de-ap"
+    },
+    {
+      "id": "pl-uodo",
+      "country": "PL",
+      "region": null,
+      "scope": "both",
+      "name": "Urząd Ochrony Danych Osobowych",
+      "short_name": "UODO",
+      "postal": null,
+      "email": null,
+      "website": "https://uodo.gov.pl",
+      "complaint_url": "https://uodo.gov.pl/pl/492/2464",
+      "source": "https://uodo.gov.pl/pl/492/2464"
+    }
+  ]
+}
