@@ -15,6 +15,7 @@
   <a href="https://github.com/DamienDrash/404me/releases"><img src="https://img.shields.io/github/downloads/DamienDrash/404me/total?label=downloads&color=66d9bc" alt="Downloads"></a>
   <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-server-7c5cff" alt="MCP server"></a>
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.DamienDrash/404me"><img src="https://img.shields.io/badge/MCP%20Registry-io.github.DamienDrash%2F404me-7c5cff" alt="Official MCP Registry"></a>
+  <a href="https://glama.ai/mcp/servers/DamienDrash/404me"><img src="https://glama.ai/mcp/servers/DamienDrash/404me/badges/score.svg" alt="404ME MCP server on Glama" height="20"></a>
   <a href="#installation"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-0b1020" alt="Platforms: macOS, Windows, Linux"></a>
   <a href="#desktop-app"><img src="https://img.shields.io/badge/languages-8-66d9bc" alt="8 languages"></a>
   <br>
