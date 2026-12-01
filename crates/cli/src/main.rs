@@ -10,8 +10,9 @@ use clap::{CommandFactory, FromArgMatches, Parser, Subcommand, ValueEnum};
 use comfy_table::Table;
 use dialoguer::{Confirm, Input, Password, Select};
 use four04me_core::catalog::{Catalog, Category};
-use four04me_core::engine::CreateOptions;
+use four04me_core::engine::{CreateOptions, LeakCheck, LeakView};
 use four04me_core::i18n::{self, fmt_date};
+use four04me_core::leaks::{self, Controller, Leak, LeakState};
 use four04me_core::mail::{MailConfig, Security};
 use four04me_core::model::{Agent, Channel, Profile, RequestKind, Status};
 use four04me_core::{Engine, secrets};
@@ -107,6 +108,25 @@ enum Reason {
     Rejected,
     Obstruction,
     Refound,
+    /// Data leak: only for a request about a confirmed leak (`404me leaks request`).
+    Breach,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum LeakStateArg {
+    Open,
+    Done,
+    Dismissed,
+}
+
+impl From<LeakStateArg> for LeakState {
+    fn from(s: LeakStateArg) -> Self {
+        match s {
+            LeakStateArg::Open => LeakState::Open,
+            LeakStateArg::Done => LeakState::Done,
+            LeakStateArg::Dismissed => LeakState::Dismissed,
+        }
+    }
 }
 
 #[derive(Subcommand)]
@@ -281,6 +301,10 @@ enum Cmd {
     /// Catalog maintenance.
     #[command(subcommand)]
     Catalog(CatalogCmd),
+    /// Data leaks: find the leaks that concern you, what to do, and letters to the
+    /// company that leaked (leak data: Have I Been Pwned, CC BY 4.0).
+    #[command(subcommand)]
+    Leaks(LeaksCmd),
     /// Run a local MCP server (stdio) for your own AI assistant. It reads cases and
     /// prepares drafts; it never sends, deletes or assesses anything legally.
     Mcp {
@@ -317,6 +341,110 @@ enum ReplyCmd {
     Sync,
     /// Add a reply saved as .eml.
     Add { reference: String, file: PathBuf },
+}
+
+#[derive(Subcommand)]
+enum LeaksCmd {
+    /// Download the public leak list from Have I Been Pwned (no personal data is sent).
+    Update,
+    /// Search the downloaded leak list by name, title or domain (on this device).
+    Search {
+        query: String,
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+        /// Machine-readable output.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Find the leaks that concern a person.
+    Check {
+        #[arg(long)]
+        profile: Option<String>,
+        /// A service you have an account with: domain, web or email address (repeatable).
+        /// Matched on this device; nothing is sent.
+        #[arg(long = "domain", value_name = "DOMAIN")]
+        domains: Vec<String>,
+        /// Send the person's email addresses to Have I Been Pwned (needs `leaks hibp-key`).
+        #[arg(long)]
+        hibp: bool,
+        /// Match the sender domains in the configured IMAP inbox (headers only, read-only).
+        #[arg(long)]
+        mailbox: bool,
+        /// Machine-readable output.
+        #[arg(long)]
+        json: bool,
+    },
+    /// The leaks recorded for a person (or everyone).
+    List {
+        #[arg(long)]
+        profile: Option<String>,
+        /// Machine-readable output.
+        #[arg(long)]
+        json: bool,
+    },
+    /// One leak: what leaked, the steps, whom to write to and the request.
+    Show {
+        /// Leak id, its first characters, or the leak's name.
+        leak: String,
+        /// Machine-readable output.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Whom to write to about a leak (from the company's privacy notice).
+    Controller {
+        leak: String,
+        /// The company's name as in its privacy notice.
+        #[arg(long)]
+        name: String,
+        /// Privacy contact email address.
+        #[arg(long)]
+        email: Option<String>,
+        /// Postal address.
+        #[arg(long)]
+        postal: Option<String>,
+        /// Country of the company's seat (2 letters, selects the letter language).
+        #[arg(long)]
+        country: Option<String>,
+    },
+    /// Draft the access request (Art. 15 GDPR) to the company behind a leak.
+    Request {
+        leak: String,
+        /// Also ask for erasure (Art. 17 GDPR).
+        #[arg(long)]
+        erase: bool,
+    },
+    /// Draft a compensation claim (Art. 82 GDPR) after a confirmed leak.
+    Damages {
+        leak: String,
+        /// The sum you ask for in euros; without it the company is asked for an offer.
+        #[arg(long, value_name = "EUR")]
+        amount: Option<u32>,
+        /// The consequences in your own words (time spent, phishing, worry).
+        #[arg(long, value_name = "TEXT")]
+        impact: Option<String>,
+    },
+    /// Mark a recommended step as done (or open again with --undo).
+    Step {
+        leak: String,
+        /// Step key as shown by `leaks show`, e.g. change-password.
+        step: String,
+        #[arg(long)]
+        undo: bool,
+    },
+    /// Record that your data were in the leak (e.g. the company's answer said so).
+    Confirm { leak: String },
+    /// Set the state of a leak.
+    State {
+        leak: String,
+        #[arg(value_enum)]
+        state: LeakStateArg,
+    },
+    /// Store your own Have I Been Pwned API key and your consent (interactive).
+    HibpKey {
+        /// Remove the key and the consent.
+        #[arg(long)]
+        remove: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -780,7 +908,7 @@ fn run() -> Result<()> {
             println!(
                 "{} · {} · {} · {}",
                 r.reference,
-                r.broker_id,
+                e.broker_name(&r.broker_id),
                 r.kind.as_str(),
                 r.status.label(lang())
             );
@@ -1060,7 +1188,7 @@ fn run() -> Result<()> {
                         "cli.reply_line",
                         &[
                             ("ref", &r.reference),
-                            ("broker", &r.broker_id),
+                            ("broker", &e.broker_name(&r.broker_id)),
                             ("subject", &r.subject),
                             ("suggestion", &t(&format!("reply.{}", r.suggestion.as_str()))),
                         ]
@@ -1116,6 +1244,7 @@ fn run() -> Result<()> {
                 Reason::Rejected => "rejected",
                 Reason::Obstruction => "obstruction",
                 Reason::Refound => "refound",
+                Reason::Breach => "breach",
             };
             let c = e.draft_complaint(&r.id, reason)?;
             let to = c.recipient.clone().unwrap_or_default();
@@ -1310,6 +1439,7 @@ fn run() -> Result<()> {
             );
         }
         Cmd::Mcp { read_only } => mcp::serve(read_only, lang())?,
+        Cmd::Leaks(cmd) => leaks_cmd(cmd)?,
         Cmd::Catalog(CatalogCmd::Update) => {
             let mut e = engine()?;
             match e.update_catalog()? {
@@ -1322,4 +1452,463 @@ fn run() -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// First 8 characters of a leak id, as `leaks list` shows it.
+fn short_id(id: &str) -> &str {
+    id.get(..8).unwrap_or(id)
+}
+
+/// A leak by id, unique id prefix or the leak's name (e.g. `Adobe`).
+fn pick_leak(e: &Engine, s: &str) -> Result<Leak> {
+    let all = e.store.leaks(None)?;
+    let mut hits: Vec<Leak> = all.iter().filter(|l| l.id.starts_with(s)).cloned().collect();
+    if hits.is_empty() && !s.is_empty() {
+        hits = all.into_iter().filter(|l| l.breach.eq_ignore_ascii_case(s)).collect();
+    }
+    match hits.len() {
+        1 => Ok(hits.remove(0)),
+        0 => bail!(tf("cli.leaks_not_found", &[("id", s)])),
+        _ => bail!(tf("cli.leaks_ambiguous", &[("id", s)])),
+    }
+}
+
+fn yes_no(b: bool) -> String {
+    t(if b { "cli.leaks_yes" } else { "cli.leaks_no" })
+}
+
+fn leak_flags(flags: &[String]) -> String {
+    flags
+        .iter()
+        .map(|f| t(&format!("leakflag.{f}")))
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+fn breach_flags(b: &leaks::Breach) -> Vec<String> {
+    [
+        (!b.is_verified, "unverified"),
+        (b.is_fabricated, "fabricated"),
+        (b.is_sensitive, "sensitive"),
+        (b.is_retired, "retired"),
+        (b.is_spam_list, "spam_list"),
+        (b.is_malware, "malware"),
+        (b.is_stealer_log, "stealer_log"),
+    ]
+    .into_iter()
+    .filter(|(on, _)| *on)
+    .map(|(_, f)| f.to_string())
+    .collect()
+}
+
+fn leak_title(list: Option<&leaks::BreachList>, name: &str) -> String {
+    list.and_then(|l| l.get(name))
+        .map(|b| b.title.clone())
+        .unwrap_or_else(|| name.to_string())
+}
+
+fn merge_check(total: &mut LeakCheck, r: LeakCheck) {
+    for l in r.found {
+        total.found.retain(|x| x.id != l.id);
+        total.found.push(l);
+    }
+    total.known += r.known;
+    for u in r.unknown_breaches {
+        if !total.unknown_breaches.contains(&u) {
+            total.unknown_breaches.push(u);
+        }
+    }
+}
+
+fn leaks_cmd(cmd: LeaksCmd) -> Result<()> {
+    match cmd {
+        LeaksCmd::Update => {
+            let e = engine()?;
+            let n = e.update_breach_list()?;
+            println!("{}", tf("cli.leaks_updated", &[("count", &n.to_string())]));
+            println!("{}", leaks::ATTRIBUTION);
+        }
+        LeaksCmd::Search { query, limit, json } => {
+            let e = engine()?;
+            let list = e.breach_list()?.ok_or_else(|| anyhow!(t("cli.leaks_no_list")))?;
+            let hits = list.search(&query, limit);
+            if json {
+                let v = serde_json::json!({
+                    "breaches": hits,
+                    "fetched_at": list.fetched_at,
+                    "attribution": leaks::ATTRIBUTION,
+                });
+                println!("{}", serde_json::to_string_pretty(&v)?);
+                return Ok(());
+            }
+            if hits.is_empty() {
+                println!("{}", tf("cli.leaks_search_none", &[("query", &query)]));
+            }
+            for b in &hits {
+                let domain = if b.domain.is_empty() { "–" } else { b.domain.as_str() };
+                println!("{}  ({})  {}  {}", b.title, b.name, b.breach_date, domain);
+                let classes: Vec<String> = b.data_classes.iter().map(|c| leaks::class_label(c, lang())).collect();
+                if !classes.is_empty() {
+                    println!("  {}: {}", t("cli.leaks_h_what"), classes.join(", "));
+                }
+                let flags = breach_flags(b);
+                if !flags.is_empty() {
+                    println!("  {}: {}", t("cli.leaks_h_flags"), leak_flags(&flags));
+                }
+            }
+            println!("{}", leaks::ATTRIBUTION);
+        }
+        LeaksCmd::Check {
+            profile,
+            domains,
+            hibp,
+            mailbox,
+            json,
+        } => {
+            if domains.is_empty() && !hibp && !mailbox {
+                bail!(t("cli.leaks_check_need"));
+            }
+            let e = engine()?;
+            let p = pick_profile(&e, profile)?;
+            let mut total = LeakCheck::default();
+            if !domains.is_empty() {
+                merge_check(&mut total, e.check_leaks_by_domain(&p.id, &domains)?);
+            }
+            if mailbox {
+                let prep = e.prepare_mailbox_scan(&p.id)?;
+                eprintln!("{}", t("cli.leaks_mailbox_scanning"));
+                let found = prep.run();
+                merge_check(&mut total, e.finish_mailbox_scan(prep, found)?);
+            }
+            if hibp {
+                let prep = e.prepare_hibp_check(&p.id)?;
+                eprintln!(
+                    "{}",
+                    tf("cli.leaks_hibp_sending", &[("count", &prep.emails.len().to_string())])
+                );
+                let found = prep.run();
+                merge_check(&mut total, e.finish_hibp_check(prep, found)?);
+            }
+            if json {
+                let mut v = serde_json::to_value(&total)?;
+                v["attribution"] = serde_json::json!(leaks::ATTRIBUTION);
+                println!("{}", serde_json::to_string_pretty(&v)?);
+                return Ok(());
+            }
+            let list = e.breach_list()?;
+            if total.found.is_empty() {
+                println!("{}", t("cli.leaks_found_none"));
+            }
+            for l in &total.found {
+                let status = if l.confirmed {
+                    t("cli.leaks_confirmed")
+                } else {
+                    t("cli.leaks_new")
+                };
+                println!(
+                    "{}",
+                    tf(
+                        "cli.leaks_found_line",
+                        &[
+                            ("status", &status),
+                            ("title", &leak_title(list.as_ref(), &l.breach)),
+                            ("source", &t(&format!("leaksource.{}", l.source.as_str()))),
+                            ("id", short_id(&l.id)),
+                        ]
+                    )
+                );
+            }
+            if total.known > 0 {
+                println!("{}", tf("cli.leaks_known", &[("count", &total.known.to_string())]));
+            }
+            if !total.unknown_breaches.is_empty() {
+                println!(
+                    "{}",
+                    tf("cli.leaks_unknown", &[("list", &total.unknown_breaches.join(", "))])
+                );
+            }
+            println!("{}", t("cli.leaks_check_next"));
+            println!("{}", leaks::ATTRIBUTION);
+        }
+        LeaksCmd::List { profile, json } => {
+            let e = engine()?;
+            let pid = match profile {
+                Some(p) => Some(pick_profile(&e, Some(p))?.id),
+                None => None,
+            };
+            let views = e.leak_views(pid.as_deref(), lang())?;
+            if json {
+                let v = serde_json::json!({"leaks": views, "attribution": leaks::ATTRIBUTION});
+                println!("{}", serde_json::to_string_pretty(&v)?);
+                return Ok(());
+            }
+            if views.is_empty() {
+                println!("{}", t("cli.leaks_list_empty"));
+                return Ok(());
+            }
+            let mut table = new_table();
+            table.set_header([
+                t("cli.col_id"),
+                t("cli.leaks_col_leak"),
+                t("cli.leaks_col_date"),
+                t("cli.col_state"),
+                t("cli.leaks_col_confirmed"),
+                t("cli.col_source"),
+                t("cli.leaks_col_steps"),
+                t("cli.leaks_col_case"),
+            ]);
+            for v in &views {
+                table.add_row([
+                    short_id(&v.leak.id).to_string(),
+                    v.title.clone(),
+                    v.breach_date.clone().unwrap_or_default(),
+                    t(&format!("leakstate.{}", v.leak.state.as_str())),
+                    yes_no(v.leak.confirmed),
+                    t(&format!("leaksource.{}", v.leak.source.as_str())),
+                    v.steps.iter().filter(|s| !s.done).count().to_string(),
+                    v.case
+                        .as_ref()
+                        .map(|c| format!("{} · {}", c.case.reference, c.case.status.label(lang())))
+                        .unwrap_or_default(),
+                ]);
+            }
+            println!("{table}");
+            println!("{}", tf("cli.leaks_count", &[("count", &views.len().to_string())]));
+            println!("{}", leaks::ATTRIBUTION);
+        }
+        LeaksCmd::Show { leak, json } => {
+            let e = engine()?;
+            let l = pick_leak(&e, &leak)?;
+            let v = e.leak_view(&l.id, lang())?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&v)?);
+                return Ok(());
+            }
+            print_leak(&v);
+        }
+        LeaksCmd::Controller {
+            leak,
+            name,
+            email,
+            postal,
+            country,
+        } => {
+            let e = engine()?;
+            let l = pick_leak(&e, &leak)?;
+            let c = e.set_leak_controller(
+                &l.id,
+                Controller {
+                    name,
+                    email,
+                    postal,
+                    country,
+                },
+            )?;
+            let contact = c.email.clone().or(c.postal.clone()).unwrap_or_default();
+            println!(
+                "{}",
+                tf(
+                    "cli.leaks_controller_saved",
+                    &[("name", &c.name), ("contact", &contact), ("id", short_id(&l.id))]
+                )
+            );
+        }
+        LeaksCmd::Request { leak, erase } => {
+            let e = engine()?;
+            let l = pick_leak(&e, &leak)?;
+            let r = e.draft_leak_request(&l.id, erase)?;
+            println!(
+                "{}",
+                tf(
+                    "cli.leaks_request_created",
+                    &[
+                        ("ref", &r.reference),
+                        ("name", &e.broker_name(&r.broker_id)),
+                        ("channel", r.channel.as_str()),
+                    ]
+                )
+            );
+            println!("{}", tf("cli.leaks_request_next", &[("ref", &r.reference)]));
+            unreviewed_note(&e, &r)?;
+        }
+        LeaksCmd::Damages { leak, amount, impact } => {
+            let e = engine()?;
+            let l = pick_leak(&e, &leak)?;
+            let r = e.draft_leak_damages(&l.id, amount, impact.as_deref())?;
+            println!(
+                "{}",
+                tf(
+                    "cli.leaks_damages_created",
+                    &[("ref", &r.reference), ("name", &e.broker_name(&r.broker_id))]
+                )
+            );
+            println!("{}", tf("cli.leaks_letter_next", &[("ref", &r.reference)]));
+            unreviewed_note(&e, &r)?;
+        }
+        LeaksCmd::Step { leak, step, undo } => {
+            let e = engine()?;
+            let l = pick_leak(&e, &leak)?;
+            e.set_leak_step(&l.id, &step, !undo)?;
+            let title = t(&format!("leakstep.{step}"));
+            let key = if undo {
+                "cli.leaks_step_undone"
+            } else {
+                "cli.leaks_step_done"
+            };
+            println!("{}", tf(key, &[("step", &title)]));
+        }
+        LeaksCmd::Confirm { leak } => {
+            let e = engine()?;
+            let l = pick_leak(&e, &leak)?;
+            let l = e.confirm_leak(&l.id)?;
+            let title = leak_title(e.breach_list()?.as_ref(), &l.breach);
+            println!("{}", tf("cli.leaks_confirmed_set", &[("title", &title)]));
+        }
+        LeaksCmd::State { leak, state } => {
+            let e = engine()?;
+            let l = pick_leak(&e, &leak)?;
+            let l = e.set_leak_state(&l.id, state.into())?;
+            let title = leak_title(e.breach_list()?.as_ref(), &l.breach);
+            println!(
+                "{}",
+                tf(
+                    "cli.leaks_state_set",
+                    &[
+                        ("title", &title),
+                        ("state", &t(&format!("leakstate.{}", l.state.as_str())))
+                    ]
+                )
+            );
+        }
+        LeaksCmd::HibpKey { remove } => {
+            let e = engine()?;
+            if remove {
+                e.remove_hibp_key()?;
+                println!("{}", t("cli.leaks_hibp_removed"));
+                return Ok(());
+            }
+            println!("{}", t("cli.leaks_hibp_explain"));
+            if !Confirm::new()
+                .with_prompt(t("cli.leaks_hibp_consent_q"))
+                .default(false)
+                .interact()?
+            {
+                println!("{}", t("cli.leaks_hibp_declined"));
+                return Ok(());
+            }
+            let key = Password::new().with_prompt(t("cli.leaks_hibp_key_prompt")).interact()?;
+            e.set_hibp_key(&key, true)?;
+            println!("{}", t("cli.leaks_hibp_saved"));
+        }
+    }
+    Ok(())
+}
+
+/// `404me leaks show`: everything about one leak.
+fn print_leak(v: &LeakView) {
+    let id = short_id(&v.leak.id).to_string();
+    println!("{}  ({})  {}", v.title, v.leak.breach, id);
+    let mut facts = Vec::new();
+    if let Some(d) = &v.breach_date {
+        facts.push(d.clone());
+    }
+    if !v.domain.is_empty() {
+        facts.push(v.domain.clone());
+    }
+    if v.pwn_count > 0 {
+        facts.push(tf("cli.leaks_affected", &[("count", &v.pwn_count.to_string())]));
+    }
+    if !facts.is_empty() {
+        println!("{}", facts.join(" · "));
+    }
+    if v.unknown {
+        println!("{}", t("cli.leaks_unknown_one"));
+    }
+    println!(
+        "{}",
+        tf(
+            "cli.leaks_state_line",
+            &[
+                ("state", &t(&format!("leakstate.{}", v.leak.state.as_str()))),
+                ("confirmed", &yes_no(v.leak.confirmed)),
+            ]
+        )
+    );
+    println!(
+        "{}",
+        tf(
+            "cli.leaks_source",
+            &[
+                ("source", &t(&format!("leaksource.{}", v.leak.source.as_str()))),
+                ("matched", &v.leak.matched),
+                ("date", &day(v.leak.found_at)),
+            ]
+        )
+    );
+    if !v.description.is_empty() {
+        println!("\n{}", v.description);
+    }
+    if !v.data_classes.is_empty() {
+        println!("\n{}: {}", t("cli.leaks_h_what"), v.data_classes.join(", "));
+    }
+    if !v.flags.is_empty() {
+        println!("{}: {}", t("cli.leaks_h_flags"), leak_flags(&v.flags));
+    }
+    for (group, head) in [("protect", "cli.leaks_h_protect"), ("rights", "cli.leaks_h_rights")] {
+        let steps: Vec<_> = v.steps.iter().filter(|s| s.group == group).collect();
+        if steps.is_empty() {
+            continue;
+        }
+        println!("\n{}", t(head));
+        for s in steps {
+            let mark = if s.done { "[x]" } else { "[ ]" };
+            println!("  {mark} {} ({})", s.title, s.key);
+            println!("      {}", s.help);
+        }
+    }
+    println!("\n{}", t("cli.leaks_h_controller"));
+    match (&v.controller, v.can_write) {
+        (Some(c), _) => {
+            let contact: Vec<&str> = [c.email.as_deref(), c.postal.as_deref(), c.country.as_deref()]
+                .into_iter()
+                .flatten()
+                .collect();
+            println!("  {} ({})", c.name, contact.join(", "));
+        }
+        (None, true) => println!("  {}", tf("cli.leaks_controller_missing", &[("id", &id)])),
+        (None, false) => println!("  {}", t("cli.leaks_no_company")),
+    }
+    println!("\n{}", t("cli.leaks_h_case"));
+    match &v.case {
+        Some(c) => {
+            println!(
+                "  {}",
+                tf(
+                    "cli.leaks_case_line",
+                    &[
+                        ("ref", &c.case.reference),
+                        ("status", &c.case.status.label(lang())),
+                        ("next", &c.next_step),
+                    ]
+                )
+            );
+            if let Some(d) = c.due {
+                println!("  {}", tf("cli.deadline", &[("date", &day(d))]));
+            }
+        }
+        None if v.can_write => println!("  {}", tf("cli.leaks_case_none", &[("id", &id)])),
+        None => println!("  {}", t("cli.none")),
+    }
+    if v.can_claim_damages {
+        println!("{}", tf("cli.leaks_damages_possible", &[("id", &id)]));
+    } else if v.can_write {
+        println!("{}", t("cli.leaks_damages_not_yet"));
+    }
+    if v.can_complain
+        && let Some(c) = &v.case
+    {
+        println!("{}", tf("cli.leaks_complaint_possible", &[("ref", &c.case.reference)]));
+    }
+    println!("\n{}", tf("cli.leaks_more", &[("url", &v.url)]));
+    println!("{}", v.attribution);
 }

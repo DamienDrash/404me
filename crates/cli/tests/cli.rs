@@ -397,7 +397,7 @@ fn show_draft_send_without_account() {
 
     let show = h.run(&["show", &r]);
     show.ok()
-        .has(&format!("{r} · schufa · bundle · Draft"))
+        .has(&format!("{r} · SCHUFA Holding AG · bundle · Draft"))
         .has("To: ")
         .has("Subject: ")
         .has("History:");
@@ -730,4 +730,269 @@ fn search_needs_a_profile() {
     h.run(&["search", "--broker", "radaris"]).fails_with("No profile yet");
     h.run(&["found", "schufa", "--url", "https://x.example"])
         .fails_with("No profile yet");
+}
+
+// ---------------------------------------------------------------- data leaks
+
+/// Id of the first leak `leaks list --json` shows.
+fn leak_id(h: &Home) -> String {
+    let v: serde_json::Value = serde_json::from_str(&h.run(&["leaks", "list", "--json"]).ok().stdout).unwrap();
+    v["leaks"][0]["leak"]["id"].as_str().unwrap().to_string()
+}
+
+const ATTRIBUTION: &str = "Have I Been Pwned (https://haveibeenpwned.com), licensed CC BY 4.0";
+
+#[test]
+fn leaks_need_the_list_and_a_way_to_search() {
+    let (h, _) = Home::with_profile();
+    h.run(&["leaks", "search", "adobe"]).fails_with("leaks update");
+    h.run(&["leaks", "check", "--domain", "adobe.com"])
+        .fails_with("leaks update");
+    h.run(&["leaks", "list"]).ok().has("No leaks recorded");
+    h.with_breaches();
+    h.run(&["leaks", "check"]).fails_with("--domain");
+    // HIBP: nothing is sent without consent (and no keychain is read before it).
+    h.run(&["leaks", "check", "--hibp"]).fails_with("agree to that first");
+    // Mailbox: needs the mail account.
+    h.run(&["leaks", "check", "--mailbox"]).fails_with("no mail account");
+    // The key is only stored after an explicit yes on a terminal.
+    let out = h.run(&["leaks", "hibp-key"]);
+    assert_eq!(out.code, Some(1), "{}", out.stderr);
+    out.has("Australia").has("haveibeenpwned.com/API/Key");
+    // Usage errors.
+    h.run(&["leaks", "state", "x", "gone"]).usage_error();
+    h.run(&["leaks", "damages", "x", "--amount", "-5"]).usage_error();
+    h.run(&["leaks", "step", "x"]).usage_error();
+    h.run(&["leaks", "controller", "x"]).usage_error();
+}
+
+#[test]
+fn leaks_search_on_the_device() {
+    let (h, _) = Home::with_profile();
+    h.with_breaches();
+    h.run(&["leaks", "search", "ADOBE"])
+        .ok()
+        .has("Adobe  (Adobe)  2013-10-04  adobe.com")
+        .has("Email addresses, Password hints")
+        .has(ATTRIBUTION);
+    h.run(&["leaks", "search", "co.uk"]).ok().has("Shop GmbH");
+    h.run(&["leaks", "search", "collection"])
+        .ok()
+        .has("Spam list")
+        .has("Not verified");
+    h.run(&["leaks", "search", "nothing-like-this"])
+        .ok()
+        .has("No leak matches")
+        .has(ATTRIBUTION);
+    let v: serde_json::Value =
+        serde_json::from_str(&h.run(&["leaks", "search", "o", "--limit", "1", "--json"]).ok().stdout).unwrap();
+    assert_eq!(v["breaches"].as_array().unwrap().len(), 1);
+    assert_eq!(v["breaches"][0]["Name"], "Shop", "newest first");
+    assert!(v["attribution"].as_str().unwrap().contains("CC BY 4.0"));
+    // Labels in the chosen language.
+    h.run(&["--lang", "de", "leaks", "search", "adobe"])
+        .ok()
+        .has("Was geleakt wurde: E-Mail-Adressen");
+}
+
+#[test]
+fn leaks_check_list_show_and_steps() {
+    let (h, pid) = Home::with_profile();
+    h.with_breaches();
+    h.run(&[
+        "leaks",
+        "check",
+        "--profile",
+        &pid,
+        "--domain",
+        "https://www.adobe.com/account",
+        "--domain",
+        "erika@mail.shop.co.uk",
+        "--domain",
+        "collection.example",
+    ])
+    .ok()
+    .has("New: Adobe – You named this service")
+    .has("New: Shop GmbH")
+    .lacks("Collection")
+    .has(ATTRIBUTION);
+    h.run(&["leaks", "check", "--domain", "adobe.com"])
+        .ok()
+        .has("No new leaks")
+        .has("1 leak(s) were already known");
+    let json: serde_json::Value = serde_json::from_str(
+        &h.run(&["leaks", "check", "--domain", "adobe.com", "--json"])
+            .ok()
+            .stdout,
+    )
+    .unwrap();
+    assert_eq!(json["known"], 1);
+    assert!(json["attribution"].is_string());
+
+    let list = h.run(&["leaks", "list", "--profile", &pid]);
+    list.ok()
+        .has("Adobe")
+        .has("Shop GmbH")
+        .has("You named this service")
+        .has("2 leak(s).")
+        .has(ATTRIBUTION);
+    // Newest leak first.
+    assert!(list.stdout.find("Shop GmbH").unwrap() < list.stdout.find("Adobe").unwrap());
+
+    // A leak by its name, its id or the first characters of the id.
+    let v: serde_json::Value = serde_json::from_str(&h.run(&["leaks", "show", "adobe", "--json"]).ok().stdout).unwrap();
+    let id = v["leak"]["id"].as_str().unwrap().to_string();
+    assert_eq!(v["leak"]["confirmed"], false);
+    assert!(v["attribution"].as_str().unwrap().contains("CC BY 4.0"));
+    h.run(&["leaks", "show", &id[..8]])
+        .ok()
+        .has("153 million Adobe accounts")
+        .has("What leaked: Email addresses")
+        .has("[ ] Change the password for this service (change-password)")
+        .has("Set a new, unique password")
+        .has("Your rights")
+        .has("Not entered yet")
+        .has(&format!("leaks request {}", &id[..8]))
+        .has("https://haveibeenpwned.com/Breach/Adobe")
+        .has(ATTRIBUTION);
+    h.run(&["leaks", "show", "zzzz"]).fails_with("No leak zzzz");
+    h.run(&["leaks", "show", ""]).fails_with("more than one leak");
+
+    h.run(&["leaks", "step", &id, "change-password"])
+        .ok()
+        .has("Done: Change the password");
+    h.run(&["leaks", "show", &id])
+        .ok()
+        .has("[x] Change the password for this service");
+    h.run(&["leaks", "step", &id, "change-password", "--undo"])
+        .ok()
+        .has("Open again");
+    h.run(&["leaks", "step", &id, "credit-report"])
+        .fails_with("not a step for this leak");
+
+    h.run(&["leaks", "state", &id, "dismissed"])
+        .ok()
+        .has("Adobe: Not relevant");
+    h.run(&["leaks", "list"]).ok().has("Not relevant");
+    h.run(&["leaks", "state", &id, "open"]).ok().has("Adobe: Open");
+}
+
+#[test]
+fn leaks_letters_damages_and_complaint() {
+    let (h, _) = Home::with_profile();
+    h.with_breaches();
+    h.run(&["leaks", "check", "--domain", "adobe.com"]).ok();
+    let id = leak_id(&h);
+
+    // Whom to write to comes first.
+    h.run(&["leaks", "request", &id]).fails_with("whom to write to");
+    h.run(&["leaks", "controller", &id, "--name", "Adobe Ireland"])
+        .fails_with("email address or postal address");
+    h.run(&[
+        "leaks",
+        "controller",
+        &id,
+        "--name",
+        "Adobe Ireland",
+        "--email",
+        "no-at-sign",
+    ])
+    .fails_with("not valid");
+    h.run(&[
+        "leaks",
+        "controller",
+        &id,
+        "--name",
+        "Adobe Systems Software Ireland Ltd",
+        "--email",
+        "privacy@adobe.example",
+        "--country",
+        "ie",
+    ])
+    .ok()
+    .has("Adobe Systems Software Ireland Ltd (privacy@adobe.example)");
+
+    let out = h.run(&["leaks", "request", &id, "--erase"]);
+    out.ok()
+        .has("Access request 404ME-")
+        .has("to Adobe Systems Software Ireland Ltd")
+        .has("404me send 404ME-");
+    let r = out.refs().remove(0);
+    // A second request while the first is open is refused.
+    h.run(&["leaks", "request", &id]).fails_with("Error");
+    // Cases about leaks show the company's name.
+    h.run(&["show", &r])
+        .ok()
+        .has("Adobe Systems Software Ireland Ltd")
+        .has("privacy@adobe.example");
+    h.run(&["status"]).ok().has("Adobe Systems");
+    h.run(&["leaks", "show", &id])
+        .ok()
+        .has(&format!("{r} · Draft"))
+        .has("A compensation claim becomes possible");
+
+    // Damages: not before the request was sent, not while unconfirmed.
+    h.run(&["leaks", "damages", &id]).fails_with("has not been sent yet");
+    h.run(&["mark-sent", &r, "--channel", "letter", "--date", "2025-01-02"])
+        .ok();
+    h.run(&["leaks", "damages", &id]).fails_with("confirm it first");
+    h.run(&["complain", &r, "--reason", "breach"])
+        .fails_with("confirm it first");
+    h.run(&["leaks", "show", &id])
+        .ok()
+        .has("[x] Ask the company what happened to your data");
+
+    h.run(&["leaks", "confirm", &id])
+        .ok()
+        .has("your data were in the leak Adobe");
+    h.run(&["leaks", "show", &id])
+        .ok()
+        .has(&format!("leaks damages {}", &id[..8]))
+        .has(&format!("complain {r} --reason breach"));
+    h.run(&["leaks", "damages", &id, "--amount", "0"])
+        .fails_with("more than 0");
+    let d = h.run(&[
+        "leaks",
+        "damages",
+        &id,
+        "--amount",
+        "500",
+        "--impact",
+        "Since the leak I get phishing mails every week.",
+    ]);
+    d.ok()
+        .has("Compensation claim 404ME-")
+        .has("Adobe Systems Software Ireland Ltd");
+    let claim = d.refs().remove(0);
+    h.run(&["show", &claim])
+        .ok()
+        .has("phishing mails every week")
+        .has("500");
+
+    let c = h.run(&["complain", &r, "--reason", "breach"]);
+    c.ok().has("Complaint");
+}
+
+#[test]
+fn leak_damages_are_refused_for_someone_else() {
+    let h = Home::new();
+    h.init();
+    h.import(REPRESENTED);
+    h.with_breaches();
+    h.run(&["leaks", "check", "--domain", "adobe.com"]).ok();
+    let id = leak_id(&h);
+    h.run(&[
+        "leaks",
+        "controller",
+        &id,
+        "--name",
+        "Adobe Ireland",
+        "--postal",
+        "4-6 Riverwalk, Dublin",
+    ])
+    .ok();
+    let r = h.run(&["leaks", "request", &id]).refs().remove(0);
+    h.run(&["mark-sent", &r, "--channel", "letter"]).ok();
+    h.run(&["leaks", "confirm", &id]).ok();
+    h.run(&["leaks", "damages", &id]).fails_with("legal service");
 }
