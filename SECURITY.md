@@ -1,6 +1,14 @@
 # Security
 
-404ME processes highly personal data. Please do **not** report vulnerabilities as a public issue, but via GitHub → *Security* → *Report a vulnerability* (private report).
+404ME processes highly personal data. Please do **not** report vulnerabilities as a public issue, but privately via [GitHub → Security → Report a vulnerability](https://github.com/DamienDrash/404me/security/advisories/new).
+
+## Reporting and disclosure
+
+- **Where:** [private vulnerability report](https://github.com/DamienDrash/404me/security/advisories/new). Published advisories are listed at <https://github.com/DamienDrash/404me/security/advisories>.
+- **What to include:** affected version (`404me --version`), platform, steps to reproduce, and the impact you expect.
+- **Response:** acknowledgement within 7 days; an assessment and a fix plan within 30 days.
+- **Disclosure:** coordinated. We publish a GitHub security advisory with a fixed release, credit the reporter if they wish, and ask you to wait up to 90 days or until the fix is released, whichever comes first.
+- **Supported versions:** the latest release only (currently the 1.0.0 pre-releases).
 
 ## Threat model (summary)
 
