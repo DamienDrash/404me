@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pick-up-leak-results"
+description = "Enables the pick_up_leak_results command without any pre-configured scope."
+commands.allow = ["pick_up_leak_results"]
+
+[[permission]]
+identifier = "deny-pick-up-leak-results"
+description = "Denies the pick_up_leak_results command without any pre-configured scope."
+commands.deny = ["pick_up_leak_results"]

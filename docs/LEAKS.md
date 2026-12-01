@@ -20,18 +20,79 @@ The leak list itself (about 1,000 leaks with company, date and what leaked) is p
 and downloaded without any personal data (`404me leaks update`, or *Update list* in the
 app). It is stored as `breaches.json` in the 404ME data folder.
 
-Three ways link leaks to a person, from the most private to the least:
+These ways link leaks to a person, from the most private to the least:
 
-| Way | What it shows | What leaves your device |
-|---|---|---|
-| **Services you name** (domains, web or email addresses) | You had an account with a company that had a leak | Nothing |
-| **Mailbox scan** of the senders in your INBOX (the mail account already set up) | The same, found automatically: companies that write to you and had a leak | Nothing new: 404ME reads only the senders (IMAP envelopes, read-only) of the newest 20,000 mails over your own IMAP connection; only matches are kept |
-| **HIBP account search** with your own API key | That your **email address itself** is in a leak | Your email addresses go to HIBP |
+| Way | What it shows | What leaves your device | Cost |
+|---|---|---|---|
+| **Services you name** (domains, web or email addresses) | You had an account with a company that had a leak | Nothing | free |
+| **Mailbox scan** of the senders in your INBOX (the mail account already set up) | The same, found automatically: companies that write to you and had a leak | Nothing new: 404ME reads only the senders (IMAP envelopes, read-only) of the newest 20,000 mails over your own IMAP connection; only matches are kept | free |
+| **Password check** (Pwned Passwords) | Whether a password appears in known leaks, and how often | The first 5 characters of the password's SHA-1 hash | free |
+| **HPI and Uni Bonn leak checkers**, by mail | That your **email address itself** is in a leak, and what leaked with it | You submit your address on the service's own page; the result comes by mail | free |
+| **HIBP's free search**, copied into 404ME | That your **email address itself** is in a leak | You search on haveibeenpwned.com yourself | free |
+| **HIBP account search** with your own API key | That your **email address itself** is in a leak | Your email addresses go to HIBP | paid key |
+| **XposedOrNot** (off unless you switch it on) | That your **email address itself** is in a leak | Your email addresses go **in plain text** to a service run from India | free |
 
-Only the HIBP account search proves that your address was in a leak. The other two
-show that you had an account with the company. A leak counts as **confirmed** when HIBP
-found your address, or when you record that the company confirmed it (its answer to
-your access request, or its notification under Art. 34 GDPR).
+Only the last five show that your address itself was in a leak. The first two show
+that you had an account with the company. A leak counts as **confirmed** when one of
+those searches found your address (for result mails: only when your mail provider
+confirmed the sender, see below), or when you record that the company confirmed it
+(its answer to your access request, or its notification under Art. 34 GDPR).
+
+### Free searches
+
+**Password check.** 404ME computes the SHA-1 hash of the password on your device and
+sends only its first five characters to HIBP's
+[Pwned Passwords](https://haveibeenpwned.com/API/v3#PwnedPasswords) range API
+(k-anonymity). The answer lists about a thousand hash endings with that prefix and is
+padded (`Add-Padding: true`), so neither the password nor whether it was found leaves
+your device. The password is not stored, logged or shown again. The MCP server has no
+password tool, so a password never reaches an AI assistant.
+
+**HPI Identity Leak Checker** ([ilc.hpi.de](https://ilc.hpi.de/), Hasso-Plattner-Institut,
+Potsdam) and **Leak Checker Uni Bonn** ([leakchecker.uni-bonn.de](https://leakchecker.uni-bonn.de/),
+University of Bonn with Identeco) have no API and forbid automated requests (Bonn's
+robots.txt excludes `/submit.php`; HPI detects automated requests). So 404ME does not
+query them. It opens the service's own page in its separate form window (no access to
+404ME, a private browsing session that ends with the window), shows your addresses to
+copy, and you submit the form yourself. The service mails the result to the address
+you checked. *Pick up results* then reads the result mails over your own IMAP
+connection:
+
+- The mail server selects the mails (`SEARCH FROM hpi.de`, `uni-bonn.de`, `identeco.de`,
+  `haveibeenpwned.com`, last 180 days, at most 50); no other mail is downloaded, and
+  the sender is checked again on the device.
+- A result counts only for an address of the person (the mail's recipient).
+- HPI's layout is read entry by entry: service, date, verified, and what leaked
+  (password, name, address, birth date, phone, bank or card data, ID number, IP
+  address). For Uni Bonn and HIBP's notification mails, whose layout is not published,
+  404ME picks out the names and domains of leaks in the HIBP list.
+- Each entry is matched to the HIBP list by its domain, else by its name; matches
+  become leaks of the person. Entries without a match (for example HPI's "Unknown
+  (…combolist…)") are shown with the result, but there is no company to write to.
+- Only the entries are kept, never the mail. Bonn's result mails show the first and
+  last character of leaked passwords; 404ME never stores them.
+- **Sender check:** a result counts as confirming the leak only when your mail provider
+  confirmed the sender (DMARC pass, or a DKIM or SPF pass for the service's domain).
+  Otherwise the leaks are recorded, but not as confirmed, and the result shows a
+  warning.
+
+Uni Bonn allows one check per address a week. HIBP's free
+[Notify me](https://haveibeenpwned.com/NotifyMe) service mails you when your address
+turns up in a new leak; those mails are picked up the same way.
+
+**HIBP's free search.** haveibeenpwned.com shows the leaks of an address for free on
+its website, but not through its API. 404ME opens the page in the form window; you
+search, copy the result and paste it into 404ME. 404ME finds the names of the leaks in
+the HIBP list in the text (whole names only, at least five characters, and domains)
+and shows them for you to tick; it records only the ones you pick, for the address you
+choose. Nothing is sent. The same works with any other copied list of leak names.
+
+**XposedOrNot** ([xposedornot.com](https://xposedornot.com/), free, no key) answers
+per address through an API. It is off by default. Switching it on needs your explicit
+consent to this: your email addresses are sent in plain text to a service run from
+India, a country without an EU adequacy decision; about 100 searches a day are allowed.
+You can withdraw the consent at any time. Leak names from XposedOrNot are mapped to
+the HIBP list (about 96 % have the same name); the rest are shown without a company.
 
 ### HIBP account search
 
@@ -135,6 +196,9 @@ Like all 404ME templates they have not been reviewed by a lawyer yet
 - The public leak list: `breaches.json` in the data folder (owner-only permissions).
 - The HIBP key: in the operating system's keychain.
 - Mailbox scan: sender domains are held in memory only; matches are stored as leaks.
+- Results of the free searches by mail: the parsed entries per service and address, in
+  the encrypted database; the mails themselves are not stored.
+- Consent for XposedOrNot: a time stamp in the encrypted database.
 
 ## Command line
 
@@ -145,6 +209,14 @@ Like all 404ME templates they have not been reviewed by a lawyer yet
 404me leaks check --mailbox                 # senders in your mailbox
 404me leaks hibp-key                        # your own HIBP key, with consent
 404me leaks check --hibp                    # your addresses at HIBP
+404me leaks password                        # is a password in a leak? (5 hash characters sent)
+404me leaks service hpi                     # HPI checker: submit the form yourself
+404me leaks service bonn                    # Uni Bonn checker: submit the form yourself
+404me leaks check --results                 # pick up the result mails
+404me leaks results                         # the stored results
+404me leaks import hibp.txt --email you@…   # leaks copied from HIBP's free search
+404me leaks xon                             # allow XposedOrNot (plain text, India)
+404me leaks check --xon                     # your addresses at XposedOrNot
 404me leaks list                            # your leaks
 404me leaks show <leak>                     # details, steps, letters
 404me leaks step <leak> change-password     # tick a step off
@@ -158,7 +230,9 @@ Like all 404ME templates they have not been reviewed by a lawyer yet
 ## AI assistant (MCP)
 
 The MCP server stays offline: it matches against the downloaded list but does not
-download it, does not search HIBP and does not scan the mailbox. Reading tools:
-`list_leaks`, `get_leak`, `search_breaches`. Writing tools: `check_leaks_by_domain`,
+download it, does not search HIBP or XposedOrNot, does not scan the mailbox or pick up
+result mails, and never takes a password. Reading tools: `list_leaks`, `get_leak`,
+`leak_check_results` (the stored results of the free searches by mail),
+`search_breaches`. Writing tools: `check_leaks_by_domain`,
 `draft_leak_request`, `draft_leak_damages`, `update_leak`; `draft_complaint` accepts the
 reason `breach`. See [MCP.md](MCP.md).

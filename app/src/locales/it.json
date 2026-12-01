@@ -255,7 +255,13 @@
     "impactTooLong": "La descrizione delle conseguenze è troppo lunga (al massimo 2000 caratteri).",
     "controllerName": "Manca il nome dell’azienda.",
     "controllerContact": "Indica un indirizzo e-mail o un indirizzo postale dell’azienda.",
-    "controllerEmail": "L’indirizzo e-mail non è valido."
+    "controllerEmail": "L’indirizzo e-mail non è valido.",
+    "xonConsent": "La ricerca su XposedOrNot invia lì i tuoi indirizzi e-mail in chiaro: accettalo prima.",
+    "xonRateLimit": "XposedOrNot consente solo un numero limitato di ricerche al giorno: riprova domani.",
+    "importTooLong": "Il testo incollato è troppo lungo: copia solo l’elenco delle violazioni.",
+    "importTooMany": "Troppe violazioni in una volta: aggiungile in parti più piccole.",
+    "importEmail": "Scegli uno degli indirizzi e-mail di questa persona.",
+    "passwordEmpty": "Inserisci una password da controllare."
   },
   "onboarding": {
     "stepsLabel": "Passaggi",
@@ -1063,7 +1069,7 @@
       "hibp": {
         "eyebrow": "Have I Been Pwned",
         "title": "Cerca i tuoi indirizzi e-mail",
-        "text": "I tuoi indirizzi e-mail vengono cercati su Have I Been Pwned con la tua chiave API: è l’unico modo per sapere se il tuo indirizzo era in una violazione.",
+        "text": "Have I Been Pwned mostra in quali violazioni compariva il tuo indirizzo e-mail: così sai se il tuo indirizzo stesso è coinvolto.",
         "consentTitle": "Prima di acconsentire",
         "consentText": "Questa ricerca invia gli indirizzi e-mail dei tuoi profili a Have I Been Pwned, un servizio al di fuori dell’UE.",
         "keyNeeded": "Ti serve una tua chiave API a pagamento:",
@@ -1077,7 +1083,95 @@
         "button": "Cerca indirizzi",
         "running": "Ricerca … (alcuni secondi per indirizzo)",
         "remove": "Rimuovi chiave",
-        "removed": "Chiave e consenso rimossi."
+        "removed": "Chiave e consenso rimossi.",
+        "both": "Trasferisci i risultati della ricerca gratuita e/o salva una chiave a pagamento: puoi usare una delle due strade o entrambe.",
+        "freeLabel": "Gratis · sul sito web",
+        "freeText": "Cerca tu stesso il tuo indirizzo su haveibeenpwned.com. Poi copia il risultato e incollalo qui: 404ME vi individua i nomi delle violazioni.",
+        "openSearch": "Cerca su haveibeenpwned.com",
+        "pasteLabel": "Copia il risultato e incollalo qui",
+        "findText": "Trova violazioni nel testo",
+        "candidates": {
+          "one": "{count} violazione nel testo",
+          "many": "{count} violazioni nel testo",
+          "other": "{count} violazioni nel testo"
+        },
+        "candidatesHint": "Sono tutte spuntate: togli la spunta a quelle che non ti riguardano.",
+        "noCandidates": "Nel testo non è stata trovata nessuna violazione dell’elenco. Copia tutto l’elenco dei risultati dalla pagina.",
+        "forAddress": "Quale dei tuoi indirizzi è stato cercato",
+        "add": {
+          "one": "Aggiungi {count} selezionata",
+          "many": "Aggiungi {count} selezionate",
+          "other": "Aggiungi {count} selezionate"
+        },
+        "or": "e / o",
+        "keyRoute": "Con la tua chiave a pagamento"
+      },
+      "password": {
+        "eyebrow": "Solo 5 caratteri lasciano il dispositivo",
+        "title": "Controlla una password",
+        "text": "Controlla se una password compare in violazioni note (Pwned Passwords). Solo i primi 5 caratteri del suo hash SHA-1 lasciano il dispositivo; la password stessa non viene mai inviata né salvata.",
+        "label": "Password",
+        "button": "Controlla password",
+        "hint": "Il campo viene svuotato dopo il controllo.",
+        "found": {
+          "one": "Questa password compare {count} volta in violazioni note: cambiala ovunque la usi.",
+          "many": "Questa password compare {count} volte in violazioni note: cambiala ovunque la usi.",
+          "other": "Questa password compare {count} volte in violazioni note: cambiala ovunque la usi."
+        },
+        "notFound": "Questa password non è stata trovata in nessuna violazione nota."
+      },
+      "services": {
+        "eyebrow": "Gratis · risultato via e-mail",
+        "title": "Leak checker dell’HPI e dell’Università di Bonn",
+        "text": "Due università tedesche verificano se il tuo indirizzo compare in dati trafugati e ti inviano il risultato via e-mail. 404ME apre la loro pagina in una finestra dedicata e poi recupera l’e-mail con il risultato.",
+        "privacy": "Il tuo indirizzo viene inviato al servizio (Hasso-Plattner-Institut, Potsdam, o Università di Bonn con Identeco, Germania); il risultato arriva via e-mail a quell’indirizzo.",
+        "copyHint": "Copia il tuo indirizzo.",
+        "address": "Il tuo indirizzo",
+        "openHint": "Apri un checker, incolla l’indirizzo e invia tu stesso il modulo.",
+        "openHpi": "Apri il checker dell’HPI",
+        "openBonn": "Apri il checker di Bonn",
+        "selfSubmit": "404ME non compila né invia mai il modulo: entrambi i siti vietano le richieste automatiche.",
+        "weekly": "L’Università di Bonn consente un controllo per indirizzo alla settimana.",
+        "pickHint": "Quando l’e-mail è arrivata, recupera il risultato.",
+        "pickUp": "Recupera risultati",
+        "needImap": "Per recuperare l’e-mail con il risultato serve un account e-mail con IMAP.",
+        "waiting": "In attesa dell’e-mail con il risultato di {service} …",
+        "waitingHint": "404ME controlla ogni 2 minuti per mezz’ora.",
+        "notifyText": "Have I Been Pwned ti scrive anche gratuitamente quando il tuo indirizzo compare in una nuova violazione. Queste e-mail si recuperano con lo stesso pulsante.",
+        "notifyButton": "Ricevi avvisi da Have I Been Pwned",
+        "reports": "Risultati ricevuti",
+        "received": "ricevuto il {date}",
+        "found": "Indirizzo trovato",
+        "notFound": "Non trovato",
+        "unverified": "Mittente non verificato",
+        "unverifiedText": "Il tuo provider di posta non ha potuto confermare il mittente. Le violazioni indicate vengono registrate, ma non come confermate.",
+        "verified": "verificata",
+        "notVerified": "non verificata",
+        "matched": "Nell’elenco delle violazioni qui sotto",
+        "unmatched": "Non è nell’elenco delle violazioni: nessuna azienda a cui scrivere",
+        "mails": {
+          "one": "{count} e-mail di risultato letta",
+          "many": "{count} e-mail di risultato lette",
+          "other": "{count} e-mail di risultato lette"
+        },
+        "leave": "Questo link porta fuori dal sito del leak checker verso {host}. Dove vuoi aprirlo?"
+      },
+      "xon": {
+        "eyebrow": "Facoltativo · disattivato di default",
+        "title": "XposedOrNot",
+        "text": "Un’altra ricerca gratuita dei tuoi indirizzi e-mail. Resta disattivata finché non accetti ciò che comporta.",
+        "warnTitle": "Avviso di sicurezza",
+        "warnPlain": "I tuoi indirizzi e-mail vengono inviati in chiaro a XposedOrNot.",
+        "warnCountry": "Il servizio è gestito dall’India, un paese senza decisione di adeguatezza dell’UE.",
+        "limit": "XposedOrNot consente circa 100 ricerche al giorno.",
+        "privacy": "Informativa privacy di XposedOrNot",
+        "consentCheck": "Ho capito e acconsento all’invio dei miei indirizzi e-mail a XposedOrNot.",
+        "enable": "Attiva",
+        "enabled": "XposedOrNot attivato.",
+        "withdraw": "Revoca il consenso",
+        "withdrawn": "Consenso revocato.",
+        "sends": "Verrà inviato in chiaro:",
+        "button": "Cerca"
       }
     },
     "result": {
@@ -1092,7 +1186,12 @@
         "many": "{count} già note",
         "other": "{count} già note"
       },
-      "unknown": "alcune mancano nell’elenco: aggiornalo"
+      "unknown": "alcune mancano nell’elenco: aggiornalo",
+      "unmatched": {
+        "one": "{count} non nell’elenco delle violazioni",
+        "many": "{count} non nell’elenco delle violazioni",
+        "other": "{count} non nell’elenco delle violazioni"
+      }
     },
     "list": {
       "title": "Violazioni trovate",
@@ -1120,7 +1219,12 @@
     "source": {
       "hibp_account": "Indirizzo trovato su Have I Been Pwned",
       "domain": "Indicato da te",
-      "mailbox": "Mittente nella tua casella"
+      "mailbox": "Mittente nella tua casella",
+      "hpi": "E-mail di risultato dell’HPI Identity Leak Checker",
+      "uni_bonn": "E-mail di risultato del Leak Checker dell’Università di Bonn",
+      "hibp_notify": "Avviso di Have I Been Pwned",
+      "hibp_web": "Trasferito da haveibeenpwned.com",
+      "xon": "Indirizzo trovato su XposedOrNot"
     },
     "flag": {
       "unverified": "Non verificata",

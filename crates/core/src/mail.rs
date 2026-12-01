@@ -429,6 +429,87 @@ pub fn fetch_imap(
     Ok(out)
 }
 
+/// At most this many result mails of leak search services are read per pickup.
+pub const MAX_SERVICE_MAILS: usize = 50;
+/// Result mails larger than this are skipped (real ones are a few dozen KB).
+const MAX_SERVICE_MAIL_BYTES: u32 = 2 * 1024 * 1024;
+
+/// Mails received since `since` whose sender is in one of `domains` (subdomains
+/// included), from INBOX, read-only. The server does the selection (`SEARCH FROM`),
+/// so no other mail is ever downloaded; the sender is checked again here, because
+/// `FROM` is a substring match. Newest first, at most [`MAX_SERVICE_MAILS`].
+pub fn fetch_from_domains(
+    cfg: &MailConfig,
+    password: &str,
+    since: DateTime<Utc>,
+    domains: &[&str],
+) -> Result<Vec<IncomingMail>> {
+    let host = cfg
+        .imap_host
+        .as_deref()
+        .ok_or_else(|| Error::Invalid(Msg::code("noImap", "no IMAP host configured")))?;
+    let mut client = imap::Client::new(tls_stream(host, cfg.imap_port)?);
+    client.read_greeting().map_err(|e| Error::Mail(e.to_string().into()))?;
+    let mut session = client.login(&cfg.username, password).map_err(|(e, _)| {
+        Error::Mail(Msg::new(
+            "imapLogin",
+            [e.to_string()],
+            format!("IMAP login failed: {e}"),
+        ))
+    })?;
+    session
+        .examine("INBOX")
+        .map_err(|e| Error::Mail(e.to_string().into()))?;
+    let mut uids = std::collections::BTreeSet::new();
+    for d in domains {
+        // Domains are constants of 404ME, never user input; quoted for IMAP anyway.
+        if !d.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-') {
+            continue;
+        }
+        let q = format!("SINCE {} FROM \"{d}\"", since.format("%d-%b-%Y"));
+        uids.extend(session.uid_search(q).map_err(|e| Error::Mail(e.to_string().into()))?);
+    }
+    let newest: Vec<u32> = uids.into_iter().rev().take(MAX_SERVICE_MAILS).collect();
+    let mut out = Vec::new();
+    if newest.is_empty() {
+        let _ = session.logout();
+        return Ok(out);
+    }
+    let set = newest.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
+    let sizes = session
+        .uid_fetch(&set, "(UID RFC822.SIZE)")
+        .map_err(|e| Error::Mail(e.to_string().into()))?;
+    let small: Vec<u32> = sizes
+        .iter()
+        .filter(|f| f.size.is_some_and(|n| n <= MAX_SERVICE_MAIL_BYTES))
+        .filter_map(|f| f.uid)
+        .collect();
+    drop(sizes);
+    for part in small.chunks(10) {
+        let set = part.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
+        let fetches = session
+            .uid_fetch(set, "(UID BODY.PEEK[])")
+            .map_err(|e| Error::Mail(e.to_string().into()))?;
+        for f in fetches.iter() {
+            let (Some(uid), Some(body)) = (f.uid, f.body()) else {
+                continue;
+            };
+            if let Ok(m) = parse_incoming(uid, body) {
+                let ok = address_of(&m.from).is_some_and(|a| {
+                    let host = a.rsplit('@').next().unwrap_or("").to_string();
+                    domains.iter().any(|d| host == *d || host.ends_with(&format!(".{d}")))
+                });
+                if ok {
+                    out.push(m);
+                }
+            }
+        }
+    }
+    let _ = session.logout();
+    out.sort_by_key(|m| std::cmp::Reverse(m.uid));
+    Ok(out)
+}
+
 /// Most recent messages looked at by a mailbox scan for leaks.
 pub const MAX_SCANNED_SENDERS: usize = 20_000;
 

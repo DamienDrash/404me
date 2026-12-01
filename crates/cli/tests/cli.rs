@@ -767,6 +767,75 @@ fn leaks_need_the_list_and_a_way_to_search() {
 }
 
 #[test]
+fn free_leak_checks_from_the_command_line() {
+    let (h, pid) = Home::with_profile();
+    h.with_breaches();
+    // Nothing is sent without the person's own steps.
+    h.run(&["leaks", "check", "--xon"]).fails_with("agree to that first");
+    h.run(&["leaks", "check", "--results"]).fails_with("no mail account");
+    let out = h.run(&["leaks", "xon"]);
+    assert_eq!(out.code, Some(1), "consent needs a terminal: {}", out.stderr);
+    out.has("India").has("plain text").has("xposedornot.com/privacy");
+    // The checker is opened by the person; 404ME only names the page.
+    h.run(&["leaks", "service", "hpi", "--profile", &pid])
+        .ok()
+        .has("https://ilc.hpi.de/")
+        .has("submit the form yourself")
+        .has("erika@example.org")
+        .has("leaks check --results");
+    h.run(&["leaks", "service", "bonn"]).ok().has("leakchecker.uni-bonn.de");
+    h.run(&["leaks", "results"])
+        .ok()
+        .has("No results of the free checks yet");
+    // Leaks copied from HIBP's free search.
+    let f = h.file(
+        "hibp.txt",
+        "Oh no — pwned!\nAdobe: In October 2013 …\nShop GmbH: In 2024 …\n".as_bytes(),
+    );
+    h.run(&[
+        "leaks",
+        "import",
+        f.to_str().unwrap(),
+        "--email",
+        "other@example.org",
+        "--yes",
+    ])
+    .fails_with("this person's email addresses");
+    h.run(&[
+        "leaks",
+        "import",
+        f.to_str().unwrap(),
+        "--email",
+        "erika@example.org",
+        "--yes",
+    ])
+    .ok()
+    .has("Adobe")
+    .has("Shop GmbH")
+    .has("2 leak(s) recorded, 0 already known");
+    h.run(&["leaks", "list"]).ok().has("Adobe");
+    let v: serde_json::Value = serde_json::from_str(&h.run(&["leaks", "list", "--json"]).ok().stdout).unwrap();
+    assert!(
+        v["leaks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|l| l["leak"]["source"] == "hibp_web")
+    );
+    let none = h.file("none.txt", b"nothing to see");
+    h.run(&[
+        "leaks",
+        "import",
+        none.to_str().unwrap(),
+        "--email",
+        "erika@example.org",
+    ])
+    .ok()
+    .has("No leak from the leak list");
+    h.run(&["leaks", "service", "nope"]).usage_error();
+}
+
+#[test]
 fn leaks_search_on_the_device() {
     let (h, _) = Home::with_profile();
     h.with_breaches();

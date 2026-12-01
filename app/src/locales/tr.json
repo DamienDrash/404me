@@ -253,7 +253,13 @@
     "impactTooLong": "Sonuçların açıklaması çok uzun (en fazla 2000 karakter).",
     "controllerName": "Şirketin adı eksik.",
     "controllerContact": "Şirketin bir e-posta adresini veya posta adresini girin.",
-    "controllerEmail": "E-posta adresi geçersiz."
+    "controllerEmail": "E-posta adresi geçersiz.",
+    "xonConsent": "XposedOrNot’ta arama, e-posta adreslerinizi oraya düz metin olarak gönderir – önce bunu kabul edin.",
+    "xonRateLimit": "XposedOrNot günde yalnızca sınırlı sayıda aramaya izin verir – yarın tekrar deneyin.",
+    "importTooLong": "Yapıştırılan metin çok uzun – yalnızca sızıntı listesini kopyalayın.",
+    "importTooMany": "Tek seferde çok fazla sızıntı – daha küçük parçalar halinde ekleyin.",
+    "importEmail": "Bu kişinin e-posta adreslerinden birini seçin.",
+    "passwordEmpty": "Kontrol edilecek bir parola girin."
   },
   "onboarding": {
     "stepsLabel": "Adımlar",
@@ -1050,7 +1056,7 @@
       "hibp": {
         "eyebrow": "Have I Been Pwned",
         "title": "E-posta adreslerinizi arayın",
-        "text": "E-posta adresleriniz kendi API anahtarınızla Have I Been Pwned’da aranır – adresinizin kendisinin bir sızıntıda olup olmadığını yalnızca böyle öğrenebilirsiniz.",
+        "text": "Have I Been Pwned, e-posta adresinizin hangi sızıntılarda yer aldığını gösterir – adresinizin kendisinin etkilenip etkilenmediğini böyle öğrenirsiniz.",
         "consentTitle": "Onay vermeden önce",
         "consentText": "Bu arama, profillerinizdeki e-posta adreslerini AB dışındaki bir hizmet olan Have I Been Pwned’a gönderir.",
         "keyNeeded": "Bunun için kendi ücretli API anahtarınız gerekir:",
@@ -1064,7 +1070,91 @@
         "button": "Adresleri ara",
         "running": "Aranıyor … (adres başına birkaç saniye)",
         "remove": "Anahtarı kaldır",
-        "removed": "Anahtar ve onay kaldırıldı."
+        "removed": "Anahtar ve onay kaldırıldı.",
+        "both": "Ücretsiz aramanın sonuçlarını aktarın ve/veya ücretli bir anahtar kaydedin – yollardan birini ya da ikisini birden kullanabilirsiniz.",
+        "freeLabel": "Ücretsiz · web sitesinde",
+        "freeText": "Adresinizi haveibeenpwned.com’da kendiniz arayın. Ardından sonucu kopyalayıp buraya yapıştırın – 404ME içindeki sızıntı adlarını bulur.",
+        "openSearch": "haveibeenpwned.com’da ara",
+        "pasteLabel": "Sonucu kopyalayıp buraya yapıştırın",
+        "findText": "Metinde sızıntı bul",
+        "candidates": {
+          "one": "Metinde {count} sızıntı",
+          "other": "Metinde {count} sızıntı"
+        },
+        "candidatesHint": "Hepsi işaretli – size ait olmayanların işaretini kaldırın.",
+        "noCandidates": "Metinde listeden hiçbir sızıntı bulunamadı. Sayfadaki sonuç listesinin tamamını kopyalayın.",
+        "forAddress": "Adreslerinizden hangisi arandı",
+        "add": {
+          "one": "Seçilen {count} sızıntıyı ekle",
+          "other": "Seçilen {count} sızıntıyı ekle"
+        },
+        "or": "ve / veya",
+        "keyRoute": "Kendi ücretli anahtarınızla"
+      },
+      "password": {
+        "eyebrow": "Cihazdan yalnızca 5 karakter çıkar",
+        "title": "Parola kontrol et",
+        "text": "Bir parolanın bilinen sızıntılarda geçip geçmediğini kontrol edin (Pwned Passwords). Cihazdan yalnızca SHA-1 özetinin ilk 5 karakteri çıkar; parolanın kendisi asla gönderilmez veya saklanmaz.",
+        "label": "Parola",
+        "button": "Parolayı kontrol et",
+        "hint": "Alan kontrolden sonra temizlenir.",
+        "found": {
+          "one": "Bu parola bilinen sızıntılarda {count} kez geçiyor – kullandığınız her yerde değiştirin.",
+          "other": "Bu parola bilinen sızıntılarda {count} kez geçiyor – kullandığınız her yerde değiştirin."
+        },
+        "notFound": "Bu parola bilinen sızıntılarda bulunamadı."
+      },
+      "services": {
+        "eyebrow": "Ücretsiz · sonuç e-postayla",
+        "title": "HPI ve Bonn Üniversitesi sızıntı denetleyicileri",
+        "text": "İki Alman üniversitesi adresinizin sızdırılmış verilerde olup olmadığını kontrol eder ve sonucu size e-postayla gönderir. 404ME sayfalarını kendi penceresinde açar, ardından sonuç e-postasını alır.",
+        "privacy": "Adresiniz hizmete gider (Hasso Plattner Enstitüsü, Potsdam veya Identeco ile Bonn Üniversitesi, Almanya); sonuç bu adrese e-postayla gelir.",
+        "copyHint": "Adresinizi kopyalayın.",
+        "address": "Adresiniz",
+        "openHint": "Bir denetleyiciyi açın, adresi yapıştırın ve formu kendiniz gönderin.",
+        "openHpi": "HPI denetleyicisini aç",
+        "openBonn": "Bonn denetleyicisini aç",
+        "selfSubmit": "404ME formu asla doldurmaz veya göndermez – iki site de otomatik istekleri yasaklar.",
+        "weekly": "Bonn Üniversitesi adres başına haftada bir kontrole izin verir.",
+        "pickHint": "E-posta geldiğinde sonucu alın.",
+        "pickUp": "Sonuçları al",
+        "needImap": "Sonuç e-postasını almak için IMAP’li bir e-posta hesabı gerekir.",
+        "waiting": "{service} sonuç e-postası bekleniyor …",
+        "waitingHint": "404ME yarım saat boyunca her 2 dakikada bir bakar.",
+        "notifyText": "Have I Been Pwned, adresiniz yeni bir sızıntıda göründüğünde size ücretsiz e-posta da gönderir. Bu e-postalar aynı düğmeyle alınır.",
+        "notifyButton": "Have I Been Pwned’dan bildirim al",
+        "reports": "Alınan sonuçlar",
+        "received": "{date} tarihinde alındı",
+        "found": "Adres bulundu",
+        "notFound": "Bulunamadı",
+        "unverified": "Gönderen doğrulanmadı",
+        "unverifiedText": "E-posta sağlayıcınız göndereni doğrulayamadı. Buradaki sızıntılar kaydedilir ancak doğrulanmış sayılmaz.",
+        "verified": "doğrulanmış",
+        "notVerified": "doğrulanmamış",
+        "matched": "Aşağıdaki sızıntı listesinde",
+        "unmatched": "Sızıntı listesinde yok – yazılacak bir şirket yok",
+        "mails": {
+          "one": "{count} sonuç e-postası okundu",
+          "other": "{count} sonuç e-postası okundu"
+        },
+        "leave": "Bu bağlantı sızıntı kontrolü sitesinden {host} adresine götürüyor. Nerede açılsın?"
+      },
+      "xon": {
+        "eyebrow": "İsteğe bağlı · varsayılan olarak kapalı",
+        "title": "XposedOrNot",
+        "text": "E-posta adresleriniz için başka bir ücretsiz arama. Ne anlama geldiğini kabul edene kadar kapalı kalır.",
+        "warnTitle": "Güvenlik uyarısı",
+        "warnPlain": "E-posta adresleriniz XposedOrNot’a düz metin olarak gönderilir.",
+        "warnCountry": "Hizmet, AB yeterlilik kararı bulunmayan Hindistan’dan işletilir.",
+        "limit": "XposedOrNot günde yaklaşık 100 aramaya izin verir.",
+        "privacy": "XposedOrNot gizlilik bildirimi",
+        "consentCheck": "Anladım ve e-posta adreslerimin XposedOrNot’a gönderilmesini kabul ediyorum.",
+        "enable": "Etkinleştir",
+        "enabled": "XposedOrNot etkinleştirildi.",
+        "withdraw": "Onayı geri çek",
+        "withdrawn": "Onay geri çekildi.",
+        "sends": "Düz metin olarak gönderilecek:",
+        "button": "Ara"
       }
     },
     "result": {
@@ -1077,7 +1167,11 @@
         "one": "{count} zaten biliniyor",
         "other": "{count} zaten biliniyor"
       },
-      "unknown": "bazıları listede yok – listeyi güncelleyin"
+      "unknown": "bazıları listede yok – listeyi güncelleyin",
+      "unmatched": {
+        "one": "{count} sızıntı listesinde yok",
+        "other": "{count} sızıntı listesinde yok"
+      }
     },
     "list": {
       "title": "Bulunan sızıntılar",
@@ -1105,7 +1199,12 @@
     "source": {
       "hibp_account": "Adres Have I Been Pwned’da bulundu",
       "domain": "Sizin belirttiğiniz",
-      "mailbox": "Posta kutunuzdaki gönderen"
+      "mailbox": "Posta kutunuzdaki gönderen",
+      "hpi": "HPI Identity Leak Checker’dan sonuç e-postası",
+      "uni_bonn": "Bonn Üniversitesi Leak Checker’dan sonuç e-postası",
+      "hibp_notify": "Have I Been Pwned bildirimi",
+      "hibp_web": "haveibeenpwned.com’dan aktarıldı",
+      "xon": "Adres XposedOrNot’ta bulundu"
     },
     "flag": {
       "unverified": "Doğrulanmadı",

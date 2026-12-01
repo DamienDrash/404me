@@ -73,9 +73,9 @@ No API keys are needed. Advanced, for setups without a keychain (servers, contai
 
 ## 4. Verify
 
-The server offers 19 tools: list_cases, get_case, list_brokers, get_dashboard, list_profiles, list_leaks, get_leak, search_breaches, create_requests, check_deadlines, draft_reminder, draft_identity_reply, draft_complaint, set_status, record_finding, check_leaks_by_domain, update_leak, draft_leak_request, draft_leak_damages. The leak tools work on the leak list downloaded with `404me leaks update`; the server itself does not download it.
+The server offers 20 tools: list_cases, get_case, list_brokers, get_dashboard, list_profiles, list_leaks, get_leak, leak_check_results, search_breaches, create_requests, check_deadlines, draft_reminder, draft_identity_reply, draft_complaint, set_status, record_finding, check_leaks_by_domain, update_leak, draft_leak_request, draft_leak_damages. The leak tools work on the leak list downloaded with `404me leaks update`; the server itself does not download it.
 
-With `--read-only` it offers 8: list_cases, get_case, list_brokers, get_dashboard, list_profiles, list_leaks, get_leak, search_breaches. The writing tools then answer with an error.
+With `--read-only` it offers 9: list_cases, get_case, list_brokers, get_dashboard, list_profiles, list_leaks, get_leak, leak_check_results, search_breaches. The writing tools then answer with an error.
 
 A quick test: ask the assistant "Which data brokers does 404ME know?". It calls `list_brokers` and lists about 50 companies.
 

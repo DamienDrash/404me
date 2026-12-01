@@ -16,14 +16,19 @@ import type {
   Event,
   HistoryPoint,
   Leak,
+  ImportCandidate,
   LeakCheck,
+  LeakSearchStatus,
   LeakState,
   LeakView,
   ListingState,
+  MailService,
   Notices,
   Phase,
   Profile,
   Request,
+  ServicePickup,
+  ServiceReport,
   Status,
 } from "../lib/types";
 
@@ -621,5 +626,66 @@ export const leakOps = {
       (x) => x.leak.profile_id === profileId && x.domain && domains.some((d) => d.toLowerCase().includes(x.domain.split(".")[0])),
     );
     return { found: [], known: hit.length, unknown_breaches: [] };
+  },
+};
+
+// ------------------------------------------------------------------ free leak searches
+// One HPI result mail with one leak of the list and one that is not in it.
+
+const hpiReport: ServiceReport = {
+  service: "hpi",
+  email: "erika@example.org",
+  received_at: iso(4),
+  found: true,
+  sender_verified: true,
+  layout_known: true,
+  entries: [
+    { name: "adobe.com", domain: "adobe.com", date: "Okt. 2013", verified: true, data: ["Email addresses", "Passwords", "Password hints"], breach: "Adobe" },
+    { name: "Unknown (Exploit.in Compilation)", date: "2016", verified: false, data: ["Email addresses", "Passwords"] },
+  ],
+};
+
+const search = {
+  reports: { p1: [hpiReport] } as Record<string, ServiceReport[]>,
+  opened: {} as Record<string, [MailService, string][]>,
+  xon: false,
+};
+
+export const leakSearch = {
+  status(profileId: string): LeakSearchStatus {
+    return {
+      reports: search.reports[profileId] ?? [],
+      opened: search.opened[profileId] ?? [],
+      xon_ready: search.xon,
+      can_pick_up: status.mail_configured,
+    };
+  },
+  open(profileId: string, service: string): null {
+    if (service !== "hibp_search") {
+      const list = (search.opened[profileId] ?? []).filter(([s]) => s !== service);
+      search.opened[profileId] = [...list, [service as MailService, new Date().toISOString()]];
+    }
+    return null;
+  },
+  pickUp(profileId: string): ServicePickup {
+    if (!profiles.find((p) => p.id === profileId)?.emails.length) throw coded("noEmails", "invalid", "this person has no email address to search for");
+    return { reports: [], check: { found: [], known: 0, unknown_breaches: [], unmatched: [] } };
+  },
+  preview(text: string): ImportCandidate[] {
+    if (text.length > 200_000) throw coded("importTooLong", "invalid", "the pasted text is too long");
+    return /adobe/i.test(text) ? [{ breach: "Adobe", title: "Adobe", domain: "adobe.com", breach_date: "2013-10-04" }] : [];
+  },
+  importLeaks(profileId: string, email: string, breaches: string[]): LeakCheck {
+    if (!profiles.find((p) => p.id === profileId)?.emails.includes(email)) throw coded("importEmail", "invalid", "choose one of this person's email addresses");
+    const known = leakState.filter((x) => x.leak.profile_id === profileId && breaches.includes(x.leak.breach)).length;
+    return { found: [], known, unknown_breaches: breaches.filter((b) => b !== "Adobe"), unmatched: [] };
+  },
+  setXon(consent: boolean): null {
+    search.xon = consent;
+    return null;
+  },
+  checkXon(): LeakCheck {
+    if (!search.xon) throw coded("xonConsent", "policy", "agree first");
+    return { found: [], known: 1, unknown_breaches: [], unmatched: ["Exploit.in"] };
   },
 };

@@ -57,7 +57,7 @@
 6. **Evidence:** sent and received mails, screenshots and a timeline, encrypted locally; export as a complaint dossier (ZIP).
 7. **Dashboard:** where you are listed, progress over time and what needs attention – only states backed by evidence (a finding or the broker's reply).
 8. **Re-finding:** a reminder to search again after a deletion (default 6 months); if an entry reappears, a new request becomes possible.
-9. **Data leaks:** which companies that hold your data had a leak, what leaked and what to do now – from the public [Have I Been Pwned](https://haveibeenpwned.com) list (CC BY 4.0), matched against services you name or the senders in your mailbox on your device, or with your own HIBP key. Steps depend on what leaked; letters to the company (access, erasure, a separate compensation claim for a confirmed leak) and a complaint to your authority. Details: [docs/LEAKS.md](docs/LEAKS.md).
+9. **Data leaks:** which companies that hold your data had a leak, what leaked and what to do now – from the public [Have I Been Pwned](https://haveibeenpwned.com) list (CC BY 4.0), matched against services you name or the senders in your mailbox on your device; whether your own address or password was in a leak via free checks (HPI and Uni Bonn leak checkers by mail, HIBP's website, Pwned Passwords with only five hash characters sent, XposedOrNot only if you switch it on) or your own paid HIBP key. Steps depend on what leaked; letters to the company (access, erasure, a separate compensation claim for a confirmed leak) and a complaint to your authority. Details: [docs/LEAKS.md](docs/LEAKS.md).
 
 ## Desktop app
 

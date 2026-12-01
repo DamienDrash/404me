@@ -11,7 +11,10 @@ use std::sync::{Arc, Mutex};
 use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 use four04me_core::catalog::{Authority, Broker, Category};
 use four04me_core::classify::ReplyClass;
-use four04me_core::engine::{CaseSummary, CreateOptions, LeakCheck, LeakView, SyncedReply, TickReport};
+use four04me_core::engine::{
+    CaseSummary, CreateOptions, LeakCheck, LeakSearchStatus, LeakView, ServicePickup, SyncedReply, TickReport,
+};
+use four04me_core::leak_services::{self, ImportCandidate, MailService};
 use four04me_core::leaks::{self, Controller, Leak, LeakState};
 use four04me_core::mail::{self, MailConfig};
 use four04me_core::model::{Channel, Profile, Request, Status};
@@ -1056,6 +1059,98 @@ pub async fn set_hibp_key(db: State<'_, Db>, key: String, consent: bool) -> Res<
 #[tauri::command]
 pub async fn remove_hibp_key(db: State<'_, Db>) -> Res<()> {
     with(&db, |e| e.remove_hibp_key())
+}
+
+// ---------------------------------------------- free leak searches (docs/LEAKS.md)
+
+/// Results of the free searches (HPI, Uni Bonn, HIBP notifications) and the opt-ins.
+#[tauri::command]
+pub async fn leak_search_status(db: State<'_, Db>, profile_id: String) -> Res<LeakSearchStatus> {
+    with(&db, |e| e.leak_search_status(&profile_id))
+}
+
+/// Open a free leak search's own page in the form window: the person submits it
+/// themselves (both checkers forbid automated requests). `service` is `hpi`,
+/// `uni_bonn`, `hibp_notify` or `hibp_search` (HIBP's free search, no mail).
+#[tauri::command]
+pub async fn open_leak_service(
+    app: AppHandle,
+    db: State<'_, Db>,
+    profile_id: String,
+    service: String,
+    title: Option<String>,
+    leave: Option<LeaveText>,
+) -> Res<()> {
+    let url = if service == "hibp_search" {
+        leak_services::HIBP_SEARCH_URL.to_string()
+    } else {
+        let s = MailService::parse(&service).map_err(err)?;
+        with(&db, |e| e.note_service_opened(&profile_id, s))?;
+        s.form_url().to_string()
+    };
+    open_form_assistant(
+        app,
+        FormWindowArgs {
+            url,
+            title,
+            leave: leave.unwrap_or_default(),
+        },
+    )
+    .await
+}
+
+/// Pick up the services' result mails (only mails from their domains, read-only).
+#[tauri::command]
+pub async fn pick_up_leak_results(db: State<'_, Db>, profile_id: String) -> Res<ServicePickup> {
+    let p = with(&db, |e| e.prepare_service_pickup(&profile_id))?;
+    let (p, res) = offline(move || {
+        let r = p.run();
+        (p, r)
+    })
+    .await?;
+    with(&db, |e| e.finish_service_pickup(p, res))
+}
+
+/// Leaks named in a copied result (HIBP's free search); nothing is recorded yet.
+#[tauri::command]
+pub async fn leak_import_preview(db: State<'_, Db>, text: String) -> Res<Vec<ImportCandidate>> {
+    with(&db, |e| e.leak_import_preview(&text))
+}
+
+/// Record the leaks the person picked for one of their addresses.
+#[tauri::command]
+pub async fn import_leaks(
+    db: State<'_, Db>,
+    profile_id: String,
+    email: String,
+    breaches: Vec<String>,
+) -> Res<LeakCheck> {
+    with(&db, |e| e.import_leaks(&profile_id, &email, &breaches))
+}
+
+/// Record (`true`) or withdraw the consent to send addresses to XposedOrNot.
+#[tauri::command]
+pub async fn set_xon_consent(db: State<'_, Db>, consent: bool) -> Res<()> {
+    with(&db, |e| e.set_xon_consent(consent))
+}
+
+/// Search the person's addresses at XposedOrNot (after consent).
+#[tauri::command]
+pub async fn check_leaks_xon(db: State<'_, Db>, profile_id: String) -> Res<LeakCheck> {
+    let p = with(&db, |e| e.prepare_xon_check(&profile_id))?;
+    let (p, res) = offline(move || {
+        let r = p.run();
+        (p, r)
+    })
+    .await?;
+    with(&db, |e| e.finish_xon_check(p, res))
+}
+
+/// How often a password appears in known leaks (Pwned Passwords, k-anonymity: only
+/// five characters of its SHA-1 hash are sent). The password is neither stored nor logged.
+#[tauri::command]
+pub async fn check_password(password: String) -> Res<u64> {
+    Ok(offline(move || leak_services::pwned_password_count(&password)).await??)
 }
 
 #[tauri::command]

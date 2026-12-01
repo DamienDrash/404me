@@ -27,7 +27,9 @@ use crate::store::{Evidence, Finding, Store};
 use crate::templates::{Letter, Templates};
 
 mod leak_ops;
+mod leak_search_ops;
 pub use leak_ops::{LEAK_PREFIX, LeakCheck, LeakView, PreparedHibp, PreparedMailboxScan, StepView};
+pub use leak_search_ops::{LeakSearchStatus, PreparedServicePickup, PreparedXon, ServicePickup};
 
 pub struct Engine {
     pub store: Store,

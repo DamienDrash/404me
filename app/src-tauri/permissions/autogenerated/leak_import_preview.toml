@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-leak-import-preview"
+description = "Enables the leak_import_preview command without any pre-configured scope."
+commands.allow = ["leak_import_preview"]
+
+[[permission]]
+identifier = "deny-leak-import-preview"
+description = "Denies the leak_import_preview command without any pre-configured scope."
+commands.deny = ["leak_import_preview"]

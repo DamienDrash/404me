@@ -378,6 +378,16 @@ pub enum LeakSource {
     Domain,
     /// A sender in the person's mailbox belongs to the service.
     Mailbox,
+    /// The HPI Identity Leak Checker's result mail named the leak (address found).
+    Hpi,
+    /// The Uni Bonn Leak Checker's result mail named the leak (address found).
+    UniBonn,
+    /// A free HIBP notification mail named the leak (address found).
+    HibpNotify,
+    /// The person copied the leak from HIBP's free search (address found).
+    HibpWeb,
+    /// XposedOrNot found the address in the leak (opt-in).
+    Xon,
 }
 
 impl LeakSource {
@@ -386,6 +396,11 @@ impl LeakSource {
             Self::HibpAccount => "hibp_account",
             Self::Domain => "domain",
             Self::Mailbox => "mailbox",
+            Self::Hpi => "hpi",
+            Self::UniBonn => "uni_bonn",
+            Self::HibpNotify => "hibp_notify",
+            Self::HibpWeb => "hibp_web",
+            Self::Xon => "xon",
         }
     }
 }
