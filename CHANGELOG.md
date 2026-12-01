@@ -5,6 +5,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 ## [Unreleased]
 
 ### Added
+- **OpenSSF Best Practices:** the project is registered (project 17349) with a badge in the README; CONTRIBUTING.md states the test policy (tests with every change, CI on three systems, warnings as errors).
 - **Online catalog updates are signed:** the public minisign key ships with the app; an update takes the newest published release whose catalog carries a valid signature.
 - **People search with terms check:** the terms of use and robots.txt of the seven people-search sites were checked. Das Örtliche is on by default; sites with unclear or restrictive terms are off and can be switched on per site (settings, `404me search --allow`) by users who have the site's permission. robots.txt always applies.
 - **Nightly CI watch:** a failed nightly run opens (or updates) an issue, a green night closes it.
