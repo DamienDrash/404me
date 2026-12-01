@@ -89,6 +89,31 @@ jobs:
         if: runner.os == 'Linux'
       - run: cargo test -p four04me-core -p four04me-cli
 
+  # Line and region coverage of core and command line (cargo-llvm-cov). Reported, not
+  # enforced: the summary is in the run's job summary, lcov.info in the artifacts.
+  coverage:
+    name: Test coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-llvm-cov
+      - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - run: |
+          cargo llvm-cov -p four04me-core -p four04me-cli --lcov --output-path lcov.info
+          { echo '```'; cargo llvm-cov report --summary-only; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lcov
+          path: lcov.info
+
   app:
     name: Desktop-App bauen
     runs-on: ubuntu-latest
