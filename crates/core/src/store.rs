@@ -535,7 +535,9 @@ impl Store {
     pub fn leak_controller(&self, breach: &str) -> Result<Option<Controller>> {
         let s: Option<String> = self
             .conn
-            .query_row("SELECT data FROM leak_controllers WHERE breach = ?1", [breach], |r| r.get(0))
+            .query_row("SELECT data FROM leak_controllers WHERE breach = ?1", [breach], |r| {
+                r.get(0)
+            })
             .optional()?;
         Ok(s.map(|s| serde_json::from_str(&s)).transpose()?)
     }

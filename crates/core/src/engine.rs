@@ -300,7 +300,9 @@ impl Engine {
 
     /// Display name of a case's recipient (broker or leaking company).
     pub fn broker_name(&self, id: &str) -> String {
-        self.broker(id).map(|b| b.name.clone()).unwrap_or_else(|_| id.to_string())
+        self.broker(id)
+            .map(|b| b.name.clone())
+            .unwrap_or_else(|_| id.to_string())
     }
 
     /// Anti-abuse rule: one open case per person and broker; a new case only after
@@ -1074,7 +1076,10 @@ impl Engine {
     /// `reason`: no_response | rejected | obstruction | refound | breach (data leak:
     /// only for a leak case whose leak is confirmed)
     pub fn draft_complaint(&self, case_id: &str, reason: &str) -> Result<Request> {
-        if !matches!(reason, "no_response" | "rejected" | "obstruction" | "refound" | "breach") {
+        if !matches!(
+            reason,
+            "no_response" | "rejected" | "obstruction" | "refound" | "breach"
+        ) {
             return Err(Error::Invalid(format!("unknown complaint reason {reason}").into()));
         }
         let mut parent = self.store.request(case_id)?;

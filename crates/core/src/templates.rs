@@ -290,7 +290,15 @@ mod tests {
         let t = Templates::new().unwrap();
         for lang in LANGUAGES {
             let base = t.render(lang, "leak_access", ctx(false, false)).unwrap();
-            for must in ["Adobe", "DC-ONE, DC-TWO", "04.10.2013", "erika@example.org", "15", "34", "404ME-ABCDEF"] {
+            for must in [
+                "Adobe",
+                "DC-ONE, DC-TWO",
+                "04.10.2013",
+                "erika@example.org",
+                "15",
+                "34",
+                "404ME-ABCDEF",
+            ] {
                 assert!(
                     base.subject.contains("Adobe") && base.body.contains(must),
                     "{lang}/leak_access: {must}"
@@ -298,18 +306,39 @@ mod tests {
             }
             assert!(!base.body.contains("17"), "{lang}: no erasure unless asked");
             let erase = t
-                .render(lang, "leak_access", with(ctx(false, false), &["with_erasure"], json!(true)))
+                .render(
+                    lang,
+                    "leak_access",
+                    with(ctx(false, false), &["with_erasure"], json!(true)),
+                )
                 .unwrap();
-            assert!(erase.body.contains("17") && erase.body.contains("19"), "{lang}: erasure");
+            assert!(
+                erase.body.contains("17") && erase.body.contains("19"),
+                "{lang}: erasure"
+            );
             // Without a confirmed address the letter does not claim the address was in the leak.
             let no_mail = t
-                .render(lang, "leak_access", with(ctx(false, false), &["leak", "email"], json!(null)))
+                .render(
+                    lang,
+                    "leak_access",
+                    with(ctx(false, false), &["leak", "email"], json!(null)),
+                )
                 .unwrap();
-            assert!(!no_mail.body.contains("erika@example.org, ") && no_mail.body != base.body, "{lang}");
+            assert!(
+                !no_mail.body.contains("erika@example.org, ") && no_mail.body != base.body,
+                "{lang}"
+            );
             let m = t.render(lang, "leak_access", ctx(false, true)).unwrap();
-            assert!(m.body.contains("Erika Mustermann") && m.body != base.body, "{lang}: mandate");
+            assert!(
+                m.body.contains("Erika Mustermann") && m.body != base.body,
+                "{lang}: mandate"
+            );
             let nodate = t
-                .render(lang, "leak_access", with(ctx(false, false), &["leak", "date"], json!(null)))
+                .render(
+                    lang,
+                    "leak_access",
+                    with(ctx(false, false), &["leak", "date"], json!(null)),
+                )
                 .unwrap();
             assert!(!nodate.body.contains("04.10.2013"), "{lang}");
 
@@ -322,7 +351,11 @@ mod tests {
                 .unwrap();
             assert!(amount.body.contains("750") && !d.body.contains("750"), "{lang}: amount");
             let impact = t
-                .render(lang, "leak_damages", with(ctx(false, false), &["impact"], json!("IMPACT-XYZ")))
+                .render(
+                    lang,
+                    "leak_damages",
+                    with(ctx(false, false), &["impact"], json!("IMPACT-XYZ")),
+                )
                 .unwrap();
             assert!(impact.body.contains("IMPACT-XYZ"), "{lang}: impact");
 
