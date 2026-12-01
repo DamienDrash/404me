@@ -403,15 +403,15 @@ export const breachInfo: BreachListInfo = {
 };
 
 const STEP_TEXT: Record<string, [string, string]> = {
-  "change-password": ["Passwort für diesen Dienst ändern", "Setzen Sie beim Dienst ein neues, einmaliges Passwort. Nutzen Sie ihn nicht mehr, löschen Sie das Konto."],
-  "reused-passwords": ["Gleiches Passwort überall sonst ändern", "Angreifer probieren geleakte Passwörter bei anderen Diensten aus. Ändern Sie es überall, wo Sie dasselbe oder ein ähnliches verwendet haben; ein Passwort-Manager hilft."],
-  "enable-2fa": ["Zwei-Faktor-Anmeldung einschalten", "Mit einem zweiten Faktor (App, Sicherheitsschlüssel) reicht ein geleaktes Passwort allein nicht, um in Ihr Konto zu kommen."],
-  "check-payments": ["Konto- und Kartenauszüge prüfen", "Achten Sie auf Zahlungen, die Sie nicht veranlasst haben. Informieren Sie Bank oder Kartenausgeber; sind Kartendaten geleakt, lassen Sie die Karte ersetzen."],
-  "identity-theft": ["Auf Identitätsdiebstahl achten", "Mit Ausweis- oder Geburtsdaten und Anschrift können andere in Ihrem Namen Verträge abschließen. Achten Sie auf unerwartete Briefe, Rechnungen oder Mahnungen."],
-  "credit-report": ["Bei Auskunfteien nachfragen", "Eine kostenlose Auskunft (Art. 15 DSGVO) bei den Auskunfteien zeigt Verträge oder Anfragen in Ihrem Namen. 404ME schreibt diese Anträge für Sie."],
-  "phishing-email": ["Mit Phishing-Mails rechnen", "Geleakte Adressen bekommen gefälschte Mails, die das Leck als Vorwand nutzen. Öffnen Sie keine Links oder Anhänge in unerwarteten Mails."],
-  "phishing-sms": ["Mit gefälschten SMS und Anrufen rechnen", "Geleakte Telefonnummern bekommen gefälschte SMS und Anrufe. Öffnen Sie keine Links in SMS und geben Sie Codes aus SMS nie weiter."],
-  "request-access": ["Das Unternehmen fragen, was mit Ihren Daten geschah", "Ein Auskunftsantrag (Art. 15 DSGVO) zeigt, welche Ihrer Daten betroffen waren und was das Unternehmen unternommen hat. Er ist auch die Grundlage für Schadensersatz oder eine Beschwerde."],
+  "change-password": ["Passwort für diesen Dienst ändern", "Setze beim Dienst ein neues, einmaliges Passwort. Nutzt du ihn nicht mehr, lösche das Konto."],
+  "reused-passwords": ["Gleiches Passwort überall sonst ändern", "Angreifer probieren geleakte Passwörter bei anderen Diensten aus. Ändere es überall, wo du dasselbe oder ein ähnliches verwendet hast; ein Passwort-Manager hilft."],
+  "enable-2fa": ["Zwei-Faktor-Anmeldung einschalten", "Mit einem zweiten Faktor (App, Sicherheitsschlüssel) reicht ein geleaktes Passwort allein nicht, um in dein Konto zu kommen."],
+  "check-payments": ["Konto- und Kartenauszüge prüfen", "Achte auf Zahlungen, die du nicht veranlasst hast. Informiere Bank oder Kartenausgeber; sind Kartendaten geleakt, lass die Karte ersetzen."],
+  "identity-theft": ["Auf Identitätsdiebstahl achten", "Mit Ausweis- oder Geburtsdaten und Anschrift können andere in deinem Namen Verträge abschließen. Achte auf unerwartete Briefe, Rechnungen oder Mahnungen und erstatte im Fall Anzeige bei der Polizei."],
+  "credit-report": ["Bei Auskunfteien nachfragen", "Eine kostenlose Auskunft (Art. 15 DSGVO) bei den Auskunfteien zeigt Verträge oder Anfragen in deinem Namen. 404ME schreibt diese Anträge für dich."],
+  "phishing-email": ["Mit Phishing-Mails rechnen", "Geleakte Adressen bekommen gefälschte Mails, die das Leck als Vorwand nutzen. Öffne keine Links oder Anhänge in unerwarteten Mails; tippe Adressen selbst ein."],
+  "phishing-sms": ["Mit gefälschten SMS und Anrufen rechnen", "Geleakte Telefonnummern bekommen gefälschte SMS und Anrufe. Öffne keine Links in SMS und gib Codes aus SMS nie weiter."],
+  "request-access": ["Das Unternehmen fragen, was mit deinen Daten geschah", "Ein Auskunftsantrag (Art. 15 DSGVO) zeigt, welche deiner Daten betroffen waren und was das Unternehmen unternommen hat. Er ist auch die Grundlage für Schadensersatz oder eine Beschwerde."],
 };
 
 interface LeakSeed {
