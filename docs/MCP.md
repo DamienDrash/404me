@@ -27,7 +27,7 @@ If that is too much, don't connect 404ME to an assistant. `--read-only` prevents
 
 Status changes by the assistant follow the same rules as in the app. In particular a draft never becomes "sent" by a status change: only sending it, or you recording that you sent it yourself, does that.
 
-`create_requests` takes optional `objection_reasons`: your own grounds relating to your particular situation, which add an objection under Art. 21(1) GDPR. They should be your words; tell your assistant what they are rather than letting it phrase grounds for you, and read the draft before you send it.
+`create_requests` takes optional `objection_reasons` (from the release after v1.0.0-alpha.1; v1.0.0-alpha.1 has no such field and ignores it): your own grounds relating to your particular situation, which add an objection under Art. 21(1) GDPR. They should be your words; tell your assistant what they are rather than letting it phrase grounds for you, and read the draft before you send it.
 
 ## Setup
 
@@ -51,7 +51,11 @@ claude mcp add 404me -- 404me mcp
 }
 ```
 
-Use the full path to `404me` if it is not on the client's `PATH`. Add `"--read-only"` to `args` for reading only, and `"--lang", "en"` (or another of the 8 languages) for the language of status labels and next steps.
+Use the absolute path to `404me` (no `~`, no relative path) unless you know the client sees it on its `PATH`; apps started from the desktop usually do not see the shell's `PATH`. Add `"--read-only"` to `args` for reading only, and `"--lang", "de"` (or another of the 8 languages) for the language of status labels, categories and next steps; tool descriptions and errors stay English.
+
+`404me init` and `404me profile add` are interactive and need a terminal; an assistant should hand them to you rather than run them. Step-by-step instructions for agents, with download and checksum commands: [llms-install.md](../llms-install.md).
+
+**Without a keychain** (servers, containers, tests): `FOUR04ME_HOME` sets the data folder and `FOUR04ME_DB_KEY` (64 hex characters) supplies the database key instead of the keychain. Pass both in the client's `"env"` as well as to `404me init`.
 
 ## Protocol
 
