@@ -19,6 +19,7 @@
   <a href="#desktop-app"><img src="https://img.shields.io/badge/languages-8-66d9bc" alt="8 languages"></a>
   <br>
   <a href="https://scorecard.dev/viewer/?uri=github.com/DamienDrash/404me"><img src="https://api.scorecard.dev/projects/github.com/DamienDrash/404me/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17349"><img src="https://www.bestpractices.dev/projects/17349/badge" alt="OpenSSF Best Practices"></a>
   <a href="REUSE.toml"><img src="https://img.shields.io/badge/REUSE-compliant-66d9bc" alt="REUSE compliant"></a>
   <a href="docs/RELEASING.md"><img src="https://img.shields.io/badge/builds-reproducible%20%C2%B7%20attested-66d9bc" alt="Reproducible, attested builds"></a>
   <img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License: MIT OR Apache-2.0">

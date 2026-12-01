@@ -62,6 +62,8 @@ jobs:
           for id in $(sed -n 's/^id = "\(.*\)"/\1/p' osv-scanner.toml); do
             grep -q "$id" .cargo/audit.toml || { echo "$id is in osv-scanner.toml but not explained in .cargo/audit.toml"; exit 1; }
           done
+          # osv-scanner reads the file next to each lockfile; fuzz/ has its own Cargo.lock.
+          cmp osv-scanner.toml fuzz/osv-scanner.toml || { echo "fuzz/osv-scanner.toml must be a copy of osv-scanner.toml"; exit 1; }
           cargo audit --json | python3 -c "import json,sys; v=[x['advisory']['id'] for x in json.load(sys.stdin)['vulnerabilities']['list']]; print('vulnerabilities:', v); sys.exit(1 if v else 0)"
 
   test:
