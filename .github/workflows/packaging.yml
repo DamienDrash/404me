@@ -31,6 +31,7 @@ jobs:
           eval "$($(command -v brew || echo /home/linuxbrew/.linuxbrew/bin/brew) shellenv)"
           echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
           brew tap-new --no-git local/test
+          brew trust local/test # Homebrew asks before loading code from a third-party tap
           tap="$(brew --repository)/Library/Taps/local/homebrew-test"
           cp packaging/homebrew/Formula/404me.rb "$tap/Formula/"
           mkdir -p "$tap/Casks"
@@ -97,7 +98,6 @@ jobs:
       - name: Current winget client (the image's may not know the manifest schema yet)
         shell: pwsh
         run: |
-          Install-PackageProvider -Name NuGet -Force -Scope CurrentUser | Out-Null
           Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
           Repair-WinGetPackageManager -AllUsers -Latest
           winget --version
