@@ -469,10 +469,23 @@ fn parse_status(s: &str) -> Result<Status, String> {
     Status::parse(s).map_err(|e| e.to_string())
 }
 
+/// Stack for the command thread. The argument parser for all subcommands needs more
+/// than the 1 MiB main-thread stack Windows gives (debug builds overflowed there).
+const STACK_SIZE: usize = 8 * 1024 * 1024;
+
 fn main() {
-    if let Err(e) = run() {
-        eprintln!("{}: {e:#}", t("cli.error"));
-        std::process::exit(1);
+    let worker = std::thread::Builder::new()
+        .name("404me".into())
+        .stack_size(STACK_SIZE)
+        .spawn(run)
+        .expect("start command thread");
+    match worker.join() {
+        Ok(Ok(())) => {}
+        Ok(Err(e)) => {
+            eprintln!("{}: {e:#}", t("cli.error"));
+            std::process::exit(1);
+        }
+        Err(panic) => std::panic::resume_unwind(panic),
     }
 }
 
