@@ -54,17 +54,25 @@ fn test_cert() -> TestCert {
 // ------------------------------------------------------------------ SMTP
 
 /// One SMTP session: STARTTLS is required before AUTH; the DATA is captured.
+/// `implicit`: TLS from the first byte (port 465 style), no STARTTLS.
 fn smtp_session(
     tcp: TcpStream,
     tls: Arc<rustls::ServerConfig>,
     got: Arc<Mutex<Vec<String>>>,
     auth: Arc<Mutex<Vec<String>>>,
+    implicit: bool,
 ) {
-    let mut plain = BufReader::new(tcp);
     let w = |s: &mut dyn Write, line: &str| {
         s.write_all(line.as_bytes()).unwrap();
         s.flush().unwrap();
     };
+    if implicit {
+        let conn = rustls::ServerConnection::new(tls).unwrap();
+        let mut s = rustls::StreamOwned::new(conn, tcp);
+        w(&mut s, "220 localhost ESMTP fake\r\n");
+        return smtp_tls_loop(BufReader::new(s), got, auth);
+    }
+    let mut plain = BufReader::new(tcp);
     w(plain.get_mut(), "220 localhost ESMTP fake\r\n");
     // Before TLS: only EHLO and STARTTLS.
     loop {
@@ -87,7 +95,19 @@ fn smtp_session(
     }
     let conn = rustls::ServerConnection::new(tls).unwrap();
     let stream = rustls::StreamOwned::new(conn, plain.into_inner());
-    let mut s = BufReader::new(stream);
+    smtp_tls_loop(BufReader::new(stream), got, auth);
+}
+
+/// The SMTP dialogue inside TLS: EHLO, AUTH, MAIL/RCPT, DATA, QUIT.
+fn smtp_tls_loop(
+    mut s: BufReader<rustls::StreamOwned<rustls::ServerConnection, TcpStream>>,
+    got: Arc<Mutex<Vec<String>>>,
+    auth: Arc<Mutex<Vec<String>>>,
+) {
+    let w = |s: &mut dyn Write, line: &str| {
+        s.write_all(line.as_bytes()).unwrap();
+        s.flush().unwrap();
+    };
     let mut data = String::new();
     let mut in_data = false;
     loop {
@@ -134,6 +154,10 @@ struct FakeSmtp {
 }
 
 fn fake_smtp(tls: Arc<rustls::ServerConfig>) -> FakeSmtp {
+    fake_smtp_with(tls, false)
+}
+
+fn fake_smtp_with(tls: Arc<rustls::ServerConfig>, implicit: bool) -> FakeSmtp {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let got = Arc::new(Mutex::new(Vec::new()));
@@ -142,7 +166,7 @@ fn fake_smtp(tls: Arc<rustls::ServerConfig>) -> FakeSmtp {
     std::thread::spawn(move || {
         for tcp in listener.incoming().flatten() {
             let (tls, g, a) = (tls.clone(), g.clone(), a.clone());
-            std::thread::spawn(move || smtp_session(tcp, tls, g, a));
+            std::thread::spawn(move || smtp_session(tcp, tls, g, a, implicit));
         }
     });
     FakeSmtp { port, got, auth }
@@ -151,7 +175,8 @@ fn fake_smtp(tls: Arc<rustls::ServerConfig>) -> FakeSmtp {
 // ------------------------------------------------------------------ IMAP
 
 /// A message in the fake INBOX. `size` may claim more than `raw` holds, to
-/// test the size cap without sending 25 MB.
+/// test the size cap without sending 25 MB. An empty `raw` stands for a mail
+/// deleted between SEARCH and FETCH: it is found but never returned.
 struct Stored {
     uid: u32,
     size: u32,
@@ -201,7 +226,12 @@ fn imap_session(
         let (tag, rest) = line.split_once(' ').unwrap_or((line, ""));
         log.lock().unwrap().push(rest.to_string());
         let up = rest.to_ascii_uppercase();
-        if up.starts_with("LOGIN") {
+        if up.starts_with("LOGIN") && rest.contains("wrong") {
+            send(
+                &mut s,
+                format!("{tag} NO [AUTHENTICATIONFAILED] bad credentials\r\n").as_bytes(),
+            );
+        } else if up.starts_with("LOGIN") {
             send(&mut s, format!("{tag} OK logged in\r\n").as_bytes());
         } else if up.starts_with("EXAMINE") {
             let resp = format!(
@@ -225,7 +255,11 @@ fn imap_session(
             );
             let what = what.to_ascii_uppercase();
             let mut out = Vec::new();
-            for (n, m) in inbox.iter().enumerate().filter(|(_, m)| uid_list(set).contains(&m.uid)) {
+            for (n, m) in inbox
+                .iter()
+                .enumerate()
+                .filter(|(_, m)| uid_list(set).contains(&m.uid) && !m.raw.is_empty())
+            {
                 let seq = n + 1;
                 if what.contains("RFC822.SIZE") {
                     out.extend(format!("* {seq} FETCH (UID {} RFC822.SIZE {})\r\n", m.uid, m.size).as_bytes());
@@ -439,4 +473,173 @@ fn smtp_refuses_a_certificate_for_another_host() {
         smtp.auth.lock().unwrap().is_empty(),
         "no AUTH before a trusted TLS session"
     );
+}
+
+fn imap_cfg(port: u16) -> MailConfig {
+    MailConfig {
+        from_name: "Erika".into(),
+        from_email: "erika@example.org".into(),
+        smtp_host: "localhost".into(),
+        smtp_port: 0,
+        smtp_security: Security::Tls,
+        username: "erika".into(),
+        imap_host: Some("localhost".into()),
+        imap_port: port,
+        max_per_hour: 20,
+    }
+}
+
+fn reply_to(reference: &str, n: u32) -> Vec<u8> {
+    format!(
+        "From: ds@beispiel.example\r\nSubject: AW: {reference}\r\nMessage-ID: <r{n}@beispiel.example>\r\n\r\nAntwort {n}\r\n"
+    )
+    .into_bytes()
+}
+
+fn filter(reference: &str) -> mail::ReplyFilter {
+    mail::ReplyFilter {
+        message_ids: Default::default(),
+        references: [reference.to_string()].into(),
+    }
+}
+
+/// Implicit TLS (port 465 style) works like STARTTLS, with the password inside TLS.
+#[test]
+fn smtp_with_implicit_tls() {
+    let cert = test_cert();
+    let smtp = fake_smtp_with(cert.server.clone(), true);
+    let mut cfg = imap_cfg(0);
+    cfg.smtp_port = smtp.port;
+    mail::test_smtp(&cfg, "smtp-secret").unwrap();
+    let msg = mail::build(
+        &cfg,
+        &mail::OutgoingMail {
+            to: "datenschutz@beispiel.example",
+            subject: "Widerspruch 404ME-AB2CDE",
+            body: "Text",
+            message_id: "<m1@example.org>",
+            in_reply_to: None,
+        },
+    )
+    .unwrap();
+    mail::send_smtp(&cfg, "smtp-secret", &msg).unwrap();
+    let got = smtp.got.lock().unwrap().clone();
+    assert_eq!(got.len(), 1);
+    assert!(got[0].contains("404ME-AB2CDE"));
+    assert_eq!(smtp.auth.lock().unwrap().len(), 2, "one login per connection");
+}
+
+#[test]
+fn imap_login_failure_is_reported() {
+    let cert = test_cert();
+    let imap = fake_imap(cert.server.clone(), vec![], 1);
+    let err = mail::fetch_imap(
+        &imap_cfg(imap.port),
+        "wrong",
+        chrono::Utc::now(),
+        &Default::default(),
+        None,
+        &filter("404ME-AB2CDE"),
+    )
+    .unwrap_err();
+    assert_eq!(err.code(), Some("imapLogin"));
+    assert!(
+        !imap.log.lock().unwrap().iter().any(|c| c.starts_with("EXAMINE")),
+        "nothing read without a login"
+    );
+}
+
+/// Deleted mails count as scanned, large replies are kept from their headers,
+/// known UIDs are skipped unless the server renumbered INBOX.
+#[test]
+fn imap_skips_known_and_vanished_mails() {
+    let cert = test_cert();
+    let r = "404ME-AB2CDE";
+    let inbox = vec![
+        Stored {
+            uid: 1,
+            size: 100,
+            raw: reply_to(r, 1),
+        },
+        // Vanished between SEARCH and FETCH.
+        Stored {
+            uid: 2,
+            size: 100,
+            raw: Vec::new(),
+        },
+        // Too large to download, but a reply: kept from its headers.
+        Stored {
+            uid: 3,
+            size: mail::MAX_MAIL_BYTES + 1,
+            raw: reply_to(r, 3),
+        },
+        // Too large and not a reply.
+        Stored {
+            uid: 4,
+            size: mail::MAX_MAIL_BYTES + 1,
+            raw: b"From: x@example.net\r\nSubject: Fotos\r\n\r\nxxx".to_vec(),
+        },
+    ];
+    let imap = fake_imap(cert.server.clone(), inbox, 7);
+    let cfg = imap_cfg(imap.port);
+    let since = chrono::Utc::now() - chrono::Duration::days(3);
+    let f = filter(r);
+    let out = mail::fetch_imap(&cfg, "pw", since, &Default::default(), Some(7), &f).unwrap();
+    assert_eq!(out.uid_validity, Some(7));
+    let uids: Vec<u32> = out.mails.iter().map(|m| m.uid).collect();
+    assert_eq!(uids, [1, 3]);
+    assert!(out.mails[1].text.is_empty(), "headers only");
+    let mut scanned = out.scanned.clone();
+    scanned.sort_unstable();
+    assert_eq!(scanned, [1, 2, 3, 4]);
+    let search = imap
+        .log
+        .lock()
+        .unwrap()
+        .iter()
+        .find(|c| c.starts_with("UID SEARCH"))
+        .cloned()
+        .unwrap();
+    assert_eq!(search, format!("UID SEARCH SINCE {}", since.format("%d-%b-%Y")));
+
+    // Known UIDs are skipped …
+    imap.log.lock().unwrap().clear();
+    let seen = [1, 2, 3, 4].into();
+    let out = mail::fetch_imap(&cfg, "pw", since, &seen, Some(7), &f).unwrap();
+    assert!(out.mails.is_empty() && out.scanned.is_empty());
+    assert!(
+        !imap.log.lock().unwrap().iter().any(|c| c.starts_with("UID FETCH")),
+        "nothing fetched"
+    );
+    // … unless UIDVALIDITY changed: then every UID is new.
+    let out = mail::fetch_imap(&cfg, "pw", since, &seen, Some(6), &f).unwrap();
+    assert_eq!(out.mails.len(), 2);
+}
+
+/// At most MAX_KEPT_MAILS replies per sync; the rest stays unscanned for the next one.
+#[test]
+fn imap_keeps_a_bounded_number_of_replies() {
+    let cert = test_cert();
+    let r = "404ME-AB2CDE";
+    let n = mail::MAX_KEPT_MAILS as u32 + 5;
+    let inbox = (1..=n)
+        .map(|uid| Stored {
+            uid,
+            size: 100,
+            raw: reply_to(r, uid),
+        })
+        .collect();
+    let imap = fake_imap(cert.server.clone(), inbox, 3);
+    let out = mail::fetch_imap(
+        &imap_cfg(imap.port),
+        "pw",
+        chrono::Utc::now(),
+        &Default::default(),
+        None,
+        &filter(r),
+    )
+    .unwrap();
+    assert_eq!(out.mails.len(), mail::MAX_KEPT_MAILS);
+    assert_eq!(out.scanned.len(), mail::MAX_KEPT_MAILS);
+    assert!(!out.scanned.contains(&n), "left for the next sync");
 }

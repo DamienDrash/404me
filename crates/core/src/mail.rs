@@ -659,4 +659,126 @@ mod tests {
         assert!(m.text.contains("gelöscht"));
         assert!(m.date.is_some());
     }
+
+    #[test]
+    fn stored_settings_get_defaults() {
+        let c: MailConfig = serde_json::from_str(
+            r#"{"from_name":"E","from_email":"e@example.org","smtp_host":"smtp.example.org",
+                "smtp_port":465,"smtp_security":"tls","username":"e"}"#,
+        )
+        .unwrap();
+        assert_eq!((c.imap_host, c.imap_port, c.max_per_hour), (None, 993, 20));
+        assert_eq!(c.smtp_security, Security::Tls);
+    }
+
+    #[test]
+    fn addresses_are_checked_when_building() {
+        let out = |cfg: &MailConfig, to: &str, irt: Option<&str>| {
+            build(
+                cfg,
+                &OutgoingMail {
+                    to,
+                    subject: "S",
+                    body: "B",
+                    message_id: "<m1@example.org>",
+                    in_reply_to: irt,
+                },
+            )
+        };
+        // A display name that is not a valid phrase falls back to the bare address.
+        let mut odd = cfg();
+        odd.from_name = "Erika <\"Mustermann".into();
+        let raw = String::from_utf8(out(&odd, "a@example.com", None).unwrap().formatted()).unwrap();
+        assert!(raw.contains("From: erika@example.org"), "{raw}");
+        // Invalid sender or recipient: a mail error naming the address.
+        let mut bad = cfg();
+        bad.from_email = "not an address".into();
+        let err = out(&bad, "a@example.com", None).unwrap_err();
+        assert!(err.to_string().contains("invalid address not an address"), "{err}");
+        let err = out(&cfg(), "nobody", None).unwrap_err();
+        assert_eq!(err.kind(), "mail");
+        assert!(err.to_string().contains("invalid recipient nobody"), "{err}");
+        // Replies point at the mail they answer.
+        let raw = String::from_utf8(
+            out(&cfg(), "a@example.com", Some("<parent@example.org>"))
+                .unwrap()
+                .formatted(),
+        )
+        .unwrap();
+        assert!(raw.contains("In-Reply-To: <parent@example.org>"), "{raw}");
+        assert!(raw.contains("References: <parent@example.org>"), "{raw}");
+    }
+
+    #[test]
+    fn message_ids_live_in_the_sender_domain() {
+        let a = message_id("erika@example.org", "404ME-ABCDEF");
+        let b = message_id("erika@example.org", "404ME-ABCDEF");
+        assert_ne!(a, b, "unique");
+        assert!(a.starts_with("<404me-abcdef.") && a.ends_with("@example.org>"), "{a}");
+        assert!(message_id("no-at-sign", "404ME-ABCDEF").ends_with("@localhost>"));
+    }
+
+    #[test]
+    fn imap_needs_a_host() {
+        let err = fetch_imap(&cfg(), "pw", Utc::now(), &HashSet::new(), None, &ReplyFilter::default()).unwrap_err();
+        assert_eq!(err.code(), Some("noImap"));
+    }
+
+    #[test]
+    fn unreachable_imap_server_is_an_error() {
+        // Bound and released again: nothing listens there, nothing leaves the machine.
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        let err = tls_stream("127.0.0.1", port).unwrap_err();
+        assert_eq!(err.kind(), "mail");
+        assert!(err.to_string().contains("IMAP TLS"), "{err}");
+    }
+
+    #[test]
+    fn sender_checks_come_from_the_topmost_header() {
+        let raw = b"From: a@broker.example\r\nAuthentication-Results: mx.mine.example; dmarc=pass header.from=broker.example\r\nAuthentication-Results: forged; dmarc=fail\r\nSubject: x\r\n\r\nText";
+        let m = parse_incoming(1, raw).unwrap();
+        assert_eq!(m.auth.dmarc, Some(true));
+        assert!(!m.auth.is_empty());
+        let m = parse_incoming(1, b"From: a@b.example\r\n\r\nx").unwrap();
+        assert!(m.auth.is_empty());
+        assert_eq!(m.date, None);
+        assert_eq!(m.subject, "");
+    }
+
+    #[test]
+    fn text_is_taken_from_plain_html_or_parts() {
+        let html = b"From: a@b.example\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<html><style>p{}</style><p>Daten&nbsp;gel&ouml;scht &amp; gesperrt</p><script>x()</script></html>";
+        let t = parse_incoming(1, html).unwrap().text;
+        assert!(t.contains("Daten gel&ouml;scht & gesperrt"), "{t:?}");
+        assert!(!t.contains("x()") && !t.contains("p{}"), "{t:?}");
+
+        let alt = b"From: a@b.example\r\nContent-Type: multipart/alternative; boundary=XX\r\n\r\n--XX\r\nContent-Type: text/html\r\n\r\n<b>html</b>\r\n--XX\r\nContent-Type: text/plain\r\n\r\nplain text\r\n--XX--\r\n";
+        assert_eq!(parse_incoming(1, alt).unwrap().text.trim(), "plain text");
+
+        let mixed = b"From: a@b.example\r\nContent-Type: multipart/mixed; boundary=YY\r\n\r\n--YY\r\nContent-Type: text/html\r\n\r\n<i>Antwort</i>\r\n--YY\r\nContent-Type: application/pdf\r\nContent-Transfer-Encoding: base64\r\n\r\nJVBERi0x\r\n--YY--\r\n";
+        let t = parse_incoming(1, mixed).unwrap().text;
+        assert!(t.contains("Antwort"), "{t:?}");
+        assert!(
+            !t.contains("JVBER") && !t.contains("%PDF"),
+            "attachments are not text: {t:?}"
+        );
+
+        let pdf_only = b"From: a@b.example\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.4";
+        assert_eq!(parse_incoming(1, pdf_only).unwrap().text, "");
+    }
+
+    #[test]
+    fn single_sender_address_only() {
+        assert_eq!(
+            address_of("DS <DS@Broker.Example>").as_deref(),
+            Some("ds@broker.example")
+        );
+        assert_eq!(address_of("a@x.example, b@y.example"), None);
+        assert_eq!(address_of("Team: a@x.example;"), None);
+        assert_eq!(address_of("kein absender"), None);
+    }
 }

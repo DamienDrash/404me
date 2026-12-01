@@ -120,13 +120,13 @@ pub(crate) fn read_capped(resp: reqwest::blocking::Response, max: u64) -> Result
 }
 
 fn robots_allows(client: &reqwest::blocking::Client, url: &str) -> Result<bool> {
-    let parsed = reqwest::Url::parse(url).map_err(|e| Error::Invalid(e.to_string().into()))?;
-    let robots_url = format!(
-        "{}://{}/robots.txt",
-        parsed.scheme(),
-        parsed.host_str().unwrap_or_default()
-    );
-    let resp = client.get(&robots_url).send().map_err(|e| Error::Net(e.to_string()))?;
+    let mut robots_url = reqwest::Url::parse(url).map_err(|e| Error::Invalid(e.to_string().into()))?;
+    // Same scheme, host and port as the page (a non-default port used to be dropped,
+    // so robots.txt was read from another server than the page).
+    robots_url.set_path("/robots.txt");
+    robots_url.set_query(None);
+    robots_url.set_fragment(None);
+    let resp = client.get(robots_url).send().map_err(|e| Error::Net(e.to_string()))?;
     if resp.status().as_u16() >= 400 && resp.status().as_u16() < 500 {
         return Ok(true); // no robots.txt
     }
@@ -233,5 +233,235 @@ mod tests {
     fn mention_requires_city() {
         assert!(page_mentions("Erika Mustermann, 12345 Köln, Tel", &p()).is_some());
         assert!(page_mentions("Erika Mustermann, Hamburg", &p()).is_none());
+    }
+
+    #[test]
+    fn mention_without_known_city_needs_only_the_name() {
+        let mut q = p();
+        q.address = "Musterstr. 1".into();
+        assert_eq!(zip_city(&q.address), (String::new(), String::new()));
+        let s = page_mentions("Treffer: ERIKA MUSTERMANN, Hamburg", &q).unwrap();
+        assert_eq!(s, "erika mustermann, hamburg");
+        assert!(page_mentions("Max Mustermann", &q).is_none());
+        // The snippet is cut 200 bytes after the name.
+        let long = format!("Erika Mustermann {}", "x".repeat(500));
+        assert_eq!(page_mentions(&long, &q).unwrap().len(), "erika mustermann".len() + 200);
+    }
+
+    #[test]
+    fn url_placeholders_and_encoding() {
+        let mut q = p();
+        q.full_name = "Anna Maria O'Neil".into();
+        let u = build_url("https://x.example/{first}/{last}?q={name}", &q);
+        assert_eq!(u, "https://x.example/Anna/O%27Neil?q=Anna+Maria+O%27Neil");
+        assert_eq!(enc("a-b_c.d~e/f&g"), "a-b_c.d~e%2Ff%26g");
+    }
+
+    #[test]
+    fn snippet_hash_is_sha256_hex() {
+        assert_eq!(
+            hash_snippet("abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
+
+    // ------------------------------------------------------------ local web server
+
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+    use std::sync::{Arc, Mutex};
+
+    /// A reply of the fake site: status, extra header lines, body.
+    type Reply = (u16, &'static str, String);
+
+    /// Plain HTTP on 127.0.0.1 (never a real host); `route` maps the request
+    /// target to a reply. Returns the port and the requested targets.
+    fn serve(route: impl Fn(&str) -> Reply + Send + Sync + 'static) -> (u16, Arc<Mutex<Vec<String>>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = seen.clone();
+        let route = Arc::new(route);
+        std::thread::spawn(move || {
+            for tcp in listener.incoming().flatten() {
+                let (route, log) = (route.clone(), log.clone());
+                std::thread::spawn(move || {
+                    let mut r = BufReader::new(tcp);
+                    let mut first = String::new();
+                    if r.read_line(&mut first).is_err() {
+                        return;
+                    }
+                    loop {
+                        let mut l = String::new();
+                        if r.read_line(&mut l).unwrap_or(0) == 0 || l == "\r\n" {
+                            break;
+                        }
+                    }
+                    let target = first.split_whitespace().nth(1).unwrap_or("/").to_string();
+                    log.lock().unwrap().push(target.clone());
+                    let (status, headers, body) = route(&target);
+                    let head = format!("HTTP/1.1 {status} X\r\n{headers}Connection: close\r\n\r\n");
+                    let s = r.get_mut();
+                    let _ = s.write_all(head.as_bytes());
+                    let _ = s.write_all(body.as_bytes());
+                    let _ = s.flush();
+                });
+            }
+        });
+        (port, seen)
+    }
+
+    fn ok(body: &str) -> Reply {
+        (200, "", body.to_string())
+    }
+
+    fn status(code: u16) -> Reply {
+        (code, "", String::new())
+    }
+
+    fn broker(port: u16, robots_ok: Option<bool>) -> Broker {
+        let cleared = match robots_ok {
+            Some(b) => format!(", robots_ok: {b}"),
+            None => String::new(),
+        };
+        serde_yaml::from_str(&format!(
+            "id: b\nname: B\njurisdiction: DE\ncategories: [people-search]\n\
+             contacts: {{web_form: 'https://b.example/form'}}\n\
+             source: {{url: 'https://b.example', retrieved: 2026-11-30}}\nlast_verified: 2026-11-30\n\
+             search: {{url_template: 'http://127.0.0.1:{port}/s?n={{name}}&c={{city}}'{cleared}}}\n"
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn search_needs_an_entry_and_clearance() {
+        let mut b = broker(1, Some(true));
+        b.search = None;
+        assert!(matches!(
+            search(&b, &p(), true).unwrap(),
+            SearchOutcome::NotAllowed { reason } if reason.contains("no search")
+        ));
+        // Not cleared and not switched on: no request at all.
+        let (port, seen) = serve(|_| ok("Erika Mustermann Köln"));
+        for robots_ok in [None, Some(false)] {
+            let out = search(&broker(port, robots_ok), &p(), false).unwrap();
+            assert!(matches!(out, SearchOutcome::NotAllowed { reason } if reason.contains("not cleared")));
+        }
+        assert!(seen.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn search_finds_the_person_and_keeps_only_a_hash() {
+        let page = "<html><body><h1>Treffer</h1><p>Erika Mustermann</p><p>12345 Köln</p></body></html>";
+        let (port, seen) = serve(move |t| match t {
+            "/robots.txt" => status(404),
+            _ => ok(page),
+        });
+        let out = search(&broker(port, Some(true)), &p(), false).unwrap();
+        let SearchOutcome::Found { url, snippet_hash } = out else {
+            panic!("{out:?}")
+        };
+        assert_eq!(url, format!("http://127.0.0.1:{port}/s?n=Erika+Mustermann&c=K%C3%B6ln"));
+        let snippet = page_mentions(&crate::mail::strip_html(page), &p()).unwrap();
+        assert_eq!(snippet_hash, hash_snippet(&snippet));
+        // robots.txt is read first, from the same server and port as the page.
+        let seen = seen.lock().unwrap().clone();
+        assert_eq!(seen[0], "/robots.txt");
+        assert!(seen[1].starts_with("/s?n=Erika+Mustermann"), "{seen:?}");
+    }
+
+    #[test]
+    fn search_reports_not_found() {
+        let (port, _) = serve(|t| match t {
+            "/robots.txt" => ok("User-agent: *\nAllow: /\n"),
+            _ => ok("<p>Max Mustermann, 12345 Köln</p>"),
+        });
+        // Switched on by the user although not cleared.
+        let out = search(&broker(port, None), &p(), true).unwrap();
+        assert!(matches!(out, SearchOutcome::NotFound { .. }), "{out:?}");
+    }
+
+    #[test]
+    fn robots_txt_is_obeyed() {
+        let (port, seen) = serve(|t| match t {
+            "/robots.txt" => ok("User-agent: *\nDisallow: /s\n"),
+            _ => ok("Erika Mustermann 12345 Köln"),
+        });
+        let out = search(&broker(port, Some(true)), &p(), false).unwrap();
+        assert!(matches!(out, SearchOutcome::NotAllowed { reason } if reason.contains("robots.txt")));
+        assert_eq!(seen.lock().unwrap().as_slice(), ["/robots.txt"], "page never requested");
+        // A server error on robots.txt counts as "no".
+        let (port, seen) = serve(|t| match t {
+            "/robots.txt" => (500, "", "oops".into()),
+            _ => ok("Erika Mustermann 12345 Köln"),
+        });
+        let out = search(&broker(port, Some(true)), &p(), false).unwrap();
+        assert!(matches!(out, SearchOutcome::NotAllowed { .. }), "{out:?}");
+        assert_eq!(seen.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn challenges_and_blocks_are_reported() {
+        for code in [401u16, 403, 429, 503] {
+            let (port, _) = serve(move |t| match t {
+                "/robots.txt" => status(404),
+                _ => (code, "", "Erika Mustermann 12345 Köln".into()),
+            });
+            let out = search(&broker(port, Some(true)), &p(), false).unwrap();
+            assert!(
+                matches!(out, SearchOutcome::Blocked { status: s, .. } if s == code),
+                "{out:?}"
+            );
+        }
+        for page in [
+            "Please solve the CAPTCHA",
+            "<div id=cf-challenge></div>",
+            "Are you a robot?",
+        ] {
+            let (port, _) = serve(move |t| match t {
+                "/robots.txt" => status(404),
+                _ => ok(page),
+            });
+            let out = search(&broker(port, Some(true)), &p(), false).unwrap();
+            assert!(
+                matches!(out, SearchOutcome::Blocked { status: 200, .. }),
+                "{page}: {out:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn redirects_off_https_are_refused() {
+        let (port, _) = serve(move |t| match t {
+            "/robots.txt" => status(404),
+            "/elsewhere" => ok("Erika Mustermann 12345 Köln"),
+            _ => (302, "Location: /elsewhere\r\n", String::new()),
+        });
+        let err = search(&broker(port, Some(true)), &p(), false).unwrap_err();
+        assert!(matches!(err, Error::Net(_)), "{err:?}");
+    }
+
+    #[test]
+    fn unreachable_site_is_a_network_error() {
+        // Bind and drop: nothing listens on this port any more.
+        let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let err = search(&broker(port, Some(true)), &p(), false).unwrap_err();
+        assert_eq!(err.kind(), "network");
+    }
+
+    #[test]
+    fn bodies_are_capped() {
+        let (port, _) = serve(|t| match t {
+            "/declared" => (200, "Content-Length: 20\r\n", "x".repeat(20)),
+            _ => ok(&"y".repeat(20)),
+        });
+        let c = client().unwrap();
+        let get = |path: &str| c.get(format!("http://127.0.0.1:{port}{path}")).send().unwrap();
+        // Declared too large: refused before reading.
+        let err = read_capped(get("/declared"), 10).unwrap_err();
+        assert!(err.to_string().contains("larger than"), "{err}");
+        // Not declared: refused once more than the cap arrived.
+        assert!(matches!(read_capped(get("/streamed"), 10), Err(Error::Net(_))));
+        assert_eq!(read_capped(get("/streamed"), 20).unwrap(), b"y".repeat(20));
     }
 }

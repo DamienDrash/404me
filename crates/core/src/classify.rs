@@ -308,6 +308,22 @@ pub fn classify(subject: &str, body: &str) -> ReplyClass {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn class_names_match_serde() {
+        for c in [
+            ReplyClass::Confirmed,
+            ReplyClass::NoData,
+            ReplyClass::IdentityQuery,
+            ReplyClass::Extension,
+            ReplyClass::Rejected,
+            ReplyClass::AutoReply,
+            ReplyClass::Unknown,
+        ] {
+            assert_eq!(serde_json::to_string(&c).unwrap(), format!("\"{}\"", c.as_str()));
+        }
+    }
+
     #[test]
     fn examples() {
         assert_eq!(

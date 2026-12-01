@@ -453,3 +453,239 @@ pub fn verify_signed(json: &[u8], signature: &str, public_key: &str) -> Result<(
     pk.verify(json, &sig, false)
         .map_err(|e| Error::Signature(e.to_string().into()))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ALL: [Category; 8] = [
+        Category::AddressBroker,
+        Category::CreditAgency,
+        Category::Lettershop,
+        Category::MarketResearch,
+        Category::PeopleSearch,
+        Category::Directory,
+        Category::DataMarketplace,
+        Category::Adtech,
+    ];
+
+    fn broker(yaml_extra: &str) -> Broker {
+        serde_yaml::from_str(&format!(
+            "id: b\nname: B\njurisdiction: DE\ncategories: [address-broker]\neu_establishment: true\n\
+             contacts: {{privacy_email: ds@b.example}}\n\
+             source: {{url: 'https://b.example', retrieved: 2026-11-30}}\nlast_verified: 2026-11-30\n{yaml_extra}"
+        ))
+        .unwrap()
+    }
+
+    fn authority(id: &str, region: Option<&str>, scope: AuthorityScope) -> Authority {
+        Authority {
+            id: id.into(),
+            country: "DE".into(),
+            region: region.map(str::to_string),
+            scope,
+            name: id.into(),
+            short_name: id.into(),
+            postal: None,
+            email: None,
+            website: None,
+            complaint_url: None,
+            source: None,
+        }
+    }
+
+    fn catalog(brokers: Vec<Broker>, authorities: Vec<Authority>) -> Catalog {
+        Catalog {
+            version: "2026.11.30".into(),
+            brokers,
+            authorities,
+        }
+    }
+
+    #[test]
+    fn categories_round_trip_and_have_labels() {
+        for c in ALL {
+            let json = serde_json::to_string(&c).unwrap();
+            assert_eq!(json, format!("\"{}\"", c.as_str()));
+            assert_eq!(serde_json::from_str::<Category>(&json).unwrap(), c);
+            let label = c.label("en");
+            assert!(
+                !label.is_empty() && label != format!("category.{}", c.as_str()),
+                "{label}"
+            );
+        }
+        assert_eq!(Category::Adtech.label("en"), "Ad tech");
+    }
+
+    #[test]
+    fn broker_helpers() {
+        let mut b = broker("");
+        assert!(!b.is_credit_agency() && !b.publishes());
+        assert_eq!(b.email(), Some("ds@b.example"));
+        b.contacts.privacy_email = None;
+        b.contacts.dpo_email = Some("dpo@b.example".into());
+        assert_eq!(b.email(), Some("dpo@b.example"));
+        b.categories = vec![Category::Directory, Category::CreditAgency];
+        assert!(b.is_credit_agency() && b.publishes());
+        let verified = b.last_verified;
+        assert!(!b.is_stale(verified + chrono::Days::new(365)));
+        assert!(b.is_stale(verified + chrono::Days::new(366)));
+    }
+
+    #[test]
+    fn complaint_goes_to_the_regional_authority_else_the_national_one() {
+        let c = catalog(
+            vec![],
+            vec![
+                authority("de-bund", None, AuthorityScope::Telecom),
+                authority("de-nw", Some("NW"), AuthorityScope::Both),
+                authority("de-nw-public", Some("NW"), AuthorityScope::Public),
+                authority("de-national", None, AuthorityScope::Private),
+            ],
+        );
+        assert_eq!(c.authority_for("de", Some("nw")).unwrap().id, "de-nw");
+        assert_eq!(c.authority_for("DE", Some("BY")).unwrap().id, "de-national");
+        assert_eq!(c.authority_for("DE", None).unwrap().id, "de-national");
+        assert!(c.authority_for("FR", None).is_none());
+        // Only a telecom authority: better than none.
+        let only_telecom = catalog(vec![], vec![authority("de-bund", None, AuthorityScope::Telecom)]);
+        assert_eq!(only_telecom.authority_for("DE", Some("NW")).unwrap().id, "de-bund");
+        assert_eq!(c.authority("de-nw").unwrap().name, "de-nw");
+        assert!(c.authority("xx").is_none());
+        assert!(c.broker("b").is_none());
+    }
+
+    #[test]
+    fn validation_lists_every_problem() {
+        let mut bad = broker("search: {url_template: 'http://b.example/s?q={name}'}\n");
+        bad.id = "Bad_ID".into();
+        bad.categories.clear();
+        bad.jurisdiction = "de".into();
+        bad.contacts = Contacts {
+            privacy_email: Some("not-an-email".into()),
+            ..Default::default()
+        };
+        bad.source.url = "http://b.example".into();
+        bad.eu_establishment = false;
+        let mut no_contact = broker("");
+        no_contact.contacts = Contacts::default();
+        let dup = broker("");
+        let mut a = authority("de-nw", None, AuthorityScope::Both);
+        a.email = Some("kaputt".into());
+        let mut c = catalog(
+            vec![bad, no_contact, dup],
+            vec![a.clone(), authority("de-nw", None, AuthorityScope::Both)],
+        );
+        c.version = "2026.11.29".into();
+        let issues = c.validate();
+        for want in [
+            "older than the newest last_verified",
+            "`Bad_ID`: id must be kebab-case",
+            "`Bad_ID`: no category",
+            "jurisdiction must be ISO 3166-1 alpha-2",
+            "invalid email `not-an-email`",
+            "URL must use https: `http://b.example`",
+            "art27_representative",
+            "search.url_template must use https",
+            "`b`: needs at least one contact channel",
+            "`b`: duplicate id",
+            "authority `de-nw`: duplicate id",
+            "authority `de-nw`: invalid email `kaputt`",
+        ] {
+            assert!(
+                issues.iter().any(|i| i.contains(want)),
+                "missing {want:?} in {issues:#?}"
+            );
+        }
+        c.version = "v1".into();
+        assert!(c.validate().iter().any(|i| i.contains("must look like")));
+        assert!(catalog(vec![broker("")], vec![]).validate().is_empty());
+    }
+
+    #[test]
+    fn json_round_trip_and_version_order() {
+        let c = catalog(
+            vec![broker("")],
+            vec![authority("de-nw", Some("NW"), AuthorityScope::Both)],
+        );
+        let back = Catalog::from_json(&c.to_json().unwrap()).unwrap();
+        assert_eq!(back.version, c.version);
+        assert_eq!(back.brokers[0].id, "b");
+        assert_eq!(back.authorities[0].region.as_deref(), Some("NW"));
+        assert!(Catalog::from_json("{").is_err());
+        let mut newer = c.clone();
+        newer.version = "2026.11.30.1".into();
+        assert!(newer.is_newer_than(&c) && !c.is_newer_than(&c));
+        // Unparsable parts sort lowest.
+        assert_eq!(version_key("2026.x.1"), vec![2026, 0, 1]);
+    }
+
+    #[test]
+    fn loading_from_a_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::create_dir_all(root.join("brokers/de")).unwrap();
+        std::fs::create_dir_all(root.join("authorities")).unwrap();
+        let yaml = "id: zeta\nname: Zeta\njurisdiction: DE\ncategories: [lettershop]\neu_establishment: true\n\
+                    contacts: {postal: 'Weg 1, 12345 Ort'}\nsource: {url: 'https://z.example', retrieved: 2026-11-01}\n\
+                    last_verified: 2026-11-02\n";
+        std::fs::write(root.join("brokers/de/zeta.yaml"), yaml).unwrap();
+        std::fs::write(
+            root.join("brokers/de/alpha.yml"),
+            yaml.replace("zeta", "alpha").replace("Zeta", "Alpha"),
+        )
+        .unwrap();
+        std::fs::write(root.join("brokers/README.md"), "not yaml, ignored").unwrap();
+        std::fs::write(
+            root.join("authorities/a.yaml"),
+            "version: 1\nauthorities:\n  - {id: de-b, country: DE, scope: private, name: B, short_name: B}\n  - {id: de-a, country: DE, scope: both, name: A, short_name: A}\n",
+        )
+        .unwrap();
+        // No VERSION file: the newest check date.
+        let c = Catalog::load_dir(root).unwrap();
+        assert_eq!(c.version, "2026.11.02");
+        let names: Vec<_> = c.brokers.iter().map(|b| b.name.as_str()).collect();
+        assert_eq!(names, ["Alpha", "Zeta"], "sorted by name");
+        let ids: Vec<_> = c.authorities.iter().map(|a| a.id.as_str()).collect();
+        assert_eq!(ids, ["de-a", "de-b"], "sorted by id");
+        // A VERSION file wins.
+        std::fs::write(root.join("VERSION"), "2026.12.01.3\n").unwrap();
+        assert_eq!(Catalog::load_dir(root).unwrap().version, "2026.12.01.3");
+        // Empty catalog without VERSION: "0".
+        let empty = tempfile::tempdir().unwrap();
+        assert_eq!(Catalog::load_dir(empty.path()).unwrap().version, "0");
+
+        // The file name must equal the id.
+        std::fs::write(root.join("brokers/de/other.yaml"), yaml).unwrap();
+        let err = Catalog::load_dir(root).unwrap_err();
+        assert!(
+            matches!(err, Error::CatalogInvalid(ref m) if m.contains("file name must equal id `zeta`")),
+            "{err}"
+        );
+        // Broken YAML names its file.
+        std::fs::write(root.join("brokers/de/other.yaml"), "id: [").unwrap();
+        let err = Catalog::load_dir(root).unwrap_err();
+        assert!(
+            matches!(err, Error::Yaml { ref file, .. } if file.contains("other.yaml")),
+            "{err}"
+        );
+        assert!(Catalog::load_dir(&root.join("missing")).is_err());
+    }
+
+    #[test]
+    fn base_domains() {
+        assert_eq!(base_domain("www.beispiel.de"), "beispiel.de");
+        assert_eq!(base_domain("mail.service.beispiel.co.uk."), "beispiel.co.uk");
+        assert_eq!(base_domain("a.b.c.example"), "c.example");
+        assert_eq!(base_domain("localhost"), "localhost");
+    }
+
+    #[test]
+    fn signatures_are_checked() {
+        let pk = CATALOG_PUBLIC_KEY.unwrap();
+        let err = verify_signed(b"{}", "not a minisign signature", pk).unwrap_err();
+        assert_eq!(err.kind(), "signature");
+        let err = verify_signed(b"{}", "x", "not a key").unwrap_err();
+        assert_eq!(err.kind(), "signature");
+    }
+}
