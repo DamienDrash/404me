@@ -225,7 +225,7 @@ mod tests {
     fn messages_convert_from_text() {
         let m: Msg = "plain".into();
         assert_eq!((m.code, m.args.len(), m.to_string()), ("", 0, "plain".to_string()));
-        let m = Msg::code("x", "text");
-        assert_eq!((m.code, m.text.as_str()), ("x", "text"));
+        let m = Msg::code("noMailAccount", "text");
+        assert_eq!((m.code, m.text.as_str()), ("noMailAccount", "text"));
     }
 }
