@@ -100,7 +100,7 @@ fn protocol_handshake_and_framing() {
     let batch = lines.iter().find(|l| l.is_array()).unwrap().as_array().unwrap();
     assert_eq!(batch.len(), 2);
     assert_eq!(batch[0]["id"], 5);
-    assert_eq!(batch[1]["result"]["tools"].as_array().unwrap().len(), 12);
+    assert_eq!(batch[1]["result"]["tools"].as_array().unwrap().len(), 19);
 
     assert_eq!(lines.last().unwrap()["id"], "str-id");
 }
@@ -112,7 +112,7 @@ fn tool_list_full_and_read_only() {
     let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
     let (_, r) = session(&h, &[], std::slice::from_ref(&list));
     let tools = by_id(&r, 1)["result"]["tools"].as_array().unwrap().clone();
-    assert_eq!(tools.len(), 12);
+    assert_eq!(tools.len(), 19);
     for t in &tools {
         let name = t["name"].as_str().unwrap();
         assert!(!name.contains("send") && !name.contains("delete"), "{name}");
@@ -136,7 +136,7 @@ fn tool_list_full_and_read_only() {
 
     let (_, r) = session(&h, &["--read-only"], &[list]);
     let tools = by_id(&r, 1)["result"]["tools"].as_array().unwrap().clone();
-    assert_eq!(tools.len(), 5);
+    assert_eq!(tools.len(), 8);
     assert!(tools.iter().all(|t| t["annotations"]["readOnlyHint"] == true));
 }
 
@@ -498,4 +498,324 @@ fn follow_up_drafts_need_a_sent_request() {
     assert_eq!(v["status"], "draft");
     assert_eq!(v["letters"].as_array().unwrap().len(), 1, "{v}");
     assert!(!v["history"].to_string().contains("people.example"), "{v}");
+}
+
+// ---------------------------------------------------------------- data leaks
+
+fn invalid_params(replies: &[Value], id: u64) -> String {
+    let e = &by_id(replies, id)["error"];
+    assert_eq!(e["code"], -32602, "{id}: {}", by_id(replies, id));
+    e["message"].as_str().unwrap().to_string()
+}
+
+fn has_attribution(v: &Value) {
+    assert!(v["attribution"].as_str().unwrap().contains("Have I Been Pwned"), "{v}");
+}
+
+#[test]
+fn leak_tools_are_offered_read_only_and_full() {
+    let h = Home::new();
+    h.init();
+    let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
+    let names = |args: &[&str]| -> Vec<String> {
+        let (_, r) = session(&h, args, std::slice::from_ref(&list));
+        by_id(&r, 1)["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["name"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let read = names(&["--read-only"]);
+    for n in ["list_leaks", "get_leak", "search_breaches"] {
+        assert!(read.contains(&n.to_string()), "{n}");
+    }
+    let all = names(&[]);
+    for n in [
+        "check_leaks_by_domain",
+        "draft_leak_request",
+        "draft_leak_damages",
+        "update_leak",
+    ] {
+        assert!(all.contains(&n.to_string()) && !read.contains(&n.to_string()), "{n}");
+    }
+    // Nothing that reaches the network.
+    for n in &all {
+        assert!(
+            !n.contains("hibp") && !n.contains("mailbox") && !n.contains("update_breach"),
+            "{n}"
+        );
+    }
+}
+
+#[test]
+fn leak_tools_match_and_draft_on_the_device() {
+    let (h, pid) = Home::with_profile();
+    // Without the downloaded list: a clear error, nothing else.
+    let (_, r) = session(
+        &h,
+        &[],
+        &[
+            call(1, "search_breaches", json!({"query": "adobe"})),
+            call(
+                2,
+                "check_leaks_by_domain",
+                json!({"profile_id": pid, "domains": ["adobe.com"]}),
+            ),
+            call(3, "list_leaks", json!({})),
+        ],
+    );
+    assert!(err_text(&r, 1).contains("leaks update"));
+    assert!(err_text(&r, 2).contains("leaks update"));
+    let (_, v) = result(&r, 3);
+    assert!(v["leaks"].as_array().unwrap().is_empty());
+    has_attribution(&v);
+
+    h.with_breaches();
+    let (_, r) = session(
+        &h,
+        &[],
+        &[
+            call(1, "search_breaches", json!({"query": "adobe"})),
+            call(2, "search_breaches", json!({})),
+            call(3, "search_breaches", json!({"query": "  "})),
+            call(4, "search_breaches", json!({"query": 5})),
+            call(
+                5,
+                "check_leaks_by_domain",
+                json!({"profile_id": &pid[..6], "domains": ["https://www.adobe.com/x", "nothing.example"]}),
+            ),
+            call(
+                6,
+                "check_leaks_by_domain",
+                json!({"profile_id": pid, "domains": "adobe.com"}),
+            ),
+            call(7, "check_leaks_by_domain", json!({"profile_id": pid, "domains": []})),
+            call(8, "check_leaks_by_domain", json!({"domains": ["adobe.com"]})),
+            call(
+                9,
+                "check_leaks_by_domain",
+                json!({"profile_id": "zzzz", "domains": ["adobe.com"]}),
+            ),
+            call(
+                10,
+                "check_leaks_by_domain",
+                json!({"profile_id": pid, "domains": ["adobe.com"]}),
+            ),
+            call(11, "list_leaks", json!({"profile_id": &pid[..6]})),
+            call(12, "list_leaks", json!({"profile_id": 5})),
+            call(13, "list_leaks", json!({"profile_id": pid, "extra": 1})),
+        ],
+    );
+    let (_, v) = result(&r, 1);
+    assert_eq!(v["breaches"][0]["name"], "Adobe");
+    assert_eq!(v["breaches"][0]["names_a_company"], true);
+    assert_eq!(v["breaches"][0]["data_classes"][0], "Email addresses");
+    has_attribution(&v);
+    assert!(invalid_params(&r, 2).contains("missing argument `query`"));
+    assert!(invalid_params(&r, 3).contains("must not be empty"));
+    assert!(invalid_params(&r, 4).contains("must be a string"));
+    let (_, v) = result(&r, 5);
+    let found = v["found"].as_array().unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0]["name"], "Adobe");
+    assert_eq!(found[0]["confirmed"], false);
+    assert_eq!(found[0]["source"], "domain");
+    assert!(v["note"].as_str().unwrap().contains("nothing was sent"));
+    has_attribution(&v);
+    let id = found[0]["leak_id"].as_str().unwrap().to_string();
+    assert!(invalid_params(&r, 6).contains("must be a list of strings"));
+    assert!(invalid_params(&r, 7).contains("must not be empty"));
+    assert!(invalid_params(&r, 8).contains("missing argument `profile_id`"));
+    assert!(err_text(&r, 9).contains("no profile"));
+    let (_, v) = result(&r, 10);
+    assert_eq!(v["already_known"], 1);
+    assert!(v["found"].as_array().unwrap().is_empty());
+    let (_, v) = result(&r, 11);
+    assert_eq!(v["leaks"][0]["leak_id"], id.as_str());
+    assert_eq!(v["leaks"][0]["state"], "open");
+    assert_eq!(v["leaks"][0]["open_steps"], 5);
+    has_attribution(&v);
+    assert!(invalid_params(&r, 12).contains("must be a string"));
+    assert!(invalid_params(&r, 13).contains("`extra`"));
+
+    let (_, r) = session(
+        &h,
+        &[],
+        &[
+            call(1, "get_leak", json!({"leak_id": &id[..8]})),
+            call(2, "get_leak", json!({})),
+            call(3, "get_leak", json!({"leak_id": "zzzz"})),
+            call(4, "update_leak", json!({"leak_id": id})),
+            call(5, "update_leak", json!({"leak_id": id, "confirm": false})),
+            call(6, "update_leak", json!({"leak_id": id, "done": true})),
+            call(7, "update_leak", json!({"leak_id": id, "state": "gone"})),
+            call(8, "update_leak", json!({"leak_id": id, "step": "fly-away"})),
+            call(9, "update_leak", json!({"leak_id": id, "step": "credit-report"})),
+            call(10, "update_leak", json!({"leak_id": id, "step": "change-password"})),
+            call(
+                11,
+                "update_leak",
+                json!({"leak_id": id, "step": "change-password", "done": false, "state": "dismissed"}),
+            ),
+            call(12, "update_leak", json!({"leak_id": id, "state": "open"})),
+            call(13, "draft_leak_request", json!({"leak_id": id})),
+            call(14, "draft_leak_request", json!({"leak_id": id, "with_erasure": "yes"})),
+            call(15, "draft_leak_damages", json!({"leak_id": id, "amount_eur": 0})),
+            call(16, "draft_leak_damages", json!({"leak_id": id, "amount_eur": 1.5})),
+            call(
+                17,
+                "draft_leak_damages",
+                json!({"leak_id": id, "impact": "x".repeat(2001)}),
+            ),
+            call(18, "draft_leak_damages", json!({"leak_id": id})),
+        ],
+    );
+    let (_, v) = result(&r, 1);
+    let leak = &v["leak"];
+    assert!(leak["description"].as_str().unwrap().contains("153 million"));
+    assert!(leak["steps"][0]["help"].as_str().unwrap().len() > 20);
+    assert_eq!(leak["controller"], Value::Null);
+    assert_eq!(leak["can_write"], true);
+    assert_eq!(leak["can_claim_damages"], false);
+    has_attribution(&v);
+    assert!(invalid_params(&r, 2).contains("missing argument `leak_id`"));
+    assert!(err_text(&r, 3).contains("no leak zzzz"));
+    assert!(invalid_params(&r, 4).contains("at least one change"));
+    assert!(invalid_params(&r, 5).contains("at least one change"));
+    assert!(invalid_params(&r, 6).contains("`done` needs `step`"));
+    assert!(invalid_params(&r, 7).contains("must be one of open, done, dismissed"));
+    assert!(invalid_params(&r, 8).contains("must be one of"));
+    assert!(err_text(&r, 9).contains("not a step for this leak"));
+    let (_, v) = result(&r, 10);
+    assert_eq!(v["leak"]["steps"][0]["key"], "change-password");
+    assert_eq!(v["leak"]["steps"][0]["done"], true);
+    has_attribution(&v);
+    let (_, v) = result(&r, 11);
+    assert_eq!(v["leak"]["steps"][0]["done"], false);
+    assert_eq!(v["leak"]["state"], "dismissed");
+    let (_, v) = result(&r, 12);
+    assert_eq!(v["leak"]["state"], "open");
+    assert!(err_text(&r, 13).contains("whom to write to"));
+    assert!(invalid_params(&r, 14).contains("must be true or false"));
+    assert!(invalid_params(&r, 15).contains("between 1 and"));
+    assert!(invalid_params(&r, 16).contains("whole number"));
+    assert!(invalid_params(&r, 17).contains("too long"));
+    assert!(err_text(&r, 18).contains("send the access request"));
+
+    // The person enters whom to write to; the assistant drafts.
+    h.run(&[
+        "leaks",
+        "controller",
+        &id,
+        "--name",
+        "Adobe Systems Software Ireland Ltd",
+        "--email",
+        "privacy@adobe.example",
+    ])
+    .ok();
+    let (_, r) = session(
+        &h,
+        &[],
+        &[
+            call(1, "draft_leak_request", json!({"leak_id": id, "with_erasure": true})),
+            call(2, "draft_leak_damages", json!({"leak_id": id})),
+            call(3, "get_leak", json!({"leak_id": id})),
+        ],
+    );
+    let (_, v) = result(&r, 1);
+    let reference = v["reference"].as_str().unwrap().to_string();
+    assert_eq!(v["company"], "Adobe Systems Software Ireland Ltd");
+    assert_eq!(v["to"], "privacy@adobe.example");
+    assert!(v["body"].as_str().unwrap().len() > 100);
+    assert!(v["note"].as_str().unwrap().contains("Draft only"));
+    has_attribution(&v);
+    assert!(err_text(&r, 2).contains("has not been sent yet"));
+    let (_, v) = result(&r, 3);
+    assert_eq!(v["leak"]["request"]["reference"], reference.as_str());
+    assert_eq!(v["leak"]["request"]["status"], "draft");
+    assert_eq!(v["leak"]["controller"]["name"], "Adobe Systems Software Ireland Ltd");
+
+    h.run(&["mark-sent", &reference, "--channel", "letter", "--date", "2025-01-02"])
+        .ok();
+    let (_, r) = session(
+        &h,
+        &[],
+        &[
+            call(1, "draft_leak_damages", json!({"leak_id": id})),
+            call(
+                2,
+                "draft_complaint",
+                json!({"reference": reference, "reason": "breach"}),
+            ),
+            call(3, "update_leak", json!({"leak_id": id, "confirm": true})),
+            call(
+                4,
+                "draft_leak_damages",
+                json!({"leak_id": id, "amount_eur": 300, "impact": "Phishing mails every week since the leak."}),
+            ),
+            call(
+                5,
+                "draft_complaint",
+                json!({"reference": reference, "reason": "breach"}),
+            ),
+            call(6, "get_case", json!({"reference": reference})),
+        ],
+    );
+    assert!(err_text(&r, 1).contains("confirm it first"));
+    assert!(err_text(&r, 2).contains("confirm it first"));
+    let (_, v) = result(&r, 3);
+    assert_eq!(v["leak"]["confirmed"], true);
+    assert_eq!(v["leak"]["can_claim_damages"], true);
+    assert_eq!(v["leak"]["can_complain"], true);
+    let (_, v) = result(&r, 4);
+    assert!(v["body"].as_str().unwrap().contains("Phishing mails every week"));
+    has_attribution(&v);
+    let (err, v) = result(&r, 5);
+    assert!(!err, "{v}");
+    assert!(v["note"].as_str().unwrap().contains("Draft only"));
+    let (_, v) = result(&r, 6);
+    // Nothing was sent: the claim and the complaint are drafts.
+    let letters = v["letters"].as_array().unwrap();
+    assert!(letters.len() >= 3, "{v}");
+    for l in letters.iter().skip(1) {
+        assert_eq!(l["status"], "draft", "{l}");
+    }
+}
+
+#[test]
+fn read_only_reads_leaks_but_changes_nothing() {
+    let (h, pid) = Home::with_profile();
+    h.with_breaches();
+    h.run(&["leaks", "check", "--domain", "adobe.com"]).ok();
+    let (_, r) = session(
+        &h,
+        &["--read-only", "--lang", "de"],
+        &[
+            call(1, "list_leaks", json!({})),
+            call(2, "search_breaches", json!({"query": "shop"})),
+            call(
+                3,
+                "check_leaks_by_domain",
+                json!({"profile_id": pid, "domains": ["shop.co.uk"]}),
+            ),
+            call(4, "update_leak", json!({"leak_id": "Adobe", "state": "done"})),
+            call(5, "draft_leak_request", json!({"leak_id": "Adobe"})),
+            call(6, "draft_leak_damages", json!({"leak_id": "Adobe"})),
+        ],
+    );
+    let (_, v) = result(&r, 1);
+    let leak = &v["leaks"][0];
+    let id = leak["leak_id"].as_str().unwrap().to_string();
+    assert_eq!(leak["data_classes"][0], "E-Mail-Adressen", "labels follow --lang");
+    has_attribution(&v);
+    let (_, v) = result(&r, 2);
+    assert_eq!(v["breaches"][0]["name"], "Shop");
+    for id in 3..=6 {
+        assert!(err_text(&r, id).contains("--read-only"), "{id}");
+    }
+    let (_, r) = session(&h, &["--read-only"], &[call(1, "get_leak", json!({"leak_id": id}))]);
+    let (_, v) = result(&r, 1);
+    assert_eq!(v["leak"]["state"], "open");
+    h.run(&["leaks", "list"]).ok().lacks("Shop GmbH");
 }

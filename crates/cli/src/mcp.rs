@@ -14,7 +14,9 @@ use serde_json::{Value, json};
 
 use four04me_core::Engine;
 use four04me_core::catalog::Category;
-use four04me_core::engine::CreateOptions;
+use four04me_core::engine::{CreateOptions, LeakView};
+use four04me_core::i18n;
+use four04me_core::leaks::{self, LeakState};
 use four04me_core::model::Status;
 use four04me_core::version;
 
@@ -26,7 +28,37 @@ These tools read the person's cases and prepare drafts; they cannot send anythin
 Tell the person to review and send drafts themselves in the 404ME app or with `404me send`. \
 Do not give legal assessments of a broker's rejection: 404ME offers a complaint to the data \
 protection authority or a hand-over to a consumer advice centre or lawyer instead. \
-One open request per broker; a new one only after the data was found again.";
+One open request per broker; a new one only after the data was found again. \
+Data leak tools work on this device only: they match against the leak list the person downloaded \
+with `404me leaks update` (leak data: Have I Been Pwned, CC BY 4.0 – keep the attribution when you show it).";
+
+/// Tools that check every argument against the schema (type, required, enum, bounds).
+const STRICT_TOOLS: [&str; 7] = [
+    "list_leaks",
+    "get_leak",
+    "search_breaches",
+    "check_leaks_by_domain",
+    "draft_leak_request",
+    "draft_leak_damages",
+    "update_leak",
+];
+
+/// Keys of all steps 404ME recommends after a leak (`leaks::steps_for`).
+const STEP_KEYS: [&str; 10] = [
+    "change-password",
+    "reused-passwords",
+    "enable-2fa",
+    "security-questions",
+    "check-payments",
+    "identity-theft",
+    "credit-report",
+    "phishing-email",
+    "phishing-sms",
+    "request-access",
+];
+
+/// Most leaks a search returns.
+const SEARCH_LIMIT: usize = 20;
 
 pub struct Server {
     engine: Option<Engine>,
@@ -55,6 +87,10 @@ fn obj(props: Value, required: &[&str]) -> Value {
 
 fn reference() -> Value {
     json!({"type": "string", "description": "Case reference such as 404ME-AB12CD"})
+}
+
+fn leak_id() -> Value {
+    json!({"type": "string", "minLength": 1, "maxLength": 100, "description": "Leak id from list_leaks, or its first characters"})
 }
 
 fn tools(read_only: bool) -> Vec<Value> {
@@ -121,6 +157,30 @@ fn tools(read_only: bool) -> Vec<Value> {
             obj(json!({}), &[]),
             true,
         ),
+        tool(
+            "list_leaks",
+            "Data leaks recorded for the person (or everyone): leak title and date, what leaked, state (open, done, dismissed), whether it is confirmed that the person's data were in the leak, how it was found, open steps and the request to the company. Includes the attribution for the leak data (Have I Been Pwned, CC BY 4.0), which must be shown with it.",
+            obj(
+                json!({"profile_id": {"type": "string", "minLength": 1, "maxLength": 100, "description": "Profile id or its first characters (optional; default: everyone)"}}),
+                &[],
+            ),
+            true,
+        ),
+        tool(
+            "get_leak",
+            "One data leak in full: description, what leaked, warnings, the recommended steps with help text and done marks, whom to write to, the request to the company with its status and next step, and whether a compensation claim or a complaint can be drafted now. Includes the attribution for the leak data.",
+            obj(json!({"leak_id": leak_id()}), &["leak_id"]),
+            true,
+        ),
+        tool(
+            "search_breaches",
+            "Search the leak list downloaded on this device (Have I Been Pwned) by leak name, title or domain, newest first, at most 20. Nothing is sent anywhere. Includes the attribution for the leak data.",
+            obj(
+                json!({"query": {"type": "string", "minLength": 1, "maxLength": 100, "description": "Part of the leak's name, title or domain, e.g. adobe"}}),
+                &["query"],
+            ),
+            true,
+        ),
     ];
     if read_only {
         return t;
@@ -165,7 +225,7 @@ fn tools(read_only: bool) -> Vec<Value> {
             obj(
                 json!({
                     "reference": reference(),
-                    "reason": {"type": "string", "enum": ["no_response", "rejected", "obstruction", "refound"]}
+                    "reason": {"type": "string", "enum": ["no_response", "rejected", "obstruction", "refound", "breach"], "description": "breach: only for a request about a data leak whose leak is confirmed"}
                 }),
                 &["reference", "reason"],
             ),
@@ -197,6 +257,58 @@ fn tools(read_only: bool) -> Vec<Value> {
             ),
             false,
         ),
+        tool(
+            "check_leaks_by_domain",
+            "Match services the person has an account with (domains, web addresses or email addresses) against the downloaded leak list, on this device; nothing is sent. Records each match as a leak (not confirmed: a match shows the person had an account with a company that had a leak, not that their data were in it). Returns new and already known leaks with the attribution.",
+            obj(
+                json!({
+                    "profile_id": {"type": "string", "minLength": 1, "maxLength": 100, "description": "Profile id or its first characters"},
+                    "domains": {"type": "array", "minItems": 1, "maxItems": 200, "items": {"type": "string", "minLength": 1, "maxLength": 253}, "description": "Services the person named, e.g. adobe.com"}
+                }),
+                &["profile_id", "domains"],
+            ),
+            false,
+        ),
+        tool(
+            "draft_leak_request",
+            "Draft the access request (Art. 15 GDPR) to the company behind a leak, optionally with erasure (Art. 17). Needs whom to write to, entered by the person (`404me leaks controller`). It becomes a case with the usual one-month deadline. Nothing is sent.",
+            obj(
+                json!({
+                    "leak_id": leak_id(),
+                    "with_erasure": {"type": "boolean", "description": "Also ask for erasure (default false)"}
+                }),
+                &["leak_id"],
+            ),
+            false,
+        ),
+        tool(
+            "draft_leak_damages",
+            "Draft a compensation claim (Art. 82 GDPR) to the company behind a leak. Only for the person's own profile, after the access request was sent and when it is confirmed that their data were in the leak. Nothing is sent.",
+            obj(
+                json!({
+                    "leak_id": leak_id(),
+                    "amount_eur": {"type": "integer", "minimum": 1, "maximum": 1000000, "description": "The sum the person asks for, in euros; without it the company is asked for an offer. Only a sum the person named."},
+                    "impact": {"type": "string", "maxLength": 2000, "description": "The consequences in the person's own words (time spent, phishing, worry). Only what the person said; never invent or embellish."}
+                }),
+                &["leak_id"],
+            ),
+            false,
+        ),
+        tool(
+            "update_leak",
+            "Record what the person did about a leak: mark a recommended step done (or not), set the state, or record that their data were in the leak (confirm: true – only when the person says HIBP or the company confirmed it). At least one change.",
+            obj(
+                json!({
+                    "leak_id": leak_id(),
+                    "step": {"type": "string", "enum": STEP_KEYS, "description": "Step key as listed by get_leak"},
+                    "done": {"type": "boolean", "description": "With step: done (default true) or open again"},
+                    "state": {"type": "string", "enum": ["open", "done", "dismissed"]},
+                    "confirm": {"type": "boolean", "description": "true: the person's data were in the leak"}
+                }),
+                &["leak_id"],
+            ),
+            false,
+        ),
     ]);
     t
 }
@@ -220,13 +332,173 @@ fn check_arguments(name: &str, args: &Value) -> Result<(), String> {
         return Ok(());
     };
     let declared = &tool["inputSchema"]["properties"];
-    match given.keys().find(|k| declared.get(k.as_str()).is_none()) {
-        Some(k) => Err(format!(
+    if let Some(k) = given.keys().find(|k| declared.get(k.as_str()).is_none()) {
+        return Err(format!(
             "invalid params: unknown argument `{}` for tool {name}",
             clip(k)
-        )),
-        None => Ok(()),
+        ));
     }
+    for (k, v) in given.iter().filter(|(_, v)| !v.is_null()) {
+        let schema = &declared[k.as_str()];
+        if !type_ok(schema, v) {
+            return Err(format!("invalid params: `{k}` must be {}", type_name(schema)));
+        }
+    }
+    if !STRICT_TOOLS.contains(&name) {
+        return Ok(());
+    }
+    let present = |k: &str| given.get(k).is_some_and(|v| !v.is_null());
+    for r in tool["inputSchema"]["required"].as_array().into_iter().flatten() {
+        let r = r.as_str().unwrap_or_default();
+        if !present(r) {
+            return Err(format!("invalid params: missing argument `{r}`"));
+        }
+    }
+    for (k, v) in given.iter().filter(|(_, v)| !v.is_null()) {
+        bounds_ok(k, &declared[k.as_str()], v)?;
+    }
+    if name == "update_leak" {
+        if present("done") && !present("step") {
+            return Err("invalid params: `done` needs `step`".into());
+        }
+        let confirm = given.get("confirm").and_then(Value::as_bool) == Some(true);
+        if !present("step") && !present("state") && !confirm {
+            return Err("invalid params: give at least one change: `step`, `state` or `confirm: true`".into());
+        }
+    }
+    Ok(())
+}
+
+fn type_ok(schema: &Value, v: &Value) -> bool {
+    match schema["type"].as_str() {
+        Some("string") => v.is_string(),
+        Some("boolean") => v.is_boolean(),
+        Some("integer") => v.is_i64() || v.is_u64(),
+        Some("array") => v
+            .as_array()
+            .is_some_and(|a| a.iter().all(|x| type_ok(&schema["items"], x))),
+        _ => true,
+    }
+}
+
+fn type_name(schema: &Value) -> String {
+    match schema["type"].as_str() {
+        Some("string") => "a string".into(),
+        Some("boolean") => "true or false".into(),
+        Some("integer") => "a whole number".into(),
+        Some("array") => format!("a list of {}s", schema["items"]["type"].as_str().unwrap_or("value")),
+        _ => "valid".into(),
+    }
+}
+
+/// Enum, length, size and range limits of one (already type-checked) argument.
+fn bounds_ok(key: &str, schema: &Value, v: &Value) -> Result<(), String> {
+    let n = |k: &str| schema[k].as_u64();
+    if let Some(allowed) = schema["enum"].as_array()
+        && !allowed.contains(v)
+    {
+        let list: Vec<&str> = allowed.iter().filter_map(Value::as_str).collect();
+        return Err(format!(
+            "invalid params: `{key}` must be one of {}, not {}",
+            list.join(", "),
+            clip(&v.to_string())
+        ));
+    }
+    if let Some(s) = v.as_str() {
+        if n("minLength").is_some_and(|m| (s.trim().chars().count() as u64) < m) {
+            return Err(format!("invalid params: `{key}` must not be empty"));
+        }
+        if let Some(m) = n("maxLength")
+            && s.chars().count() as u64 > m
+        {
+            return Err(format!("invalid params: `{key}` is too long (at most {m} characters)"));
+        }
+    }
+    if let Some(a) = v.as_array() {
+        if n("minItems").is_some_and(|m| (a.len() as u64) < m) {
+            return Err(format!("invalid params: `{key}` must not be empty"));
+        }
+        if let Some(m) = n("maxItems")
+            && a.len() as u64 > m
+        {
+            return Err(format!("invalid params: `{key}` has too many items (at most {m})"));
+        }
+        for x in a {
+            bounds_ok(key, &schema["items"], x)?;
+        }
+    }
+    if v.is_number() {
+        let x = v.as_i64().unwrap_or(i64::MAX);
+        let min = schema["minimum"].as_i64();
+        let max = schema["maximum"].as_i64();
+        if min.is_some_and(|m| x < m) || max.is_some_and(|m| x > m) {
+            return Err(format!(
+                "invalid params: `{key}` must be between {} and {}",
+                min.unwrap_or(i64::MIN),
+                max.unwrap_or(i64::MAX)
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// A leak as the tools return it. `full`: with description, step help and whom to write to.
+fn leak_json(v: &LeakView, lang: &str, full: bool) -> Value {
+    let l = &v.leak;
+    let steps: Vec<Value> = v
+        .steps
+        .iter()
+        .map(|s| {
+            let mut j = json!({"key": s.key, "group": s.group, "title": s.title, "done": s.done});
+            if full {
+                j["help"] = json!(s.help);
+            }
+            j
+        })
+        .collect();
+    let mut j = json!({
+        "leak_id": l.id,
+        "profile_id": l.profile_id,
+        "name": l.breach,
+        "title": v.title,
+        "domain": v.domain,
+        "breach_date": v.breach_date,
+        "pwn_count": v.pwn_count,
+        "data_classes": v.data_classes,
+        "flags": v.flags,
+        "flag_labels": v.flags.iter().map(|f| i18n::t(lang, &format!("leakflag.{f}"))).collect::<Vec<_>>(),
+        "state": l.state.as_str(),
+        "state_label": i18n::t(lang, &format!("leakstate.{}", l.state.as_str())),
+        "confirmed": l.confirmed,
+        "source": l.source.as_str(),
+        "source_label": i18n::t(lang, &format!("leaksource.{}", l.source.as_str())),
+        "found_at": l.found_at,
+        "open_steps": v.steps.iter().filter(|s| !s.done).count(),
+        "steps": steps,
+        "can_write": v.can_write,
+        "can_claim_damages": v.can_claim_damages,
+        "can_complain": v.can_complain,
+        "in_leak_list": !v.unknown,
+        "request": v.case.as_ref().map(|c| json!({
+            "reference": c.case.reference,
+            "to": c.broker_name,
+            "status": c.case.status.as_str(),
+            "status_label": c.case.status.label(lang),
+            "next_step": c.next_step,
+            "due": c.due,
+            "sent_at": c.case.sent_at,
+        })),
+        "url": v.url,
+    });
+    // The address HIBP matched is the person's own; the assistant does not need it.
+    if l.source != leaks::LeakSource::HibpAccount {
+        j["matched"] = json!(l.matched);
+    }
+    if full {
+        j["description"] = json!(v.description);
+        j["controller"] = json!(v.controller);
+    }
+    j
 }
 
 fn category(s: &str) -> Result<Category, String> {
@@ -280,6 +552,21 @@ impl Server {
             [p] => Ok(p.id.clone()),
             [] => Err(format!("no profile {}", clip(prefix))),
             _ => Err(format!("profile id {} is ambiguous", clip(prefix))),
+        }
+    }
+
+    /// A leak by id, unique id prefix or the leak's name.
+    fn leak_id(&self, prefix: &str) -> Result<String, String> {
+        let e = self.engine()?;
+        let all = e.store.leaks(None).map_err(|e| e.to_string())?;
+        let mut hits: Vec<_> = all.iter().filter(|l| l.id.starts_with(prefix)).collect();
+        if hits.is_empty() {
+            hits = all.iter().filter(|l| l.breach.eq_ignore_ascii_case(prefix)).collect();
+        }
+        match hits.as_slice() {
+            [l] => Ok(l.id.clone()),
+            [] => Err(format!("no leak {}", clip(prefix))),
+            _ => Err(format!("leak id {} is ambiguous", clip(prefix))),
         }
     }
 
@@ -512,6 +799,109 @@ impl Server {
                 e.record_finding(&profile, broker, need(args, "url")?, "mcp")
                     .map_err(err)?;
                 Ok(json!({"recorded": true, "new_request_possible": e.check_may_create(&profile, broker).is_ok()}))
+            }
+            "list_leaks" => {
+                let profile = arg(args, "profile_id").map(|p| self.profile_id(p)).transpose()?;
+                let leaks: Vec<Value> = e
+                    .leak_views(profile.as_deref(), l)
+                    .map_err(err)?
+                    .iter()
+                    .map(|v| leak_json(v, l, false))
+                    .collect();
+                Ok(json!({"leaks": leaks, "attribution": leaks::ATTRIBUTION}))
+            }
+            "get_leak" => {
+                let id = self.leak_id(need(args, "leak_id")?)?;
+                let v = e.leak_view(&id, l).map_err(err)?;
+                Ok(json!({"leak": leak_json(&v, l, true), "attribution": leaks::ATTRIBUTION}))
+            }
+            "search_breaches" => {
+                let list = e.breach_list().map_err(err)?.ok_or_else(|| {
+                    "the leak list has not been downloaded yet – the person runs `404me leaks update`".to_string()
+                })?;
+                let breaches: Vec<Value> = list
+                    .search(need(args, "query")?, SEARCH_LIMIT)
+                    .into_iter()
+                    .map(|b| {
+                        json!({
+                            "name": b.name,
+                            "title": b.title,
+                            "domain": b.domain,
+                            "breach_date": b.breach_date,
+                            "pwn_count": b.pwn_count,
+                            "data_classes": b.data_classes.iter().map(|c| leaks::class_label(c, l)).collect::<Vec<_>>(),
+                            "verified": b.is_verified,
+                            "names_a_company": b.has_controller(),
+                            "url": b.url(),
+                        })
+                    })
+                    .collect();
+                Ok(json!({
+                    "breaches": breaches,
+                    "list_fetched_at": list.fetched_at,
+                    "attribution": leaks::ATTRIBUTION,
+                }))
+            }
+            "check_leaks_by_domain" => {
+                let profile = self.profile_id(need(args, "profile_id")?)?;
+                let domains: Vec<String> = args
+                    .get("domains")
+                    .and_then(|v| v.as_array())
+                    .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                    .unwrap_or_default();
+                let r = e.check_leaks_by_domain(&profile, &domains).map_err(err)?;
+                let found = r
+                    .found
+                    .iter()
+                    .map(|x| e.leak_view(&x.id, l).map(|v| leak_json(&v, l, false)))
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(err)?;
+                Ok(json!({
+                    "found": found,
+                    "already_known": r.known,
+                    "note": "Matched on this device against the downloaded leak list; nothing was sent. A match means the person had an account with a company that had a leak, not that their data were in it.",
+                    "attribution": leaks::ATTRIBUTION,
+                }))
+            }
+            "draft_leak_request" | "draft_leak_damages" => {
+                let id = self.leak_id(need(args, "leak_id")?)?;
+                let r = if name == "draft_leak_request" {
+                    let erase = args.get("with_erasure").and_then(Value::as_bool).unwrap_or(false);
+                    e.draft_leak_request(&id, erase)
+                } else {
+                    let amount = args
+                        .get("amount_eur")
+                        .and_then(Value::as_u64)
+                        .map(|a| u32::try_from(a).unwrap_or(u32::MAX));
+                    e.draft_leak_damages(&id, amount, arg(args, "impact"))
+                }
+                .map_err(err)?;
+                Ok(json!({
+                    "reference": r.reference,
+                    "to": r.recipient,
+                    "company": e.broker_name(&r.broker_id),
+                    "channel": r.channel.as_str(),
+                    "subject": r.subject,
+                    "body": r.body,
+                    "note": "Draft only. The person reviews and sends it themselves in the 404ME app or with `404me send`.",
+                    "attribution": leaks::ATTRIBUTION,
+                }))
+            }
+            "update_leak" => {
+                let id = self.leak_id(need(args, "leak_id")?)?;
+                if let Some(step) = arg(args, "step") {
+                    let done = args.get("done").and_then(Value::as_bool).unwrap_or(true);
+                    e.set_leak_step(&id, step, done).map_err(err)?;
+                }
+                if let Some(state) = arg(args, "state") {
+                    e.set_leak_state(&id, LeakState::parse(state).map_err(err)?)
+                        .map_err(err)?;
+                }
+                if args.get("confirm").and_then(Value::as_bool) == Some(true) {
+                    e.confirm_leak(&id).map_err(err)?;
+                }
+                let v = e.leak_view(&id, l).map_err(err)?;
+                Ok(json!({"leak": leak_json(&v, l, false), "attribution": leaks::ATTRIBUTION}))
             }
             other => Err(format!("unknown tool {}", clip(other))),
         }
@@ -829,7 +1219,7 @@ mod tests {
             .as_array()
             .unwrap()
             .len();
-        assert_eq!(tools, 5);
+        assert_eq!(tools, 8);
         let (err, r) = call(&s, "get_dashboard", json!({}));
         assert!(!err);
         assert!(r["structuredContent"]["counts"].is_object());
