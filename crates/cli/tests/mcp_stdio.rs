@@ -1,0 +1,372 @@
+//! `404me mcp` spoken to over stdio, as an AI client would: newline-delimited
+//! JSON-RPC on stdin, one answer per line on stdout.
+
+mod common;
+
+use common::{Home, Out};
+use serde_json::{Value, json};
+
+fn session(h: &Home, args: &[&str], msgs: &[Value]) -> (Out, Vec<Value>) {
+    let input: String = msgs.iter().map(|m| format!("{m}\n")).collect();
+    let mut all = vec!["mcp"];
+    all.extend_from_slice(args);
+    let out = h.run_stdin(&all, &input);
+    out.ok();
+    let replies = out
+        .stdout
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap_or_else(|e| panic!("not JSON ({e}): {l}")))
+        .collect();
+    (out, replies)
+}
+
+fn by_id(replies: &[Value], id: u64) -> &Value {
+    replies
+        .iter()
+        .find(|r| r["id"] == id)
+        .unwrap_or_else(|| panic!("no reply {id} in {replies:?}"))
+}
+
+fn call(id: u64, name: &str, args: Value) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": name, "arguments": args}})
+}
+
+/// (isError, structuredContent or error text)
+fn result(replies: &[Value], id: u64) -> (bool, Value) {
+    let r = &by_id(replies, id)["result"];
+    let err = r["isError"].as_bool().unwrap();
+    if err {
+        (true, r["content"][0]["text"].clone())
+    } else {
+        // The text content mirrors the structured content.
+        let text: Value = serde_json::from_str(r["content"][0]["text"].as_str().unwrap()).unwrap();
+        assert_eq!(text, r["structuredContent"]);
+        (false, r["structuredContent"].clone())
+    }
+}
+
+fn err_text(replies: &[Value], id: u64) -> String {
+    let (err, v) = result(replies, id);
+    assert!(err, "expected a tool error for {id}: {v}");
+    v.as_str().unwrap().to_string()
+}
+
+#[test]
+fn protocol_handshake_and_framing() {
+    let h = Home::new();
+    h.init();
+    let input = [
+        json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}})
+            .to_string(),
+        // Unknown protocol version: the newest one is offered.
+        json!({"jsonrpc": "2.0", "id": 2, "method": "initialize", "params": {"protocolVersion": "1999-01-01"}})
+            .to_string(),
+        json!({"jsonrpc": "2.0", "method": "notifications/initialized"}).to_string(),
+        String::new(),
+        "   ".into(),
+        json!({"jsonrpc": "2.0", "id": 3, "method": "ping"}).to_string(),
+        json!({"jsonrpc": "2.0", "id": 4, "method": "resources/list"}).to_string(),
+        "{ this is not json".into(),
+        // Batch: two requests and a notification.
+        json!([
+            {"jsonrpc": "2.0", "id": 5, "method": "ping"},
+            {"jsonrpc": "2.0", "method": "notifications/cancelled"},
+            {"jsonrpc": "2.0", "id": 6, "method": "tools/list"}
+        ])
+        .to_string(),
+        // A batch of notifications only gets no answer at all.
+        json!([{"jsonrpc": "2.0", "method": "notifications/initialized"}]).to_string(),
+        json!({"jsonrpc": "2.0", "id": "str-id", "method": "ping"}).to_string(),
+    ]
+    .join("\n");
+    let out = h.run_stdin(&["mcp"], &format!("{input}\n"));
+    out.ok();
+    let lines: Vec<Value> = out.stdout.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    // 1, 2, 3, 4, parse error, batch, str-id.
+    assert_eq!(lines.len(), 7, "{}", out.stdout);
+
+    let init = &by_id(&lines, 1)["result"];
+    assert_eq!(init["protocolVersion"], "2024-11-05");
+    assert_eq!(init["serverInfo"]["name"], "404me");
+    assert_eq!(init["serverInfo"]["version"], env!("CARGO_PKG_VERSION"));
+    assert!(init["instructions"].as_str().unwrap().contains("cannot send"));
+    assert_eq!(by_id(&lines, 2)["result"]["protocolVersion"], "2025-06-18");
+    assert_eq!(by_id(&lines, 3)["result"], json!({}));
+    assert_eq!(by_id(&lines, 4)["error"]["code"], -32601);
+
+    let parse = lines.iter().find(|l| l["error"]["code"] == -32700).unwrap();
+    assert!(parse["id"].is_null());
+
+    let batch = lines.iter().find(|l| l.is_array()).unwrap().as_array().unwrap();
+    assert_eq!(batch.len(), 2);
+    assert_eq!(batch[0]["id"], 5);
+    assert_eq!(batch[1]["result"]["tools"].as_array().unwrap().len(), 12);
+
+    assert_eq!(lines.last().unwrap()["id"], "str-id");
+}
+
+#[test]
+fn tool_list_full_and_read_only() {
+    let h = Home::new();
+    h.init();
+    let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
+    let (_, r) = session(&h, &[], std::slice::from_ref(&list));
+    let tools = by_id(&r, 1)["result"]["tools"].as_array().unwrap().clone();
+    assert_eq!(tools.len(), 12);
+    for t in &tools {
+        let name = t["name"].as_str().unwrap();
+        assert!(!name.contains("send") && !name.contains("delete"), "{name}");
+        assert_eq!(t["inputSchema"]["type"], "object");
+        assert_eq!(t["annotations"]["destructiveHint"], false);
+    }
+    // Statuses with legal weight are not offered to the assistant.
+    let set = tools.iter().find(|t| t["name"] == "set_status").unwrap();
+    let statuses = set["inputSchema"]["properties"]["status"]["enum"].as_array().unwrap();
+    assert!(statuses.contains(&json!("query")));
+    for s in [
+        "completed",
+        "rejected",
+        "complaint_filed",
+        "escalated",
+        "refound",
+        "overdue",
+    ] {
+        assert!(!statuses.contains(&json!(s)), "{s}");
+    }
+
+    let (_, r) = session(&h, &["--read-only"], &[list]);
+    let tools = by_id(&r, 1)["result"]["tools"].as_array().unwrap().clone();
+    assert_eq!(tools.len(), 5);
+    assert!(tools.iter().all(|t| t["annotations"]["readOnlyHint"] == true));
+}
+
+#[test]
+fn read_only_refuses_writing_tools() {
+    let (h, pid) = Home::with_profile();
+    let (_, r) = session(
+        &h,
+        &["--read-only"],
+        &[
+            call(1, "create_requests", json!({"profile": pid, "brokers": ["schufa"]})),
+            call(2, "check_deadlines", json!({})),
+            call(3, "set_status", json!({"reference": "404ME-AAAAAA", "status": "query"})),
+            call(4, "list_profiles", json!({})),
+        ],
+    );
+    for id in 1..=3 {
+        assert!(err_text(&r, id).contains("--read-only"));
+    }
+    let (err, v) = result(&r, 4);
+    assert!(!err);
+    assert_eq!(v["profiles"][0]["name"], "Erika Mustermann");
+    // Nothing was created.
+    h.run(&["status"]).ok().has("0 cases");
+}
+
+#[test]
+fn without_database_tools_report_it() {
+    let h = Home::new();
+    let (out, r) = session(
+        &h,
+        &[],
+        &[
+            json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}),
+            call(2, "list_cases", json!({})),
+        ],
+    );
+    assert!(out.stderr.contains("database not available"), "{}", out.stderr);
+    assert_eq!(by_id(&r, 1)["result"]["serverInfo"]["name"], "404me");
+    assert!(err_text(&r, 2).contains("404me init"));
+}
+
+#[test]
+fn reading_tools() {
+    let (h, pid) = Home::with_profile();
+    let reference = h.run(&["request", "--broker", "schufa"]).refs().remove(0);
+    let short = &pid[..4];
+    let (_, r) = session(
+        &h,
+        &[],
+        &[
+            call(1, "list_profiles", json!({})),
+            call(2, "list_cases", json!({})),
+            call(3, "list_cases", json!({"profile": short, "status": "draft"})),
+            call(4, "list_cases", json!({"status": "sent"})),
+            call(5, "list_cases", json!({"status": "bogus"})),
+            call(6, "list_cases", json!({"profile": "zzzz"})),
+            call(7, "get_case", json!({"reference": reference})),
+            call(8, "get_case", json!({})),
+            call(9, "get_case", json!({"reference": "404ME-ZZZZZZ"})),
+            call(10, "list_brokers", json!({"category": "credit-agency"})),
+            call(11, "list_brokers", json!({"search": "ACXIOM"})),
+            call(12, "list_brokers", json!({"category": "spaceships"})),
+            call(13, "get_dashboard", json!({})),
+            call(14, "get_dashboard", json!({"profile": short})),
+            call(15, "no_such_tool", json!({})),
+            // Arguments missing entirely.
+            json!({"jsonrpc": "2.0", "id": 16, "method": "tools/call", "params": {"name": "list_cases"}}),
+        ],
+    );
+
+    let (_, v) = result(&r, 1);
+    let p = &v["profiles"][0];
+    assert_eq!(p["letter_language"], "auto");
+    assert_eq!(p["represented"], false);
+    // No address or birth date for the AI provider.
+    let text = v.to_string();
+    assert!(!text.contains("Musterstr") && !text.contains("1980"), "{text}");
+
+    let (_, v) = result(&r, 2);
+    assert_eq!(v["cases"][0]["reference"], reference.as_str());
+    assert_eq!(v["cases"][0]["status"], "draft");
+    let (_, v) = result(&r, 3);
+    assert_eq!(v["cases"].as_array().unwrap().len(), 1);
+    let (_, v) = result(&r, 4);
+    assert!(v["cases"].as_array().unwrap().is_empty());
+    assert!(err_text(&r, 5).contains("bogus"));
+    assert!(err_text(&r, 6).contains("no profile zzzz"));
+
+    let (_, v) = result(&r, 7);
+    assert_eq!(v["broker_id"], "schufa");
+    assert_eq!(v["letters"][0]["kind"], "bundle");
+    assert!(v["letters"][0]["body"].as_str().unwrap().len() > 100);
+    assert!(err_text(&r, 8).contains("missing argument `reference`"));
+    assert!(err_text(&r, 9).contains("not found"));
+
+    let (_, v) = result(&r, 10);
+    let brokers = v["brokers"].as_array().unwrap();
+    assert!(brokers.iter().any(|b| b["id"] == "schufa"));
+    assert!(brokers.iter().all(|b| b["id"] != "acxiom-de"));
+    assert!(v["catalog_version"].is_string());
+    let (_, v) = result(&r, 11);
+    assert_eq!(v["brokers"][0]["id"], "acxiom-de");
+    assert!(["email", "web_form", "letter"].contains(&v["brokers"][0]["channel"].as_str().unwrap()));
+    assert!(err_text(&r, 12).contains("unknown category spaceships"));
+
+    let (_, v) = result(&r, 13);
+    assert!(v["counts"].is_object());
+    assert_eq!(v["contacted"], 0);
+    let (_, v) = result(&r, 14);
+    assert!(v["brokers"].is_array());
+
+    assert!(err_text(&r, 15).contains("unknown tool no_such_tool"));
+    let (err, _) = result(&r, 16);
+    assert!(!err);
+}
+
+#[test]
+fn writing_tools_draft_but_never_send() {
+    let (h, pid) = Home::with_profile();
+    let why = "Ich werde seit Jahren mit Werbung belaestigt.";
+    let (_, r) = session(
+        &h,
+        &[],
+        &[
+            call(
+                1,
+                "create_requests",
+                json!({"profile": &pid, "brokers": ["schufa", "schufa", "no-such-broker"], "with_access": true, "objection_reasons": why}),
+            ),
+            call(2, "create_requests", json!({"profile": &pid})),
+            call(3, "create_requests", json!({"brokers": ["schufa"]})),
+            call(4, "create_requests", json!({"profile": "zzzz", "brokers": ["schufa"]})),
+            call(
+                5,
+                "create_requests",
+                json!({"profile": &pid, "category": "credit-agency"}),
+            ),
+            call(6, "create_requests", json!({"profile": &pid, "category": "spaceships"})),
+        ],
+    );
+    let (err, v) = result(&r, 1);
+    assert!(!err);
+    let drafts = v["drafts"].as_array().unwrap();
+    assert_eq!(drafts.len(), 1, "duplicate ids are drafted once");
+    assert_eq!(drafts[0]["broker"], "schufa");
+    assert!(v["skipped"][0]["reason"].as_str().unwrap().contains("unknown broker"));
+    assert!(v["note"].as_str().unwrap().contains("Drafts only"));
+    let reference = drafts[0]["reference"].as_str().unwrap().to_string();
+    assert!(err_text(&r, 2).contains("`brokers` or `category`"));
+    assert!(err_text(&r, 3).contains("missing argument `profile`"));
+    assert!(err_text(&r, 4).contains("no profile"));
+    let (_, v) = result(&r, 5);
+    // schufa is a credit agency and already open: skipped.
+    assert!(v["skipped"].as_array().unwrap().iter().any(|s| s["broker"] == "schufa"));
+    assert!(err_text(&r, 6).contains("unknown category"));
+    h.run(&["show", &reference]).ok().has(why).has("Draft");
+
+    // Status changes, follow-up drafts and findings.
+    h.run(&["mark-sent", &reference, "--channel", "letter", "--date", "2025-01-02"])
+        .ok();
+    let (_, r) = session(
+        &h,
+        &[],
+        &[
+            call(1, "set_status", json!({"reference": reference, "status": "completed"})),
+            call(2, "set_status", json!({"reference": reference, "status": "rejected"})),
+            call(3, "set_status", json!({"reference": reference, "status": "nonsense"})),
+            call(4, "set_status", json!({"reference": reference})),
+            call(
+                5,
+                "set_status",
+                json!({"reference": reference, "status": "query", "note": "ID asked"}),
+            ),
+            call(6, "draft_identity_reply", json!({"reference": reference})),
+            call(7, "draft_reminder", json!({"reference": reference})),
+            call(8, "draft_complaint", json!({"reference": reference})),
+            call(
+                9,
+                "draft_complaint",
+                json!({"reference": reference, "reason": "no_response"}),
+            ),
+            call(10, "draft_reminder", json!({"reference": "404ME-ZZZZZZ"})),
+            call(11, "check_deadlines", json!({})),
+            call(
+                12,
+                "record_finding",
+                json!({"profile": &pid, "broker": "no-such-broker", "url": "https://x.example"}),
+            ),
+            call(13, "record_finding", json!({"profile": &pid, "broker": "schufa"})),
+            call(
+                14,
+                "record_finding",
+                json!({"profile": &pid, "broker": "schufa", "url": "https://people.example/e"}),
+            ),
+            call(15, "get_case", json!({"reference": reference})),
+        ],
+    );
+    assert!(err_text(&r, 1).contains("legal weight"));
+    assert!(err_text(&r, 2).contains("legal weight"));
+    assert!(err_text(&r, 3).contains("nonsense"));
+    assert!(err_text(&r, 4).contains("missing argument `status`"));
+    let (_, v) = result(&r, 5);
+    assert_eq!(v["status"], "query");
+    for id in [6, 7, 9] {
+        let (err, v) = result(&r, id);
+        assert!(!err, "{id}: {v}");
+        assert!(v["note"].as_str().unwrap().contains("Draft only"));
+        assert!(v["reference"].as_str().unwrap().starts_with("404ME-"));
+    }
+    assert!(err_text(&r, 8).contains("missing argument `reason`"));
+    assert!(err_text(&r, 10).contains("not found"));
+    let (err, v) = result(&r, 11);
+    assert!(!err);
+    // Sent in 2025, so the deadline has passed.
+    assert!(v["overdue"].as_array().unwrap().contains(&json!(reference)), "{v}");
+    assert!(err_text(&r, 12).contains("no-such-broker"));
+    assert!(err_text(&r, 13).contains("missing argument `url`"));
+    let (_, v) = result(&r, 14);
+    assert_eq!(v["recorded"], true);
+    assert_eq!(v["new_request_possible"], false, "the case is still open");
+    let (_, v) = result(&r, 15);
+    assert_eq!(v["status"], "overdue");
+    assert!(v["letters"].as_array().unwrap().len() >= 4, "{v}");
+    assert!(!v["history"].as_array().unwrap().is_empty());
+
+    // Nothing was sent: every follow-up letter is still a draft.
+    let (_, r) = session(&h, &[], &[call(1, "get_case", json!({"reference": reference}))]);
+    let (_, v) = result(&r, 1);
+    for l in v["letters"].as_array().unwrap().iter().skip(1) {
+        assert_eq!(l["status"], "draft", "{l}");
+    }
+}

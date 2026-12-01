@@ -706,7 +706,9 @@ fn run() -> Result<()> {
                         .map(|b| b.id.clone()),
                 );
             }
-            ids.dedup();
+            // `dedup` alone only drops neighbours; `--broker x --all` would list x twice.
+            let mut seen = std::collections::HashSet::new();
+            ids.retain(|id| seen.insert(id.clone()));
             if ids.is_empty() {
                 bail!(t("cli.no_brokers"));
             }
@@ -860,7 +862,12 @@ fn run() -> Result<()> {
                 t("cli.col_next"),
                 t("cli.col_due"),
             ]);
-            let list = e.summaries(profile.as_deref(), lang())?;
+            // Accept the short id from `404me profile list`, like dashboard and history.
+            let pid = match profile {
+                Some(p) => Some(pick_profile(&e, Some(p))?.id),
+                None => None,
+            };
+            let list = e.summaries(pid.as_deref(), lang())?;
             for s in &list {
                 table.add_row([
                     s.case.reference.clone(),
