@@ -52,7 +52,7 @@ jobs:
           screencapture -x macos.png
           osascript -e 'quit app "404ME"' || pkill -f "404ME.app/Contents/MacOS"
           rm -rf /Applications/404ME.app
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: screenshot-macos
@@ -92,7 +92,7 @@ jobs:
           $u.WaitForExit(120000) | Out-Null
           Start-Sleep 5
           if (Test-Path "$dir\404me-app.exe") { throw "uninstall left the app behind" }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: screenshot-windows
@@ -132,7 +132,7 @@ jobs:
             kill -0 $app || { echo "AppImage is not running"; exit 1; }
             import -window root linux-appimage.png
             kill $app'
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: screenshot-linux
