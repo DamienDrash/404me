@@ -1,0 +1,36 @@
+Objet: Demande d'accès au titre de l'article 15 du RGPD concernant la violation de données « {{ leak.title }} » – Réf. {{ request.ref }}
+
+Madame, Monsieur,
+
+{% if mandate %}J'agis au nom et pour le compte de la personne suivante : {{ profile.full_name }} (mandat joint).
+
+{% endif %}Selon des informations accessibles au public (Have I Been Pwned, {{ leak.url }}), des données à caractère personnel d'utilisateurs de votre service{% if leak.domain %} {{ leak.domain }}{% endif %} ont été touchées par une violation de données à caractère personnel{% if leak.date %} en lien avec un incident du {{ leak.date }}{% endif %}{% if leak.data_classes %}, notamment, selon ces informations : {{ leak.data_classes|join(", ") }}{% endif %}. {% if leak.email %}L'adresse électronique {{ leak.email }}{% if not mandate %}, qui m'appartient,{% endif %} figure dans les données concernées.{% else %}{{ "La personne que je représente dispose ou disposait" if mandate else "Je dispose ou disposais" }} d'un compte client auprès de vous.{% endif %}
+
+Je vous prie donc, conformément à l'article 15 du RGPD, de me confirmer si vous traitez des données à caractère personnel {{ "concernant la personne que je représente" if mandate else "me concernant" }} et, dans l'affirmative, de me communiquer :
+
+- une copie gratuite de ces données (article 15, paragraphe 3, du RGPD),
+- les finalités du traitement et les catégories de données à caractère personnel concernées (article 15, paragraphe 1, points a) et b), du RGPD),
+- les destinataires auxquels les données ont été ou seront communiquées, si possible nommément (article 15, paragraphe 1, point c), du RGPD),
+- la durée de conservation envisagée ou les critères utilisés pour déterminer cette durée (article 15, paragraphe 1, point d), du RGPD),
+- toute information disponible quant à la source des données (article 15, paragraphe 1, point g), du RGPD).
+
+En ce qui concerne l'incident, je vous prie en outre de me communiquer les informations suivantes, dans la mesure où elles ne relèvent pas déjà de l'article 15 du RGPD ; elles correspondent aux informations que l'article 34, paragraphe 2, du RGPD prévoit pour la communication aux personnes concernées :
+
+1. si des données {{ "concernant la personne que je représente" if mandate else "me concernant" }} ont été touchées par l'incident et lesquelles précisément (pour les mots de passe, également sous quelle forme ils étaient conservés),
+2. la date de l'incident, la date à laquelle vous en avez pris connaissance, et si des personnes non autorisées ont consulté, copié ou transmis les données,
+3. les conséquences probables ainsi que les mesures que vous avez prises ou que vous proposez de prendre pour remédier à la violation et pour en atténuer les éventuelles conséquences négatives (article 33, paragraphe 3, points c) et d), du RGPD),
+4. le nom et les coordonnées de votre délégué à la protection des données ou d'un autre point de contact (article 33, paragraphe 3, point b), du RGPD),
+5. si et à quelle date vous avez communiqué la violation {{ "à la personne que je représente" if mandate else "à moi-même" }} conformément à l'article 34 du RGPD et, dans la négative, pour quelle raison.
+{% if with_erasure %}
+Je demande en outre{{ " au nom de la personne que je représente" if mandate else "" }} l'effacement de toutes les données à caractère personnel {{ "la concernant" if mandate else "me concernant" }} qui ne sont plus nécessaires au regard des finalités pour lesquelles elles ont été collectées, y compris le compte client (article 17, paragraphe 1, point a), du RGPD). Dans la mesure où vous vous fondez sur un consentement, je le retire avec effet pour l'avenir (article 7, paragraphe 3, et article 17, paragraphe 1, point b), du RGPD). Je vous prie de notifier l'effacement à chaque destinataire (article 19 du RGPD) et d'indiquer précisément les éventuelles obligations de conservation qui s'opposent à l'effacement (article 17, paragraphe 3, du RGPD). Je vous prie de répondre d'abord à la demande d'accès et de n'effacer les données qu'ensuite, afin que les informations communiquées restent complètes.
+{% endif %}
+Aux fins d'identification :
+Nom : {{ profile.full_name }}
+Adresse : {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Adresse précédente : {{ a }}
+{% endfor %}{% for e in profile.emails %}Adresse électronique : {{ e }}
+{% endfor %}
+Je vous prie de répondre dans les meilleurs délais et en tout état de cause dans un délai d'un mois à compter de la réception de la demande (article 12, paragraphe 3, du RGPD), soit au plus tard le {{ request.deadline }}, en indiquant la référence {{ request.ref }}.
+
+Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+{{ sender.name }}

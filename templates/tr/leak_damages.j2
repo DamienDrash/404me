@@ -1,0 +1,20 @@
+Konu: "{{ leak.title }}" kişisel veri ihlali nedeniyle GDPR m. 82 uyarınca tazminat talebi – Ref. {{ parent.ref }}
+
+Sayın Yetkili,
+
+{{ parent.sent_date }} tarihinde sizden{% if leak.date %} {{ leak.date }} tarihli{% endif %} "{{ leak.title }}" veri ihlaline ilişkin bilgi talep ettim (Ref. {{ parent.ref }}). Kişisel verilerim bu olaydan etkilenmiştir{% if leak.email %}; {{ leak.email }} e-posta adresim etkilenen kayıtlarda yer almaktadır{% endif %}.{% if leak.data_classes %} Kamuya açık bilgilere göre (Have I Been Pwned, {{ leak.url }}) olay özellikle şu verileri kapsamaktadır: {{ leak.data_classes|join(", ") }}.{% endif %}
+
+GDPR m. 82/1 uyarınca, GDPR'nin ihlali sonucunda maddi veya manevi zarara uğrayan herkes, uğradığı zarar için veri sorumlusundan tazminat alma hakkına sahiptir. Verilerin güvenliğini uygun teknik ve organizasyonel tedbirlerle sağlamakla yükümlüydünüz (GDPR m. 5/1-f, m. 24 ve m. 32). Tedbirlerinizin uygun olduğunu ispat etmek size düşmektedir (GDPR m. 5/2, m. 24/1; ABAD, 14 Aralık 2023 tarihli karar, C-340/21); ancak zarara yol açan olaydan hiçbir şekilde sorumlu olmadığınızı ispat etmeniz halinde sorumluluktan kurtulursunuz (GDPR m. 82/3).
+
+Olay sonucunda verilerim üzerindeki kontrolü kaybettim. Avrupa Birliği Adalet Divanı, kişisel verilerin olası kötüye kullanımına ilişkin endişenin tek başına manevi zarar teşkil edebileceğine (14 Aralık 2023 tarihli karar, C-340/21) ve tazminat hakkının belirli bir ağırlık eşiğine bağlı olmadığına (4 Mayıs 2023 tarihli karar, C-300/21) hükmetmiştir. Alman Federal Yüksek Mahkemesi (Bundesgerichtshof), verilerin kötüye kullanılmış olması gerekmeksizin, kişinin kendi kişisel verileri üzerindeki kontrolü salt ve kısa süreli olarak kaybetmesinin dahi GDPR m. 82/1 anlamında manevi zarar olabileceğine hükmetmiştir (18 Kasım 2024 tarihli karar, VI ZR 10/24).
+{% if impact %}
+Somut olarak, olay benim için şu sonuçları doğurmuştur:
+{{ impact }}
+{% endif %}
+Sorumluluğunuzu esas itibarıyla kabul etmenizi ve {% if amount %}zararım için tazminat olarak tarafıma {{ amount }} EUR ödemenizi{% else %}zararım için tarafıma uygun bir tazminat teklifi sunmanızı{% endif %} rica ederim. Lütfen {{ reply_by }} tarihine kadar, {{ parent.ref }} referansını belirterek yanıt veriniz. Banka bilgilerimi talep üzerine iletirim.
+
+Bu tarihe kadar tatmin edici bir yanıt almamam halinde, başta yetkili denetim makamına şikâyet (GDPR m. 77) ve dava yoluna başvurma (GDPR m. 79 ve m. 82/6) olmak üzere başka adımlar atma hakkımı saklı tutarım.
+
+Saygılarımla,
+{{ sender.name }}
+{{ profile.primary_address }}
