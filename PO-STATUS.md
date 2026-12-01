@@ -118,6 +118,8 @@
 - Dependabot-PRs einzeln mit Release-Probelauf (Reihenfolge checkout, setup-node, download-artifact, attest-build-provenance, tauri-action).
 - **Verbreitung:** im offiziellen MCP-Registry als `io.github.DamienDrash/404me` (1.0.0-alpha.1, MCP-Bundle `.mcpb` am Release, reproduzierbar). Badges für Scorecard, REUSE, MCP-Registry. PR bei TensorBlock/awesome-mcp-servers offen (#7494, Kategorie Security). Nicht eingereicht, weil Regeln es ausschließen: appcypher (archiviert), awesome-tauri (keine Apps mehr), Big-Ass Data Broker List (US-Fokus, Tool-PRs abgelehnt), pluja/awesome-privacy (≥ 6 Monate, stabile Version), Lissy93/awesome-privacy (stabil ≥ 4 Monate, nur von Menschen geschrieben). Cline-Marktplatz vorbereitet (`llms-install.md`, Logo 400×400), braucht Damiens Cline-Test und seine Entscheidung zum Häkchen „stable“. punkpeye/awesome-mcp-servers braucht vorher den Glama-Eintrag (Damiens Login).
 - Scorecard 5.4: serde_with-Warnung behoben (3.25), SECURITY.md mit Meldeweg und Fristen.
+- **Paketmanager:** Homebrew-Tap `damiendrash/tap` (Formel `four04me` für CLI/MCP, Cask `404me` für die notarisierte App) und Scoop-Bucket `DamienDrash/scoop-bucket` angelegt; Installation aus beiden auf echten Runnern grün (macOS arm64/Intel, Linux, Windows). winget-Manifest validiert, Installer still installiert – Einreichung bei microsoft/winget-pkgs vorbereitet, noch nicht gestellt. Erzeugt per Release mit `scripts/packaging/generate.py`, getestet im Workflow `Packages` (docs/PACKAGING.md).
+- Dependabot: alle 5 Action-Updates einzeln mit Release-Probelauf gemergt.
 - Nicht erledigt, braucht Damien: Wiederholung des echten Mail-Laufs nach R21 – der Zugriff auf das App-Passwort in Vaultwarden wurde von der Rechteprüfung abgelehnt.
 
 ## WORKER-ENDE

@@ -128,7 +128,24 @@ The reasoning is documented in [docs/legal/LEGAL-FRAMEWORK.md](docs/legal/LEGAL-
 
 ## Installation
 
-**Desktop app** (macOS, Windows, Linux): installers under [Releases](https://github.com/DamienDrash/404me/releases).
+**Desktop app** (macOS, Windows, Linux): installers under [Releases](https://github.com/DamienDrash/404me/releases), or on macOS with Homebrew:
+
+```bash
+brew install --cask damiendrash/tap/404me
+```
+
+**Command line and MCP server** with a package manager:
+
+```bash
+brew install damiendrash/tap/four04me      # macOS, Linux (Homebrew formula names cannot start with a digit)
+```
+
+```powershell
+scoop bucket add 404me https://github.com/DamienDrash/scoop-bucket
+scoop install 404me/404me                    # Windows
+```
+
+If Homebrew asks you to trust the tap: `brew trust damiendrash/tap`. Prebuilt archives for every platform are also on the releases page.
 
 **Command line** from source (Rust ≥ 1.89):
 

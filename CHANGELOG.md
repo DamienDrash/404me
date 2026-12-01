@@ -25,7 +25,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - **MCP Bundle** `404me-mcp-<version>.mcpb` for one-step installation in Claude Desktop and other MCPB clients (macOS universal, Windows, Linux x86_64), built after each release from the release's own verified CLI archives, with its own provenance, and published to the official **MCP Registry** as `io.github.DamienDrash/404me` (`.github/workflows/mcp-bundle.yml`, `scripts/mcpb/build.py`).
 - OpenSSF Scorecard and CodeQL (Rust, TypeScript, workflows); REUSE compliance (`REUSE.toml`, `LICENSES/`, CI check); `glama.json`; more README badges.
 - `llms-install.md` (installation steps for AI agents such as Cline) and a 400×400 logo `assets/icon-400.png` for MCP marketplaces.
-- Package manifests for Homebrew (formula and cask), winget and Scoop in `packaging/`, generated per release by `scripts/packaging/generate.py` and installed on macOS, Linux and Windows by the `Packages` workflow (docs/PACKAGING.md). Not published yet.
+- Package manifests for Homebrew (formula and cask), winget and Scoop in `packaging/`, generated per release by `scripts/packaging/generate.py` and installed on macOS, Linux and Windows by the `Packages` workflow (docs/PACKAGING.md). Published: Homebrew tap `damiendrash/tap` (formula `four04me`, cask `404me`) and Scoop bucket `DamienDrash/scoop-bucket`; the winget submission is prepared.
 
 ### Changed (README and CLI output)
 - **Own grounds for the objection in the app and over MCP:** the broker catalog has an optional field *Add your own reasons*; the MCP tool `create_requests` takes `objection_reasons`. As with `--objection-reasons`, only then does the letter add the Art. 21(1) objection.
