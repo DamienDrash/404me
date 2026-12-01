@@ -305,6 +305,8 @@ mod tests {
                 );
             }
             assert!(!base.body.contains("17"), "{lang}: no erasure unless asked");
+            // Access requests never mention money (CJEU C-526/24, project rule).
+            assert!(!base.body.contains("82"), "{lang}: no damages in the access request");
             let erase = t
                 .render(
                     lang,
