@@ -73,7 +73,7 @@ The app does everything the command line does, with a guided setup and no comman
 - **Form assistant** – for brokers that only take web forms: opens the broker's form in a private window and keeps you on its site; you fill it in yourself.
 - **Data leaks** – leaks that concern you, what leaked, the company behind it, steps to tick off and the letters to send.
 - **Profiles** – yourself, family members or clients with a written mandate.
-- Eight languages, light and dark, full keyboard control (`⌘K` / `Ctrl+K` search, `⌘1–6` / `Ctrl+1–6` screens), prepared for screen readers.
+- Eight languages, light and dark, full keyboard control (`⌘K` / `Ctrl+K` search, `⌘1–7` / `Ctrl+1–7` screens), prepared for screen readers.
 
 Download for macOS, Windows and Linux: [Installation](#installation). *The recording uses invented sample data.*
 
