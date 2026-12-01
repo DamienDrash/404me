@@ -24,7 +24,7 @@
 | CAPTCHA solvers, fingerprint spoofing, proxy rotation | § 202a StGB unresolved, UWG, § 202c if distributed (#3) |
 | Central server holding user data (in the core project) | Controller role, DPIA, DGA question (#1, #12) |
 | Automatically assessing refusals in legal terms or generating counter-arguments | Individual case assessment under § 2(1) RDG (Legal Services Act) (#11) |
-| Damages claims or settlement offers | Risk of abuse under CJEU C-526/24 (#9) |
+| Damages claims coupled with requests, automatic claims, settlement offers | Risk of abuse under CJEU C-526/24 (#9). After a confirmed data leak, a separate compensation claim the person decides on is possible (see [LEAKS.md](LEAKS.md)) |
 | Storing or uploading ID documents | Art. 12(6) GDPR, EDPB 01/2022 section 3.3 (#6) |
 | Mass repeat requests without cause | Art. 12(5) GDPR (#9) |
 

@@ -261,7 +261,22 @@ fn imap_session(
                 .filter(|(_, m)| uid_list(set).contains(&m.uid) && !m.raw.is_empty())
             {
                 let seq = n + 1;
-                if what.contains("RFC822.SIZE") {
+                if what.contains("ENVELOPE") {
+                    // Sender of the stored mail as an IMAP envelope (other fields NIL).
+                    let from = String::from_utf8_lossy(header_part(&m.raw))
+                        .lines()
+                        .find_map(|l| l.strip_prefix("From: ").map(str::to_string))
+                        .unwrap_or_default();
+                    let addr = from.trim_matches(|c| c == '<' || c == '>');
+                    let (mbox, host) = addr.split_once('@').unwrap_or((addr, ""));
+                    out.extend(
+                        format!(
+                            "* {seq} FETCH (UID {} ENVELOPE (NIL NIL ((NIL NIL \"{mbox}\" \"{host}\")) NIL NIL NIL NIL NIL NIL NIL))\r\n",
+                            m.uid
+                        )
+                        .as_bytes(),
+                    );
+                } else if what.contains("RFC822.SIZE") {
                     out.extend(format!("* {seq} FETCH (UID {} RFC822.SIZE {})\r\n", m.uid, m.size).as_bytes());
                 } else {
                     let (name, body) = if what.contains("BODY.PEEK[HEADER]") {
@@ -527,6 +542,72 @@ fn smtp_with_implicit_tls() {
     assert_eq!(got.len(), 1);
     assert!(got[0].contains("404ME-AB2CDE"));
     assert_eq!(smtp.auth.lock().unwrap().len(), 2, "one login per connection");
+}
+
+/// The leak check reads only the senders of INBOX and keeps only the matches.
+#[test]
+fn mailbox_scan_finds_senders_with_leaks() {
+    let cert = test_cert();
+    let mail = |uid: u32, from: &str| Stored {
+        uid,
+        size: 100,
+        raw: format!("From: {from}\r\nSubject: Hallo\r\n\r\nText {uid}\r\n").into_bytes(),
+    };
+    let inbox = vec![
+        mail(1, "news@mail.adobe.com"),
+        mail(2, "<Info@Shop.Example>"),
+        mail(3, "friend@private.example"),
+        mail(4, "no-at-sign"),
+    ];
+    let imap = fake_imap(cert.server.clone(), inbox, 3);
+    let domains = mail::fetch_sender_domains(&imap_cfg(imap.port), "imap-secret").unwrap();
+    assert_eq!(
+        domains.into_iter().collect::<Vec<_>>(),
+        ["mail.adobe.com", "private.example", "shop.example"]
+    );
+    let log = imap.log.lock().unwrap().clone();
+    assert!(log.iter().any(|c| c.starts_with("EXAMINE")), "read-only: {log:?}");
+    assert!(
+        !log.iter().any(|c| c.contains("BODY")),
+        "no message content is read: {log:?}"
+    );
+
+    // Through the engine: only the senders with a leak are kept.
+    let (e, _d) = engine();
+    let p = profile(&e);
+    std::fs::write(
+        e.paths.breach_list(),
+        r#"{"fetched_at":"2026-12-01T00:00:00Z","breaches":[
+        {"Name":"Adobe","Title":"Adobe","Domain":"adobe.com","BreachDate":"2013-10-04","AddedDate":"2013","DataClasses":["Passwords"]},
+        {"Name":"Other","Title":"Other","Domain":"other.example","BreachDate":"2020-01-01","AddedDate":"2020","DataClasses":[]}]}"#,
+    )
+    .unwrap();
+    let mut cfg = imap_cfg(imap.port);
+    cfg.smtp_host = "localhost".into();
+    // SAFETY: tests that read these variables use the same values.
+    unsafe {
+        std::env::set_var("FOUR04ME_IMAP_PASSWORD", "imap-secret");
+        std::env::set_var("FOUR04ME_SMTP_PASSWORD", "smtp-secret");
+    }
+    e.set_mail_config(&cfg, None).unwrap();
+    let prep = e.prepare_mailbox_scan(&p.id).unwrap();
+    assert_eq!(
+        e.prepare_mailbox_scan(&p.id).err().unwrap().code(),
+        Some("leakCheckBusy")
+    );
+    let found = prep.run();
+    let out = e.finish_mailbox_scan(prep, found).unwrap();
+    assert_eq!(out.found.len(), 1);
+    assert_eq!(out.found[0].breach, "Adobe");
+    assert_eq!(out.found[0].matched, "adobe.com");
+    assert!(
+        !out.found[0].confirmed,
+        "a sender only shows an account, not that the address leaked"
+    );
+    // Busy flag released.
+    let again = e.prepare_mailbox_scan(&p.id).unwrap();
+    let res = again.run();
+    assert_eq!(e.finish_mailbox_scan(again, res).unwrap().known, 1);
 }
 
 #[test]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-scan-mailbox-leaks"
+description = "Enables the scan_mailbox_leaks command without any pre-configured scope."
+commands.allow = ["scan_mailbox_leaks"]
+
+[[permission]]
+identifier = "deny-scan-mailbox-leaks"
+description = "Denies the scan_mailbox_leaks command without any pre-configured scope."
+commands.deny = ["scan_mailbox_leaks"]

@@ -1,0 +1,36 @@
+Konu: "{{ leak.title }}" kişisel veri ihlaline ilişkin GDPR m. 15 uyarınca erişim talebi – Ref. {{ request.ref }}
+
+Sayın Yetkili,
+
+{% if mandate %}{{ profile.full_name }} adına ve vekâletnamesine dayanarak hareket ediyorum (vekâletname ektedir).
+
+{% endif %}Kamuya açık bilgilere göre (Have I Been Pwned, {{ leak.url }}), hizmetinizin{% if leak.domain %} ({{ leak.domain }}){% endif %} kullanıcılarına ait kişisel veriler{% if leak.date %} {{ leak.date }} tarihli bir olayla bağlantılı olarak{% endif %} bir kişisel veri ihlalinden etkilenmiştir.{% if leak.data_classes %} Bu bilgilere göre özellikle şu veriler etkilenmiştir: {{ leak.data_classes|join(", ") }}.{% endif %} {% if leak.email %}{% if not mandate %}Bana ait olan {% endif %}{{ leak.email }} e-posta adresi etkilenen kayıtlarda yer almaktadır.{% else %}{{ "Temsil ettiğim kişinin" if mandate else "Benim" }} nezdinizde bir müşteri hesabı vardır veya vardı.{% endif %}
+
+Bu nedenle, AB Genel Veri Koruma Tüzüğü (GDPR) m. 15 uyarınca, {{ "temsil ettiğim kişi hakkında" if mandate else "hakkımda" }} kişisel veri işleyip işlemediğinizi teyit etmenizi ve işliyorsanız aşağıdakileri tarafıma iletmenizi rica ederim:
+
+- bu verilerin ücretsiz bir kopyası (GDPR m. 15/3),
+- işleme amaçları ve ilgili kişisel veri kategorileri (GDPR m. 15/1-a ve b),
+- verilerin açıklandığı veya açıklanacağı alıcılar, mümkünse isim olarak (GDPR m. 15/1-c),
+- öngörülen saklama süresi veya bu sürenin belirlenmesinde kullanılan kriterler (GDPR m. 15/1-d),
+- verilerin kaynağına ilişkin mevcut tüm bilgiler (GDPR m. 15/1-g).
+
+Olayla ilgili olarak, GDPR m. 15 kapsamında zaten yer almadığı ölçüde, aşağıdaki bilgileri de talep ediyorum; bunlar, GDPR m. 34/2'nin ilgili kişiye bildirim yapılması halinde öngördüğü bilgilere karşılık gelmektedir:
+
+1. {{ "temsil ettiğim kişiye" if mandate else "bana" }} ilişkin verilerin olaydan etkilenip etkilenmediği ve tam olarak hangi verilerin etkilendiği (parolalar bakımından ayrıca hangi biçimde saklandıkları),
+2. olayın ne zaman meydana geldiği, olaydan ne zaman haberdar olduğunuz ve yetkisiz kişilerin verileri görüntüleyip görüntülemediği, kopyalayıp kopyalamadığı veya başkalarına aktarıp aktarmadığı,
+3. olası sonuçlar ile ihlali gidermek ve olası olumsuz etkilerini azaltmak için aldığınız veya almayı önerdiğiniz tedbirler (GDPR m. 33/3-c ve d),
+4. veri koruma görevlinizin veya başka bir irtibat noktasının adı ve iletişim bilgileri (GDPR m. 33/3-b),
+5. GDPR m. 34 uyarınca {{ "temsil ettiğim kişiye" if mandate else "bana" }} bildirimde bulunup bulunmadığınız, bulunduysanız ne zaman, bulunmadıysanız neden bulunmadığınız.
+{% if with_erasure %}
+Ayrıca{{ " temsil ettiğim kişi adına" if mandate else "" }}, {{ "temsil ettiğim kişiye" if mandate else "bana" }} ilişkin olup toplandıkları amaçlar bakımından artık gerekli olmayan tüm kişisel verilerin, müşteri hesabı dahil, silinmesini talep ediyorum (GDPR m. 17/1-a). İşlemeyi rızaya dayandırdığınız ölçüde, rızayı ileriye etkili olarak geri alıyorum (GDPR m. 7/3, m. 17/1-b). Silme işlemini tüm alıcılara bildirmenizi (GDPR m. 19) ve silmeye engel olan saklama yükümlülüklerini somut olarak belirtmenizi (GDPR m. 17/3) rica ederim. Bilgilerin eksiksiz kalması için lütfen önce erişim talebini yanıtlayınız ve verileri ancak bundan sonra siliniz.
+{% endif %}
+Kimlik tespiti için:
+Ad soyad: {{ profile.full_name }}
+Adres: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Önceki adres: {{ a }}
+{% endfor %}{% for e in profile.emails %}E-posta adresi: {{ e }}
+{% endfor %}
+Lütfen gecikmeksizin ve her halükârda talebin alınmasından itibaren bir ay içinde (GDPR m. 12/3), yani en geç {{ request.deadline }} tarihine kadar, {{ request.ref }} referansını belirterek yanıt veriniz.
+
+Saygılarımla,
+{{ sender.name }}

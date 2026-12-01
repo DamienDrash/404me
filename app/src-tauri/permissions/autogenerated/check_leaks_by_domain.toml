@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-check-leaks-by-domain"
+description = "Enables the check_leaks_by_domain command without any pre-configured scope."
+commands.allow = ["check_leaks_by_domain"]
+
+[[permission]]
+identifier = "deny-check-leaks-by-domain"
+description = "Denies the check_leaks_by_domain command without any pre-configured scope."
+commands.deny = ["check_leaks_by_domain"]

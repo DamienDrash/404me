@@ -7,16 +7,33 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
+use crate::leaks::{Controller, Leak};
 use crate::model::{Channel, Profile, Request, RequestKind, Status};
 
 /// Schema migrations in order: entry `i` takes the schema from version `i` to `i + 1`
 /// (stored in `PRAGMA user_version`). Append only – never edit a released entry.
 /// `tests/migrations.rs` must cover every entry; its guard test fails otherwise.
 #[doc(hidden)]
-pub const MIGRATIONS: &[&str] = &[MIGRATION_1, MIGRATION_2];
+pub const MIGRATIONS: &[&str] = &[MIGRATION_1, MIGRATION_2, MIGRATION_3];
 
 /// Current schema version (= number of migrations).
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
+
+/// v3: data leaks that concern a person, and whom to write to about each leak.
+const MIGRATION_3: &str = r#"
+CREATE TABLE leaks (
+  id TEXT PRIMARY KEY,
+  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  breach TEXT NOT NULL,
+  data TEXT NOT NULL,
+  found_at TEXT NOT NULL,
+  UNIQUE(profile_id, breach)
+);
+CREATE TABLE leak_controllers (
+  breach TEXT PRIMARY KEY,
+  data TEXT NOT NULL
+);
+"#;
 
 /// v2: evidence content is stored inside the encrypted database.
 const MIGRATION_2: &str = "ALTER TABLE evidence ADD COLUMN data BLOB;";
@@ -465,5 +482,63 @@ impl Store {
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    // ---- leaks ----
+    /// Insert or replace a leak record (one per person and leak).
+    pub fn save_leak(&self, l: &Leak) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO leaks(id, profile_id, breach, data, found_at) VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(id) DO UPDATE SET data = excluded.data",
+            params![l.id, l.profile_id, l.breach, serde_json::to_string(l)?, ts(&l.found_at)],
+        )?;
+        Ok(())
+    }
+    pub fn leaks(&self, profile_id: Option<&str>) -> Result<Vec<Leak>> {
+        let mut st = self
+            .conn
+            .prepare("SELECT data FROM leaks WHERE ?1 IS NULL OR profile_id = ?1 ORDER BY found_at, breach")?;
+        let rows = st.query_map([profile_id], |r| r.get::<_, String>(0))?;
+        let mut out = Vec::new();
+        for r in rows {
+            out.push(serde_json::from_str(&r?)?);
+        }
+        Ok(out)
+    }
+    pub fn leak(&self, id: &str) -> Result<Leak> {
+        let s: String = self
+            .conn
+            .query_row("SELECT data FROM leaks WHERE id = ?1", [id], |r| r.get(0))
+            .optional()?
+            .ok_or_else(|| Error::NotFound(format!("leak {id}").into()))?;
+        Ok(serde_json::from_str(&s)?)
+    }
+    pub fn leak_by_breach(&self, profile_id: &str, breach: &str) -> Result<Option<Leak>> {
+        let s: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT data FROM leaks WHERE profile_id = ?1 AND breach = ?2",
+                [profile_id, breach],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(s.map(|s| serde_json::from_str(&s)).transpose()?)
+    }
+    pub fn set_leak_controller(&self, breach: &str, c: &Controller) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO leak_controllers(breach, data) VALUES (?1, ?2)
+             ON CONFLICT(breach) DO UPDATE SET data = excluded.data",
+            params![breach, serde_json::to_string(c)?],
+        )?;
+        Ok(())
+    }
+    pub fn leak_controller(&self, breach: &str) -> Result<Option<Controller>> {
+        let s: Option<String> = self
+            .conn
+            .query_row("SELECT data FROM leak_controllers WHERE breach = ?1", [breach], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        Ok(s.map(|s| serde_json::from_str(&s)).transpose()?)
     }
 }

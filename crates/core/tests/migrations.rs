@@ -27,7 +27,7 @@ use four04me_core::store::{MIGRATIONS, SCHEMA_VERSION, Store};
 
 /// Highest schema version whose specifics this file checks. Bump only together with
 /// new checks in `assert_current_schema_features`.
-const COVERED_SCHEMA_VERSION: i64 = 2;
+const COVERED_SCHEMA_VERSION: i64 = 3;
 
 const KEY: [u8; 32] = [0x42; 32];
 const WRONG_KEY: [u8; 32] = [0x24; 32];
@@ -273,6 +273,18 @@ fn assert_current_schema_features(path: &Path) {
         s.iter().any(|c| c.starts_with("evidence.data BLOB")),
         "v2 column evidence.data missing: {s:#?}"
     );
+    // v3: data leaks per person and whom to write to about a leak.
+    for col in [
+        "leaks.id TEXT",
+        "leaks.profile_id TEXT notnull=1",
+        "leaks.breach TEXT notnull=1",
+        "leaks.data TEXT notnull=1",
+        "leaks.found_at TEXT notnull=1",
+        "leak_controllers.breach TEXT",
+        "leak_controllers.data TEXT notnull=1",
+    ] {
+        assert!(s.iter().any(|c| c.starts_with(col)), "v3 column {col} missing: {s:#?}");
+    }
 }
 
 fn catalog() -> Catalog {
@@ -412,6 +424,18 @@ fn v1_database_upgrades_without_data_loss() {
         .unwrap();
     assert_eq!(got, EML_SENT);
     assert!(zip.by_name("evidence/reply.eml").is_ok());
+
+    // v3: leaks can be recorded for people created before leaks existed, and go with them.
+    std::fs::write(
+        root.join("breaches.json"),
+        r#"{"fetched_at":"2026-12-01T00:00:00Z","breaches":[{"Name":"Adobe","Title":"Adobe","Domain":"adobe.com",
+        "BreachDate":"2013-10-04","AddedDate":"2013-12-04T00:00:00Z","PwnCount":1,"Description":"",
+        "DataClasses":["Email addresses","Passwords"],"IsVerified":true}]}"#,
+    )
+    .unwrap();
+    let found = e.check_leaks_by_domain("p-0002", &["adobe.com".into()]).unwrap();
+    assert_eq!(found.found.len(), 1);
+    assert_eq!(e.leak_views(Some("p-0002"), "de").unwrap()[0].title, "Adobe");
     drop(e);
 
     // Still opens after the session (and old rows are still there).

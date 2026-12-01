@@ -15,11 +15,20 @@ export type Status =
 
 export type Channel = "smtp" | "draft" | "letter" | "web_form" | "portal";
 
-export type RequestKind = "bundle" | "access" | "reminder" | "identity_reply" | "complaint" | "mandate";
+export type RequestKind =
+  | "bundle"
+  | "access"
+  | "reminder"
+  | "identity_reply"
+  | "complaint"
+  | "mandate"
+  | "leak_access"
+  | "leak_damages";
 
 export type ReplyClass = "confirmed" | "no_data" | "identity_query" | "extension" | "rejected" | "auto_reply" | "unknown";
 
-export type ComplaintReason = "no_response" | "rejected" | "obstruction" | "refound";
+/** `breach`: only for a leak case whose leak is confirmed. */
+export type ComplaintReason = "no_response" | "rejected" | "obstruction" | "refound" | "breach";
 
 export interface Agent {
   name: string;
@@ -360,4 +369,84 @@ export interface SearchSite {
   cleared: boolean;
   /** Switched on by the user for a site that is not cleared. */
   opted_in: boolean;
+}
+
+// ------------------------------------------------------------------ data leaks
+
+/** State of the downloaded leak list (Have I Been Pwned, CC BY 4.0). */
+export interface BreachListInfo {
+  /** When the list was downloaded; null = not yet. */
+  fetched_at: string | null;
+  count: number;
+  /** Consent given and an HIBP key stored. */
+  hibp_ready: boolean;
+  attribution: string;
+  license_url: string;
+}
+
+export type LeakSource = "hibp_account" | "domain" | "mailbox";
+export type LeakState = "open" | "done" | "dismissed";
+
+export interface Leak {
+  id: string;
+  profile_id: string;
+  /** HIBP name of the leak. */
+  breach: string;
+  source: LeakSource;
+  /** The address (HIBP) or domain that linked it. */
+  matched: string;
+  found_at: string;
+  /** The person's data were in the leak (HIBP found the address, or the company confirmed it). */
+  confirmed: boolean;
+  state: LeakState;
+  steps_done: string[];
+  case_id: string | null;
+}
+
+/** Whom to write to about a leak (from the company's privacy notice). */
+export interface Controller {
+  name: string;
+  email: string | null;
+  postal: string | null;
+  /** ISO 3166-1 alpha-2. */
+  country: string | null;
+}
+
+export interface StepView {
+  key: string;
+  group: "protect" | "rights";
+  /** Translated by the core. */
+  title: string;
+  help: string;
+  done: boolean;
+}
+
+export interface LeakView {
+  leak: Leak;
+  title: string;
+  domain: string;
+  breach_date: string | null;
+  pwn_count: number;
+  /** HIBP's description, English plain text. */
+  description: string;
+  /** What leaked, translated by the core. */
+  data_classes: string[];
+  /** unverified, fabricated, sensitive, retired, spam_list, malware, stealer_log */
+  flags: string[];
+  url: string;
+  steps: StepView[];
+  controller: Controller | null;
+  can_write: boolean;
+  case: CaseSummary | null;
+  can_claim_damages: boolean;
+  can_complain: boolean;
+  /** Not in the downloaded list. */
+  unknown: boolean;
+  attribution: string;
+}
+
+export interface LeakCheck {
+  found: Leak[];
+  known: number;
+  unknown_breaches: string[];
 }

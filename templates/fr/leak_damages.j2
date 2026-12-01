@@ -1,0 +1,20 @@
+Objet: Réparation au titre de l'article 82 du RGPD pour la violation de données « {{ leak.title }} » – Réf. {{ parent.ref }}
+
+Madame, Monsieur,
+
+Le {{ parent.sent_date }}, je vous ai demandé des informations concernant la violation de données « {{ leak.title }} »{% if leak.date %} du {{ leak.date }}{% endif %} (réf. {{ parent.ref }}). Mes données à caractère personnel ont été touchées par cet incident{% if leak.email %} ; mon adresse électronique {{ leak.email }} figure dans les données concernées{% endif %}.{% if leak.data_classes %} Selon des informations accessibles au public (Have I Been Pwned, {{ leak.url }}), l'incident concernait notamment : {{ leak.data_classes|join(", ") }}.{% endif %}
+
+En vertu de l'article 82, paragraphe 1, du RGPD, toute personne ayant subi un dommage matériel ou moral du fait d'une violation du RGPD a le droit d'obtenir du responsable du traitement réparation du préjudice subi. Vous étiez tenus de garantir la sécurité des données au moyen de mesures techniques et organisationnelles appropriées (article 5, paragraphe 1, point f), et articles 24 et 32 du RGPD). Il vous appartient de démontrer que vos mesures étaient appropriées (article 5, paragraphe 2, et article 24, paragraphe 1, du RGPD ; CJUE, arrêt du 14 décembre 2023, C-340/21) ; vous n'êtes exonérés de votre responsabilité que si vous prouvez que le fait qui a provoqué le dommage ne vous est nullement imputable (article 82, paragraphe 3, du RGPD).
+
+À la suite de l'incident, j'ai perdu le contrôle de mes données. La Cour de justice de l'Union européenne a jugé que la crainte d'une éventuelle utilisation abusive de données à caractère personnel peut, à elle seule, constituer un dommage moral (arrêt du 14 décembre 2023, C-340/21) et que le droit à réparation n'est pas subordonné à l'atteinte d'un seuil de gravité (arrêt du 4 mai 2023, C-300/21). La Cour fédérale de justice allemande (Bundesgerichtshof) a jugé que même la simple perte de contrôle, de courte durée, sur ses propres données à caractère personnel peut constituer un dommage moral au sens de l'article 82, paragraphe 1, du RGPD, sans que les données aient dû faire l'objet d'une utilisation abusive (arrêt du 18 novembre 2024, VI ZR 10/24).
+{% if impact %}
+Concrètement, l'incident a eu pour moi les conséquences suivantes :
+{{ impact }}
+{% endif %}
+Je vous prie de reconnaître le principe de votre responsabilité et {% if amount %}de me verser la somme de {{ amount }} EUR à titre de réparation du préjudice{% else %}de me soumettre une offre appropriée de réparation du préjudice{% endif %}. Je vous prie de répondre au plus tard le {{ reply_by }}, en indiquant la référence {{ parent.ref }}. Je vous communiquerai mes coordonnées bancaires sur demande.
+
+À défaut de réponse satisfaisante dans ce délai, je me réserve le droit d'entreprendre d'autres démarches, notamment l'introduction d'une réclamation auprès de l'autorité de contrôle compétente (article 77 du RGPD) et une action en justice (articles 79 et 82, paragraphe 6, du RGPD).
+
+Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+{{ sender.name }}
+{{ profile.primary_address }}

@@ -56,7 +56,8 @@
     "progressAria": "Fortschritt {percent} %: {done} von {contacted}",
     "progressNone": "Noch nichts gesendet",
     "progressOf": "{done} von {contacted}",
-    "railLabel": "Aktionen dieser Seite"
+    "railLabel": "Aktionen dieser Seite",
+    "leaks": "Datenlecks"
   },
   "toast": {
     "errorPrefix": "Fehler:",
@@ -121,7 +122,9 @@
     "reminder": "Erinnerung",
     "identity_reply": "Antwort auf Rückfrage",
     "complaint": "Beschwerde",
-    "mandate": "Vollmacht"
+    "mandate": "Vollmacht",
+    "leak_access": "Auskunft zum Datenleck",
+    "leak_damages": "Schadensersatz (Datenleck)"
   },
   "reply": {
     "confirmed": "klingt nach Bestätigung",
@@ -136,7 +139,8 @@
     "no_response": "Keine Antwort innerhalb der Frist",
     "rejected": "Antrag abgelehnt",
     "obstruction": "Rechtsausübung erschwert (z. B. nur Formular mit Hürden)",
-    "refound": "Daten nach Erledigung wieder aufgetaucht"
+    "refound": "Daten nach Erledigung wieder aufgetaucht",
+    "breach": "Datenleck mit meinen Daten"
   },
   "category": {
     "address-broker": "Adresshandel",
@@ -230,7 +234,26 @@
     "escalateTo": "Bitte angeben, an wen der Vorgang übergeben wird.",
     "tickFailed": "Fristen konnten nicht geprüft werden.",
     "fileTooLarge": "Die Datei ist größer als 50 MB.",
-    "noSearch": "Dieser Datenhändler hat keine Suchseite im Katalog."
+    "noSearch": "Dieser Datenhändler hat keine Suchseite im Katalog.",
+    "breachListMissing": "Die Liste der Datenlecks ist noch nicht geladen. Unter „Datenlecks“ auf „Liste aktualisieren“ klicken.",
+    "hibpConsent": "Die Suche bei Have I Been Pwned sendet deine E-Mail-Adressen dorthin – stimme dem zuerst zu.",
+    "hibpKeyInvalid": "Der API-Schlüssel für Have I Been Pwned ist ungültig oder wurde nicht angenommen.",
+    "hibpKeyMissing": "Kein API-Schlüssel für Have I Been Pwned gespeichert.",
+    "noEmails": "Für diese Person ist keine E-Mail-Adresse hinterlegt.",
+    "leakCheckBusy": "Eine Suche nach Datenlecks läuft bereits.",
+    "unknownStep": "„{a}“ ist kein Schritt für dieses Leck.",
+    "controllerMissing": "Trage zuerst ein, wem du zu diesem Leck schreibst (aus der Datenschutzerklärung des Unternehmens).",
+    "notLeakCase": "{a} ist kein Antrag zu einem Datenleck.",
+    "leakNotConfirmed": "Es ist nicht festgehalten, dass deine Daten im Leck {a} waren – bestätige es zuerst (Suche bei Have I Been Pwned oder Antwort des Unternehmens).",
+    "leakUnknown": "{a} steht nicht in der Liste der Datenlecks – aktualisiere die Liste.",
+    "leakNoCompany": "Zu {a} gibt es kein Unternehmen, dem du schreiben kannst (z. B. eine Spam- oder Sammelliste).",
+    "damagesOwnClaim": "Schadensersatz für eine andere Person zu fordern, kann eine Rechtsdienstleistung sein (RDG) – die Person schickt den Brief selbst oder lässt sich beraten.",
+    "leakNoRequest": "Schicke zuerst den Auskunftsantrag zu diesem Leck; die Antwort zeigt, was betroffen war.",
+    "amountZero": "Der Betrag muss größer als 0 sein.",
+    "impactTooLong": "Die Beschreibung der Folgen ist zu lang (höchstens 2000 Zeichen).",
+    "controllerName": "Der Name des Unternehmens fehlt.",
+    "controllerContact": "Gib eine E-Mail-Adresse oder eine Postanschrift des Unternehmens an.",
+    "controllerEmail": "Die E-Mail-Adresse ist ungültig."
   },
   "onboarding": {
     "stepsLabel": "Schritte",
@@ -980,5 +1003,194 @@
     "waitingDays": "wartet seit {days} Tagen",
     "answeredDays": "Antwort nach {days} Tagen",
     "spaceHint": "Ziehen zum Drehen · ← →"
+  },
+  "leaks": {
+    "title": "Datenlecks",
+    "subtitle": "Finde heraus, in welchen bekannten Datenlecks du steckst – und was du jetzt tun kannst.",
+    "listCount": {
+      "one": "{n} Leck in der Liste",
+      "other": "{n} Lecks in der Liste"
+    },
+    "listDate": "geladen am {date}",
+    "listMissing": "Liste noch nicht geladen",
+    "attribution": "Leck-Daten",
+    "update": "Liste aktualisieren",
+    "updating": "Lädt …",
+    "updated": {
+      "one": "Liste geladen: {count} Leck.",
+      "other": "Liste geladen: {count} Lecks."
+    },
+    "profile": "Person",
+    "noProfile": "Lege zuerst ein Profil an.",
+    "missing": {
+      "title": "Lade zuerst die Liste der bekannten Lecks",
+      "text": "Die öffentliche Liste kommt von Have I Been Pwned. Beim Herunterladen wird nichts über dich gesendet.",
+      "button": "Liste herunterladen"
+    },
+    "find": {
+      "title": "Lecks finden",
+      "order": "Der privateste Weg zuerst",
+      "running": "Sucht …",
+      "needList": "Lade dafür zuerst die Liste.",
+      "domains": {
+        "eyebrow": "Nur auf diesem Gerät",
+        "title": "Dienste eingeben",
+        "text": "Gib Dienste oder Webadressen ein, bei denen du ein Konto hast – der Abgleich läuft auf diesem Gerät, nichts wird gesendet.",
+        "label": "Dienste oder Domains, getrennt durch Komma oder Zeilenumbruch",
+        "button": "Abgleichen"
+      },
+      "mailbox": {
+        "eyebrow": "Dein Postfach",
+        "title": "Absender im Postfach prüfen",
+        "text": "404ME liest über dein eingerichtetes Mailkonto nur die Absender im Posteingang – gespeichert werden nur die Treffer.",
+        "button": "Postfach prüfen",
+        "noMail": "Dafür braucht es ein Mailkonto mit IMAP.",
+        "setup": "Mailkonto einrichten"
+      },
+      "hibp": {
+        "eyebrow": "Have I Been Pwned",
+        "title": "E-Mail-Adressen suchen",
+        "text": "Deine E-Mail-Adressen werden mit deinem eigenen API-Schlüssel bei Have I Been Pwned gesucht – nur so zeigt sich, ob deine Adresse selbst in einem Leck war.",
+        "consentTitle": "Bevor du zustimmst",
+        "consentText": "Bei dieser Suche werden die E-Mail-Adressen deiner Profile an Have I Been Pwned gesendet, einen Dienst außerhalb der EU.",
+        "keyNeeded": "Du brauchst dafür einen eigenen, kostenpflichtigen API-Schlüssel:",
+        "consentCheck": "Ich bin einverstanden, dass meine E-Mail-Adressen an Have I Been Pwned gesendet werden.",
+        "keyLabel": "API-Schlüssel",
+        "save": "Schlüssel speichern",
+        "saved": "Schlüssel im Schlüsselbund gespeichert.",
+        "ready": "Schlüssel gespeichert, Zustimmung erteilt. Du kannst beides jederzeit entfernen.",
+        "sends": "Gesendet wird:",
+        "noEmails": "Für diese Person ist keine E-Mail-Adresse hinterlegt.",
+        "button": "Adressen suchen",
+        "running": "Sucht … (einige Sekunden je Adresse)",
+        "remove": "Schlüssel entfernen",
+        "removed": "Schlüssel und Zustimmung entfernt."
+      }
+    },
+    "result": {
+      "new": {
+        "one": "{count} neues Leck gefunden",
+        "other": "{count} neue Lecks gefunden"
+      },
+      "none": "Keine neuen Lecks gefunden",
+      "known": {
+        "one": "{count} schon bekannt",
+        "other": "{count} schon bekannt"
+      },
+      "unknown": "einige fehlen in der Liste – aktualisiere sie"
+    },
+    "list": {
+      "title": "Gefundene Lecks",
+      "for": "für {name}",
+      "empty": "Noch keine Lecks für {name} gefunden. Nutze einen der Wege oben.",
+      "emptyTab": "Hier ist gerade nichts."
+    },
+    "state": {
+      "open": "Offen",
+      "done": "Erledigt",
+      "dismissed": "Nicht relevant"
+    },
+    "stateBtn": {
+      "done": "Als erledigt markieren",
+      "dismissed": "Nicht relevant",
+      "reopen": "Wieder öffnen"
+    },
+    "stateSaved": {
+      "open": "Wieder geöffnet.",
+      "done": "Als erledigt markiert.",
+      "dismissed": "Als nicht relevant markiert."
+    },
+    "confirmed": "Deine Daten betroffen",
+    "account": "Du hattest dort ein Konto",
+    "source": {
+      "hibp_account": "Adresse bei Have I Been Pwned gefunden",
+      "domain": "Von dir genannt",
+      "mailbox": "Absender in deinem Postfach"
+    },
+    "flag": {
+      "unverified": "Nicht bestätigt",
+      "fabricated": "Wahrscheinlich erfunden",
+      "sensitive": "Heikel",
+      "retired": "Entfernt",
+      "spam_list": "Spam-Liste",
+      "malware": "Schadsoftware",
+      "stealer_log": "Stealer-Log"
+    },
+    "stepsOpen": {
+      "one": "{count} Schritt offen",
+      "other": "{count} Schritte offen"
+    },
+    "stepsDone": "Alle Schritte erledigt",
+    "more": "+{count}",
+    "unknownLeak": "Dieses Leck steht nicht in der geladenen Liste. Aktualisiere die Liste, um mehr zu sehen.",
+    "detail": {
+      "found": "gefunden {when}",
+      "flags": "Hinweise zu diesem Leck",
+      "whatLeaked": "Was geleakt wurde",
+      "description": "Beschreibung",
+      "descriptionNote": "Originaltext von Have I Been Pwned, auf Englisch.",
+      "hibpPage": "Seite bei Have I Been Pwned",
+      "steps": "Was du jetzt tun kannst",
+      "progress": "{done} von {total} erledigt",
+      "group": {
+        "protect": "Schütze dich",
+        "rights": "Deine Rechte"
+      },
+      "facts": "Fakten",
+      "date": "Datum des Lecks",
+      "accounts": "Betroffene Konten",
+      "domain": "Dienst",
+      "via": "Gefunden über",
+      "matched": "Treffer",
+      "foundAt": "Gefunden am",
+      "state": "Stand",
+      "caseState": "Auskunftsantrag: {status}"
+    },
+    "controller": {
+      "title": "Wem du schreibst",
+      "hint": "Name und Kontakt findest du in der Datenschutzerklärung des Unternehmens, meist unten auf der Website unter „Datenschutz“.",
+      "openSite": "{domain} öffnen",
+      "name": "Name des Unternehmens",
+      "email": "E-Mail für Datenschutz",
+      "postal": "Postanschrift",
+      "country": "Land (Kürzel, z. B. IE)",
+      "contactHint": "E-Mail oder Postanschrift genügt.",
+      "saved": "Empfänger gespeichert.",
+      "noCompany": "Zu diesem Leck gibt es kein Unternehmen, dem du schreiben kannst – zum Beispiel bei einer Spam- oder Sammelliste. Die Schritte zum Schutz gelten trotzdem."
+    },
+    "letters": {
+      "title": "Briefe",
+      "request": "Auskunft anfordern",
+      "requestText": "Fragt das Unternehmen, welche deiner Daten betroffen waren und was es unternommen hat (Art. 15 DSGVO). Es hat einen Monat Zeit.",
+      "erasure": "Zusätzlich Löschung verlangen (Art. 17 DSGVO)",
+      "requestButton": "Auskunftsantrag entwerfen",
+      "requestDrafted": "Auskunftsantrag als Entwurf angelegt.",
+      "needController": "Trage zuerst oben ein, wem du schreibst.",
+      "openCase": "Fall öffnen",
+      "damages": "Schadensersatz fordern",
+      "damagesText": "Fordert Ersatz für den Schaden durch das Leck (Art. 82 DSGVO).",
+      "amount": "Betrag in Euro (freiwillig)",
+      "amountHint": "Ohne Betrag bittet der Brief das Unternehmen um ein Angebot.",
+      "impact": "Folgen in deinen eigenen Worten (freiwillig)",
+      "impactHint": "Zum Beispiel Zeitaufwand, Phishing-Mails oder Sorgen. Das stärkt die Forderung.",
+      "damagesButton": "Forderung entwerfen",
+      "damagesDrafted": "Schadensersatzforderung als Entwurf angelegt.",
+      "why": {
+        "agent": "Für eine andere Person kann eine Schadensersatzforderung eine Rechtsdienstleistung sein. Die Person schickt sie selbst oder lässt sich beraten.",
+        "notConfirmed": "Erst möglich, wenn feststeht, dass deine Daten betroffen waren – durch die Suche bei Have I Been Pwned oder die Antwort des Unternehmens.",
+        "noRequest": "Erst möglich, nachdem du den Auskunftsantrag geschickt hast.",
+        "notSent": "Erst möglich, wenn der Auskunftsantrag versendet ist."
+      },
+      "complaint": "Beschwerde bei der Aufsichtsbehörde",
+      "complaintText": "Meldet das Leck der Datenschutzbehörde (Art. 77 DSGVO).",
+      "complaintButton": "Beschwerde entwerfen",
+      "complaintDrafted": "Beschwerde als Entwurf angelegt.",
+      "complaintWhy": "Erst möglich, wenn feststeht, dass deine Daten betroffen waren, und der Auskunftsantrag versendet ist."
+    },
+    "confirm": {
+      "text": "Hat das Unternehmen dir geschrieben oder bestätigt, dass deine Daten dabei waren? Dann halte es hier fest.",
+      "button": "Meine Daten waren betroffen",
+      "done": "Festgehalten: Deine Daten waren betroffen."
+    }
   }
 }

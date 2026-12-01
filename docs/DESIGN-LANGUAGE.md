@@ -329,7 +329,7 @@ Line icons with a 1.75 px stroke, rounded caps and joins, on a 20 px grid (24 px
 - **Colour:** never the only signal. Every status has a dot shape or icon **and** a word.
 - **Keyboard:**
   - `⌘B` toggles the sidebar and `⌘K` focuses search.
-  - `⌘1–6` switches screens; this is unchanged.
+  - `⌘1–7` switch screens (7 = data leaks).
   - Shown kbd hints must actually work.
 - **Transparency:** glass respects `prefers-reduced-transparency` and forced colours. Under forced colours, glass becomes `Canvas` with a `CanvasText` border.
 - **Motion:** reduced motion as in §7. Nothing flashes more than 3 times per second.

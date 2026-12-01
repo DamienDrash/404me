@@ -125,6 +125,13 @@ mod tests {
             "reason": "no_response",
             "attachments": ["a.eml"],
             "finding": {"date": "02.11.2026", "url": "https://example.org"},
+            "leak": {"name": "Adobe", "title": "Adobe", "domain": "adobe.com", "date": "04.10.2013",
+                     "data_classes": ["DC-ONE", "DC-TWO"], "url": "https://haveibeenpwned.com/Breach/Adobe",
+                     "confirmed": true, "source": "hibp_account", "email": "erika@example.org"},
+            "with_erasure": false,
+            "amount": null,
+            "impact": null,
+            "reply_by": "15.12.2026",
         })
     }
 
@@ -132,7 +139,16 @@ mod tests {
     fn all_templates_render_in_all_languages() {
         let t = Templates::new().unwrap();
         for lang in LANGUAGES {
-            for kind in ["bundle", "access", "reminder", "identity_reply", "complaint", "mandate"] {
+            for kind in [
+                "bundle",
+                "access",
+                "reminder",
+                "identity_reply",
+                "complaint",
+                "mandate",
+                "leak_access",
+                "leak_damages",
+            ] {
                 assert!(
                     t.names().contains(&format!("{lang}/{kind}.j2")),
                     "{lang}/{kind} missing"
@@ -265,6 +281,100 @@ mod tests {
                 )
                 .unwrap();
             assert!(ca.body != c.body, "{lang}");
+        }
+    }
+
+    /// Letters about a data leak react to their options the same way in every language.
+    #[test]
+    fn leak_letters_in_all_languages() {
+        let t = Templates::new().unwrap();
+        for lang in LANGUAGES {
+            let base = t.render(lang, "leak_access", ctx(false, false)).unwrap();
+            for must in [
+                "Adobe",
+                "DC-ONE, DC-TWO",
+                "04.10.2013",
+                "erika@example.org",
+                "15",
+                "34",
+                "404ME-ABCDEF",
+            ] {
+                assert!(
+                    base.subject.contains("Adobe") && base.body.contains(must),
+                    "{lang}/leak_access: {must}"
+                );
+            }
+            assert!(!base.body.contains("17"), "{lang}: no erasure unless asked");
+            // Access requests never mention money (CJEU C-526/24, project rule).
+            assert!(!base.body.contains("82"), "{lang}: no damages in the access request");
+            let erase = t
+                .render(
+                    lang,
+                    "leak_access",
+                    with(ctx(false, false), &["with_erasure"], json!(true)),
+                )
+                .unwrap();
+            assert!(
+                erase.body.contains("17") && erase.body.contains("19"),
+                "{lang}: erasure"
+            );
+            // Without a confirmed address the letter does not claim the address was in the leak.
+            let no_mail = t
+                .render(
+                    lang,
+                    "leak_access",
+                    with(ctx(false, false), &["leak", "email"], json!(null)),
+                )
+                .unwrap();
+            assert!(
+                !no_mail.body.contains("erika@example.org, ") && no_mail.body != base.body,
+                "{lang}"
+            );
+            let m = t.render(lang, "leak_access", ctx(false, true)).unwrap();
+            assert!(
+                m.body.contains("Erika Mustermann") && m.body != base.body,
+                "{lang}: mandate"
+            );
+            let nodate = t
+                .render(
+                    lang,
+                    "leak_access",
+                    with(ctx(false, false), &["leak", "date"], json!(null)),
+                )
+                .unwrap();
+            assert!(!nodate.body.contains("04.10.2013"), "{lang}");
+
+            let d = t.render(lang, "leak_damages", ctx(false, false)).unwrap();
+            for must in ["82", "C-340/21", "C-300/21", "VI ZR 10/24", "15.12.2026", "DC-ONE"] {
+                assert!(d.body.contains(must), "{lang}/leak_damages: {must}");
+            }
+            let amount = t
+                .render(lang, "leak_damages", with(ctx(false, false), &["amount"], json!(750)))
+                .unwrap();
+            assert!(amount.body.contains("750") && !d.body.contains("750"), "{lang}: amount");
+            let impact = t
+                .render(
+                    lang,
+                    "leak_damages",
+                    with(ctx(false, false), &["impact"], json!("IMPACT-XYZ")),
+                )
+                .unwrap();
+            assert!(impact.body.contains("IMPACT-XYZ"), "{lang}: impact");
+
+            let c = t
+                .render(
+                    lang,
+                    "complaint",
+                    with(
+                        with(ctx(false, false), &["reason"], json!("breach")),
+                        &["parent", "kind"],
+                        json!("leak_access"),
+                    ),
+                )
+                .unwrap();
+            for must in ["Adobe", "32", "33", "34", "DC-ONE"] {
+                assert!(c.body.contains(must), "{lang}/complaint breach: {must}");
+            }
         }
     }
 

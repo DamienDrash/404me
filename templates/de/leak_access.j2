@@ -1,0 +1,36 @@
+Betreff: Auskunft nach Art. 15 DSGVO zum Datenleck „{{ leak.title }}“ – Ref. {{ request.ref }}
+
+Sehr geehrte Damen und Herren,
+
+{% set poss = "ihrer" if mandate else "meiner" %}{% if mandate %}ich handle im Namen und mit Vollmacht von {{ profile.full_name }} (Vollmacht anbei).
+
+{% endif %}{{ "Nach" if mandate else "nach" }} öffentlich zugänglichen Angaben (Have I Been Pwned, {{ leak.url }}) waren personenbezogene Daten von Nutzerinnen und Nutzern Ihres Angebots{% if leak.domain %} {{ leak.domain }}{% endif %}{% if leak.date %} im Zusammenhang mit einem Vorfall vom {{ leak.date }}{% endif %} von einer Verletzung des Schutzes personenbezogener Daten betroffen{% if leak.data_classes %}, nach diesen Angaben insbesondere: {{ leak.data_classes|join(", ") }}{% endif %}. {% if leak.email %}Die E-Mail-Adresse {{ leak.email }}{% if not mandate %}, die zu meiner Person gehört,{% endif %} ist in den betroffenen Datensätzen enthalten.{% else %}{{ "Die vertretene Person hat" if mandate else "Ich habe" }} oder hatte bei Ihnen ein Kundenkonto.{% endif %}
+
+Ich bitte daher um Auskunft nach Art. 15 DSGVO, ob Sie personenbezogene Daten zu {{ poss }} Person verarbeiten, und falls ja:
+
+- eine unentgeltliche Kopie dieser Daten (Art. 15 Abs. 3 DSGVO),
+- die Verarbeitungszwecke und die Kategorien der Daten (Art. 15 Abs. 1 lit. a und b DSGVO),
+- die Empfänger, denen die Daten offengelegt wurden oder werden, möglichst namentlich (Art. 15 Abs. 1 lit. c DSGVO),
+- die geplante Speicherdauer oder die Kriterien für ihre Festlegung (Art. 15 Abs. 1 lit. d DSGVO),
+- alle verfügbaren Informationen über die Herkunft der Daten (Art. 15 Abs. 1 lit. g DSGVO).
+
+Zu dem Vorfall bitte ich außerdem um folgende Angaben, soweit sie nicht schon von Art. 15 DSGVO erfasst sind; sie entsprechen den Informationen, die Art. 34 Abs. 2 DSGVO für die Benachrichtigung betroffener Personen vorsieht:
+
+1. ob Daten zu {{ poss }} Person von dem Vorfall betroffen waren und welche genau (bei Passwörtern auch, in welcher Form sie gespeichert waren),
+2. wann der Vorfall stattfand, wann Sie davon Kenntnis erlangt haben und ob Unbefugte die Daten eingesehen, kopiert oder weitergegeben haben,
+3. die wahrscheinlichen Folgen und die Maßnahmen, die Sie ergriffen haben oder vorschlagen, um die Verletzung zu beheben und ihre nachteiligen Auswirkungen abzumildern (Art. 33 Abs. 3 lit. c und d DSGVO),
+4. Name und Kontaktdaten Ihrer bzw. Ihres Datenschutzbeauftragten oder einer sonstigen Anlaufstelle (Art. 33 Abs. 3 lit. b DSGVO),
+5. ob und wann Sie {{ "die vertretene Person" if mandate else "mich" }} nach Art. 34 DSGVO benachrichtigt haben, und falls nicht, aus welchem Grund.
+{% if with_erasure %}
+Außerdem verlange ich{{ " im Namen der vertretenen Person" if mandate else "" }} die Löschung aller zu {{ poss }} Person gespeicherten Daten, die für die Zwecke, für die sie erhoben wurden, nicht mehr notwendig sind, einschließlich des Kundenkontos (Art. 17 Abs. 1 lit. a DSGVO). Soweit Sie sich auf eine Einwilligung stützen, widerrufe ich diese mit Wirkung für die Zukunft (Art. 7 Abs. 3, Art. 17 Abs. 1 lit. b DSGVO). Bitte teilen Sie die Löschung allen Empfängern mit (Art. 19 DSGVO) und benennen Sie Aufbewahrungspflichten, die einer Löschung entgegenstehen, konkret (Art. 17 Abs. 3 DSGVO). Bitte erteilen Sie zuerst die Auskunft und löschen Sie die Daten erst danach, damit die Auskunft vollständig bleibt.
+{% endif %}
+Zur Identifizierung:
+Name: {{ profile.full_name }}
+Anschrift: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Frühere Anschrift: {{ a }}
+{% endfor %}{% for e in profile.emails %}E-Mail-Adresse: {{ e }}
+{% endfor %}
+Bitte antworten Sie unverzüglich, spätestens innerhalb eines Monats nach Eingang (Art. 12 Abs. 3 DSGVO), also bis zum {{ request.deadline }}, und geben Sie die Referenz {{ request.ref }} an.
+
+Mit freundlichen Grüßen
+{{ sender.name }}

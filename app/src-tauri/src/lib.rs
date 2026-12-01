@@ -91,6 +91,21 @@ pub fn run() {
             commands::set_recheck_months,
             commands::search_sites,
             commands::set_search_opt_in,
+            commands::breach_list_info,
+            commands::update_breach_list,
+            commands::list_leaks,
+            commands::get_leak,
+            commands::check_leaks_by_domain,
+            commands::scan_mailbox_leaks,
+            commands::check_leaks_hibp,
+            commands::set_hibp_key,
+            commands::remove_hibp_key,
+            commands::set_leak_step,
+            commands::set_leak_state,
+            commands::confirm_leak,
+            commands::set_leak_controller,
+            commands::draft_leak_request,
+            commands::draft_leak_damages,
         ])
         .run(tauri::generate_context!())
         .expect("error while running 404ME");

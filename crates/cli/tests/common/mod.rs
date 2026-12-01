@@ -201,6 +201,12 @@ impl Home {
         line[open + 1..line.len() - 1].to_string()
     }
 
+    /// Put a small leak list ([`BREACHES`]) into the data directory, as
+    /// `404me leaks update` would (no network in tests).
+    pub fn with_breaches(&self) {
+        std::fs::write(self.data().join("breaches.json"), BREACHES).unwrap();
+    }
+
     /// `init` plus one German profile; returns its short id.
     pub fn with_profile() -> (Self, String) {
         let h = Self::new();
@@ -211,5 +217,19 @@ impl Home {
 }
 
 pub const ERIKA: &str = r#"{"full_name":"Erika Mustermann","address":"Musterstr. 1, 50667 Köln","emails":["erika@example.org"],"country":"DE","region":"NW","language":"de","birthdate":"1980-01-01"}"#;
+
+/// A small leak list in the stored format (`BreachList`): a service with a company to
+/// write to, a spam list without one, and a shop with personal data.
+pub const BREACHES: &str = r#"{"fetched_at": "2026-11-30T10:00:00Z", "breaches": [
+  {"Name": "Adobe", "Title": "Adobe", "Domain": "adobe.com", "BreachDate": "2013-10-04", "AddedDate": "2013-12-04T00:00:00Z",
+   "PwnCount": 152445165, "Description": "In October 2013, 153 million Adobe accounts were breached.",
+   "DataClasses": ["Email addresses", "Password hints", "Passwords", "Usernames"], "IsVerified": true},
+  {"Name": "Collection1", "Title": "Collection #1", "Domain": "", "BreachDate": "2019-01-07", "AddedDate": "2019-01-16T21:46:07Z",
+   "PwnCount": 772904991, "Description": "A combo list", "DataClasses": ["Email addresses", "Passwords"],
+   "IsVerified": false, "IsSpamList": true},
+  {"Name": "Shop", "Title": "Shop GmbH", "Domain": "shop.co.uk", "BreachDate": "2024-02-01", "AddedDate": "2024-03-01T00:00:00Z",
+   "PwnCount": 1000, "Description": "",
+   "DataClasses": ["Names", "Physical addresses", "Dates of birth", "Phone numbers", "Partial credit card data"], "IsVerified": true}
+]}"#;
 
 pub const REPRESENTED: &str = r#"{"full_name":"Max Muster","address":"Weg 2, 10115 Berlin","country":"DE","agent":{"name":"Verein Beispiel e.V.","address":"Vereinsweg 1, 10115 Berlin","email":"verein@example.org"}}"#;

@@ -10,6 +10,7 @@ pub mod dossier;
 pub mod engine;
 pub mod error;
 pub mod i18n;
+pub mod leaks;
 pub mod mail;
 pub mod model;
 pub mod paths;

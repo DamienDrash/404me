@@ -1,0 +1,36 @@
+Asunto: Solicitud de acceso conforme al artículo 15 del RGPD relativa a la violación de la seguridad de los datos «{{ leak.title }}» – Ref. {{ request.ref }}
+
+Muy señores míos:
+
+{% if mandate %}Actúo en nombre y con mandato de {{ profile.full_name }} (se adjunta el mandato).
+
+{% endif %}Según información de acceso público (Have I Been Pwned, {{ leak.url }}), datos personales de usuarios de su servicio{% if leak.domain %} {{ leak.domain }}{% endif %} se vieron afectados por una violación de la seguridad de los datos personales{% if leak.date %} en relación con un incidente del {{ leak.date }}{% endif %}{% if leak.data_classes %}, según dicha información, en particular: {{ leak.data_classes|join(", ") }}{% endif %}. {% if leak.email %}La dirección de correo electrónico {{ leak.email }}{% if not mandate %}, que me pertenece,{% endif %} figura en los registros afectados.{% else %}{{ "La persona representada tiene o tenía" if mandate else "Tengo o tenía" }} una cuenta de cliente con ustedes.{% endif %}
+
+Por ello, conforme al artículo 15 del RGPD, les ruego que me confirmen si están tratando datos personales {{ "relativos a la persona representada" if mandate else "relativos a mi persona" }} y, en tal caso, que me faciliten:
+
+- una copia gratuita de dichos datos (artículo 15, apartado 3, del RGPD),
+- los fines del tratamiento y las categorías de datos personales de que se trate (artículo 15, apartado 1, letras a) y b), del RGPD),
+- los destinatarios a los que se comunicaron o serán comunicados los datos, a ser posible por su nombre (artículo 15, apartado 1, letra c), del RGPD),
+- el plazo previsto de conservación o los criterios utilizados para determinar este plazo (artículo 15, apartado 1, letra d), del RGPD),
+- cualquier información disponible sobre el origen de los datos (artículo 15, apartado 1, letra g), del RGPD).
+
+En relación con el incidente, les ruego asimismo que me faciliten la siguiente información, en la medida en que no esté ya comprendida en el artículo 15 del RGPD; corresponde a la información que el artículo 34, apartado 2, del RGPD prevé para la comunicación a los interesados:
+
+1. si el incidente afectó a datos {{ "relativos a la persona representada" if mandate else "relativos a mi persona" }} y a qué datos exactamente (en el caso de las contraseñas, también en qué forma estaban almacenadas),
+2. cuándo se produjo el incidente, cuándo tuvieron conocimiento de él y si personas no autorizadas consultaron, copiaron o transmitieron los datos,
+3. las consecuencias probables y las medidas adoptadas o propuestas para poner remedio a la violación y mitigar sus posibles efectos negativos (artículo 33, apartado 3, letras c) y d), del RGPD),
+4. el nombre y los datos de contacto de su delegado de protección de datos o de otro punto de contacto (artículo 33, apartado 3, letra b), del RGPD),
+5. si {{ "comunicaron a la persona representada" if mandate else "me comunicaron" }} la violación conforme al artículo 34 del RGPD y cuándo y, en caso negativo, por qué no.
+{% if with_erasure %}
+Asimismo, solicito{{ " en nombre de la persona representada" if mandate else "" }} la supresión de todos los datos personales {{ "relativos a ella" if mandate else "relativos a mi persona" }} que ya no sean necesarios en relación con los fines para los que fueron recogidos, incluida la cuenta de cliente (artículo 17, apartado 1, letra a), del RGPD). En la medida en que se basen en el consentimiento, lo retiro con efectos para el futuro (artículo 7, apartado 3, y artículo 17, apartado 1, letra b), del RGPD). Les ruego que comuniquen la supresión a todos los destinatarios (artículo 19 del RGPD) e indiquen concretamente las obligaciones de conservación que impidan la supresión (artículo 17, apartado 3, del RGPD). Les ruego que atiendan primero la solicitud de acceso y supriman los datos solo después, para que la información facilitada sea completa.
+{% endif %}
+A efectos de identificación:
+Nombre: {{ profile.full_name }}
+Dirección: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Dirección anterior: {{ a }}
+{% endfor %}{% for e in profile.emails %}Correo electrónico: {{ e }}
+{% endfor %}
+Les ruego que respondan sin dilación indebida y, en cualquier caso, en el plazo de un mes a partir de la recepción de la solicitud (artículo 12, apartado 3, del RGPD), es decir, a más tardar el {{ request.deadline }}, indicando la referencia {{ request.ref }}.
+
+Atentamente,
+{{ sender.name }}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-leaks"
+description = "Enables the list_leaks command without any pre-configured scope."
+commands.allow = ["list_leaks"]
+
+[[permission]]
+identifier = "deny-list-leaks"
+description = "Denies the list_leaks command without any pre-configured scope."
+commands.deny = ["list_leaks"]

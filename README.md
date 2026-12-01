@@ -57,6 +57,7 @@
 6. **Evidence:** sent and received mails, screenshots and a timeline, encrypted locally; export as a complaint dossier (ZIP).
 7. **Dashboard:** where you are listed, progress over time and what needs attention – only states backed by evidence (a finding or the broker's reply).
 8. **Re-finding:** a reminder to search again after a deletion (default 6 months); if an entry reappears, a new request becomes possible.
+9. **Data leaks:** which companies that hold your data had a leak, what leaked and what to do now – from the public [Have I Been Pwned](https://haveibeenpwned.com) list (CC BY 4.0), matched against services you name or the senders in your mailbox on your device, or with your own HIBP key. Steps depend on what leaked; letters to the company (access, erasure, a separate compensation claim for a confirmed leak) and a complaint to your authority. Details: [docs/LEAKS.md](docs/LEAKS.md).
 
 ## Desktop app
 
@@ -70,8 +71,9 @@ The app does everything the command line does, with a guided setup and no comman
 - **Cases** – each request with its letter, deadline bar, replies and a step-by-step history; reminders, identity replies and complaints are drafted from here.
 - **Broker catalog** – search, filter by category or channel (email, web form, letter), pick brokers and create the requests in one go.
 - **Form assistant** – for brokers that only take web forms: opens the broker's form in a private window and keeps you on its site; you fill it in yourself.
+- **Data leaks** – leaks that concern you, what leaked, the company behind it, steps to tick off and the letters to send.
 - **Profiles** – yourself, family members or clients with a written mandate.
-- Eight languages, light and dark, full keyboard control (`⌘K` / `Ctrl+K` search, `⌘1–6` / `Ctrl+1–6` screens), prepared for screen readers.
+- Eight languages, light and dark, full keyboard control (`⌘K` / `Ctrl+K` search, `⌘1–7` / `Ctrl+1–7` screens), prepared for screen readers.
 
 Download for macOS, Windows and Linux: [Installation](#installation). *The recording uses invented sample data.*
 
@@ -90,6 +92,7 @@ Download for macOS, Windows and Linux: [Installation](#installation). *The recor
 404me status                                 # cases, deadlines, next steps
 404me dashboard                              # where you are listed, progress, re-checks
 404me tick                                   # check deadlines, prepare reminders/complaints
+404me leaks check --mailbox                  # data leaks of companies that write to you
 404me mcp                                    # local MCP server for your AI assistant
 ```
 
@@ -117,7 +120,7 @@ Step by step: [docs/USER-GUIDE.md](docs/USER-GUIDE.md). More commands: `404me --
 | Collect data on a server | Everything stays on your device, encrypted (SQLCipher), key in the OS keychain |
 | Assess rejections legally | That would be a regulated legal service in Germany (§ 2 RDG). 404ME hands such cases to you, a consumer protection organisation or a lawyer |
 | Store copies of ID documents | Usually disproportionate (Art. 12(6) GDPR, EDPB Guidelines 01/2022) |
-| Claim damages | Tying requests to money claims can make them abusive (CJEU C-526/24) |
+| Put money claims in requests, or claim damages from brokers | Tying requests to money claims can make them abusive (CJEU C-526/24). The only compensation letter is a separate one for a data leak that is confirmed and affects you yourself (Art. 82 GDPR); 404ME never drafts it on its own or judges the amount |
 | Repeat requests en masse | One request per broker; a new one only after a documented re-finding |
 
 The reasoning is documented in [docs/legal/LEGAL-FRAMEWORK.md](docs/legal/LEGAL-FRAMEWORK.md). **404ME is not legal advice.**

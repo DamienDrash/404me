@@ -27,7 +27,7 @@
 Run in the browser preview (`npm run preview:mock`) at 1280×860 and 900×800:
 
 - **axe-core 4**: 0 violations on Dashboard, Cases, Catalog, Profiles, Settings, Help, a case view and the "Reply received" dialog, in light and in dark mode. (Fixed on the way: the four search landmarks now have distinct names.)
-- **Keyboard**: Tab starts with "Skip to content", then sidebar, context rail and content in reading order; every focused control shows the focus ring. `⌘1`–`⌘6` switch screens, `⌘B` collapses the sidebar, `⌘K` focuses the search, `Esc` closes dialogs and returns focus.
+- **Keyboard**: Tab starts with "Skip to content", then sidebar, context rail and content in reading order; every focused control shows the focus ring. `⌘1`–`⌘7` switch screens, `⌘B` collapses the sidebar, `⌘K` focuses the search, `Esc` closes dialogs and returns focus.
 - **Media queries present**: `forced-colors`, `prefers-reduced-motion`, `prefers-reduced-transparency`, print. Their visual effect still needs a look on a real system setting (the preview browser cannot emulate them).
 - Not covered: screen readers (B6 below) and real operating-system contrast settings.
 

@@ -132,8 +132,37 @@ Template names: `bundle` (objection + erasure, the normal case), `bundle/credit`
 | Data the representative may provide; no ID copy | GDPR Art. 5(1)(c) | CNIL-M art. 3 |
 | Representative reports progress, in particular extensions; informs the controller on revocation | – | CNIL-M arts. 5, 6 |
 | Purpose, validity, revocable | – | CNIL-M arts. 2, 6 |
-| No damages claims, no disclosure to third parties | – | not in CNIL-M; project rule (CJEU C-526/24, RDG – see `LEGAL-FRAMEWORK.md`) |
+| No damages claims, no disclosure to third parties | – | not in CNIL-M; project rule (CJEU C-526/24, RDG – see `LEGAL-FRAMEWORK.md`); 404ME also refuses `leak_damages` for represented profiles |
 | Place, date, signature | – | CNIL-M; EDPB-CF 3.3.3 h |
+
+### 2.8 `leak_access` – access request about a data leak
+
+| Clause | Legal basis | Derived from |
+|---|---|---|
+| Public source of the leak (Have I Been Pwned, link), date, what leaked | – | Facts; HIBP data CC BY 4.0 |
+| "My address is in the affected records" only when HIBP found it; else "I have or had an account" | – | Project rule: only true statements |
+| Copy, purposes and categories, recipients, retention, source | GDPR Art. 15(1)(a)–(d), (g), 15(3) | as `access` |
+| Incident questions: affected data (incl. password storage), times, unauthorised access, consequences and measures, contact point, Art. 34 notification | GDPR Art. 33(3)(b)–(d), 34(2) | Requested in addition, marked as such |
+| Optional erasure incl. account, withdrawal of consent, notify recipients, name retention duties; answer first, erase afterwards | GDPR Art. 7(3), 17(1)(a)(b), 17(3), 19 | as `bundle` |
+| Never mentions compensation | – | Project rule (CJEU C-526/24) |
+| One-month deadline, reference | GDPR Art. 12(3) | as `access` |
+
+### 2.9 `leak_damages` – compensation claim after a data leak
+
+| Clause | Legal basis | Derived from |
+|---|---|---|
+| Refers to the sent access request and the confirmed leak | – | Engine checks: request sent, leak confirmed, own profile |
+| Right to compensation; security duty; burden of proof; exemption only if not responsible | GDPR Art. 5(1)(f), 5(2), 24, 32, 82(1), 82(3); CJEU C-340/21 | |
+| Loss of control as damage; fear of misuse; no threshold | BGH VI ZR 10/24; CJEU C-340/21, C-300/21 | |
+| The person's own description of the consequences (optional) | – | Strengthens the individual assessment |
+| Sum named by the person, or a request for an offer; 14 days; bank details only on request | – | Project rule: no amount suggested by 404ME |
+| Further steps: complaint, legal action | GDPR Art. 77, 79, 82(6) | |
+
+### 2.10 `complaint`, reason `breach`
+
+| Clause | Legal basis | Derived from |
+|---|---|---|
+| Leak named with date and what leaked; examine security, notification, answer to the access request | GDPR Art. 5(1)(f), 32, 33, 34, 77 | EDPB template complaint form; only for confirmed leaks |
 
 ## 3. Points that remain uncertain
 
@@ -145,5 +174,7 @@ These are the points where the model letters or the law leave real doubt. The te
 4. Whether the time limit is suspended during identity checks (EDPB view, not case law) – the identity reply no longer claims either way.
 5. Whether § 174 BGB applies by analogy to mandates and whether a scanned mandate by email suffices – unchanged, open.
 6. Whether Russian- and Turkish-language letters are governed by the GDPR at all (Art. 3(2), Art. 27) or, towards Turkish controllers, by KVKK – not examined.
+7. Whether an unauthorised third party counts as a "recipient" under Art. 15(1)(c) – the leak letter asks separately.
+8. What amount of compensation is appropriate – 404ME suggests none; the person names a sum or asks for an offer.
 
 Comparison report behind this mapping: a German-language comparison of the templates with the sources above, prepared on 30.11.2026 (proposals P1–P13). It is not part of this repository.

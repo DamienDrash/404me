@@ -1,0 +1,36 @@
+Oggetto: Richiesta di accesso ai sensi dell'articolo 15 del GDPR relativa alla violazione dei dati «{{ leak.title }}» – Rif. {{ request.ref }}
+
+Gentili Signore e Signori,
+
+{% if mandate %}Agisco in nome e per conto di {{ profile.full_name }} (delega allegata).
+
+{% endif %}Secondo informazioni pubblicamente accessibili (Have I Been Pwned, {{ leak.url }}), dati personali di utenti del Vostro servizio{% if leak.domain %} {{ leak.domain }}{% endif %} sono stati interessati da una violazione dei dati personali{% if leak.date %} in relazione a un incidente del {{ leak.date }}{% endif %}{% if leak.data_classes %}, secondo tali informazioni in particolare: {{ leak.data_classes|join(", ") }}{% endif %}. {% if leak.email %}L'indirizzo e-mail {{ leak.email }}{% if not mandate %}, che mi appartiene,{% endif %} è contenuto nei dati interessati.{% else %}{{ "La persona rappresentata ha o aveva" if mandate else "Ho o avevo" }} un account cliente presso di Voi.{% endif %}
+
+Vi chiedo pertanto, ai sensi dell'articolo 15 del GDPR, di confermare se trattate dati personali {{ "che riguardano la persona rappresentata" if mandate else "che mi riguardano" }} e, in caso affermativo, di fornirmi:
+
+- una copia gratuita di tali dati (articolo 15, paragrafo 3, del GDPR),
+- le finalità del trattamento e le categorie di dati personali in questione (articolo 15, paragrafo 1, lettere a) e b), del GDPR),
+- i destinatari a cui i dati sono stati o saranno comunicati, possibilmente indicandoli nominativamente (articolo 15, paragrafo 1, lettera c), del GDPR),
+- il periodo di conservazione previsto oppure i criteri utilizzati per determinare tale periodo (articolo 15, paragrafo 1, lettera d), del GDPR),
+- tutte le informazioni disponibili sull'origine dei dati (articolo 15, paragrafo 1, lettera g), del GDPR).
+
+In merito all'incidente Vi chiedo inoltre le seguenti informazioni, nella misura in cui non siano già comprese nell'articolo 15 del GDPR; esse corrispondono alle informazioni che l'articolo 34, paragrafo 2, del GDPR prevede per la comunicazione all'interessato:
+
+1. se dati {{ "che riguardano la persona rappresentata" if mandate else "che mi riguardano" }} sono stati interessati dall'incidente e quali esattamente (per le password, anche in quale forma erano conservate),
+2. quando si è verificato l'incidente, quando ne siete venuti a conoscenza e se persone non autorizzate hanno visualizzato, copiato o trasmesso i dati,
+3. le probabili conseguenze e le misure adottate o di cui si propone l'adozione per porre rimedio alla violazione e per attenuarne i possibili effetti negativi (articolo 33, paragrafo 3, lettere c) e d), del GDPR),
+4. il nome e i dati di contatto del Vostro responsabile della protezione dei dati o di un altro punto di contatto (articolo 33, paragrafo 3, lettera b), del GDPR),
+5. se e quando avete comunicato la violazione {{ "alla persona rappresentata" if mandate else "a me" }} ai sensi dell'articolo 34 del GDPR e, in caso negativo, per quale motivo.
+{% if with_erasure %}
+Chiedo inoltre{{ " in nome della persona rappresentata" if mandate else "" }} la cancellazione di tutti i dati personali {{ "che la riguardano" if mandate else "che mi riguardano" }} che non sono più necessari rispetto alle finalità per le quali sono stati raccolti, compreso l'account cliente (articolo 17, paragrafo 1, lettera a), del GDPR). Nella misura in cui Vi basate sul consenso, lo revoco con effetto per il futuro (articolo 7, paragrafo 3, e articolo 17, paragrafo 1, lettera b), del GDPR). Vi chiedo di comunicare la cancellazione a tutti i destinatari (articolo 19 del GDPR) e di indicare concretamente gli eventuali obblighi di conservazione che ostano alla cancellazione (articolo 17, paragrafo 3, del GDPR). Vi chiedo di rispondere prima alla richiesta di accesso e di cancellare i dati solo successivamente, affinché le informazioni restino complete.
+{% endif %}
+Ai fini dell'identificazione:
+Nome e cognome: {{ profile.full_name }}
+Indirizzo: {{ profile.primary_address }}
+{% for a in profile.previous_addresses %}Indirizzo precedente: {{ a }}
+{% endfor %}{% for e in profile.emails %}Indirizzo e-mail: {{ e }}
+{% endfor %}
+Vi prego di rispondere senza ingiustificato ritardo e, comunque, al più tardi entro un mese dal ricevimento della richiesta (articolo 12, paragrafo 3, del GDPR), ossia entro il {{ request.deadline }}, indicando il riferimento {{ request.ref }}.
+
+Distinti saluti
+{{ sender.name }}
