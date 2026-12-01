@@ -1259,7 +1259,7 @@ fn run() -> Result<()> {
             let p = pick_profile(&e, profile)?;
             let b = e.broker(&broker)?;
             let until = Utc.from_utc_datetime(&valid_until.and_hms_opt(12, 0, 0).unwrap());
-            let until = fmt_date(until, &e.letter_language(&p, b));
+            let until = fmt_date(until, &e.letter_language(&p, &b));
             let l = e.mandate_text(&p.id, &broker, with_access, &until)?;
             println!("{}", l.body);
         }

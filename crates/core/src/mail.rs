@@ -429,6 +429,57 @@ pub fn fetch_imap(
     Ok(out)
 }
 
+/// Most recent messages looked at by a mailbox scan for leaks.
+pub const MAX_SCANNED_SENDERS: usize = 20_000;
+
+/// Sender domains in INBOX, for matching against the leak list (read-only; only the
+/// envelope's From is read, never a body). At most the newest
+/// [`MAX_SCANNED_SENDERS`] messages.
+pub fn fetch_sender_domains(cfg: &MailConfig, password: &str) -> Result<std::collections::BTreeSet<String>> {
+    let host = cfg
+        .imap_host
+        .as_deref()
+        .ok_or_else(|| Error::Invalid(Msg::code("noImap", "no IMAP host configured")))?;
+    let mut client = imap::Client::new(tls_stream(host, cfg.imap_port)?);
+    client.read_greeting().map_err(|e| Error::Mail(e.to_string().into()))?;
+    let mut session = client.login(&cfg.username, password).map_err(|(e, _)| {
+        Error::Mail(Msg::new(
+            "imapLogin",
+            [e.to_string()],
+            format!("IMAP login failed: {e}"),
+        ))
+    })?;
+    session
+        .examine("INBOX")
+        .map_err(|e| Error::Mail(e.to_string().into()))?;
+    let mut uids: Vec<u32> = session
+        .uid_search("ALL")
+        .map_err(|e| Error::Mail(e.to_string().into()))?
+        .into_iter()
+        .collect();
+    uids.sort_unstable();
+    let newest = &uids[uids.len().saturating_sub(MAX_SCANNED_SENDERS)..];
+    let mut domains = std::collections::BTreeSet::new();
+    for chunk in newest.chunks(500) {
+        let set = chunk.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
+        let fetches = session
+            .uid_fetch(set, "(UID ENVELOPE)")
+            .map_err(|e| Error::Mail(e.to_string().into()))?;
+        for f in fetches.iter() {
+            let Some(env) = f.envelope() else { continue };
+            for a in env.from.iter().flatten() {
+                if let Some(h) = a.host.as_deref().and_then(|h| std::str::from_utf8(h).ok())
+                    && let Some(d) = crate::leaks::normalize_domain(h)
+                {
+                    domains.insert(d);
+                }
+            }
+        }
+    }
+    let _ = session.logout();
+    Ok(domains)
+}
+
 /// Implicit-TLS connection (IMAPS) with rustls, certificates checked against the
 /// operating system's trust store (same trust as the system mail client).
 fn tls_stream(host: &str, port: u16) -> Result<rustls::StreamOwned<rustls::ClientConnection, std::net::TcpStream>> {
@@ -491,17 +542,21 @@ const MAX_HEADER_CHARS: usize = 200;
 /// to [`MAX_HEADER_CHARS`]. It ends up in the complaint timeline, the dossier
 /// and the MCP, where line breaks could inject content (security review L3).
 pub fn one_line(v: &str) -> String {
-    let mut s: String = v
-        .chars()
-        .map(|c| if c.is_control() { ' ' } else { c })
-        .collect::<String>()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ");
+    let mut s = one_line_unbounded(v);
     if s.chars().count() > MAX_HEADER_CHARS {
         s = s.chars().take(MAX_HEADER_CHARS - 1).collect::<String>() + "…";
     }
     s
+}
+
+/// Like [`one_line`], without the length limit.
+pub fn one_line_unbounded(v: &str) -> String {
+    v.chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn split_ids(v: &str) -> Vec<String> {

@@ -1,0 +1,20 @@
+Betreff: Schadensersatz nach Art. 82 DSGVO wegen des Datenlecks „{{ leak.title }}“ – Ref. {{ parent.ref }}
+
+Sehr geehrte Damen und Herren,
+
+am {{ parent.sent_date }} habe ich Sie wegen des Datenlecks „{{ leak.title }}“{% if leak.date %} vom {{ leak.date }}{% endif %} um Auskunft gebeten (Ref. {{ parent.ref }}). Meine personenbezogenen Daten waren von diesem Vorfall betroffen{% if leak.email %}; meine E-Mail-Adresse {{ leak.email }} ist in den betroffenen Datensätzen enthalten{% endif %}.{% if leak.data_classes %} Nach öffentlich zugänglichen Angaben (Have I Been Pwned, {{ leak.url }}) betraf der Vorfall insbesondere: {{ leak.data_classes|join(", ") }}.{% endif %}
+
+Nach Art. 82 Abs. 1 DSGVO hat jede Person, der wegen eines Verstoßes gegen die DSGVO ein materieller oder immaterieller Schaden entstanden ist, Anspruch auf Schadenersatz gegen den Verantwortlichen. Sie waren verpflichtet, die Sicherheit der Daten durch geeignete technische und organisatorische Maßnahmen zu gewährleisten (Art. 5 Abs. 1 lit. f, Art. 24 und 32 DSGVO). Dass Ihre Maßnahmen geeignet waren, haben Sie nachzuweisen (Art. 5 Abs. 2, Art. 24 Abs. 1 DSGVO; EuGH, Urteil vom 14. Dezember 2023, C-340/21); von der Haftung befreit Sie nur der Nachweis, dass Sie in keinerlei Hinsicht für den Schaden verantwortlich sind (Art. 82 Abs. 3 DSGVO).
+
+Durch den Vorfall habe ich die Kontrolle über meine Daten verloren. Der Bundesgerichtshof hat entschieden, dass bereits der bloße und kurzzeitige Verlust der Kontrolle über eigene personenbezogene Daten ein immaterieller Schaden im Sinne von Art. 82 Abs. 1 DSGVO sein kann, ohne dass die Daten missbraucht worden sein müssen (Urteil vom 18. November 2024, VI ZR 10/24). Nach der Rechtsprechung des EuGH kann auch die begründete Befürchtung eines Missbrauchs ein immaterieller Schaden sein (Urteil vom 14. Dezember 2023, C-340/21), und eine Erheblichkeitsschwelle besteht nicht (Urteil vom 4. Mai 2023, C-300/21).
+{% if impact %}
+Konkret hat der Vorfall für mich folgende Folgen:
+{{ impact }}
+{% endif %}
+Ich fordere Sie auf, Ihre Haftung dem Grunde nach anzuerkennen und {% if amount %}mir zum Ausgleich des Schadens {{ amount }} EUR zu zahlen{% else %}mir ein angemessenes Angebot zum Ausgleich des Schadens zu unterbreiten{% endif %}. Bitte antworten Sie bis zum {{ reply_by }} unter Angabe der Referenz {{ parent.ref }}. Meine Kontoverbindung teile ich Ihnen auf Anfrage mit.
+
+Erhalte ich bis dahin keine zufriedenstellende Antwort, behalte ich mir weitere Schritte vor, insbesondere eine Beschwerde bei der zuständigen Aufsichtsbehörde (Art. 77 DSGVO) und die gerichtliche Geltendmachung (Art. 79, 82 Abs. 6 DSGVO).
+
+Mit freundlichen Grüßen
+{{ sender.name }}
+{{ profile.primary_address }}

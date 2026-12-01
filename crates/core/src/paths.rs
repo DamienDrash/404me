@@ -38,6 +38,11 @@ impl Paths {
         self.root.join("catalog.json")
     }
 
+    /// Public leak list from Have I Been Pwned (no personal data).
+    pub fn breach_list(&self) -> PathBuf {
+        self.root.join("breaches.json")
+    }
+
     pub fn ensure(&self) -> Result<()> {
         for d in [
             self.root.clone(),

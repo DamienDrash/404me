@@ -104,6 +104,10 @@ pub enum RequestKind {
     IdentityReply,
     Complaint,
     Mandate,
+    /// After a data leak: Art. 15 access to what the leak affected (+ optional Art. 17).
+    LeakAccess,
+    /// After a confirmed data leak: claim for compensation under Art. 82 GDPR.
+    LeakDamages,
 }
 
 impl RequestKind {
@@ -115,6 +119,8 @@ impl RequestKind {
             Self::IdentityReply => "identity_reply",
             Self::Complaint => "complaint",
             Self::Mandate => "mandate",
+            Self::LeakAccess => "leak_access",
+            Self::LeakDamages => "leak_damages",
         }
     }
     pub fn parse(s: &str) -> Result<Self> {
@@ -125,12 +131,14 @@ impl RequestKind {
             "identity_reply" => Self::IdentityReply,
             "complaint" => Self::Complaint,
             "mandate" => Self::Mandate,
+            "leak_access" => Self::LeakAccess,
+            "leak_damages" => Self::LeakDamages,
             o => return Err(Error::Invalid(format!("unknown request kind {o}").into())),
         })
     }
     /// Main requests start a case with its own deadline.
     pub fn is_primary(self) -> bool {
-        matches!(self, Self::Bundle | Self::Access)
+        matches!(self, Self::Bundle | Self::Access | Self::LeakAccess)
     }
 }
 
@@ -417,9 +425,14 @@ mod tests {
             RequestKind::IdentityReply,
             RequestKind::Complaint,
             RequestKind::Mandate,
+            RequestKind::LeakAccess,
+            RequestKind::LeakDamages,
         ] {
             assert_eq!(RequestKind::parse(k.as_str()).unwrap(), k);
-            assert_eq!(k.is_primary(), matches!(k, RequestKind::Bundle | RequestKind::Access));
+            assert_eq!(
+                k.is_primary(),
+                matches!(k, RequestKind::Bundle | RequestKind::Access | RequestKind::LeakAccess)
+            );
         }
         assert!(RequestKind::parse("letter").is_err());
         for c in [

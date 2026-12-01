@@ -3,6 +3,7 @@
 //! Every rule derived from the legal analysis (docs/legal/LEGAL-FRAMEWORK.md) is
 //! enforced here, so that no front end can bypass it.
 
+use std::borrow::Cow;
 use std::collections::HashSet;
 use std::path::PathBuf;
 
@@ -24,6 +25,9 @@ use crate::search::{self, SearchOutcome};
 use crate::secrets;
 use crate::store::{Evidence, Finding, Store};
 use crate::templates::{Letter, Templates};
+
+mod leak_ops;
+pub use leak_ops::{LEAK_PREFIX, LeakCheck, LeakView, PreparedHibp, PreparedMailboxScan, StepView};
 
 pub struct Engine {
     pub store: Store,
@@ -258,6 +262,16 @@ impl Engine {
         })
     }
 
+    /// IMAP password: its own entry, else the SMTP password (same account).
+    fn imap_password(&self, cfg: &MailConfig) -> Result<String> {
+        match std::env::var("FOUR04ME_IMAP_PASSWORD") {
+            Ok(p) => Ok(p),
+            Err(_) => secrets::get(&secrets::imap_password_name(&cfg.username))?
+                .map(Ok)
+                .unwrap_or_else(|| self.mail_password(cfg)),
+        }
+    }
+
     // ------------------------------------------------------------ profiles
 
     pub fn add_profile(&self, mut p: Profile) -> Result<Profile> {
@@ -272,10 +286,21 @@ impl Engine {
 
     // ------------------------------------------------------------ requests
 
-    pub fn broker(&self, id: &str) -> Result<&Broker> {
-        self.catalog
-            .broker(id)
-            .ok_or_else(|| Error::NotFound(format!("broker {id}").into()))
+    /// A broker from the catalog, or – for `leak:<name>` – the company behind a data
+    /// leak as the person entered it.
+    pub fn broker(&self, id: &str) -> Result<Cow<'_, Broker>> {
+        if let Some(b) = self.catalog.broker(id) {
+            return Ok(Cow::Borrowed(b));
+        }
+        if let Some(name) = id.strip_prefix(LEAK_PREFIX) {
+            return self.leak_broker(name).map(Cow::Owned);
+        }
+        Err(Error::NotFound(format!("broker {id}").into()))
+    }
+
+    /// Display name of a case's recipient (broker or leaking company).
+    pub fn broker_name(&self, id: &str) -> String {
+        self.broker(id).map(|b| b.name.clone()).unwrap_or_else(|_| id.to_string())
     }
 
     /// Anti-abuse rule: one open case per person and broker; a new case only after
@@ -359,9 +384,9 @@ impl Engine {
     /// country; complaints and mandates the person's own country).
     pub fn language_of(&self, r: &Request) -> Result<String> {
         let p = self.store.profile(&r.profile_id)?;
-        Ok(match (r.kind, self.catalog.broker(&r.broker_id)) {
+        Ok(match (r.kind, self.broker(&r.broker_id).ok()) {
             (RequestKind::Complaint | RequestKind::Mandate, _) | (_, None) => p.letter_language_for(&p.country),
-            (_, Some(b)) => self.letter_language(&p, b),
+            (_, Some(b)) => self.letter_language(&p, &b),
         })
     }
 
@@ -381,6 +406,7 @@ impl Engine {
     pub fn create_request(&self, profile_id: &str, broker_id: &str, opts: &CreateOptions) -> Result<Request> {
         let p = self.store.profile(profile_id)?;
         let b = self.broker(broker_id)?;
+        let b: &Broker = &b;
         self.check_may_create(profile_id, broker_id)?;
         let kind = if opts.access_only {
             RequestKind::Access
@@ -475,6 +501,7 @@ impl Engine {
             )));
         }
         let b = self.broker(broker_id)?;
+        let b: &Broker = &b;
         let lang = self.letter_language(&p, b);
         self.render(
             &p,
@@ -516,7 +543,7 @@ impl Engine {
             return Ok(false);
         }
         let p = self.store.profile(&r.profile_id)?;
-        let lang = self.letter_language(&p, self.broker(&r.broker_id)?);
+        let lang = self.letter_language(&p, &*self.broker(&r.broker_id)?);
         let new = fmt_date(deadlines::response_deadline(at), &lang);
         if r.body.contains(&new) {
             return Ok(false);
@@ -987,6 +1014,7 @@ impl Engine {
         Self::require_deadline_passed(&parent)?;
         let p = self.store.profile(&parent.profile_id)?;
         let b = self.broker(&parent.broker_id)?;
+        let b: &Broker = &b;
         let lang = self.letter_language(&p, b);
         let letter = self.render(&p, b, "reminder", &lang, self.parent_ctx(&parent, &lang))?;
         self.child_letter(
@@ -1005,6 +1033,7 @@ impl Engine {
         Self::require_sent(&parent)?;
         let p = self.store.profile(&parent.profile_id)?;
         let b = self.broker(&parent.broker_id)?;
+        let b: &Broker = &b;
         let lang = self.letter_language(&p, b);
         let letter = self.render(&p, b, "identity_reply", &lang, self.parent_ctx(&parent, &lang))?;
         self.child_letter(
@@ -1042,9 +1071,10 @@ impl Engine {
     }
 
     /// Prepare an Art. 77 complaint to the authority at the user's residence.
-    /// `reason`: no_response | rejected | obstruction | refound
+    /// `reason`: no_response | rejected | obstruction | refound | breach (data leak:
+    /// only for a leak case whose leak is confirmed)
     pub fn draft_complaint(&self, case_id: &str, reason: &str) -> Result<Request> {
-        if !matches!(reason, "no_response" | "rejected" | "obstruction" | "refound") {
+        if !matches!(reason, "no_response" | "rejected" | "obstruction" | "refound" | "breach") {
             return Err(Error::Invalid(format!("unknown complaint reason {reason}").into()));
         }
         let mut parent = self.store.request(case_id)?;
@@ -1087,11 +1117,16 @@ impl Engine {
                     )));
                 }
             }
+            // "My data were in the leak" only for a leak case with a confirmed leak.
+            "breach" => {
+                self.confirmed_leak_of_case(&parent)?;
+            }
             // Obstruction (web form only, ID copy demanded): the sent request is enough.
             _ => {}
         }
         let p = self.store.profile(&parent.profile_id)?;
         let b = self.broker(&parent.broker_id)?;
+        let b: &Broker = &b;
         let authority = self
             .catalog
             .authority_for(&p.country, p.region.as_deref())
@@ -1126,6 +1161,11 @@ impl Engine {
             })
             .collect();
         let finding = self.store.findings(&p.id, &b.id)?.pop();
+        let leak = if parent.kind == RequestKind::LeakAccess {
+            self.leak_letter_ctx(&parent, lang)?
+        } else {
+            serde_json::Value::Null
+        };
         // "despite a reminder" only when one was actually sent.
         let reminded = self
             .store
@@ -1149,6 +1189,7 @@ impl Engine {
                 "attachments": attachments,
                 "finding": finding.map(|f| json!({"date": fmt_date(f.at, lang), "url": f.url})),
                 "parent": {"ref": parent.reference, "kind": parent.kind.as_str(), "reminded": reminded},
+                "leak": leak,
             }),
         )?;
         let (channel, recipient) = match (&authority.complaint_url, &authority.email) {
@@ -1238,7 +1279,7 @@ impl Engine {
     /// Checks the rate limit (at most one search per broker and minute).
     pub fn prepare_search(&self, profile_id: &str, broker_id: &str) -> Result<PreparedSearch> {
         let profile = self.store.profile(profile_id)?;
-        let broker = self.broker(broker_id)?.clone();
+        let broker = self.broker(broker_id)?.into_owned();
         let key = format!("search-last:{}", broker.id);
         if let Some(last) = self
             .store
@@ -1290,6 +1331,7 @@ impl Engine {
     /// the user confirmed having the site's permission.
     pub fn set_search_opt_in(&self, broker_id: &str, on: bool) -> Result<()> {
         let b = self.broker(broker_id)?;
+        let b: &Broker = &b;
         if b.search.is_none() {
             return Err(Error::Invalid(Msg::code("noSearch", "this broker has no search entry")));
         }
@@ -1447,12 +1489,7 @@ impl Engine {
         let cfg = self
             .mail_config()?
             .ok_or_else(|| Error::Invalid(Msg::code("noMailAccount", "no mail account configured")))?;
-        let password = match std::env::var("FOUR04ME_IMAP_PASSWORD") {
-            Ok(p) => p,
-            Err(_) => secrets::get(&secrets::imap_password_name(&cfg.username))?
-                .map(Ok)
-                .unwrap_or_else(|| self.mail_password(&cfg))?,
-        };
+        let password = self.imap_password(&cfg)?;
         let requests = self.store.requests()?;
         let Some(oldest) = requests.iter().filter_map(|r| r.sent_at).min() else {
             return Ok(None);
@@ -1806,11 +1843,7 @@ impl Engine {
             if !r.kind.is_primary() || profile_id.is_some_and(|p| p != r.profile_id) {
                 continue;
             }
-            let broker_name = self
-                .catalog
-                .broker(&r.broker_id)
-                .map(|b| b.name.clone())
-                .unwrap_or(r.broker_id.clone());
+            let broker_name = self.broker_name(&r.broker_id);
             let next_step = r.status.next_step(lang);
             let due = match r.status {
                 Status::Sent | Status::Query => r.effective_deadline(),
@@ -1840,11 +1873,7 @@ impl Engine {
             let data = self.evidence_bytes(&e)?;
             evidence.push((e, data));
         }
-        let broker_name = self
-            .catalog
-            .broker(&case.broker_id)
-            .map(|b| b.name.clone())
-            .unwrap_or_default();
+        let broker_name = self.broker(&case.broker_id).map(|b| b.name.clone()).unwrap_or_default();
         // The dossier accompanies a complaint to the authority of the person's country.
         let p = self.store.profile(&case.profile_id)?;
         let lang = p.letter_language_for(&p.country);
@@ -2281,6 +2310,7 @@ fn letter_label(kind: RequestKind, lang: &str) -> Option<String> {
         RequestKind::Bundle | RequestKind::Access | RequestKind::Reminder | RequestKind::IdentityReply => {
             Some(t(lang, &format!("letter.{}", kind.as_str())))
         }
+        RequestKind::LeakAccess | RequestKind::LeakDamages => Some(t(lang, &format!("letter.{}", kind.as_str()))),
         RequestKind::Complaint | RequestKind::Mandate => None,
     }
 }
