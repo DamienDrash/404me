@@ -179,6 +179,7 @@ Installers:
 - Architecture: x64
   InstallerUrl: {dl}/{exe}
   InstallerSha256: {sha(exe).upper()}
+  ProductCode: 404ME # uninstall key written by the Tauri NSIS installer (checked in the Packages workflow)
 ManifestType: installer
 ManifestVersion: 1.10.0
 """)
