@@ -29,6 +29,7 @@ It describes the code as of the current `main` branch. Report vulnerabilities pr
    B1 mail server     B2 catalog update      B3 approved search sites    B4 MCP client → AI provider
    (SMTP/IMAP, TLS)   (GitHub, minisign)     (https, robots.txt)         (outside our control)
                          B5 GitHub releases / CI (build and distribution)
+                         B7 Have I Been Pwned (leak list; optional address search)
 ```
 
 - **B0 – Device.** The operating system account is trusted. Other local users and someone who obtains the disk or a backup are not.
@@ -38,6 +39,7 @@ It describes the code as of the current `main` branch. Report vulnerabilities pr
 - **B4 – MCP client and AI provider.** The assistant is a separate program; whatever 404ME returns to it can reach its AI provider.
 - **B5 – GitHub (source, CI, releases).** Trusted for building, but users should be able to check what they downloaded.
 - **B6 – Form-assistant webview.** Displays a broker's remote web form inside the app; that page is untrusted.
+- **B7 – Have I Been Pwned.** The public leak list (HTTPS, not signed) is untrusted input. The optional account search sends the user's email addresses there with the user's own API key; HIBP is trusted with those addresses only to the extent the user consented.
 
 ## 3. Threats and mitigations (STRIDE)
 
@@ -58,6 +60,9 @@ It describes the code as of the current `main` branch. Report vulnerabilities pr
 | T13 | B5 | Tampering / Spoofing | Compromised dependency or build injects code into the release | `Cargo.lock` committed and enforced with `--locked` / `cargo fetch --locked` in `.github/workflows/release.yml`; `cargo audit` in CI with documented exceptions (`.cargo/audit.toml`); reproducible-build settings (`SOURCE_DATE_EPOCH`, `--remap-path-prefix`, deterministic tarballs) | Dependencies are not vendored or reviewed line by line; GitHub Actions are pinned by major tag, not commit SHA. |
 | T14 | B5 | Tampering / Spoofing | Download replaced (mirror, compromised release, MITM) | `SHA256SUMS` over all release assets and GitHub build-provenance attestations (`actions/attest-build-provenance`), verification steps in `docs/RELEASING.md`; code signing for the desktop app when certificates are configured | Users who do not verify. Unsigned installers trigger OS warnings that users learn to click away. |
 | T15 | B0 | Tampering | Data folder edited behind the app's back (e.g. evidence swapped) | Data folder permissions; each evidence file stored with its SHA-256 in the encrypted database (`crates/core/src/engine.rs`, `crates/core/src/store.rs`) | Same-user malware can change both. |
+| T16 | B7 | Tampering / Information disclosure | Tampered or malicious leak list (compromised HIBP, TLS interception) injects text into letters, the app or the MCP, or invents leaks | Names checked against a strict pattern, duplicates dropped; titles, descriptions and data classes reduced to one line of plain text and cut (`crates/core/src/leaks.rs` `parse_list`); size cap 20 MB, 30 s timeout, no redirects; letters use only name, title, date, domain and data classes, and every letter is a draft the user reviews; the company's contact is entered by the user, never taken from the list | A forged list can show leaks that never happened; the user sees HIBP's link for every leak. The list is not signed (HIBP offers no signature). |
+| T17 | B7 | Information disclosure | Email addresses reach HIBP | Only on the user's explicit consent (stored with a timestamp) and with the user's own key from the keychain; only the profile's own addresses; the request carries nothing else (`crates/core/src/engine/leak_ops.rs` `prepare_hibp_check`); the MCP server cannot run it | HIBP learns which addresses were searched from the user's IP. |
+| T18 | B1 | Information disclosure | Mailbox scan for leaks reads more of the mailbox than needed | Read-only (`EXAMINE`), only IMAP envelopes (`UID ENVELOPE`), never bodies, newest 20,000 messages; sender domains stay in memory, only matches with the leak list are stored (`crates/core/src/mail.rs` `fetch_sender_domains`) | The envelope also carries subjects and recipients over the user's own TLS connection; 404ME discards them. |
 
 ## 4. Residual risks (summary)
 

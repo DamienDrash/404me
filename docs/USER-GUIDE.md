@@ -159,6 +159,19 @@ Every sent and received mail, every attachment (screenshots, letters) and every 
 
 Use it for a complaint or for advice.
 
+## 8. Data leaks
+
+*Data leaks* (CLI: `404me leaks`) shows which known leaks concern you, what leaked, and what to do. Details and the legal background: [LEAKS.md](LEAKS.md).
+
+1. **Get the list.** *Update list* (`404me leaks update`) downloads the public list of known leaks from Have I Been Pwned. No personal data is sent.
+2. **Find your leaks.** Most private first:
+   - name the services you have accounts with (`404me leaks check --domain adobe.com --domain …`) – matched on your device;
+   - scan the senders in your mailbox (`404me leaks check --mailbox`) – reads only who wrote to you, keeps only matches;
+   - search your email addresses at Have I Been Pwned (`404me leaks hibp-key`, then `404me leaks check --hibp`) – needs your own paid key and your consent, because the addresses are sent to HIBP. Only this shows that your address itself was in a leak.
+3. **Protect yourself.** Each leak lists steps that fit what leaked: change passwords, turn on two-factor sign-in, check statements, watch for phishing or identity theft. Tick them off as you go.
+4. **Ask the company.** Enter whom to write to (from the company's privacy notice), then draft the access request (`404me leaks request <leak>`, optionally `--erase`). It runs as a case with the usual deadline and reminder.
+5. **If your data were affected** (HIBP found your address, or the company confirmed it – record that with *Confirm*): you can draft a compensation claim (`404me leaks damages <leak>`, optional amount and your own description of the consequences) and a complaint to your authority (`404me complain <ref> --reason breach`). Both are your decision; 404ME never sends or claims anything on its own, and it does not draft claims for someone else.
+
 ## Several people, mandates
 
 Under *Profiles* you can add more people, for example relatives. If you act for someone else, they must give you a **written mandate**. *Print mandate* (CLI: `404me mandate <broker> --valid-until <date>`) creates one for them to sign. If you help other people regularly or as an organisation, read [ORGANISATIONS.md](ORGANISATIONS.md) first.
@@ -181,7 +194,8 @@ Letters are written in the language of the broker's country by default; you can 
 - 404ME contacts only:
   - your mail server,
   - GitHub, if you choose to update the catalog (the update is signed),
-  - search pages of cleared brokers, when you start a search.
+  - search pages of cleared brokers, when you start a search,
+  - Have I Been Pwned, when you update the leak list (no personal data) or search your addresses there (your addresses, with your own key and consent).
 
   There is no telemetry.
 
