@@ -5,6 +5,11 @@ class Num404me < Formula
   version "1.0.0-alpha.1"
   license any_of: ["MIT", "Apache-2.0"]
 
+  livecheck do
+    url :stable
+    strategy :github_releases
+  end
+
   on_macos do
     on_arm do
       url "https://github.com/DamienDrash/404me/releases/download/v#{version}/404me-v#{version}-aarch64-apple-darwin.tar.gz"
@@ -21,11 +26,6 @@ class Num404me < Formula
       url "https://github.com/DamienDrash/404me/releases/download/v#{version}/404me-v#{version}-x86_64-unknown-linux-gnu.tar.gz"
       sha256 "94fe8a8d63f997c73f6d9a1cef1532d243336d64e3d14279044dadae38779651"
     end
-  end
-
-  livecheck do
-    url :stable
-    strategy :github_releases
   end
 
   def install
