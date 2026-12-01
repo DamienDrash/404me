@@ -6,6 +6,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ### Added
 - **Install instructions tested by agents:** three simulated users (beginner, intermediate, expert) set up the MCP server from the docs alone. llms-install.md now gives checksum commands, absolute paths, the Gatekeeper note, client configuration locations, the read-only tool list, and says that `init` and `profile add` need a terminal; MCP.md documents `FOUR04ME_HOME` and `FOUR04ME_DB_KEY`; RELEASING.md shows truly offline provenance checks.
+- **Container image:** `packaging/docker/Dockerfile` runs the MCP server from the released, checksum-verified program; a CI job builds it and checks the MCP handshake. Used for Glama's automated checks.
 - **Test coverage is measured:** a CI job reports line and region coverage of core and command line (cargo-llvm-cov); 68.6 % of lines on 2026-12-01, core library about 81 %.
 - **OpenSSF Best Practices:** the project is registered (project 17349, level passing) with a badge in the README; `fuzz/osv-scanner.toml` repeats the documented exceptions for the fuzzing lockfile; CONTRIBUTING.md states the test policy (tests with every change, CI on three systems, warnings as errors).
 - **Online catalog updates are signed:** the public minisign key ships with the app; an update takes the newest published release whose catalog carries a valid signature.
