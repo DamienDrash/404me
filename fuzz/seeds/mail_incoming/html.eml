@@ -1,0 +1,11 @@
+From: privacy@broker.example
+Subject: =?utf-8?q?Ihre_Anfrage?=
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b"
+
+--b
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Bitte senden Sie uns eine <b>Kopie</b> Ihres Ausweises.</p>
+--b--

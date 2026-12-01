@@ -184,8 +184,19 @@ pub struct SenderAuth {
 
 impl SenderAuth {
     pub fn parse(header: &str) -> Self {
-        let result = |method: &str| -> Option<bool> {
-            let re = regex::Regex::new(&format!(r"(?i)(?:^|[;\s]){method}\s*=\s*([a-z]+)")).ok()?;
+        // Compiled once: replies are checked one after another during every mail fetch.
+        static METHODS: once_cell::sync::Lazy<[regex::Regex; 3]> = once_cell::sync::Lazy::new(|| {
+            ["dkim", "spf", "dmarc"]
+                .map(|m| regex::Regex::new(&format!(r"(?i)(?:^|[;\s]){m}\s*=\s*([a-z]+)")).expect("valid regex"))
+        });
+        static PROP: once_cell::sync::Lazy<regex::Regex> = once_cell::sync::Lazy::new(|| {
+            regex::Regex::new(
+                r"(?i)^\s*(dkim|spf)\s*=\s*pass\b.*?\b(?:header\.d|header\.i|smtp\.mailfrom)\s*=\s*([^\s;]+)",
+            )
+            .expect("valid regex")
+        });
+        let result = |i: usize| -> Option<bool> {
+            let re = &METHODS[i];
             // A message can carry several signatures: one pass is enough for DKIM.
             let verdicts: Vec<String> = re.captures_iter(header).map(|c| c[1].to_ascii_lowercase()).collect();
             if verdicts.is_empty() {
@@ -201,13 +212,9 @@ impl SenderAuth {
                 None
             }
         };
-        let prop = regex::Regex::new(
-            r"(?i)^\s*(dkim|spf)\s*=\s*pass\b.*?\b(?:header\.d|header\.i|smtp\.mailfrom)\s*=\s*([^\s;]+)",
-        )
-        .ok();
         let mut passed: Vec<String> = header
             .split(';')
-            .filter_map(|seg| prop.as_ref()?.captures(seg))
+            .filter_map(|seg| PROP.captures(seg))
             .filter_map(|c| {
                 let v = c[2].trim_matches('"').to_ascii_lowercase();
                 let d = v.rsplit_once('@').map_or(v.as_str(), |(_, d)| d).to_string();
@@ -217,9 +224,9 @@ impl SenderAuth {
         passed.sort();
         passed.dedup();
         Self {
-            dkim: result("dkim"),
-            spf: result("spf"),
-            dmarc: result("dmarc"),
+            dkim: result(0),
+            spf: result(1),
+            dmarc: result(2),
             passed,
         }
     }

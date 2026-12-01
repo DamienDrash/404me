@@ -1,0 +1,42 @@
+# Fuzz targets for everything 404ME parses from outside: broker replies (mail),
+# the mail provider's Authentication-Results header, From addresses and the
+# online catalog. Run with nightly Rust and cargo-fuzz, e.g.
+#   cargo +nightly fuzz run mail_incoming -- -max_total_time=60
+# The CI job "Fuzzing" (.github/workflows/fuzz.yml) runs each target every week.
+[package]
+name = "four04me-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+four04me-core = { path = "../crates/core" }
+
+# Not part of the main workspace: needs nightly and its own lock file.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "mail_incoming"
+path = "fuzz_targets/mail_incoming.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sender_check"
+path = "fuzz_targets/sender_check.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "catalog_json"
+path = "fuzz_targets/catalog_json.rs"
+test = false
+doc = false
+bench = false

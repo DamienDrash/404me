@@ -84,6 +84,13 @@ gh attestation verify SHA256SUMS --repo DamienDrash/404me
 
 The output names the workflow (`.github/workflows/release.yml`), the tag and the commit the file was built from. Verification fails for files that were not produced by this repository's release workflow.
 
+Offline, with the signed provenance bundle attached to every release (`404me-<tag>.intoto.jsonl`, from v1.0.0-alpha.1 on):
+
+```sh
+gh attestation verify SHA256SUMS --repo DamienDrash/404me --bundle 404me-v1.2.3.intoto.jsonl \
+  --signer-workflow DamienDrash/404me/.github/workflows/release.yml
+```
+
 **Catalog signature** (once a catalog key is configured):
 
 ```sh

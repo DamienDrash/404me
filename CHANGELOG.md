@@ -16,6 +16,8 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - **Sender check for replies (R19):** a reply from a domain that is none of the broker's, or whose DMARC/DKIM check failed at the user's provider, is kept but marked with a warning.
 - **Form window stays on the broker's site (R20):** links and pop-ups to other sites ask first.
 - **SMTP checks certificates with the operating system (R21),** like IMAP.
+- **Fuzzing:** cargo-fuzz targets for broker replies, the sender check and the online catalog (`fuzz/`), run weekly with AddressSanitizer (`.github/workflows/fuzz.yml`); about 530,000 inputs locally without a crash. The sender check now compiles its patterns once (about 12× faster).
+- Every release carries its signed provenance bundle `404me-<tag>.intoto.jsonl` for offline verification; added to v1.0.0-alpha.1 afterwards.
 - `serde_with` 3.17 → 3.25 (GHSA-7gcf-g7xr-8hxj, build-time dependency of Tauri). SECURITY.md states response times and coordinated disclosure.
 
 ### Changed (sponsoring)
