@@ -103,7 +103,7 @@ Step by step: [docs/USER-GUIDE.md](docs/USER-GUIDE.md). More commands: `404me --
 `404me mcp` lets an AI assistant you already use (Claude Desktop, Claude Code or any MCP client) read your cases and prepare drafts. It cannot send, delete or give legal assessments; sending stays with you. Setup and privacy notes: [docs/MCP.md](docs/MCP.md).
 
 - **Claude Desktop:** download `404me-mcp-<version>.mcpb` from the [releases](https://github.com/DamienDrash/404me/releases) and open it – Claude Desktop installs the server in one step (MCP Bundle).
-- **Any MCP client:** run `404me mcp` (stdio), e.g. `claude mcp add 404me -- 404me mcp`. Add `--read-only` to allow reading only.
+- **Any MCP client:** run `404me mcp` (stdio), e.g. `claude mcp add 404me -- 404me mcp`; use the absolute path if `404me` is not on the client's `PATH`. Add `--read-only` to allow reading only and `--lang de` (or en, fr, es, it, ru, bg, tr) for the language. Instructions for AI agents such as Cline: [llms-install.md](llms-install.md).
 - Listed in the official [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.DamienDrash/404me) as `io.github.DamienDrash/404me`.
 
 *Tool calls and results in the recording are real output of `404me mcp` on a test database; the assistant's wording is an example.*

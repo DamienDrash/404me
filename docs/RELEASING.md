@@ -84,12 +84,16 @@ gh attestation verify SHA256SUMS --repo DamienDrash/404me
 
 The output names the workflow (`.github/workflows/release.yml`), the tag and the commit the file was built from. Verification fails for files that were not produced by this repository's release workflow.
 
-Offline, with the signed provenance bundle attached to every release (`404me-<tag>.intoto.jsonl`, from v1.0.0-alpha.1 on):
+Offline, with the signed provenance bundle attached to every release (`404me-<tag>.intoto.jsonl`, from v1.0.0-alpha.1 on). Save the Sigstore trust root once while online; without `--custom-trusted-root` the command still contacts Sigstore:
 
 ```sh
+gh attestation trusted-root > trusted_root.jsonl      # once, online
 gh attestation verify SHA256SUMS --repo DamienDrash/404me --bundle 404me-v1.2.3.intoto.jsonl \
-  --signer-workflow DamienDrash/404me/.github/workflows/release.yml
+  --signer-workflow DamienDrash/404me/.github/workflows/release.yml \
+  --custom-trusted-root trusted_root.jsonl
 ```
+
+`gh` prints nothing on success when its output is not a terminal; check the exit code or add `--format json`.
 
 **Catalog signature** (once a catalog key is configured):
 
