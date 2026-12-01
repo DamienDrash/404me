@@ -370,3 +370,132 @@ fn writing_tools_draft_but_never_send() {
         assert_eq!(l["status"], "draft", "{l}");
     }
 }
+
+/// Malformed input never stops the server: every bad line gets a JSON-RPC error
+/// (with `id: null` where none can be read) and the next request is still answered.
+#[test]
+fn malformed_input_gets_errors_and_the_server_keeps_running() {
+    use std::io::Write;
+    use std::process::Stdio;
+    let h = Home::new();
+    h.init();
+    let huge = "x".repeat(10_000);
+    let mut huge_key = json!({"reference": "404ME-AAAAAA"});
+    huge_key[huge.as_str()] = json!(1);
+    let mut input: Vec<u8> = Vec::new();
+    // Invalid UTF-8.
+    input.extend_from_slice(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\",\"x\":\"\xff\xfe\"}\n");
+    // Valid JSON, but no request object: 42, "hello", null, an empty batch, [7].
+    input.extend_from_slice(b"42\n\"hello\"\nnull\n[]\n[7]\n");
+    for m in [
+        // `arguments` not an object.
+        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "list_cases", "arguments": [1]}}),
+        json!({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "get_case", "arguments": "404ME-AAAAAA"}}),
+        // A property the schema does not declare (additionalProperties: false).
+        call(4, "list_cases", json!({"profile": "x", "sneaky": true})),
+        call(5, "get_case", huge_key),
+        // Huge values are not echoed in full.
+        call(6, &huge, json!({})),
+        json!({"jsonrpc": "2.0", "id": 7, "method": huge}),
+        call(8, "get_case", json!({"reference": huge})),
+        // Still alive.
+        json!({"jsonrpc": "2.0", "id": 9, "method": "ping"}),
+    ] {
+        input.extend_from_slice(format!("{m}\n").as_bytes());
+    }
+    let mut child = h
+        .cmd()
+        .arg("mcp")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(&input).unwrap();
+    let out = child.wait_with_output().unwrap();
+    let stdout = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(out.status.code(), Some(0), "{}", String::from_utf8_lossy(&out.stderr));
+    for l in stdout.lines() {
+        assert!(l.len() < 1000, "an error echoes too much: {} chars", l.len());
+    }
+    let lines: Vec<Value> = stdout.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+
+    // Invalid UTF-8: parse error, the server goes on.
+    assert_eq!(lines[0]["error"]["code"], -32700, "{stdout}");
+    assert!(lines[0]["id"].is_null());
+    // 42, "hello", null: invalid request.
+    for l in &lines[1..4] {
+        assert_eq!(l["error"]["code"], -32600, "{l}");
+        assert!(l["id"].is_null());
+    }
+    assert_eq!(lines[4]["error"]["code"], -32600, "empty batch: {}", lines[4]);
+    assert_eq!(lines[5][0]["error"]["code"], -32600, "batch element: {}", lines[5]);
+
+    for id in [2, 3] {
+        let e = &by_id(&lines, id)["error"];
+        assert_eq!(e["code"], -32602, "{e}");
+        assert!(e["message"].as_str().unwrap().contains("must be an object"), "{e}");
+    }
+    let e = &by_id(&lines, 4)["error"];
+    assert_eq!(e["code"], -32602);
+    assert!(e["message"].as_str().unwrap().contains("`sneaky`"), "{e}");
+    let e = by_id(&lines, 5)["error"]["message"].as_str().unwrap().to_string();
+    assert!(
+        e.contains("unknown argument") && e.contains('…') && e.len() < 400,
+        "{e}"
+    );
+    let e = err_text(&lines, 6);
+    assert!(e.contains("unknown tool") && e.len() < 400, "{}", e.len());
+    let e = by_id(&lines, 7)["error"].clone();
+    assert_eq!(e["code"], -32601);
+    assert!(e["message"].as_str().unwrap().len() < 400);
+    assert!(err_text(&lines, 8).len() < 400);
+    assert_eq!(by_id(&lines, 9)["result"], json!({}));
+}
+
+/// The assistant cannot draft letters that claim a request was sent when it was not.
+#[test]
+fn follow_up_drafts_need_a_sent_request() {
+    let (h, pid) = Home::with_profile();
+    let (_, r) = session(
+        &h,
+        &[],
+        &[call(
+            1,
+            "create_requests",
+            json!({"profile": pid, "brokers": ["schufa"]}),
+        )],
+    );
+    let (_, v) = result(&r, 1);
+    let reference = v["drafts"][0]["reference"].as_str().unwrap().to_string();
+    let mut msgs = vec![
+        call(2, "draft_reminder", json!({"reference": reference})),
+        call(3, "draft_identity_reply", json!({"reference": reference})),
+        call(
+            4,
+            "record_finding",
+            json!({"profile": pid, "broker": "schufa", "url": "https://people.example/e"}),
+        ),
+    ];
+    for (id, reason) in [(5, "no_response"), (6, "rejected"), (7, "obstruction"), (8, "refound")] {
+        msgs.push(call(
+            id,
+            "draft_complaint",
+            json!({"reference": reference, "reason": reason}),
+        ));
+    }
+    msgs.push(call(9, "get_case", json!({"reference": reference})));
+    let (_, r) = session(&h, &[], &msgs);
+    for id in [2, 3, 5, 6, 7, 8] {
+        assert!(err_text(&r, id).contains("has not been sent yet"), "{id}");
+    }
+    // The finding is accepted.
+    let (err, v) = result(&r, 4);
+    assert!(!err, "{v}");
+    assert_eq!(v["recorded"], true);
+    // No follow-up letter was drafted; the case is still a draft without a "found" entry.
+    let (_, v) = result(&r, 9);
+    assert_eq!(v["status"], "draft");
+    assert_eq!(v["letters"].as_array().unwrap().len(), 1, "{v}");
+    assert!(!v["history"].to_string().contains("people.example"), "{v}");
+}

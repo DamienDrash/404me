@@ -197,6 +197,8 @@
     "draftNotSent": "{a} is a draft – send it or record that you sent it yourself.",
     "notOverdueYet": "The deadline of {a} runs until {b} – the case only becomes overdue after that.",
     "refoundNeedsFinding": "Record where your data was found again for {a} first.",
+    "caseNotSent": "{a} has not been sent yet – a follow-up letter would refer to a request that never left.",
+    "complaintNeedsRejection": "{a} was not rejected – record the broker's rejection first.",
     "outcomeOnCompleted": "The outcome can only be recorded for a completed case.",
     "recheckRange": "The re-check interval must be between 1 and 24 months.",
     "syncBusy": "Replies are already being fetched.",

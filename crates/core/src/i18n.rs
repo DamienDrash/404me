@@ -53,10 +53,15 @@ pub fn is_supported(lang: &str) -> bool {
     LANGUAGES.contains(&lang)
 }
 
+/// The supported language meant by "de", "de_DE.UTF-8" or "DE", if any.
+pub fn recognize(lang: &str) -> Option<&'static str> {
+    let short = lang.get(..2).unwrap_or("").to_ascii_lowercase();
+    LANGUAGES.iter().copied().find(|l| *l == short)
+}
+
 /// Map anything like "de", "de_DE.UTF-8" or "DE" to a supported language, else English.
 pub fn normalize(lang: &str) -> &'static str {
-    let short = lang.get(..2).unwrap_or("").to_ascii_lowercase();
-    LANGUAGES.iter().copied().find(|l| *l == short).unwrap_or("en")
+    recognize(lang).unwrap_or("en")
 }
 
 /// Look up a string; falls back to English, then to the key itself.

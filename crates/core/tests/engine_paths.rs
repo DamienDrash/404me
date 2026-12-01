@@ -164,6 +164,44 @@ fn open_creates_and_reopens_the_encrypted_store() {
     assert_ne!(e.catalog.version, "9999.01.01");
 }
 
+/// The database and its WAL sidecars are owner-only (0600), like the folders (0700);
+/// a file left at 0644 by an older version is tightened on the next open.
+#[cfg(unix)]
+#[test]
+fn database_files_are_owner_only() {
+    use std::os::unix::fs::PermissionsExt;
+    env();
+    let dir = tempfile::tempdir().unwrap();
+    let paths = Paths::at(dir.path().join("data"));
+    let mode = |p: &std::path::Path| std::fs::metadata(p).unwrap().permissions().mode() & 0o777;
+    let sidecars = |db: &std::path::Path| {
+        ["-wal", "-shm"]
+            .into_iter()
+            .map(|s| {
+                let mut x = db.as_os_str().to_owned();
+                x.push(s);
+                PathBuf::from(x)
+            })
+            .filter(|p| p.exists())
+            .collect::<Vec<_>>()
+    };
+    let e = Engine::open(paths.clone(), true).unwrap();
+    e.add_profile(person()).unwrap();
+    assert_eq!(mode(&paths.db()), 0o600);
+    for s in sidecars(&paths.db()) {
+        assert_eq!(mode(&s), 0o600, "{s:?}");
+    }
+    drop(e);
+    // Loosened (as created by an older version): tightened again on open.
+    std::fs::set_permissions(paths.db(), std::fs::Permissions::from_mode(0o644)).unwrap();
+    let e = Engine::open(paths.clone(), false).unwrap();
+    assert_eq!(mode(&paths.db()), 0o600);
+    for s in sidecars(&paths.db()) {
+        assert_eq!(mode(&s), 0o600, "{s:?}");
+    }
+    drop(e);
+}
+
 #[test]
 fn default_location_comes_from_four04me_home() {
     env();
@@ -293,6 +331,7 @@ fn language_of_follows_the_letter_kind() {
     gone.broker_id = "entfernt".into();
     assert_eq!(e.language_of(&gone).unwrap(), "fr");
     // No supervisory authority for FR in the fixture catalog.
+    e.set_status(&r.id, Status::Rejected, None).unwrap();
     let err = e.draft_complaint(&r.id, "rejected").unwrap_err();
     assert_eq!(err.code(), Some("noAuthority"));
     assert_eq!(err.args(), ["FR".to_string()]);
@@ -302,7 +341,8 @@ fn language_of_follows_the_letter_kind() {
 fn child_letters_and_their_effect_on_the_case() {
     let (e, _d) = engine();
     let p = profile(&e);
-    let r = sent_case(&e, &p, "beispiel-adress", 5);
+    // Sent 40 days ago: the deadline has passed, so a reminder is possible below.
+    let r = sent_case(&e, &p, "beispiel-adress", 40);
     e.set_status(&r.id, Status::Query, None).unwrap();
     // Identity reply: answers the broker's question, the case is "sent" again.
     let id = e.draft_identity_reply(&r.id).unwrap();
@@ -443,10 +483,12 @@ fn hourly_limit_counts_sent_mails() {
     let a = e.finish_send(prepared, Ok(())).unwrap();
     assert_eq!(a.channel, Channel::Smtp);
     // The reminder answers the sent mail (In-Reply-To), but the hour is used up.
+    // (Deadline moved into the past by hand: a reminder needs an expired deadline.)
     e.store
         .update_request(&{
             let mut x = e.store.request(&a.id).unwrap();
             x.status = Status::Overdue;
+            x.deadline_at = Some(Utc::now() - Duration::days(1));
             x
         })
         .unwrap();
@@ -719,7 +761,8 @@ fn fetched_replies_are_matched_to_their_cases() {
         .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
         .unwrap();
     let a = e.finish_send(e.prepare_send(&a.id).unwrap(), Ok(())).unwrap();
-    let b = sent_case(&e, &p, "beispiel-auskunft", 3);
+    // Sent 40 days ago (deadline passed, so a reminder is possible).
+    let b = sent_case(&e, &p, "beispiel-auskunft", 40);
     // A reminder for B: replies quoting the reminder's reference land on the case.
     let mut rem = e.draft_reminder(&b.id).unwrap();
     rem = e.mark_sent_manually(&rem.id, Channel::Letter, None, None).unwrap();

@@ -12,7 +12,7 @@ Download the archive for the user's platform from the release
 | macOS, Apple silicon (`uname -m` prints `arm64`) | `404me-v1.0.0-alpha.1-aarch64-apple-darwin.tar.gz` |
 | macOS, Intel (`uname -m` prints `x86_64`) | `404me-v1.0.0-alpha.1-x86_64-apple-darwin.tar.gz` |
 | Windows x86_64 | `404me-v1.0.0-alpha.1-x86_64-pc-windows-msvc.tar.gz` (contains `404me.exe`; unpack with `tar -xzf` in PowerShell) |
-| Linux x86_64 | `404me-v1.0.0-alpha.1-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux x86_64 with glibc 2.35 or newer (from the next release; v1.0.0-alpha.1 needs 2.39 – check with `ldd --version`) | `404me-v1.0.0-alpha.1-x86_64-unknown-linux-gnu.tar.gz` |
 
 Download it together with `SHA256SUMS` from the same release and check it. `--ignore-missing` skips the other files listed in `SHA256SUMS`:
 

@@ -42,9 +42,20 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - The note about unreviewed letter templates names the language in parentheses instead of inside the sentence.
 
 ### Fixed
+- **No follow-up letters with false statements:** a reminder, an identity reply or a complaint could be drafted for a request that was never sent (app, CLI and MCP), with sentences such as "despite a reminder … did not respond" and blank dates ("On  I sent you …"). They now need a sent request (new error code `caseNotSent`); a reminder and a "no response" complaint also need an expired deadline (`notOverdueYet`), a "rejected" complaint a recorded rejection (new code `complaintNeedsRejection`), a "found again" complaint a finding after the request (`refoundNeedsFinding`). A finding recorded while only an unsent draft exists is kept, but no longer tied to the draft.
+- **MCP server robustness:** a line with invalid UTF-8 ended the server; it now gets a parse error (-32700) and the server keeps running. Messages that are not JSON objects (`42`, `"hello"`, an empty batch) get "invalid request" (-32600). Tool `arguments` that are not an object, or that contain a property the tool's schema does not declare, are refused with -32602 naming the property. Error messages quote client input only up to 200 characters.
+- `--lang` (or `FOUR04ME_LANG`) with an unsupported value prints a one-line warning listing the valid languages instead of switching to English silently (CLI and `404me mcp`).
+- The database file `404me.db` and its WAL files are owner-only (0600) on Unix, like the folders around them; an existing file is tightened on the next start.
+- A reply without a declared charset lost its umlauts, so "gelöscht" was not recognised and the reply was classified "unknown". Such replies are now read as UTF-8, or as Windows-1252 if they are not valid UTF-8.
+- `.eml` export for a represented person: the From line paired the agent's name with the person's or the mail account's address; it now carries the agent's name and address, as the letter does.
+- A core test read the real OS keychain; it now runs without it.
 - MCP `create_requests` created duplicates when a broker was named twice or both by id and by category.
 - Dashboard rows are sorted by broker name without regard to case.
 - The app's mock data showed the stage "pre-alpha" instead of "alpha".
+
+### Changed (release)
+- **Linux CLI runs on older systems:** it is built on the fixed image `ubuntu-22.04` instead of `ubuntu-26.04`, so from the next release it needs glibc 2.35 or newer (Debian 12, Ubuntu 22.04) instead of 2.39; v1.0.0-alpha.1 did not start on Debian 12 ("GLIBC_2.38 not found"). docs/RELEASING.md: rebuild in `ubuntu:22.04`; the bit-for-bit check is repeated at the next release dry run (the earlier result applies to v1.0.0-alpha.1).
+- **MCP bundle provenance names the release tag:** the bundle workflow checks out and builds from the release tag, and publishes only from a run on that tag, so the attestation reads `mcp-bundle.yml@refs/tags/v<version>`. The v1.0.0-alpha.1 bundle was attested from a manual run on `main`. docs/MCP.md shows the check with `--signer-workflow` and `--source-ref`.
 
 
 ### Changed (dashboard)

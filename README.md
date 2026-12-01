@@ -147,7 +147,7 @@ scoop bucket add 404me https://github.com/DamienDrash/scoop-bucket
 scoop install 404me/404me                    # Windows
 ```
 
-If Homebrew asks you to trust the tap: `brew trust damiendrash/tap`. Prebuilt archives for every platform are also on the releases page.
+If Homebrew asks you to trust the tap: `brew trust damiendrash/tap`. Prebuilt archives for every platform are also on the releases page; the Linux archive is for Linux x86_64 with glibc 2.35 or newer (from the next release; v1.0.0-alpha.1 needs 2.39).
 
 **Command line** from source (Rust ≥ 1.89):
 

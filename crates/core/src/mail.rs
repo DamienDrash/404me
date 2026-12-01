@@ -543,18 +543,32 @@ pub fn parse_incoming(uid: u32, raw: &[u8]) -> Result<IncomingMail> {
 
 fn text_of(m: &mailparse::ParsedMail<'_>) -> String {
     if m.subparts.is_empty() {
-        let body = m.get_body().unwrap_or_default();
         return match m.ctype.mimetype.as_str() {
-            "text/html" => strip_html(&body),
-            t if t.starts_with("text/") => body,
+            "text/html" => strip_html(&body_text(m)),
+            t if t.starts_with("text/") => body_text(m),
             // Attachments (PDF, images, …) are not text; decoding them would only cost memory.
             _ => String::new(),
         };
     }
     if let Some(p) = m.subparts.iter().find(|p| p.ctype.mimetype == "text/plain") {
-        return p.get_body().unwrap_or_default();
+        return body_text(p);
     }
     m.subparts.iter().map(text_of).collect::<Vec<_>>().join("\n")
+}
+
+/// The decoded text of one part. With a declared charset, that charset. Without one
+/// (a pasted reply, a sloppy mailer), mailparse would assume US-ASCII and drop every
+/// umlaut ("gelöscht" no longer matches): UTF-8 when the bytes are valid UTF-8,
+/// else Windows-1252 (the superset of Latin-1 that mailers mean by it).
+fn body_text(m: &mailparse::ParsedMail<'_>) -> String {
+    if m.ctype.params.contains_key("charset") {
+        return m.get_body().unwrap_or_default();
+    }
+    let raw = m.get_body_raw().unwrap_or_default();
+    match String::from_utf8(raw) {
+        Ok(s) => s,
+        Err(e) => encoding_rs::WINDOWS_1252.decode(e.as_bytes()).0.into_owned(),
+    }
 }
 
 pub fn strip_html(s: &str) -> String {
@@ -658,6 +672,47 @@ mod tests {
         assert_eq!(m.in_reply_to, vec!["<404me-abc.1@example.org>"]);
         assert!(m.text.contains("gelöscht"));
         assert!(m.date.is_some());
+    }
+
+    /// No charset declared (a pasted reply): UTF-8 first, Windows-1252 only for bytes
+    /// that are not UTF-8; the classification must not depend on the header.
+    #[test]
+    fn replies_without_charset_keep_their_umlauts() {
+        use crate::classify::{ReplyClass, classify};
+        let head = "From: ds@broker.example\r\nSubject: AW: Widerspruch\r\n";
+        let body_utf8 = "Ihre Daten wurden gel\u{f6}scht.\r\n".as_bytes();
+        for raw in [
+            [head.as_bytes(), b"\r\n", body_utf8].concat(),
+            [head.as_bytes(), b"Content-Type: text/plain\r\n\r\n", body_utf8].concat(),
+            [
+                head.as_bytes(),
+                b"Content-Type: text/plain; charset=utf-8\r\n\r\n",
+                body_utf8,
+            ]
+            .concat(),
+            // Latin-1 / Windows-1252 bytes without a charset.
+            [head.as_bytes(), b"\r\nIhre Daten wurden gel\xf6scht.\r\n"].concat(),
+            [
+                head.as_bytes(),
+                b"Content-Type: text/plain; charset=iso-8859-1\r\n\r\nIhre Daten wurden gel\xf6scht.\r\n",
+            ]
+            .concat(),
+        ] {
+            let m = parse_incoming(1, &raw).unwrap();
+            assert!(m.text.contains("gelöscht"), "{:?}", m.text);
+            assert_eq!(classify(&m.subject, &m.text), ReplyClass::Confirmed, "{:?}", m.text);
+        }
+        // Windows-1252 specials (here the euro sign 0x80) are decoded as such.
+        let m = parse_incoming(1, b"From: a@b.example\r\n\r\nKosten: 5 \x80, gel\xf6scht\r\n").unwrap();
+        assert!(m.text.contains("5 €, gelöscht"), "{:?}", m.text);
+        // A multipart reply: the text part without a charset as well.
+        let multi = [
+            b"From: a@b.example\r\nContent-Type: multipart/alternative; boundary=XX\r\n\r\n--XX\r\nContent-Type: text/plain\r\n\r\n".as_slice(),
+            body_utf8,
+            b"--XX--\r\n",
+        ]
+        .concat();
+        assert!(parse_incoming(1, &multi).unwrap().text.contains("gelöscht"));
     }
 
     #[test]

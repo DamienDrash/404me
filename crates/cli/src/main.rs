@@ -23,6 +23,18 @@ fn lang() -> &'static str {
     LANG.get().copied().unwrap_or("en")
 }
 
+/// One line for stderr when `--lang`/FOUR04ME_LANG names no supported language. In
+/// English: the requested language is exactly the one that is not available.
+fn unsupported_lang_warning(source: &str, value: &str) -> String {
+    // Short and without control characters: the value comes from outside.
+    let shown: String = value.chars().take(40).flat_map(char::escape_debug).collect();
+    let cut = if value.chars().count() > 40 { "…" } else { "" };
+    format!(
+        "404me: warning: unsupported language \"{shown}{cut}\" ({source}) – using English. Valid values: {}",
+        i18n::LANGUAGES.join(", ")
+    )
+}
+
 fn t(key: &str) -> String {
     i18n::t(lang(), key)
 }
@@ -416,6 +428,21 @@ fn run() -> Result<()> {
         .or_else(|| std::env::var("LC_ALL").ok().filter(|v| !v.is_empty()))
         .or_else(|| std::env::var("LANG").ok())
         .unwrap_or_default();
+    // A language chosen on purpose (flag or FOUR04ME_LANG) that 404ME does not speak:
+    // say so instead of silently switching to English. The system locale (often "C"
+    // or "POSIX") falls back quietly as before.
+    let explicit = match &cli.lang {
+        Some(v) => Some(("--lang", v.clone())),
+        None => std::env::var("FOUR04ME_LANG")
+            .ok()
+            .filter(|v| !v.is_empty())
+            .map(|v| ("FOUR04ME_LANG", v)),
+    };
+    if let Some((source, value)) = explicit
+        && i18n::recognize(&value).is_none()
+    {
+        eprintln!("{}", unsupported_lang_warning(source, &value));
+    }
     let _ = LANG.set(i18n::normalize(&chosen));
     match cli.cmd {
         Cmd::Init => {

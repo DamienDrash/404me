@@ -1582,6 +1582,7 @@ version = "1.0.0-alpha.1"
 dependencies = [
  "chrono",
  "directories",
+ "encoding_rs",
  "getrandom 0.4.3",
  "hex",
  "imap",

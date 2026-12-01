@@ -39,7 +39,15 @@ First set up 404ME normally (`404me init`, a profile). The server uses the same 
 claude mcp add 404me -- 404me mcp
 ```
 
-**Claude Desktop, one step** – download `404me-mcp-<version>.mcpb` from the [releases](https://github.com/DamienDrash/404me/releases) and open it. The MCP Bundle contains the command line program for macOS (Apple silicon and Intel), Windows and Linux (x86_64) and starts `404me mcp`. Set up 404ME first (app or `404me init`). The bundle is built from the release's own, checksum- and provenance-verified archives (`.github/workflows/mcp-bundle.yml`) and has its own provenance: `gh attestation verify 404me-mcp-<version>.mcpb -R DamienDrash/404me`. It is listed in the official MCP Registry as `io.github.DamienDrash/404me` (published with each release).
+**Claude Desktop, one step** – download `404me-mcp-<version>.mcpb` from the [releases](https://github.com/DamienDrash/404me/releases) and open it. The MCP Bundle contains the command line program for macOS (Apple silicon and Intel), Windows and Linux (x86_64) and starts `404me mcp`. Set up 404ME first (app or `404me init`). The bundle is built from the release's own, checksum- and provenance-verified archives (`.github/workflows/mcp-bundle.yml`) and has its own provenance. The bundle is checked out and built from the release tag, and its attestation names that tag and the bundle workflow, so check both:
+
+```bash
+gh attestation verify 404me-mcp-<version>.mcpb -R DamienDrash/404me \
+  --signer-workflow DamienDrash/404me/.github/workflows/mcp-bundle.yml \
+  --source-ref refs/tags/v<version>
+```
+
+This holds from the release after v1.0.0-alpha.1. The v1.0.0-alpha.1 bundle was attested from a manual run on `main` (`mcp-bundle.yml@refs/heads/main`, 18 commits after the tag), so for it only the check without `--source-ref` passes; the programs inside it are the tag's checksum- and provenance-verified CLI archives either way. It is listed in the official MCP Registry as `io.github.DamienDrash/404me` (published with each release).
 
 **Claude Desktop and other clients** – add to the client's MCP configuration (for Claude Desktop: Settings → Developer → Edit Config):
 

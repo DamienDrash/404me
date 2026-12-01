@@ -139,8 +139,37 @@ fn language_from_flag_env_and_locale() {
     })
     .ok()
     .has("configuré");
-    // Unknown languages fall back to English.
-    h.run(&["--lang", "xx", "init"]).ok().has("is set up");
+    // Unknown languages fall back to English, with a one-line warning on stderr.
+    let out = h.run(&["--lang", "xx", "init"]);
+    out.ok().has("is set up");
+    assert!(
+        out.stderr.contains("unsupported language \"xx\" (--lang)")
+            && out.stderr.contains("de, en, fr, es, it, ru, bg, tr"),
+        "{}",
+        out.stderr
+    );
+    assert_eq!(out.stderr.lines().count(), 1, "{}", out.stderr);
+    let out = h.run_with(&["init"], |c| {
+        c.env("FOUR04ME_LANG", "klingon");
+    });
+    out.ok().has("is set up");
+    assert!(out.stderr.contains("(FOUR04ME_LANG)"), "{}", out.stderr);
+    // Supported languages, also as a locale string, and the system locale: no warning.
+    for args in [["--lang", "de_DE.UTF-8"], ["--lang", "EN"]] {
+        let out = h.run(&[args[0], args[1], "init"]);
+        out.ok();
+        assert!(out.stderr.is_empty(), "{}", out.stderr);
+    }
+    let out = h.run_with(&["init"], |c| {
+        c.env_remove("FOUR04ME_LANG").env("LANG", "C");
+    });
+    out.ok().has("is set up");
+    assert!(out.stderr.is_empty(), "{}", out.stderr);
+    // A huge value is not echoed in full.
+    let long = "x".repeat(5000);
+    let out = h.run(&["--lang", &long, "init"]);
+    out.ok();
+    assert!(out.stderr.len() < 300, "{}", out.stderr.len());
     // Errors are translated too.
     let h2 = Home::new();
     h2.run(&["--lang", "de", "status"]).fails_with("Fehler");
@@ -492,6 +521,40 @@ fn case_lifecycle_after_manual_sending() {
     h.run(&["found", "schufa", "--url", "https://people.example/erika"])
         .ok()
         .has(&format!("in case {r}"));
+}
+
+/// Follow-up letters claim a sent request ("On … I sent you"): never for a draft.
+#[test]
+fn no_follow_up_letters_for_an_unsent_draft() {
+    let (h, _) = Home::with_profile();
+    let r = h.run(&["request", "--broker", "schufa"]).refs().remove(0);
+    h.run(&["remind", &r]).fails_with("has not been sent yet");
+    h.run(&["identity-reply", &r]).fails_with("has not been sent yet");
+    for reason in ["no-response", "rejected", "obstruction", "refound"] {
+        h.run(&["complain", &r, "--reason", reason])
+            .fails_with("has not been sent yet");
+    }
+    // Nothing was drafted.
+    let show = h.run(&["show", &r]);
+    show.ok();
+    assert!(!show.stdout.contains("→ 404ME-"), "{}", show.stdout);
+    // A finding while only a draft exists is still accepted.
+    h.run(&["found", "schufa", "--url", "https://people.example/erika"])
+        .ok();
+
+    // Sent today: the deadline runs, so no reminder and no "no response" complaint yet.
+    h.run(&["mark-sent", &r, "--channel", "letter"]).ok();
+    h.run(&["remind", &r]).fails_with("runs until");
+    h.run(&["complain", &r, "--reason", "no-response"])
+        .fails_with("runs until");
+    // Not rejected: no complaint about a rejection.
+    h.run(&["complain", &r, "--reason", "rejected"])
+        .fails_with("was not rejected");
+    // An identity reply and an obstruction complaint are possible once sent.
+    h.run(&["identity-reply", &r]).ok().has("Reply 404ME-");
+    h.run(&["complain", &r, "--reason", "obstruction"])
+        .ok()
+        .has("Complaint");
 }
 
 #[test]
