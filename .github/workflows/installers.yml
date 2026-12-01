@@ -1,0 +1,140 @@
+name: Installer test
+
+# Installs a published release's desktop installers on fresh macOS, Windows and Linux
+# machines, starts the app, checks that it keeps running, takes a screenshot and uninstalls.
+# One of the internal test rounds of the rc phase (ROADMAP S2 b); runs after every release.
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths: [".github/workflows/installers.yml"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v1.0.0-alpha.1
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  # Pull requests that change this file test the newest release.
+  TAG: ${{ inputs.tag || github.event.release.tag_name || 'v1.0.0-alpha.1' }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download and verify
+        run: |
+          v="${TAG#v}"
+          dmg="404ME_${v}_macOS-signed.dmg"
+          if gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$dmg" -p "$dmg.sha256"; then
+            shasum -a 256 -c "$dmg.sha256"
+          else
+            dmg="404ME_${v}_universal.dmg"
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$dmg" -p SHA256SUMS
+            shasum -a 256 -c --ignore-missing SHA256SUMS
+          fi
+          echo "DMG=$dmg" >> "$GITHUB_ENV"
+      - name: Gatekeeper, install, start
+        run: |
+          spctl -a -t open --context context:primary-signature -vv "$DMG" || echo "::warning::DMG not notarized"
+          hdiutil attach -nobrowse -readonly -mountpoint /tmp/404me "$DMG"
+          cp -R /tmp/404me/404ME.app /Applications/
+          hdiutil detach /tmp/404me
+          spctl -a -vv /Applications/404ME.app || echo "::warning::app not accepted by Gatekeeper"
+          open /Applications/404ME.app
+          sleep 20
+          pgrep -fl "404ME.app/Contents/MacOS" || { echo "app is not running"; exit 1; }
+          screencapture -x macos.png
+          osascript -e 'quit app "404ME"' || pkill -f "404ME.app/Contents/MacOS"
+          rm -rf /Applications/404ME.app
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: screenshot-macos
+          path: macos.png
+          if-no-files-found: ignore
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download and verify
+        shell: pwsh
+        run: |
+          $v = $env:TAG.TrimStart('v')
+          $exe = "404ME_${v}_x64-setup.exe"
+          gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p $exe -p SHA256SUMS
+          $want = (Select-String -Path SHA256SUMS -Pattern ([regex]::Escape($exe))).Line.Split(' ')[0]
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $want.ToUpper()) { throw "checksum mismatch" }
+          "SETUP=$exe" >> $env:GITHUB_ENV
+      - name: Silent install, start, uninstall
+        shell: pwsh
+        run: |
+          $p = Start-Process ".\$env:SETUP" -ArgumentList '/S' -PassThru
+          if (-not $p.WaitForExit(300000)) { throw "installer still running after 5 minutes" }
+          if ($p.ExitCode) { throw "installer exit code $($p.ExitCode)" }
+          $dir = "$env:LOCALAPPDATA\404ME"
+          $app = Start-Process "$dir\404me-app.exe" -PassThru
+          Start-Sleep 20
+          if ($app.HasExited) { throw "app exited with $($app.ExitCode)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\windows.png")
+          Stop-Process -Id $app.Id -Force
+          $u = Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -PassThru
+          $u.WaitForExit(120000) | Out-Null
+          Start-Sleep 5
+          if (Test-Path "$dir\404me-app.exe") { throw "uninstall left the app behind" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: screenshot-windows
+          path: windows.png
+          if-no-files-found: ignore
+
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Download and verify
+        run: |
+          v="${TAG#v}"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "404ME_${v}_amd64.deb" -p "404ME_${v}_amd64.AppImage" -p SHA256SUMS
+          sha256sum -c --ignore-missing SHA256SUMS
+          echo "V=$v" >> "$GITHUB_ENV"
+      # Inside a D-Bus session like every desktop: without one, GTK waits for the D-Bus
+      # timeout (about 25 s) before the window appears (checked 2026-12-01).
+      - name: deb – install, start, remove
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb imagemagick "./404ME_${V}_amd64.deb"
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+            404me-app & app=$!
+            sleep 20
+            kill -0 $app || { echo "app is not running"; exit 1; }
+                        import -window root linux-deb.png
+            kill $app'
+          sudo apt-get remove -y -q 404me
+          ! command -v 404me-app
+      - name: AppImage – start
+        run: |
+          chmod +x "404ME_${V}_amd64.AppImage"
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+            APPIMAGE_EXTRACT_AND_RUN=1 ./404ME_'"$V"'_amd64.AppImage & app=$!
+            sleep 25
+            kill -0 $app || { echo "AppImage is not running"; exit 1; }
+            import -window root linux-appimage.png
+            kill $app'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: screenshot-linux
+          path: linux-*.png
+          if-no-files-found: ignore

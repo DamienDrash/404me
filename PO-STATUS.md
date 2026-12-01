@@ -1,7 +1,7 @@
 # PO-STATUS · 404ME
 
 **Phase:** 2 (Umsetzung)
-**Fortschritt:** 94,5 % (belegt, siehe ROADMAP.md)
+**Fortschritt:** 95,0 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
 **Version:** 1.0.0-alpha.1 (veröffentlicht 2026-11-30 als Vorabversion, https://github.com/DamienDrash/404me/releases/tag/v1.0.0-alpha.1)
 **Reifegrad:** alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
@@ -120,6 +120,11 @@
 - Scorecard 5.4: serde_with-Warnung behoben (3.25), SECURITY.md mit Meldeweg und Fristen.
 - **Paketmanager:** Homebrew-Tap `damiendrash/tap` (Formel `four04me` für CLI/MCP, Cask `404me` für die notarisierte App) und Scoop-Bucket `DamienDrash/scoop-bucket` angelegt; Installation aus beiden auf echten Runnern grün (macOS arm64/Intel, Linux, Windows). winget-Manifest validiert, Installer still installiert – Einreichung bei microsoft/winget-pkgs vorbereitet, noch nicht gestellt. Erzeugt per Release mit `scripts/packaging/generate.py`, getestet im Workflow `Packages` (docs/PACKAGING.md).
 - Dependabot: alle 5 Action-Updates einzeln mit Release-Probelauf gemergt.
+- **CI-Serie S2(a):** 7 manuelle CI-Läufe in Folge grün (Linux, macOS, Windows, jeweils erster Versuch).
+- **Scorecard (5.8 am Morgen):** Fuzzing (3 cargo-fuzz-Ziele, wöchentlich mit AddressSanitizer, lokal ~530.000 Eingaben ohne Absturz), Provenance-Datei an jedem Release (für alpha.1 nachgereicht und offline geprüft), `osv-scanner.toml` für die 12 dokumentierten Hinweise (CI gleicht mit `cargo audit` ab), Regelwerk für main (kein Force-Push/Löschen, PR mit Review und grüner CI; Admin ausgenommen). Beim Fuzzen gefunden: Absenderprüfung kompilierte ihre Muster bei jedem Aufruf (jetzt ~12× schneller). Wirkt nach Merge von PR #9 und dem nächsten Scorecard-Lauf.
+- **Installer-Test** auf macOS (notarisierte DMG, Gatekeeper ok), Windows (NSIS still, Deinstallation) und Linux (deb, AppImage) mit Bildschirmfotos – alle drei zeigen die App. Unter Linux erscheint das Fenster ohne D-Bus-Sitzung erst nach ~25 s (GTK-Timeout); auf Desktops gibt es immer eine Sitzung.
+- **Listen:** 10 weitere PRs offen (MobinX/awesome-mcp-list, habitoai/awesome-mcp-servers, awesome-rust-apps, awesome-rust-tools, KevinColemanInc/awesome-privacy, paulaime/awesome-privacy, awesome-svelte, awesome-cli-apps-in-a-csv, awesome-tauri-apps, bundestag/awesome-germany); 13 Listen nach ihren Regeln ausgelassen (Alter, Sterne, stabile Version, keine KI-PRs).
+- Wartet auf Damien: Merge von PR #9 und #10 (das neue Regelwerk verlangt ein Review; den Admin-Merge habe ich bewusst nicht selbst gemacht), winget-Einreichung (Microsoft-CLA), OpenSSF-Best-Practices-Badge, Glama und Web-Formulare (mcpservers.org, mcp.so).
 - Nicht erledigt, braucht Damien: Wiederholung des echten Mail-Laufs nach R21 – der Zugriff auf das App-Passwort in Vaultwarden wurde von der Rechteprüfung abgelehnt.
 
 ## WORKER-ENDE
