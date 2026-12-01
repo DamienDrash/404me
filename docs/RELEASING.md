@@ -12,6 +12,7 @@
    - after all of the above, in the only job with write access: `SHA256SUMS` over every file the build jobs produced, GitHub build-provenance attestations for those files, and the **draft release** with exactly these files.
 6. Add the signed macOS download (see *Code signing*): `scripts/release-macos.sh --upload v<version>` on the Mac that holds the Developer ID.
 7. Review the draft (every asset listed in `SHA256SUMS`, the signed DMG with its `.sha256`), paste the release notes from `CHANGELOG.md`, publish. Everything before 1.0.0 and every `-alpha`/`-beta`/`-rc` version is marked as a pre-release automatically. If a build job fails, re-run the whole workflow after deleting the tag's draft release – the publishing job only runs when every build succeeded.
+8. After publishing: the `MCP bundle` workflow attaches the `.mcpb` and updates the MCP Registry. Then `python3 scripts/packaging/generate.py v<version>` writes the Homebrew, winget and Scoop manifests; commit them – the `Packages` workflow installs each one – and publish them as described in [PACKAGING.md](PACKAGING.md).
 
 ## Dry run (no release)
 

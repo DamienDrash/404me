@@ -1,0 +1,54 @@
+# Package managers
+
+The manifests in [`packaging/`](../packaging) are generated per release by
+`scripts/packaging/generate.py <tag>` from the release's own `SHA256SUMS`, and installed and run on
+real macOS, Linux and Windows machines by the `Packages` workflow
+([`.github/workflows/packaging.yml`](../.github/workflows/packaging.yml)). Do not edit them by hand.
+
+| Manager | What | File | Where it is published |
+|---|---|---|---|
+| Homebrew formula | command line and MCP server, macOS (arm64, x64) and Linux x64 | `homebrew/Formula/404me.rb` | own tap `DamienDrash/homebrew-tap` |
+| Homebrew cask | desktop app for macOS (notarized, universal DMG) | `homebrew/Casks/404me.rb` | same tap |
+| winget | desktop app for Windows (NSIS installer, per user) | `winget/<version>/` | pull request to `microsoft/winget-pkgs` |
+| Scoop | command line and MCP server for Windows | `scoop/404me.json` | own bucket `DamienDrash/scoop-bucket`, or directly from the URL |
+
+## Why an own tap and bucket
+
+- **homebrew-core / homebrew-cask** only take software that is notable (stars, forks, users) and,
+  for formulae, a stable version built from source. 404ME is an alpha. A tap has no such rule.
+- **Scoop main / extras** likewise expect established, stable software. A bucket is a plain Git
+  repository; Scoop can even install the manifest straight from its URL.
+- **winget-pkgs** accepts pre-releases and new publishers. Every submission is checked by
+  Microsoft's pipeline (installer scan, silent install). The Windows installer is not code-signed
+  yet, so SmartScreen warns on first start; winget does not require a signature.
+
+## Publishing (maintainer)
+
+Once:
+
+```bash
+gh repo create DamienDrash/homebrew-tap --public --description "Homebrew tap for 404ME"
+gh repo create DamienDrash/scoop-bucket --public --description "Scoop bucket for 404ME"
+```
+
+Per release, after `generate.py` and a green `Packages` run:
+
+- **Homebrew:** copy `packaging/homebrew/Formula` and `Casks` into the tap and push. Users then run
+  `brew install damiendrash/tap/404me` (command line) or `brew install --cask damiendrash/tap/404me` (app).
+- **Scoop:** copy `packaging/scoop/404me.json` into the bucket and push. Users run
+  `scoop bucket add 404me https://github.com/DamienDrash/scoop-bucket` and `scoop install 404me`.
+  Without the bucket: `scoop install https://raw.githubusercontent.com/DamienDrash/404me/main/packaging/scoop/404me.json`.
+- **winget:** open a pull request to `microsoft/winget-pkgs` that adds
+  `manifests/d/DamienDrash/404ME/<version>/` with the four files from `packaging/winget/<version>/`
+  (for example with `wingetcreate submit packaging/winget/<version>`). Users then run
+  `winget install DamienDrash.404ME`.
+
+## Notes
+
+- The cask uses the notarized DMG; Homebrew refuses casks that fail Gatekeeper. A release without
+  Apple signing would make `generate.py` fall back to the unsigned DMG and say so – do not publish
+  that cask.
+- `brew uninstall --zap` removes the app's data folders, including the encrypted database. The
+  database key in the login keychain (service `404ME`) stays.
+- Scoop's `checkver` reads the newest release including pre-releases, because GitHub's "latest"
+  skips them.
