@@ -117,8 +117,18 @@ jobs:
             404me-app & app=$!
             sleep 20
             kill -0 $app || { echo "app is not running"; exit 1; }
+            ps -eo pid,comm,args | grep -i webkit | grep -v grep || echo "no WebKit process"
             import -window root linux-deb.png
             kill $app'
+          # Diagnosis for a blank window: the same start with WebKitGTK's DMA-BUF renderer
+          # and accelerated compositing switched off (known Tauri issue on some GPUs and in Xvfb).
+          for v in WEBKIT_DISABLE_DMABUF_RENDERER WEBKIT_DISABLE_COMPOSITING_MODE; do
+            env "$v=1" xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+              404me-app & app=$!
+              sleep 20
+              kill -0 $app && import -window root "linux-deb-'"$v"'.png"
+              kill $app' || true
+          done
           sudo apt-get remove -y -q 404me
           ! command -v 404me-app
       - name: AppImage – start
