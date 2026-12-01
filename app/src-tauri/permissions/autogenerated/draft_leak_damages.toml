@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-draft-leak-damages"
+description = "Enables the draft_leak_damages command without any pre-configured scope."
+commands.allow = ["draft_leak_damages"]
+
+[[permission]]
+identifier = "deny-draft-leak-damages"
+description = "Denies the draft_leak_damages command without any pre-configured scope."
+commands.deny = ["draft_leak_damages"]

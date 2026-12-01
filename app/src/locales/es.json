@@ -58,7 +58,8 @@
     "progressAria": "Progreso {percent} %: {done} de {contacted}",
     "progressNone": "Nada enviado aún",
     "progressOf": "{done} de {contacted}",
-    "railLabel": "Acciones de esta página"
+    "railLabel": "Acciones de esta página",
+    "leaks": "Filtraciones de datos"
   },
   "toast": {
     "errorPrefix": "Error:",
@@ -123,7 +124,9 @@
     "reminder": "Recordatorio",
     "identity_reply": "Respuesta a la consulta",
     "complaint": "Reclamación",
-    "mandate": "Autorización"
+    "mandate": "Autorización",
+    "leak_access": "Solicitud de acceso por una filtración",
+    "leak_damages": "Reclamación de daños (filtración)"
   },
   "reply": {
     "confirmed": "parece una confirmación",
@@ -138,7 +141,8 @@
     "no_response": "Sin respuesta dentro del plazo",
     "rejected": "Solicitud denegada",
     "obstruction": "Ejercicio de derechos obstaculizado (p. ej., solo un formulario lleno de trabas)",
-    "refound": "Los datos han vuelto a aparecer tras la resolución"
+    "refound": "Los datos han vuelto a aparecer tras la resolución",
+    "breach": "Filtración con mis datos"
   },
   "category": {
     "address-broker": "Comercio de direcciones",
@@ -232,7 +236,26 @@
     "escalateTo": "Indica a quién se deriva el caso.",
     "tickFailed": "No se han podido comprobar los plazos.",
     "fileTooLarge": "El archivo supera los 50 MB.",
-    "noSearch": "Este intermediario no tiene página de búsqueda en el catálogo."
+    "noSearch": "Este intermediario no tiene página de búsqueda en el catálogo.",
+    "breachListMissing": "La lista de filtraciones aún no se ha descargado. Ve a «Filtraciones de datos» y pulsa «Actualizar lista».",
+    "hibpConsent": "La búsqueda en Have I Been Pwned envía allí tus direcciones de correo; primero tienes que aceptarlo.",
+    "hibpKeyInvalid": "La clave API de Have I Been Pwned no es válida o no fue aceptada.",
+    "hibpKeyMissing": "No hay ninguna clave API de Have I Been Pwned guardada.",
+    "noEmails": "Esta persona no tiene ninguna dirección de correo que buscar.",
+    "leakCheckBusy": "Ya hay una búsqueda de filtraciones en curso.",
+    "unknownStep": "«{a}» no es un paso para esta filtración.",
+    "controllerMissing": "Indica primero a quién escribir sobre esta filtración (según la política de privacidad de la empresa).",
+    "notLeakCase": "{a} no es una solicitud sobre una filtración de datos.",
+    "leakNotConfirmed": "No consta que tus datos estuvieran en la filtración {a}; confírmalo primero (búsqueda en Have I Been Pwned o respuesta de la empresa).",
+    "leakUnknown": "{a} no está en la lista de filtraciones; actualiza la lista.",
+    "leakNoCompany": "{a} no indica ninguna empresa a la que escribir (por ejemplo, una lista de spam o una recopilación).",
+    "damagesOwnClaim": "Reclamar daños para otra persona puede ser un servicio jurídico (RDG alemana); la persona envía la carta ella misma o pide asesoramiento.",
+    "leakNoRequest": "Envía primero la solicitud de acceso sobre esta filtración; la respuesta muestra qué se vio afectado.",
+    "amountZero": "El importe debe ser mayor que 0.",
+    "impactTooLong": "La descripción de las consecuencias es demasiado larga (2000 caracteres como máximo).",
+    "controllerName": "Falta el nombre de la empresa.",
+    "controllerContact": "Indica una dirección de correo o una dirección postal de la empresa.",
+    "controllerEmail": "La dirección de correo no es válida."
   },
   "onboarding": {
     "stepsLabel": "Pasos",
@@ -991,5 +1014,199 @@
     "waitingDays": "esperando desde hace {days} días",
     "answeredDays": "respuesta tras {days} días",
     "spaceHint": "Arrastrar para girar · ← →"
+  },
+  "leaks": {
+    "title": "Filtraciones de datos",
+    "subtitle": "Descubre en qué filtraciones de datos conocidas estás y qué puedes hacer ahora.",
+    "listCount": {
+      "one": "{n} filtración en la lista",
+      "many": "{n} filtraciones en la lista",
+      "other": "{n} filtraciones en la lista"
+    },
+    "listDate": "descargada el {date}",
+    "listMissing": "Lista aún no descargada",
+    "attribution": "Datos de filtraciones",
+    "update": "Actualizar lista",
+    "updating": "Cargando …",
+    "updated": {
+      "one": "Lista descargada: {count} filtración.",
+      "many": "Lista descargada: {count} filtraciones.",
+      "other": "Lista descargada: {count} filtraciones."
+    },
+    "profile": "Persona",
+    "noProfile": "Crea primero un perfil.",
+    "missing": {
+      "title": "Descarga primero la lista de filtraciones conocidas",
+      "text": "La lista pública procede de Have I Been Pwned. Al descargarla no se envía nada sobre ti.",
+      "button": "Descargar lista"
+    },
+    "find": {
+      "title": "Buscar filtraciones",
+      "order": "Primero la vía más privada",
+      "running": "Buscando …",
+      "needList": "Descarga primero la lista.",
+      "domains": {
+        "eyebrow": "Solo en este dispositivo",
+        "title": "Introducir servicios",
+        "text": "Introduce los servicios o direcciones web donde tienes una cuenta: la comparación se hace en este dispositivo y no se envía nada.",
+        "label": "Servicios o dominios, separados por comas o saltos de línea",
+        "button": "Comparar"
+      },
+      "mailbox": {
+        "eyebrow": "Tu buzón",
+        "title": "Revisar los remitentes de tu buzón",
+        "text": "404ME usa la cuenta de correo configurada y solo lee los remitentes de tu bandeja de entrada; solo se guardan las coincidencias.",
+        "button": "Revisar buzón",
+        "noMail": "Para ello hace falta una cuenta de correo con IMAP.",
+        "setup": "Configurar cuenta de correo"
+      },
+      "hibp": {
+        "eyebrow": "Have I Been Pwned",
+        "title": "Buscar tus direcciones de correo",
+        "text": "Tus direcciones de correo se buscan en Have I Been Pwned con tu propia clave API: es la única forma de saber si tu dirección estaba en una filtración.",
+        "consentTitle": "Antes de aceptar",
+        "consentText": "Esta búsqueda envía las direcciones de correo de tus perfiles a Have I Been Pwned, un servicio fuera de la UE.",
+        "keyNeeded": "Necesitas tu propia clave API de pago:",
+        "consentCheck": "Acepto que mis direcciones de correo se envíen a Have I Been Pwned.",
+        "keyLabel": "Clave API",
+        "save": "Guardar clave",
+        "saved": "Clave guardada en el llavero.",
+        "ready": "Clave guardada y consentimiento dado. Puedes retirar ambos en cualquier momento.",
+        "sends": "Se enviará:",
+        "noEmails": "Esta persona no tiene ninguna dirección de correo.",
+        "button": "Buscar direcciones",
+        "running": "Buscando … (unos segundos por dirección)",
+        "remove": "Quitar clave",
+        "removed": "Clave y consentimiento eliminados."
+      }
+    },
+    "result": {
+      "new": {
+        "one": "{count} filtración nueva encontrada",
+        "many": "{count} filtraciones nuevas encontradas",
+        "other": "{count} filtraciones nuevas encontradas"
+      },
+      "none": "No se encontraron filtraciones nuevas",
+      "known": {
+        "one": "{count} ya conocida",
+        "many": "{count} ya conocidas",
+        "other": "{count} ya conocidas"
+      },
+      "unknown": "algunas faltan en la lista; actualízala"
+    },
+    "list": {
+      "title": "Filtraciones encontradas",
+      "for": "de {name}",
+      "empty": "Aún no se han encontrado filtraciones de {name}. Usa una de las vías de arriba.",
+      "emptyTab": "Aquí no hay nada por ahora."
+    },
+    "state": {
+      "open": "Abierta",
+      "done": "Resuelta",
+      "dismissed": "No relevante"
+    },
+    "stateBtn": {
+      "done": "Marcar como resuelta",
+      "dismissed": "No relevante",
+      "reopen": "Reabrir"
+    },
+    "stateSaved": {
+      "open": "Reabierta.",
+      "done": "Marcada como resuelta.",
+      "dismissed": "Marcada como no relevante."
+    },
+    "confirmed": "Tus datos afectados",
+    "account": "Tenías una cuenta allí",
+    "source": {
+      "hibp_account": "Dirección encontrada en Have I Been Pwned",
+      "domain": "Indicado por ti",
+      "mailbox": "Remitente en tu buzón"
+    },
+    "flag": {
+      "unverified": "No verificada",
+      "fabricated": "Probablemente inventada",
+      "sensitive": "Delicada",
+      "retired": "Retirada",
+      "spam_list": "Lista de spam",
+      "malware": "Malware",
+      "stealer_log": "Registro de robo de datos"
+    },
+    "stepsOpen": {
+      "one": "{count} paso pendiente",
+      "many": "{count} pasos pendientes",
+      "other": "{count} pasos pendientes"
+    },
+    "stepsDone": "Todos los pasos hechos",
+    "more": "+{count}",
+    "unknownLeak": "Esta filtración no está en la lista descargada. Actualiza la lista para ver más.",
+    "detail": {
+      "found": "encontrada {when}",
+      "flags": "Notas sobre esta filtración",
+      "whatLeaked": "Qué se filtró",
+      "description": "Descripción",
+      "descriptionNote": "Texto original de Have I Been Pwned, en inglés.",
+      "hibpPage": "Página en Have I Been Pwned",
+      "steps": "Qué puedes hacer ahora",
+      "progress": "{done} de {total} hechos",
+      "group": {
+        "protect": "Protégete",
+        "rights": "Tus derechos"
+      },
+      "facts": "Datos",
+      "date": "Fecha de la filtración",
+      "accounts": "Cuentas afectadas",
+      "domain": "Servicio",
+      "via": "Encontrada mediante",
+      "matched": "Coincidencia",
+      "foundAt": "Encontrada el",
+      "state": "Estado",
+      "caseState": "Solicitud de acceso: {status}"
+    },
+    "controller": {
+      "title": "A quién escribes",
+      "hint": "El nombre y el contacto están en la política de privacidad de la empresa, normalmente enlazada al pie de su web.",
+      "openSite": "Abrir {domain}",
+      "name": "Nombre de la empresa",
+      "email": "Correo de protección de datos",
+      "postal": "Dirección postal",
+      "country": "País (código, p. ej. IE)",
+      "contactHint": "Basta con un correo o una dirección postal.",
+      "saved": "Destinatario guardado.",
+      "noCompany": "No hay ninguna empresa a la que escribir sobre esta filtración, por ejemplo en una lista de spam o una recopilación. Los pasos para protegerte siguen valiendo."
+    },
+    "letters": {
+      "title": "Cartas",
+      "request": "Solicitar acceso",
+      "requestText": "Pregunta a la empresa qué datos tuyos se vieron afectados y qué hizo al respecto (art. 15 RGPD). Tiene un mes para responder.",
+      "erasure": "Pedir también la supresión (art. 17 RGPD)",
+      "requestButton": "Redactar solicitud de acceso",
+      "requestDrafted": "Solicitud de acceso creada como borrador.",
+      "needController": "Indica primero arriba a quién escribes.",
+      "openCase": "Abrir caso",
+      "damages": "Reclamar daños",
+      "damagesText": "Reclama una indemnización por el daño causado por la filtración (art. 82 RGPD).",
+      "amount": "Importe en euros (opcional)",
+      "amountHint": "Sin importe, la carta pide una oferta a la empresa.",
+      "impact": "Consecuencias con tus propias palabras (opcional)",
+      "impactHint": "Por ejemplo, tiempo invertido, correos de phishing o preocupación. Esto refuerza la reclamación.",
+      "damagesButton": "Redactar reclamación",
+      "damagesDrafted": "Reclamación de daños creada como borrador.",
+      "why": {
+        "agent": "Reclamar daños para otra persona puede ser un servicio jurídico. La persona la envía ella misma o pide asesoramiento.",
+        "notConfirmed": "Posible cuando conste que tus datos se vieron afectados, por la búsqueda en Have I Been Pwned o la respuesta de la empresa.",
+        "noRequest": "Posible después de enviar la solicitud de acceso.",
+        "notSent": "Posible cuando la solicitud de acceso esté enviada."
+      },
+      "complaint": "Reclamación ante la autoridad de control",
+      "complaintText": "Comunica la filtración a la autoridad de protección de datos (art. 77 RGPD).",
+      "complaintButton": "Redactar reclamación",
+      "complaintDrafted": "Reclamación creada como borrador.",
+      "complaintWhy": "Posible cuando conste que tus datos se vieron afectados y la solicitud de acceso esté enviada."
+    },
+    "confirm": {
+      "text": "¿La empresa te escribió o confirmó que tus datos estaban incluidos? Entonces anótalo aquí.",
+      "button": "Mis datos se vieron afectados",
+      "done": "Anotado: tus datos se vieron afectados."
+    }
   }
 }

@@ -60,6 +60,21 @@
     "allow-get-recheck-months",
     "allow-set-recheck-months",
     "allow-search-sites",
-    "allow-set-search-opt-in"
+    "allow-set-search-opt-in",
+    "allow-breach-list-info",
+    "allow-update-breach-list",
+    "allow-list-leaks",
+    "allow-get-leak",
+    "allow-check-leaks-by-domain",
+    "allow-scan-mailbox-leaks",
+    "allow-check-leaks-hibp",
+    "allow-set-hibp-key",
+    "allow-remove-hibp-key",
+    "allow-set-leak-step",
+    "allow-set-leak-state",
+    "allow-confirm-leak",
+    "allow-set-leak-controller",
+    "allow-draft-leak-request",
+    "allow-draft-leak-damages"
   ]
 }

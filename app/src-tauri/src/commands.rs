@@ -11,7 +11,8 @@ use std::sync::{Arc, Mutex};
 use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 use four04me_core::catalog::{Authority, Broker, Category};
 use four04me_core::classify::ReplyClass;
-use four04me_core::engine::{CaseSummary, CreateOptions, SyncedReply, TickReport};
+use four04me_core::engine::{CaseSummary, CreateOptions, LeakCheck, LeakView, SyncedReply, TickReport};
+use four04me_core::leaks::{self, Controller, Leak, LeakState};
 use four04me_core::mail::{self, MailConfig};
 use four04me_core::model::{Channel, Profile, Request, Status};
 use four04me_core::search::SearchOutcome;
@@ -443,7 +444,7 @@ pub async fn create_requests(
         let skipped = skipped
             .into_iter()
             .map(|(id, reason)| Skipped {
-                broker_name: e.catalog.broker(&id).map(|b| b.name.clone()).unwrap_or(id.clone()),
+                broker_name: e.broker_name(&id),
                 broker_id: id,
                 code: Some(reason.code).filter(|c| !c.is_empty()),
                 args: reason.args,
@@ -558,7 +559,8 @@ pub async fn get_case(db: State<'_, Db>, id: String, lang: Option<String>) -> Re
             next_step: summary.as_ref().map(|s| s.next_step.clone()).unwrap_or_default(),
             due: summary.and_then(|s| s.due),
             findings: e.store.findings(&case.profile_id, &case.broker_id)?,
-            broker: e.catalog.broker(&case.broker_id).map(|b| broker_view(b, lang)),
+            // Leak cases (`leak:<name>`) resolve to the company behind the leak.
+            broker: e.broker(&case.broker_id).ok().map(|b| broker_view(&b, lang)),
             mail_configured: e.mail_config()?.is_some(),
             children,
             events,
@@ -594,11 +596,7 @@ pub async fn sendable_drafts(db: State<'_, Db>) -> Res<Vec<DraftItem>> {
         Ok(e.sendable_drafts()?
             .into_iter()
             .map(|r| DraftItem {
-                broker_name: e
-                    .catalog
-                    .broker(&r.broker_id)
-                    .map(|b| b.name.clone())
-                    .unwrap_or(r.broker_id.clone()),
+                broker_name: e.broker_name(&r.broker_id),
                 id: r.id,
                 reference: r.reference,
                 kind: r.kind.as_str().into(),
@@ -966,6 +964,135 @@ pub async fn save_text_file(
     let path = p.into_path().map_err(err)?;
     std::fs::write(&path, content).map_err(err)?;
     Ok(Some(path.display().to_string()))
+}
+
+// ------------------------------------------------------------------ data leaks
+
+/// State of the downloaded leak list and of the HIBP search.
+#[derive(Serialize)]
+pub struct BreachListInfo {
+    /// When the list was downloaded; `None` = not downloaded yet.
+    fetched_at: Option<DateTime<Utc>>,
+    count: usize,
+    /// Consent given and a key stored: the HIBP account search can run.
+    hibp_ready: bool,
+    /// CC BY 4.0 attribution, shown wherever leak data are shown.
+    attribution: &'static str,
+    license_url: &'static str,
+}
+
+#[tauri::command]
+pub async fn breach_list_info(db: State<'_, Db>) -> Res<BreachListInfo> {
+    with(&db, |e| {
+        let list = e.breach_list()?;
+        Ok(BreachListInfo {
+            fetched_at: list.as_ref().map(|l| l.fetched_at),
+            count: list.as_ref().map_or(0, |l| l.breaches.len()),
+            hibp_ready: e.hibp_ready().unwrap_or(false),
+            attribution: leaks::ATTRIBUTION,
+            license_url: leaks::LICENSE_URL,
+        })
+    })
+}
+
+/// Download the public leak list (no personal data is sent) without holding the lock.
+#[tauri::command]
+pub async fn update_breach_list(db: State<'_, Db>) -> Res<usize> {
+    if lock(&db.0).is_none() {
+        return Err(not_ready());
+    }
+    let fetched = offline(Engine::fetch_breach_list).await??;
+    with(&db, |e| e.save_breach_list(&fetched))
+}
+
+#[tauri::command]
+pub async fn list_leaks(db: State<'_, Db>, profile_id: Option<String>, lang: Option<String>) -> Res<Vec<LeakView>> {
+    let lang = ui_lang(lang);
+    with(&db, |e| e.leak_views(profile_id.as_deref(), lang))
+}
+
+#[tauri::command]
+pub async fn get_leak(db: State<'_, Db>, id: String, lang: Option<String>) -> Res<LeakView> {
+    let lang = ui_lang(lang);
+    with(&db, |e| e.leak_view(&id, lang))
+}
+
+/// Match services the person names against the list, on the device.
+#[tauri::command]
+pub async fn check_leaks_by_domain(db: State<'_, Db>, profile_id: String, domains: Vec<String>) -> Res<LeakCheck> {
+    with(&db, |e| e.check_leaks_by_domain(&profile_id, &domains))
+}
+
+/// Read the senders of the INBOX (read-only) and keep only the matches.
+#[tauri::command]
+pub async fn scan_mailbox_leaks(db: State<'_, Db>, profile_id: String) -> Res<LeakCheck> {
+    let p = with(&db, |e| e.prepare_mailbox_scan(&profile_id))?;
+    let (p, res) = offline(move || {
+        let r = p.run();
+        (p, r)
+    })
+    .await?;
+    with(&db, |e| e.finish_mailbox_scan(p, res))
+}
+
+/// Search the person's addresses at HIBP with the stored key (after consent).
+#[tauri::command]
+pub async fn check_leaks_hibp(db: State<'_, Db>, profile_id: String) -> Res<LeakCheck> {
+    let p = with(&db, |e| e.prepare_hibp_check(&profile_id))?;
+    let (p, res) = offline(move || {
+        let r = p.run();
+        (p, r)
+    })
+    .await?;
+    with(&db, |e| e.finish_hibp_check(p, res))
+}
+
+/// Store the person's own HIBP key; `consent` must be the ticked consent box.
+#[tauri::command]
+pub async fn set_hibp_key(db: State<'_, Db>, key: String, consent: bool) -> Res<()> {
+    with(&db, |e| e.set_hibp_key(&key, consent))
+}
+
+#[tauri::command]
+pub async fn remove_hibp_key(db: State<'_, Db>) -> Res<()> {
+    with(&db, |e| e.remove_hibp_key())
+}
+
+#[tauri::command]
+pub async fn set_leak_step(db: State<'_, Db>, id: String, step: String, done: bool) -> Res<Leak> {
+    with(&db, |e| e.set_leak_step(&id, &step, done))
+}
+
+#[tauri::command]
+pub async fn set_leak_state(db: State<'_, Db>, id: String, state: LeakState) -> Res<Leak> {
+    with(&db, |e| e.set_leak_state(&id, state))
+}
+
+#[tauri::command]
+pub async fn confirm_leak(db: State<'_, Db>, id: String) -> Res<Leak> {
+    with(&db, |e| e.confirm_leak(&id))
+}
+
+#[tauri::command]
+pub async fn set_leak_controller(db: State<'_, Db>, id: String, controller: Controller) -> Res<Controller> {
+    with(&db, |e| e.set_leak_controller(&id, controller))
+}
+
+/// Draft the access request (optionally with erasure) to the company behind a leak.
+#[tauri::command]
+pub async fn draft_leak_request(db: State<'_, Db>, id: String, with_erasure: bool) -> Res<Request> {
+    with(&db, |e| e.draft_leak_request(&id, with_erasure))
+}
+
+/// Draft a claim for compensation (Art. 82 GDPR) after a confirmed leak.
+#[tauri::command]
+pub async fn draft_leak_damages(
+    db: State<'_, Db>,
+    id: String,
+    amount_eur: Option<u32>,
+    impact: Option<String>,
+) -> Res<Request> {
+    with(&db, |e| e.draft_leak_damages(&id, amount_eur, impact.as_deref()))
 }
 
 // ------------------------------------------------------------------ windows & links

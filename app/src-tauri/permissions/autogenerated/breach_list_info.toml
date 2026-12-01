@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-breach-list-info"
+description = "Enables the breach_list_info command without any pre-configured scope."
+commands.allow = ["breach_list_info"]
+
+[[permission]]
+identifier = "deny-breach-list-info"
+description = "Denies the breach_list_info command without any pre-configured scope."
+commands.deny = ["breach_list_info"]

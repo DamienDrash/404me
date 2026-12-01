@@ -9,6 +9,12 @@ import type {
   AppStatus,
   Authority,
   Broker,
+  BreachListInfo,
+  Controller,
+  Leak,
+  LeakCheck,
+  LeakState,
+  LeakView,
   CaseDetail,
   CaseSummary,
   CatalogInfo,
@@ -114,6 +120,26 @@ export const api = {
   openDataDir: () => invoke<void>("open_data_dir"),
   revealEvidence: (requestId: string, evidenceId: string) => invoke<void>("reveal_evidence", { requestId, evidenceId }),
   discardDraft: (id: string) => invoke<void>("discard_draft", { id }),
+
+  // Data leaks (leak list: Have I Been Pwned, CC BY 4.0).
+  breachListInfo: () => invoke<BreachListInfo>("breach_list_info"),
+  updateBreachList: () => invoke<number>("update_breach_list"),
+  listLeaks: (profileId: string | null) => invoke<LeakView[]>("list_leaks", { profileId, lang: i18n.locale }),
+  getLeak: (id: string) => invoke<LeakView>("get_leak", { id, lang: i18n.locale }),
+  checkLeaksByDomain: (profileId: string, domains: string[]) =>
+    invoke<LeakCheck>("check_leaks_by_domain", { profileId, domains }),
+  scanMailboxLeaks: (profileId: string) => invoke<LeakCheck>("scan_mailbox_leaks", { profileId }),
+  checkLeaksHibp: (profileId: string) => invoke<LeakCheck>("check_leaks_hibp", { profileId }),
+  setHibpKey: (key: string, consent: boolean) => invoke<void>("set_hibp_key", { key, consent }),
+  removeHibpKey: () => invoke<void>("remove_hibp_key"),
+  setLeakStep: (id: string, step: string, done: boolean) => invoke<Leak>("set_leak_step", { id, step, done }),
+  setLeakState: (id: string, state: LeakState) => invoke<Leak>("set_leak_state", { id, state }),
+  confirmLeak: (id: string) => invoke<Leak>("confirm_leak", { id }),
+  setLeakController: (id: string, controller: Controller) =>
+    invoke<Controller>("set_leak_controller", { id, controller }),
+  draftLeakRequest: (id: string, withErasure: boolean) => invoke<Request>("draft_leak_request", { id, withErasure }),
+  draftLeakDamages: (id: string, amountEur: number | null, impact: string | null) =>
+    invoke<Request>("draft_leak_damages", { id, amountEur, impact }),
 };
 
 /** Is this a structured error from a Tauri command (see `AppError` in commands.rs)? */

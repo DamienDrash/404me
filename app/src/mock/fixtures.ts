@@ -4,15 +4,21 @@
 
 import type {
   AppStatus,
+  BreachListInfo,
   Broker,
   BrokerRow,
   BrokerTrack,
   CaseDetail,
   CaseSummary,
   CategoryView,
+  Controller,
   Dashboard,
   Event,
   HistoryPoint,
+  Leak,
+  LeakCheck,
+  LeakState,
+  LeakView,
   ListingState,
   Notices,
   Phase,
@@ -202,9 +208,9 @@ const NEXT: Record<Status, string> = {
 };
 
 export function summaries(): CaseSummary[] {
-  return requests.map((r) => ({
+  return [...requests, ...leakRequests].map((r) => ({
     case: r,
-    broker_name: brokers.find((b) => b.id === r.broker_id)!.name,
+    broker_name: brokerOf(r.broker_id)?.name ?? r.broker_id,
     next_step: NEXT[r.status],
     due: r.deadline_at,
   }));
@@ -219,7 +225,7 @@ function events(r: Request): Event[] {
 }
 
 export function detail(id: string): CaseDetail {
-  const r = requests.find((x) => x.id === id)!;
+  const r = [...requests, ...leakRequests].find((x) => x.id === id)!;
   return {
     case: r,
     next_step: NEXT[r.status],
@@ -228,7 +234,7 @@ export function detail(id: string): CaseDetail {
     events: events(r),
     evidence: [],
     findings: [],
-    broker: brokers.find((b) => b.id === r.broker_id) ?? null,
+    broker: brokerOf(r.broker_id),
     profile: profiles.find((p) => p.id === r.profile_id) ?? null,
     authority: {
       id: "de-be",
@@ -382,4 +388,238 @@ export const notices: Notices = {
   recheck: [],
   last_tick: iso(0),
   last_error: null,
+};
+
+// ------------------------------------------------------------------ data leaks
+// Invented leaks for the preview. Texts that the core translates (data classes,
+// step titles and help) are given here in German, as the core would deliver them.
+
+export const breachInfo: BreachListInfo = {
+  fetched_at: iso(2),
+  count: 912,
+  hibp_ready: false,
+  attribution: "Leak data: Have I Been Pwned (https://haveibeenpwned.com), licensed CC BY 4.0",
+  license_url: "https://creativecommons.org/licenses/by/4.0/",
+};
+
+const STEP_TEXT: Record<string, [string, string]> = {
+  "change-password": ["Passwort für diesen Dienst ändern", "Setzen Sie beim Dienst ein neues, einmaliges Passwort. Nutzen Sie ihn nicht mehr, löschen Sie das Konto."],
+  "reused-passwords": ["Gleiches Passwort überall sonst ändern", "Angreifer probieren geleakte Passwörter bei anderen Diensten aus. Ändern Sie es überall, wo Sie dasselbe oder ein ähnliches verwendet haben; ein Passwort-Manager hilft."],
+  "enable-2fa": ["Zwei-Faktor-Anmeldung einschalten", "Mit einem zweiten Faktor (App, Sicherheitsschlüssel) reicht ein geleaktes Passwort allein nicht, um in Ihr Konto zu kommen."],
+  "check-payments": ["Konto- und Kartenauszüge prüfen", "Achten Sie auf Zahlungen, die Sie nicht veranlasst haben. Informieren Sie Bank oder Kartenausgeber; sind Kartendaten geleakt, lassen Sie die Karte ersetzen."],
+  "identity-theft": ["Auf Identitätsdiebstahl achten", "Mit Ausweis- oder Geburtsdaten und Anschrift können andere in Ihrem Namen Verträge abschließen. Achten Sie auf unerwartete Briefe, Rechnungen oder Mahnungen."],
+  "credit-report": ["Bei Auskunfteien nachfragen", "Eine kostenlose Auskunft (Art. 15 DSGVO) bei den Auskunfteien zeigt Verträge oder Anfragen in Ihrem Namen. 404ME schreibt diese Anträge für Sie."],
+  "phishing-email": ["Mit Phishing-Mails rechnen", "Geleakte Adressen bekommen gefälschte Mails, die das Leck als Vorwand nutzen. Öffnen Sie keine Links oder Anhänge in unerwarteten Mails."],
+  "phishing-sms": ["Mit gefälschten SMS und Anrufen rechnen", "Geleakte Telefonnummern bekommen gefälschte SMS und Anrufe. Öffnen Sie keine Links in SMS und geben Sie Codes aus SMS nie weiter."],
+  "request-access": ["Das Unternehmen fragen, was mit Ihren Daten geschah", "Ein Auskunftsantrag (Art. 15 DSGVO) zeigt, welche Ihrer Daten betroffen waren und was das Unternehmen unternommen hat. Er ist auch die Grundlage für Schadensersatz oder eine Beschwerde."],
+};
+
+interface LeakSeed {
+  leak: Leak;
+  title: string;
+  domain: string;
+  date: string;
+  pwn: number;
+  description: string;
+  classes: string[];
+  flags: string[];
+  steps: string[];
+  controller: Controller | null;
+}
+
+const LEAK_SEEDS: LeakSeed[] = [
+  {
+    leak: { id: "l1", profile_id: "p1", breach: "Adobe", source: "hibp_account", matched: "erika@example.org", found_at: iso(12), confirmed: true, state: "open", steps_done: ["change-password", "enable-2fa"], case_id: "lc1" },
+    title: "Adobe 2013",
+    domain: "adobe.example",
+    date: "2013-10-04",
+    pwn: 152_445_165,
+    description:
+      "In October 2013, 153 million accounts were breached with each containing an internal ID, username, email, encrypted password and a password hint in plain text. (Invented sample text for the preview.)",
+    classes: ["E-Mail-Adressen", "Passwort-Hinweise", "Passwörter", "Benutzernamen"],
+    flags: [],
+    steps: ["change-password", "reused-passwords", "enable-2fa", "phishing-email", "request-access"],
+    controller: { name: "Beispiel Software Ireland Ltd", email: "privacy@adobe.example", postal: null, country: "IE" },
+  },
+  {
+    leak: { id: "l2", profile_id: "p1", breach: "ShopGmbH", source: "domain", matched: "shop.example", found_at: iso(3), confirmed: false, state: "open", steps_done: [], case_id: null },
+    title: "Shop GmbH 2024",
+    domain: "shop.example",
+    date: "2024-02-01",
+    pwn: 48_210,
+    description:
+      "In February 2024, the online shop suffered a data breach that exposed customer names, postal addresses, dates of birth, phone numbers and partial card data. (Invented sample text for the preview.)",
+    classes: ["Namen", "Postanschriften", "Geburtsdaten", "Telefonnummern", "Teile von Kreditkartendaten", "Einkäufe", "IP-Adressen"],
+    flags: [],
+    steps: ["check-payments", "identity-theft", "credit-report", "phishing-sms", "request-access"],
+    controller: null,
+  },
+  {
+    leak: { id: "l3", profile_id: "p1", breach: "Sammelliste2019", source: "hibp_account", matched: "erika@example.org", found_at: iso(12), confirmed: true, state: "open", steps_done: [], case_id: null },
+    title: "Sammelliste #1",
+    domain: "",
+    date: "2019-01-07",
+    pwn: 772_904_991,
+    description: "A large collection of email addresses and passwords from many sources, circulated on a hacking forum. (Invented sample text for the preview.)",
+    classes: ["E-Mail-Adressen", "Passwörter"],
+    flags: ["unverified", "spam_list"],
+    steps: ["change-password", "reused-passwords", "enable-2fa", "phishing-email"],
+    controller: null,
+  },
+  {
+    leak: { id: "l4", profile_id: "p1", breach: "Beispielforum", source: "mailbox", matched: "beispielforum.example", found_at: iso(30), confirmed: false, state: "done", steps_done: ["change-password", "phishing-email"], case_id: null },
+    title: "Beispielforum",
+    domain: "beispielforum.example",
+    date: "2021-06-15",
+    pwn: 310_000,
+    description: "In June 2021, the forum's database was posted publicly. (Invented sample text for the preview.)",
+    classes: ["E-Mail-Adressen", "Passwörter"],
+    flags: ["sensitive"],
+    steps: ["change-password", "phishing-email", "request-access"],
+    controller: null,
+  },
+  {
+    leak: { id: "l5", profile_id: "p2", breach: "Reiseportal", source: "hibp_account", matched: "max@example.org", found_at: iso(20), confirmed: true, state: "open", steps_done: [], case_id: "lc2" },
+    title: "Reiseportal 2022",
+    domain: "reiseportal.example",
+    date: "2022-09-12",
+    pwn: 1_200_000,
+    description: "In September 2022, a travel portal exposed booking records. (Invented sample text for the preview.)",
+    classes: ["E-Mail-Adressen", "Namen", "Telefonnummern", "Reisepassnummern"],
+    flags: [],
+    steps: ["identity-theft", "credit-report", "phishing-email", "phishing-sms", "request-access"],
+    controller: { name: "Reiseportal Beispiel GmbH", email: "datenschutz@reiseportal.example", postal: null, country: "DE" },
+  },
+];
+
+const leakState = LEAK_SEEDS.map((x) => ({ ...x, leak: { ...x.leak } }));
+
+function leakRequest(id: string, ref: string, profile: string, breach: string, to: string, sentDaysAgo: number | null): Request {
+  const sent = sentDaysAgo === null ? null : iso(sentDaysAgo);
+  return {
+    id,
+    reference: ref,
+    profile_id: profile,
+    broker_id: `leak:${breach}`,
+    kind: "leak_access",
+    channel: "smtp",
+    status: sent ? "sent" : "draft",
+    subject: `Auskunft zum Datenleck – Ref. ${ref}`,
+    body: `Sehr geehrte Damen und Herren,\n\nnach dem Datenleck „${breach}“ verlange ich Auskunft nach Art. 15 DSGVO, welche meiner Daten betroffen waren.\n\nMit freundlichen Grüßen\nErika Beispiel`,
+    recipient: to,
+    created_at: iso((sentDaysAgo ?? 0) + 1),
+    sent_at: sent,
+    message_id: null,
+    deadline_at: sent ? new Date(new Date(sent).getTime() + 30 * DAY).toISOString() : null,
+    extended_until: null,
+    parent_id: null,
+    status_changed_at: sent ?? iso(0),
+  };
+}
+
+export const leakRequests: Request[] = [
+  leakRequest("lc1", "404ME-LK0001", "p1", "Adobe", "privacy@adobe.example", 9),
+  leakRequest("lc2", "404ME-LK0002", "p2", "Reiseportal", "datenschutz@reiseportal.example", 15),
+];
+
+/** The broker a case is addressed to; leak cases resolve to the company behind the leak. */
+export function brokerOf(id: string): Broker | null {
+  const b = brokers.find((x) => x.id === id);
+  if (b) return b;
+  const seed = leakState.find((x) => `leak:${x.leak.breach}` === id);
+  if (!seed?.controller) return null;
+  const lb = broker(id, seed.controller.name, [], "smtp", seed.controller.country ?? "DE");
+  lb.contacts.privacy_email = lb.channel_address = seed.controller.email;
+  return lb;
+}
+
+function leakView(x: LeakSeed): LeakView {
+  const req = x.leak.case_id ? (leakRequests.find((r) => r.id === x.leak.case_id) ?? null) : null;
+  const sent = !!req?.sent_at;
+  const own = !profiles.find((p) => p.id === x.leak.profile_id)?.agent;
+  return {
+    leak: x.leak,
+    title: x.title,
+    domain: x.domain,
+    breach_date: x.date,
+    pwn_count: x.pwn,
+    description: x.description,
+    data_classes: x.classes,
+    flags: x.flags,
+    url: `https://haveibeenpwned.com/Breach/${x.leak.breach}`,
+    steps: x.steps.map((k) => ({
+      key: k,
+      group: k === "request-access" ? "rights" : "protect",
+      title: STEP_TEXT[k][0],
+      help: STEP_TEXT[k][1],
+      done: x.leak.steps_done.includes(k) || (k === "request-access" && sent),
+    })),
+    controller: x.controller,
+    can_write: !!x.domain && !x.flags.includes("spam_list"),
+    case: req
+      ? { case: req, broker_name: x.controller?.name ?? x.title, next_step: req.sent_at ? "Auf Antwort warten" : "Prüfen und senden", due: req.deadline_at }
+      : null,
+    can_claim_damages: x.leak.confirmed && sent && own,
+    can_complain: x.leak.confirmed && sent,
+    unknown: false,
+    attribution: breachInfo.attribution,
+  };
+}
+
+function leakSeed(id: unknown): LeakSeed {
+  const x = leakState.find((l) => l.leak.id === id);
+  if (!x) throw `not found: ${String(id)}`;
+  return x;
+}
+
+export function leakViews(profileId: string | null): LeakView[] {
+  return leakState
+    .filter((x) => !profileId || x.leak.profile_id === profileId)
+    .map(leakView)
+    .sort((a, b) => (b.breach_date ?? "").localeCompare(a.breach_date ?? ""));
+}
+
+/** A coded error as the Tauri commands send it. */
+const coded = (code: string, kind: string, message: string) => ({ code, kind, args: [], message });
+
+export const leakOps = {
+  view: (id: unknown) => leakView(leakSeed(id)),
+  setStep(id: unknown, step: string, done: boolean): Leak {
+    const x = leakSeed(id);
+    x.leak.steps_done = x.leak.steps_done.filter((s) => s !== step).concat(done ? [step] : []);
+    return x.leak;
+  },
+  setState(id: unknown, state: LeakState): Leak {
+    const x = leakSeed(id);
+    x.leak.state = state;
+    return x.leak;
+  },
+  confirm(id: unknown): Leak {
+    const x = leakSeed(id);
+    x.leak.confirmed = true;
+    return x.leak;
+  },
+  setController(id: unknown, c: Controller): Controller {
+    const x = leakSeed(id);
+    if (c.name.trim().length < 2) throw coded("controllerName", "invalid", "the company's name is required");
+    if (!c.email && !c.postal) throw coded("controllerContact", "invalid", "an email address or postal address is required");
+    x.controller = { ...c, country: c.country?.toUpperCase() ?? null };
+    return x.controller;
+  },
+  draftRequest(id: unknown): Request {
+    const x = leakSeed(id);
+    if (!x.controller) throw coded("controllerMissing", "notFound", "enter whom to write to first");
+    const n = leakRequests.length + 1;
+    const r = leakRequest(`lc${n}`, `404ME-LK${String(n).padStart(4, "0")}`, x.leak.profile_id, x.leak.breach, x.controller.email ?? "", null);
+    leakRequests.push(r);
+    x.leak.case_id = r.id;
+    return r;
+  },
+  /** Services named by the user: matched against the sample leaks by name. */
+  checkDomains(profileId: string, domains: string[]): LeakCheck {
+    const hit = leakState.filter(
+      (x) => x.leak.profile_id === profileId && x.domain && domains.some((d) => d.toLowerCase().includes(x.domain.split(".")[0])),
+    );
+    return { found: [], known: hit.length, unknown_breaches: [] };
+  },
 };

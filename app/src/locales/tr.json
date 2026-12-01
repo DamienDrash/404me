@@ -56,7 +56,8 @@
     "progressAria": "İlerleme %{percent}: {contacted} içinden {done}",
     "progressNone": "Henüz bir şey gönderilmedi",
     "progressOf": "{contacted} içinden {done}",
-    "railLabel": "Bu sayfadaki işlemler"
+    "railLabel": "Bu sayfadaki işlemler",
+    "leaks": "Veri sızıntıları"
   },
   "toast": {
     "errorPrefix": "Hata:",
@@ -121,7 +122,9 @@
     "reminder": "Hatırlatma",
     "identity_reply": "Ek soruya yanıt",
     "complaint": "Şikâyet",
-    "mandate": "Vekâletname"
+    "mandate": "Vekâletname",
+    "leak_access": "Veri sızıntısı için erişim talebi",
+    "leak_damages": "Tazminat talebi (veri sızıntısı)"
   },
   "reply": {
     "confirmed": "onay gibi görünüyor",
@@ -136,7 +139,8 @@
     "no_response": "Süre içinde yanıt yok",
     "rejected": "Başvuru reddedildi",
     "obstruction": "Hakkın kullanılması zorlaştırıldı (ör. yalnızca engelli bir form)",
-    "refound": "Veriler, tamamlandıktan sonra yeniden ortaya çıktı"
+    "refound": "Veriler, tamamlandıktan sonra yeniden ortaya çıktı",
+    "breach": "Verilerimi içeren sızıntı"
   },
   "category": {
     "address-broker": "Adres ticareti",
@@ -230,7 +234,26 @@
     "escalateTo": "Lütfen işlemin kime devredileceğini belirtin.",
     "tickFailed": "Süreler kontrol edilemedi.",
     "fileTooLarge": "Dosya 50 MB'tan büyük.",
-    "noSearch": "Bu aracının katalogda arama sayfası yok."
+    "noSearch": "Bu aracının katalogda arama sayfası yok.",
+    "breachListMissing": "Sızıntı listesi henüz indirilmedi. “Veri sızıntıları” bölümünde “Listeyi güncelle”ye tıklayın.",
+    "hibpConsent": "Have I Been Pwned araması e-posta adreslerinizi oraya gönderir – önce buna onay verin.",
+    "hibpKeyInvalid": "Have I Been Pwned API anahtarı geçersiz veya kabul edilmedi.",
+    "hibpKeyMissing": "Kayıtlı bir Have I Been Pwned API anahtarı yok.",
+    "noEmails": "Bu kişinin aranacak bir e-posta adresi yok.",
+    "leakCheckBusy": "Zaten bir sızıntı araması sürüyor.",
+    "unknownStep": "“{a}” bu sızıntı için bir adım değil.",
+    "controllerMissing": "Önce bu sızıntı için kime yazacağınızı girin (şirketin gizlilik bildiriminden).",
+    "notLeakCase": "{a} bir veri sızıntısıyla ilgili talep değil.",
+    "leakNotConfirmed": "Verilerinizin {a} sızıntısında olduğu kayıtlı değil – önce bunu onaylayın (Have I Been Pwned araması veya şirketin yanıtı).",
+    "leakUnknown": "{a} sızıntı listesinde yok – listeyi güncelleyin.",
+    "leakNoCompany": "{a} yazılabilecek bir şirket belirtmiyor (örneğin bir spam veya derleme listesi).",
+    "damagesOwnClaim": "Başkası adına tazminat istemek bir hukuki hizmet sayılabilir (Alman RDG) – kişi mektubu kendisi gönderir veya danışmanlık alır.",
+    "leakNoRequest": "Önce bu sızıntıyla ilgili erişim talebini gönderin; yanıt nelerin etkilendiğini gösterir.",
+    "amountZero": "Tutar 0’dan büyük olmalı.",
+    "impactTooLong": "Sonuçların açıklaması çok uzun (en fazla 2000 karakter).",
+    "controllerName": "Şirketin adı eksik.",
+    "controllerContact": "Şirketin bir e-posta adresini veya posta adresini girin.",
+    "controllerEmail": "E-posta adresi geçersiz."
   },
   "onboarding": {
     "stepsLabel": "Adımlar",
@@ -980,5 +1003,194 @@
     "waitingDays": "{days} gündür bekliyor",
     "answeredDays": "{days} gün sonra yanıtlandı",
     "spaceHint": "Döndürmek için sürükleyin · ← →"
+  },
+  "leaks": {
+    "title": "Veri sızıntıları",
+    "subtitle": "Bilinen hangi veri sızıntılarında yer aldığınızı ve şimdi neler yapabileceğinizi öğrenin.",
+    "listCount": {
+      "one": "Listede {n} sızıntı",
+      "other": "Listede {n} sızıntı"
+    },
+    "listDate": "{date} tarihinde indirildi",
+    "listMissing": "Liste henüz indirilmedi",
+    "attribution": "Sızıntı verileri",
+    "update": "Listeyi güncelle",
+    "updating": "Yükleniyor …",
+    "updated": {
+      "one": "Liste indirildi: {count} sızıntı.",
+      "other": "Liste indirildi: {count} sızıntı."
+    },
+    "profile": "Kişi",
+    "noProfile": "Önce bir profil oluşturun.",
+    "missing": {
+      "title": "Önce bilinen sızıntıların listesini indirin",
+      "text": "Herkese açık liste Have I Been Pwned’dan gelir. İndirirken sizinle ilgili hiçbir şey gönderilmez.",
+      "button": "Listeyi indir"
+    },
+    "find": {
+      "title": "Sızıntı bul",
+      "order": "En gizli yol önce",
+      "running": "Aranıyor …",
+      "needList": "Önce listeyi indirin.",
+      "domains": {
+        "eyebrow": "Yalnızca bu cihazda",
+        "title": "Hizmetleri girin",
+        "text": "Hesabınız olan hizmetleri veya web adreslerini girin – karşılaştırma bu cihazda yapılır, hiçbir şey gönderilmez.",
+        "label": "Hizmetler veya alan adları, virgül ya da yeni satırla ayrılmış",
+        "button": "Karşılaştır"
+      },
+      "mailbox": {
+        "eyebrow": "Posta kutunuz",
+        "title": "Posta kutusundaki gönderenleri kontrol edin",
+        "text": "404ME ayarlı e-posta hesabınızı kullanır ve gelen kutusunda yalnızca gönderenleri okur – yalnızca eşleşmeler saklanır.",
+        "button": "Posta kutusunu kontrol et",
+        "noMail": "Bunun için IMAP’li bir e-posta hesabı gerekir.",
+        "setup": "E-posta hesabını ayarla"
+      },
+      "hibp": {
+        "eyebrow": "Have I Been Pwned",
+        "title": "E-posta adreslerinizi arayın",
+        "text": "E-posta adresleriniz kendi API anahtarınızla Have I Been Pwned’da aranır – adresinizin kendisinin bir sızıntıda olup olmadığını yalnızca böyle öğrenebilirsiniz.",
+        "consentTitle": "Onay vermeden önce",
+        "consentText": "Bu arama, profillerinizdeki e-posta adreslerini AB dışındaki bir hizmet olan Have I Been Pwned’a gönderir.",
+        "keyNeeded": "Bunun için kendi ücretli API anahtarınız gerekir:",
+        "consentCheck": "E-posta adreslerimin Have I Been Pwned’a gönderilmesini kabul ediyorum.",
+        "keyLabel": "API anahtarı",
+        "save": "Anahtarı kaydet",
+        "saved": "Anahtar anahtar zincirine kaydedildi.",
+        "ready": "Anahtar kaydedildi ve onay verildi. İkisini de istediğiniz zaman kaldırabilirsiniz.",
+        "sends": "Gönderilecek:",
+        "noEmails": "Bu kişinin e-posta adresi yok.",
+        "button": "Adresleri ara",
+        "running": "Aranıyor … (adres başına birkaç saniye)",
+        "remove": "Anahtarı kaldır",
+        "removed": "Anahtar ve onay kaldırıldı."
+      }
+    },
+    "result": {
+      "new": {
+        "one": "{count} yeni sızıntı bulundu",
+        "other": "{count} yeni sızıntı bulundu"
+      },
+      "none": "Yeni sızıntı bulunamadı",
+      "known": {
+        "one": "{count} zaten biliniyor",
+        "other": "{count} zaten biliniyor"
+      },
+      "unknown": "bazıları listede yok – listeyi güncelleyin"
+    },
+    "list": {
+      "title": "Bulunan sızıntılar",
+      "for": "{name} için",
+      "empty": "{name} için henüz sızıntı bulunmadı. Yukarıdaki yollardan birini kullanın.",
+      "emptyTab": "Şu anda burada bir şey yok."
+    },
+    "state": {
+      "open": "Açık",
+      "done": "Tamamlandı",
+      "dismissed": "İlgili değil"
+    },
+    "stateBtn": {
+      "done": "Tamamlandı olarak işaretle",
+      "dismissed": "İlgili değil",
+      "reopen": "Yeniden aç"
+    },
+    "stateSaved": {
+      "open": "Yeniden açıldı.",
+      "done": "Tamamlandı olarak işaretlendi.",
+      "dismissed": "İlgili değil olarak işaretlendi."
+    },
+    "confirmed": "Verileriniz etkilendi",
+    "account": "Orada hesabınız vardı",
+    "source": {
+      "hibp_account": "Adres Have I Been Pwned’da bulundu",
+      "domain": "Sizin belirttiğiniz",
+      "mailbox": "Posta kutunuzdaki gönderen"
+    },
+    "flag": {
+      "unverified": "Doğrulanmadı",
+      "fabricated": "Muhtemelen uydurma",
+      "sensitive": "Hassas",
+      "retired": "Kaldırıldı",
+      "spam_list": "Spam listesi",
+      "malware": "Kötü amaçlı yazılım",
+      "stealer_log": "Bilgi hırsızı kaydı"
+    },
+    "stepsOpen": {
+      "one": "{count} adım açık",
+      "other": "{count} adım açık"
+    },
+    "stepsDone": "Tüm adımlar tamam",
+    "more": "+{count}",
+    "unknownLeak": "Bu sızıntı indirilen listede yok. Daha fazlasını görmek için listeyi güncelleyin.",
+    "detail": {
+      "found": "{when} bulundu",
+      "flags": "Bu sızıntıyla ilgili notlar",
+      "whatLeaked": "Neler sızdı",
+      "description": "Açıklama",
+      "descriptionNote": "Have I Been Pwned’ın İngilizce özgün metni.",
+      "hibpPage": "Have I Been Pwned’daki sayfa",
+      "steps": "Şimdi neler yapabilirsiniz",
+      "progress": "{total} adımdan {done} tamam",
+      "group": {
+        "protect": "Kendinizi koruyun",
+        "rights": "Haklarınız"
+      },
+      "facts": "Bilgiler",
+      "date": "Sızıntı tarihi",
+      "accounts": "Etkilenen hesap",
+      "domain": "Hizmet",
+      "via": "Bulunma yolu",
+      "matched": "Eşleşme",
+      "foundAt": "Bulunma tarihi",
+      "state": "Durum",
+      "caseState": "Erişim talebi: {status}"
+    },
+    "controller": {
+      "title": "Kime yazıyorsunuz",
+      "hint": "Ad ve iletişim bilgisi şirketin gizlilik bildiriminde yer alır; bağlantısı genellikle web sitesinin en altındadır.",
+      "openSite": "{domain} adresini aç",
+      "name": "Şirketin adı",
+      "email": "Veri koruma e-postası",
+      "postal": "Posta adresi",
+      "country": "Ülke (kod, ör. IE)",
+      "contactHint": "Bir e-posta veya posta adresi yeterli.",
+      "saved": "Alıcı kaydedildi.",
+      "noCompany": "Bu sızıntı için yazılabilecek bir şirket yok – örneğin bir spam veya derleme listesi. Korunma adımları yine de geçerli."
+    },
+    "letters": {
+      "title": "Mektuplar",
+      "request": "Erişim isteyin",
+      "requestText": "Şirkete hangi verilerinizin etkilendiğini ve ne yaptığını sorar (GDPR md. 15). Yanıt için bir ayı vardır.",
+      "erasure": "Silinmesini de iste (GDPR md. 17)",
+      "requestButton": "Erişim talebi hazırla",
+      "requestDrafted": "Erişim talebi taslak olarak oluşturuldu.",
+      "needController": "Önce yukarıda kime yazdığınızı girin.",
+      "openCase": "Dosyayı aç",
+      "damages": "Tazminat isteyin",
+      "damagesText": "Sızıntının verdiği zararın tazminini ister (GDPR md. 82).",
+      "amount": "Euro cinsinden tutar (isteğe bağlı)",
+      "amountHint": "Tutar yoksa mektup şirketten bir teklif ister.",
+      "impact": "Sonuçlar, kendi sözlerinizle (isteğe bağlı)",
+      "impactHint": "Örneğin harcanan zaman, oltalama e-postaları veya endişe. Bu, talebi güçlendirir.",
+      "damagesButton": "Talebi hazırla",
+      "damagesDrafted": "Tazminat talebi taslak olarak oluşturuldu.",
+      "why": {
+        "agent": "Başkası adına tazminat istemek bir hukuki hizmet sayılabilir. Kişi talebi kendisi gönderir veya danışmanlık alır.",
+        "notConfirmed": "Verilerinizin etkilendiği kayda geçince mümkün – Have I Been Pwned aramasıyla veya şirketin yanıtıyla.",
+        "noRequest": "Erişim talebini gönderdikten sonra mümkün.",
+        "notSent": "Erişim talebi gönderildiğinde mümkün."
+      },
+      "complaint": "Denetim makamına şikâyet",
+      "complaintText": "Sızıntıyı veri koruma makamına bildirir (GDPR md. 77).",
+      "complaintButton": "Şikâyet hazırla",
+      "complaintDrafted": "Şikâyet taslak olarak oluşturuldu.",
+      "complaintWhy": "Verilerinizin etkilendiği kayda geçtiğinde ve erişim talebi gönderildiğinde mümkün."
+    },
+    "confirm": {
+      "text": "Şirket size yazdı mı veya verilerinizin içinde olduğunu doğruladı mı? O zaman bunu burada kaydedin.",
+      "button": "Verilerim etkilendi",
+      "done": "Kaydedildi: verileriniz etkilendi."
+    }
   }
 }

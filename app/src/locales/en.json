@@ -56,7 +56,8 @@
     "progressAria": "Progress {percent} %: {done} of {contacted}",
     "progressNone": "Nothing sent yet",
     "progressOf": "{done} of {contacted}",
-    "railLabel": "Actions on this page"
+    "railLabel": "Actions on this page",
+    "leaks": "Data leaks"
   },
   "toast": {
     "errorPrefix": "Error:",
@@ -121,7 +122,9 @@
     "reminder": "Reminder",
     "identity_reply": "Reply to query",
     "complaint": "Complaint",
-    "mandate": "Authorisation"
+    "mandate": "Authorisation",
+    "leak_access": "Access request about a data leak",
+    "leak_damages": "Damages claim (data leak)"
   },
   "reply": {
     "confirmed": "looks like a confirmation",
@@ -136,7 +139,8 @@
     "no_response": "No reply within the deadline",
     "rejected": "Request rejected",
     "obstruction": "Exercising my rights was made difficult (e.g. only a form with hurdles)",
-    "refound": "Data turned up again after completion"
+    "refound": "Data turned up again after completion",
+    "breach": "Data leak with my data"
   },
   "category": {
     "address-broker": "Address trading",
@@ -230,7 +234,26 @@
     "escalateTo": "Please say who the case is handed over to.",
     "tickFailed": "Deadlines could not be checked.",
     "fileTooLarge": "The file is larger than 50 MB.",
-    "noSearch": "This broker has no search page in the catalog."
+    "noSearch": "This broker has no search page in the catalog.",
+    "breachListMissing": "The list of data leaks has not been downloaded yet. Go to “Data leaks” and click “Update list”.",
+    "hibpConsent": "Searching at Have I Been Pwned sends your email addresses there – agree to that first.",
+    "hibpKeyInvalid": "The Have I Been Pwned API key is not valid or was not accepted.",
+    "hibpKeyMissing": "No Have I Been Pwned API key is stored.",
+    "noEmails": "This person has no email address to search for.",
+    "leakCheckBusy": "A leak search is already running.",
+    "unknownStep": "“{a}” is not a step for this leak.",
+    "controllerMissing": "First enter whom to write to about this leak (from the company's privacy notice).",
+    "notLeakCase": "{a} is not a request about a data leak.",
+    "leakNotConfirmed": "It is not on record that your data were in the leak {a} – confirm it first (Have I Been Pwned search or the company's answer).",
+    "leakUnknown": "{a} is not in the list of data leaks – update the list.",
+    "leakNoCompany": "{a} names no company you can write to (for example a spam or combo list).",
+    "damagesOwnClaim": "Claiming damages for someone else can be a legal service (German RDG) – the person sends the letter themselves or gets advice.",
+    "leakNoRequest": "Send the access request about this leak first; its answer shows what was affected.",
+    "amountZero": "The amount must be more than 0.",
+    "impactTooLong": "The description of the consequences is too long (at most 2000 characters).",
+    "controllerName": "The company's name is missing.",
+    "controllerContact": "Enter an email address or a postal address of the company.",
+    "controllerEmail": "The email address is not valid."
   },
   "onboarding": {
     "stepsLabel": "Steps",
@@ -980,5 +1003,194 @@
     "waitingDays": "waiting for {days} days",
     "answeredDays": "answered after {days} days",
     "spaceHint": "Drag to turn · ← →"
+  },
+  "leaks": {
+    "title": "Data leaks",
+    "subtitle": "Find out which known data leaks you are in – and what you can do now.",
+    "listCount": {
+      "one": "{n} leak in the list",
+      "other": "{n} leaks in the list"
+    },
+    "listDate": "downloaded {date}",
+    "listMissing": "List not downloaded yet",
+    "attribution": "Leak data",
+    "update": "Update list",
+    "updating": "Loading …",
+    "updated": {
+      "one": "List downloaded: {count} leak.",
+      "other": "List downloaded: {count} leaks."
+    },
+    "profile": "Person",
+    "noProfile": "Create a profile first.",
+    "missing": {
+      "title": "Download the list of known leaks first",
+      "text": "The public list comes from Have I Been Pwned. Nothing about you is sent when it is downloaded.",
+      "button": "Download list"
+    },
+    "find": {
+      "title": "Find leaks",
+      "order": "Most private way first",
+      "running": "Searching …",
+      "needList": "Download the list first.",
+      "domains": {
+        "eyebrow": "Only on this device",
+        "title": "Enter services",
+        "text": "Enter services or web addresses where you have an account – they are matched on this device and nothing is sent.",
+        "label": "Services or domains, separated by commas or new lines",
+        "button": "Match"
+      },
+      "mailbox": {
+        "eyebrow": "Your mailbox",
+        "title": "Check the senders in your mailbox",
+        "text": "404ME uses the mail account you set up and reads only the senders in your inbox – only the matches are stored.",
+        "button": "Check mailbox",
+        "noMail": "This needs a mail account with IMAP.",
+        "setup": "Set up mail account"
+      },
+      "hibp": {
+        "eyebrow": "Have I Been Pwned",
+        "title": "Search your email addresses",
+        "text": "Your email addresses are searched at Have I Been Pwned with your own API key – the only way to find out whether your address itself was in a leak.",
+        "consentTitle": "Before you agree",
+        "consentText": "This search sends the email addresses of your profiles to Have I Been Pwned, a service outside the EU.",
+        "keyNeeded": "You need your own paid API key for it:",
+        "consentCheck": "I agree that my email addresses are sent to Have I Been Pwned.",
+        "keyLabel": "API key",
+        "save": "Save key",
+        "saved": "Key saved in the keychain.",
+        "ready": "Key saved and consent given. You can remove both at any time.",
+        "sends": "Will be sent:",
+        "noEmails": "This person has no email address.",
+        "button": "Search addresses",
+        "running": "Searching … (a few seconds per address)",
+        "remove": "Remove key",
+        "removed": "Key and consent removed."
+      }
+    },
+    "result": {
+      "new": {
+        "one": "{count} new leak found",
+        "other": "{count} new leaks found"
+      },
+      "none": "No new leaks found",
+      "known": {
+        "one": "{count} already known",
+        "other": "{count} already known"
+      },
+      "unknown": "some are missing from the list – update it"
+    },
+    "list": {
+      "title": "Leaks found",
+      "for": "for {name}",
+      "empty": "No leaks found for {name} yet. Use one of the ways above.",
+      "emptyTab": "Nothing here right now."
+    },
+    "state": {
+      "open": "Open",
+      "done": "Done",
+      "dismissed": "Not relevant"
+    },
+    "stateBtn": {
+      "done": "Mark as done",
+      "dismissed": "Not relevant",
+      "reopen": "Reopen"
+    },
+    "stateSaved": {
+      "open": "Reopened.",
+      "done": "Marked as done.",
+      "dismissed": "Marked as not relevant."
+    },
+    "confirmed": "Your data affected",
+    "account": "You had an account there",
+    "source": {
+      "hibp_account": "Address found at Have I Been Pwned",
+      "domain": "Named by you",
+      "mailbox": "Sender in your mailbox"
+    },
+    "flag": {
+      "unverified": "Unverified",
+      "fabricated": "Probably fabricated",
+      "sensitive": "Sensitive",
+      "retired": "Retired",
+      "spam_list": "Spam list",
+      "malware": "Malware",
+      "stealer_log": "Stealer log"
+    },
+    "stepsOpen": {
+      "one": "{count} step open",
+      "other": "{count} steps open"
+    },
+    "stepsDone": "All steps done",
+    "more": "+{count}",
+    "unknownLeak": "This leak is not in the downloaded list. Update the list to see more.",
+    "detail": {
+      "found": "found {when}",
+      "flags": "Notes on this leak",
+      "whatLeaked": "What leaked",
+      "description": "Description",
+      "descriptionNote": "Original text from Have I Been Pwned, in English.",
+      "hibpPage": "Page at Have I Been Pwned",
+      "steps": "What you can do now",
+      "progress": "{done} of {total} done",
+      "group": {
+        "protect": "Protect yourself",
+        "rights": "Your rights"
+      },
+      "facts": "Facts",
+      "date": "Date of the leak",
+      "accounts": "Accounts affected",
+      "domain": "Service",
+      "via": "Found through",
+      "matched": "Match",
+      "foundAt": "Found on",
+      "state": "State",
+      "caseState": "Access request: {status}"
+    },
+    "controller": {
+      "title": "Whom you write to",
+      "hint": "You find the name and contact in the company's privacy notice, usually linked at the bottom of its website.",
+      "openSite": "Open {domain}",
+      "name": "Company name",
+      "email": "Privacy email",
+      "postal": "Postal address",
+      "country": "Country (code, e.g. IE)",
+      "contactHint": "An email or a postal address is enough.",
+      "saved": "Recipient saved.",
+      "noCompany": "There is no company to write to about this leak – for example a spam or combo list. The steps to protect yourself still apply."
+    },
+    "letters": {
+      "title": "Letters",
+      "request": "Request access",
+      "requestText": "Asks the company which of your data were affected and what it did about it (Art. 15 GDPR). It has one month to answer.",
+      "erasure": "Also request erasure (Art. 17 GDPR)",
+      "requestButton": "Draft access request",
+      "requestDrafted": "Access request drafted.",
+      "needController": "First enter above whom you write to.",
+      "openCase": "Open case",
+      "damages": "Claim damages",
+      "damagesText": "Claims compensation for the harm the leak caused (Art. 82 GDPR).",
+      "amount": "Amount in euros (optional)",
+      "amountHint": "Without an amount, the letter asks the company for an offer.",
+      "impact": "Consequences in your own words (optional)",
+      "impactHint": "For example time spent, phishing mails or worry. This strengthens the claim.",
+      "damagesButton": "Draft claim",
+      "damagesDrafted": "Damages claim drafted.",
+      "why": {
+        "agent": "Claiming damages for someone else can be a legal service. The person sends the claim themselves or gets advice.",
+        "notConfirmed": "Possible once it is on record that your data were affected – through the Have I Been Pwned search or the company's answer.",
+        "noRequest": "Possible after you have sent the access request.",
+        "notSent": "Possible once the access request has been sent."
+      },
+      "complaint": "Complaint to the supervisory authority",
+      "complaintText": "Reports the leak to the data protection authority (Art. 77 GDPR).",
+      "complaintButton": "Draft complaint",
+      "complaintDrafted": "Complaint drafted.",
+      "complaintWhy": "Possible once it is on record that your data were affected and the access request has been sent."
+    },
+    "confirm": {
+      "text": "Did the company write to you or confirm that your data were included? Then record it here.",
+      "button": "My data were affected",
+      "done": "Recorded: your data were affected."
+    }
   }
 }
