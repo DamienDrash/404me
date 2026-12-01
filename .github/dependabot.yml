@@ -5,3 +5,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # Keeps the digest pin of the container base image current.
+  - package-ecosystem: docker
+    directory: /packaging/docker
+    schedule:
+      interval: weekly

@@ -49,3 +49,14 @@ Per release, after `generate.py` and a green `Packages` run:
   database key in the login keychain (service `404ME`) stays.
 - Scoop's `checkver` reads the newest release including pre-releases, because GitHub's "latest"
   skips them.
+
+## Container
+
+`packaging/docker/Dockerfile` builds an image with the released command line program (checked against `SHA256SUMS`) that starts `404me mcp`. It is used by registries that test MCP servers automatically, such as Glama; the `Container` workflow builds it and checks the MCP handshake. A container has no keychain, so the database key comes from `FOUR04ME_DB_KEY`; the image carries a throwaway demo key and an empty database. For real use pass your own key and keep `/data` in a volume:
+
+```bash
+docker build -t 404me packaging/docker
+docker run -i --rm -v 404me-data:/data -e FOUR04ME_DB_KEY=<64 hex characters> 404me
+```
+
+When the release changes, update `VERSION` in the Dockerfile.
