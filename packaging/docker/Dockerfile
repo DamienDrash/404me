@@ -8,7 +8,8 @@
 # There is no keychain in a container: the database key comes from FOUR04ME_DB_KEY.
 # The image has a throwaway demo key and an empty database so automated checks can
 # start the server; for real use pass your own key and keep /data in a volume.
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+# Debian 13: the v1.0.0-alpha.1 Linux program needs glibc 2.39 or newer.
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 ARG VERSION=v1.0.0-alpha.1
 ARG TARGET=x86_64-unknown-linux-gnu
@@ -29,6 +30,7 @@ RUN useradd --create-home --uid 10001 app && mkdir /data && chown app /data
 USER app
 WORKDIR /home/app
 
+# Demo key for automated checks only (not a secret: the database is empty).
 ENV FOUR04ME_HOME=/data \
     FOUR04ME_DB_KEY=0000000000000000000000000000000000000000000000000000000000000000
 RUN 404me init
