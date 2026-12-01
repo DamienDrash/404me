@@ -345,9 +345,30 @@ mod tests {
             assert!(!nodate.body.contains("04.10.2013"), "{lang}");
 
             let d = t.render(lang, "leak_damages", ctx(false, false)).unwrap();
-            for must in ["82", "C-340/21", "C-300/21", "VI ZR 10/24", "15.12.2026", "DC-ONE"] {
+            for must in [
+                "82",
+                "C-340/21",
+                "C-300/21",
+                "C-456/22",
+                "C-200/23",
+                "VI ZR 10/24",
+                "15.12.2026",
+                "DC-ONE",
+            ] {
                 assert!(d.body.contains(must), "{lang}/leak_damages: {must}");
             }
+            // Art. 82(3): exempt only if not responsible for the *event* giving rise to
+            // the damage (wording of the statute, CJEU C-340/21), never "for the damage".
+            let event = match lang {
+                "de" => "für den Umstand, durch den der Schaden eingetreten ist",
+                "en" => "for the event giving rise to the damage",
+                "fr" => "le fait qui a provoqué le dommage",
+                "es" => "del hecho que haya causado los daños y perjuicios",
+                "it" => "l'evento dannoso",
+                "bg" => "за събитието, причинило вредата",
+                _ => "",
+            };
+            assert!(d.body.contains(event), "{lang}/leak_damages: Art. 82(3) wording");
             let amount = t
                 .render(lang, "leak_damages", with(ctx(false, false), &["amount"], json!(750)))
                 .unwrap();
@@ -372,7 +393,7 @@ mod tests {
                     ),
                 )
                 .unwrap();
-            for must in ["Adobe", "32", "33", "34", "DC-ONE"] {
+            for must in ["Adobe", "32", "33", "34", "58", "DC-ONE"] {
                 assert!(c.body.contains(must), "{lang}/complaint breach: {must}");
             }
         }

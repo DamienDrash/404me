@@ -8,7 +8,7 @@ German (`templates/de/`) is the reference version. The other seven languages (en
 
 ## 1. Sources
 
-All sources were retrieved on **30 November 2026**. The archive in [`sources/`](sources/README.md) holds, for every source, the SHA-256 of the bytes retrieved and a Wayback Machine snapshot; the 12 documents whose licence allows it (datenanfragen.de CC0, EDPB, CNIL CC BY-ND, ICO OGL v3) are stored there unmodified.
+All sources were retrieved on **30 November 2026**; the sources for the data-leak letters (EDPB-BN to CJEU/BGH) on **1 December 2026**. The archive in [`sources/`](sources/README.md) holds, for every source, the SHA-256 of the bytes retrieved and a Wayback Machine snapshot; the 12 documents whose licence allows it (datenanfragen.de CC0, EDPB, CNIL CC BY-ND, ICO OGL v3) are stored there unmodified.
 
 | Key | Publisher | Document | URL | Date per document |
 |---|---|---|---|---|
@@ -32,6 +32,14 @@ All sources were retrieved on **30 November 2026**. The archive in [`sources/`](
 | DA | Datenanfragen.de e. V. (CC0) | Templates `access-default`, `erasure-default`, `objection-default`, `admonition`, `complaint` | https://github.com/datenanfragen/data/tree/master/templates/de | last commit 17.01.2026 |
 | CNIL-M | CNIL | Model mandate for exercising rights (recommendation 2021-070) | https://cnil.fr/sites/cnil/files/atoms/files/mandat-type_-_exercice_des_droits.pdf | 2021 |
 | ICO-E / ICO-O | Information Commissioner's Office (UK) | Templates "Right to erasure" and "Right to object" | https://ico.org.uk/media2/migrated/4026586/raising-a-concern-erasure.docx · https://ico.org.uk/media2/migrated/4026587/raising-a-concern-right-to-object.docx | undated |
+| EDPB-BN | European Data Protection Board | Guidelines 9/2022 on personal data breach notification under GDPR, v2.0 | https://www.edpb.europa.eu/system/files/documents/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf | 28.03.2023 |
+| EDPB-BX | European Data Protection Board | Guidelines 01/2021 on examples regarding personal data breach notification | https://edpb.europa.eu/system/files/documents/2022-01/edpb_guidelines_012021_pdbnotification_adopted_en.pdf | 14.12.2021 |
+| EDPB-BG | European Data Protection Board | Guidelines at a glance – personal data breaches | https://www.edpb.europa.eu/system/files/2026-10/edpb_guidelines-at-a-glance_data_breaches_en.pdf | March 2025 |
+| DA-DL | Datenanfragen.de e. V. (CC0) | Template: access request after a data breach (DRK Brandenburg case) | https://raw.githubusercontent.com/datenanfragen/data/19bf3b550709a05e4199e3ab8b6cac59449dd7e8/templates/de/access-drk-brandenburg-datenleck.txt | commit 19bf3b5 |
+| ICO-DB / ICO-RT | Information Commissioner's Office (UK) | Pages "What steps can I take if I've been affected by a personal data breach?" and "Can I take legal action against the organisation?" | https://ico.org.uk/for-the-public/ | undated |
+| VZ-DL / VZ-NDS-DL | Verbraucherzentrale / Verbraucherzentrale Niedersachsen | Advice pages on data leaks (claims, how to react) | https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/datenlecks-pruefen-sie-schnell-und-kostenlos-ihre-ansprueche-89850 | 2026 |
+| TW-FB | Stiftung Warentest (test.de) | Article on compensation after the Facebook scraping leak | https://www.test.de/datenleck-schmerzensgeld/ | 15.07.2026 |
+| CJEU / BGH | Court of Justice of the EU; Bundesgerichtshof | Judgments C-300/21 (04.05.2023), C-340/21 (14.12.2023), C-456/22 (14.12.2023), C-687/21 (25.01.2024), C-741/21 (11.04.2024), C-590/22 (20.06.2024), C-200/23 (04.10.2024), C-526/24 (19.03.2026); BGH VI ZR 10/24 (18.11.2024) | official texts, see sources index | |
 | ITRK | IT-Recht Kanzlei (article, controller's view) | Advertising objection in online retail | https://www.it-recht-kanzlei.de/werbewiderspruch-dsgvo-online-handel-voraussetzungen-muster.html | 25.03.2025 |
 
 ## 2. Clause map
@@ -141,8 +149,9 @@ Template names: `bundle` (objection + erasure, the normal case), `bundle/credit`
 |---|---|---|
 | Public source of the leak (Have I Been Pwned, link), date, what leaked | – | Facts; HIBP data CC BY 4.0 |
 | "My address is in the affected records" only when HIBP found it; else "I have or had an account" | – | Project rule: only true statements |
-| Copy, purposes and categories, recipients, retention, source | GDPR Art. 15(1)(a)–(d), (g), 15(3) | as `access` |
-| Incident questions: affected data (incl. password storage), times, unauthorised access, consequences and measures, contact point, Art. 34 notification | GDPR Art. 33(3)(b)–(d), 34(2) | Requested in addition, marked as such |
+| Copy, purposes and categories, recipients (with safeguards for third countries), retention, source, automated decisions | GDPR Art. 15(1)(a)–(d), (g), (h), 15(2), 15(3) | as `access`; DA-DL (P19) |
+| Incident questions: affected data (incl. password storage); kind and cause of the incident, times, unauthorised access; consequences and measures incl. advice on how to protect oneself; contact point; Art. 34 notification or the Art. 34(3) exception relied on. Introduced as *based on* Art. 34(2) and partly going beyond it | GDPR Art. 33(3)(b)–(d), 34(2), 34(3) | EDPB-BN paras. 85–87, 97–99; VZ-NDS-DL; ICO-DB; requested in addition, marked as such (P14–P17) |
+| Request to be told about later findings (a request, not a claim) | – | DA-DL; ICO-DB (P18) |
 | Optional erasure incl. account, withdrawal of consent, notify recipients, name retention duties; answer first, erase afterwards | GDPR Art. 7(3), 17(1)(a)(b), 17(3), 19 | as `bundle` |
 | Never mentions compensation | – | Project rule (CJEU C-526/24) |
 | One-month deadline, reference | GDPR Art. 12(3) | as `access` |
@@ -152,8 +161,8 @@ Template names: `bundle` (objection + erasure, the normal case), `bundle/credit`
 | Clause | Legal basis | Derived from |
 |---|---|---|
 | Refers to the sent access request and the confirmed leak | – | Engine checks: request sent, leak confirmed, own profile |
-| Right to compensation; security duty; burden of proof; exemption only if not responsible | GDPR Art. 5(1)(f), 5(2), 24, 32, 82(1), 82(3); CJEU C-340/21 | |
-| Loss of control as damage; fear of misuse; no threshold | BGH VI ZR 10/24; CJEU C-340/21, C-300/21 | |
+| Right to compensation; security duty; burden of proof; exemption only if not in any way responsible for the event giving rise to the damage (wording of Art. 82(3), corrected in DE) | GDPR Art. 5(1)(f), 5(2), 24, 32, 82(1), 82(3); CJEU C-340/21 (operative part 3 and 5) | P20 |
+| Loss of control as damage, also temporary; well-founded fear of misuse; no threshold of seriousness | BGH VI ZR 10/24; CJEU C-200/23 (operative part 5), C-340/21, C-300/21, C-456/22 | P21; C-526/24 deliberately not cited in this letter |
 | The person's own description of the consequences (optional) | – | Strengthens the individual assessment |
 | Sum named by the person, or a request for an offer; 14 days; bank details only on request | – | Project rule: no amount suggested by 404ME |
 | Further steps: complaint, legal action | GDPR Art. 77, 79, 82(6) | |
@@ -162,7 +171,8 @@ Template names: `bundle` (objection + erasure, the normal case), `bundle/credit`
 
 | Clause | Legal basis | Derived from |
 |---|---|---|
-| Leak named with date and what leaked; examine security, notification, answer to the access request | GDPR Art. 5(1)(f), 32, 33, 34, 77 | EDPB template complaint form; only for confirmed leaks |
+| Leak named with date and what leaked; examine security, documentation of the breach, notification, answer to the access request | GDPR Art. 5(1)(f), 32, 33, 33(5), 34, 77 | EDPB template complaint form; EDPB-BN paras. 121–123; EDPB-BG (P24); only for confirmed leaks |
+| Closing request after a leak access request: full access and, where Art. 34(1) applies, communication to the data subjects – what the authority can order | GDPR Art. 34(4), 58(2)(e) | EDPB-BN para. 99 (P23) |
 
 ## 3. Points that remain uncertain
 
@@ -175,6 +185,10 @@ These are the points where the model letters or the law leave real doubt. The te
 5. Whether § 174 BGB applies by analogy to mandates and whether a scanned mandate by email suffices – unchanged, open.
 6. Whether Russian- and Turkish-language letters are governed by the GDPR at all (Art. 3(2), Art. 27) or, towards Turkish controllers, by KVKK – not examined.
 7. Whether an unauthorised third party counts as a "recipient" under Art. 15(1)(c) – the leak letter asks separately.
-8. What amount of compensation is appropriate – 404ME suggests none; the person names a sum or asks for an offer.
+8. What amount of compensation is appropriate – 404ME suggests none; the person names a sum or asks for an offer. The BGH considered about EUR 100 justifiable only "in a case like the one in dispute"; compensation has no punitive function (CJEU C-687/21, C-741/21, C-590/22) (P22).
+9. Whether the incident questions beyond Art. 15 and 34 must be answered – the letter asks for them as a request, not as a claim.
+10. A leak alone does not prove inadequate security (CJEU C-340/21, C-687/21); the claim rests on the controller's burden of proof. Loss of control and fear must still be shown (C-200/23, C-590/22, C-526/24); an HIBP entry shows that a person was affected, not automatically a loss of control.
+11. Whether someone who asks for access and later compensation after several leaks counts as a "series" that may indicate abuse (C-526/24) – separate letters and the "confirmed leak only" rule reduce, but do not exclude, that risk.
+12. Two model letters could not be compared: Stiftung Warentest's text for the Facebook case (server error) and the Verbraucherzentrale leak letters, which are only produced by an interactive tool.
 
-Comparison report behind this mapping: a German-language comparison of the templates with the sources above, prepared on 30.11.2026 (proposals P1–P13). It is not part of this repository.
+Comparison reports behind this mapping: German-language comparisons of the templates with the sources above, prepared on 30.11.2026 (proposals P1–P13) and, for the data-leak letters, on 01.12.2026 (P14–P24; all adopted). They are not part of this repository.

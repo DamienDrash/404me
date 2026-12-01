@@ -39,6 +39,8 @@
 
 9. ~~**Datenlecks aufnehmen?**~~ *Entschieden 2026-12-01: vor stable, siehe oben und M1.15.* Vorschlag: Prüfung, ob die eigenen Adressen in bekannten Datenlecks stecken (Quelle Have I Been Pwned: Liste der Lecks frei, Abfrage pro E-Mail nur mit kostenpflichtigem Schlüssel des Nutzers, ab 4,39 $/Monat; Namensnennung nach CC BY 4.0), dazu je Leck die Folgebriefe (Auskunft Art. 15, Löschung Art. 17, Schadensersatz Art. 82, Beschwerde Art. 77) und praktische Schritte. Neue Briefe brauchen das juristische Review wie die übrigen Vorlagen. *Default:* nach stable als 1.1 planen, damit stable nicht wartet.
 
+10. **Kostenlose Lecksuche pro Adresse?** HIBP verlangt für die Suche nach der eigenen Adresse einen bezahlten Schlüssel. Kostenlos ginge XposedOrNot (Adresse im Klartext an einen Einzelbetreiber in Indien, kein Angemessenheitsbeschluss) oder der Weg über HPI/Uni Bonn: Formular im Browser selbst abschicken, 404ME liest die Ergebnis-Mail per IMAP ein (braucht einmal Beispiel-Mails von Damien). *Default:* HPI/Uni-Bonn-Weg und Pwned Passwords bauen, XposedOrNot nur als ausgeschaltete Option mit Drittland-Einwilligung.
+
 ## ESKALIERT-Flags
 
 - *(keine)*
@@ -141,6 +143,10 @@
 
 ### 2026-12-01 (Abend)
 - **Datenlecks (M1.15)**: Leck-Liste von Have I Been Pwned (≈ 1.000 Lecks, CC BY 4.0, ohne persönliche Daten geladen); drei Wege zum eigenen Leck – genannte Dienste (lokal), Postfach-Absender (nur Umschläge der neuesten 20.000 Mails, lesend), HIBP-Kontosuche nur mit eigenem Schlüssel und Einwilligung. Je Leck: was geleakt wurde (in 8 Sprachen), welches Unternehmen, Schritte nach Datenart, Briefe als normale Fälle (Fristen, Erinnerung, Dossier). Schutzregeln: Auskunftsantrag nennt nie Geld (EuGH C-526/24), Schadensersatz nur als eigener Brief für ein bestätigtes Leck nach versandtem Antrag, nie für Vollmacht-Profile (RDG), nie im Sammelversand. CLI `404me leaks`, MCP-Werkzeuge, App-Bildschirm „Datenlecks“. Neue Briefe in `docs/legal/TEMPLATE-SOURCES.md` 2.8–2.10, brauchen das juristische Review (Issue #7). Echte HIBP-Suche braucht Damiens eigenen Schlüssel – nur gegen einen nachgebauten Server getestet.
+
+### 2026-12-01 (Datenleck-Briefe)
+- **Leck-Briefe abgeglichen wie die übrigen Vorlagen** (Issue #7): 22 neue Quellen archiviert (SHA-256, Wayback, Lizenz; 17 als Kopie im Repo) – EDPB-Leitlinien 9/2022 und 01/2021 zu Datenpannen, Musterbrief von datenanfragen.de nach einem Datenleck, ICO, Verbraucherzentralen, Stiftung Warentest, die amtlichen Texte von EuGH C-300/21, C-340/21, C-456/22, C-687/21, C-741/21, C-590/22, C-200/23, C-526/24 und BGH VI ZR 10/24. Vorschläge P14–P24 übernommen (Art und Ursache des Vorfalls, Schutzempfehlungen, Ausnahme nach Art. 34 Abs. 3, spätere Erkenntnisse, Art.-15-Liste wie `access`, Dokumentation Art. 33 Abs. 5 in der Beschwerde). Fehler gefunden und behoben: Art. 82 Abs. 3 war im deutschen Schadensersatzbrief sinngemäß falsch wiedergegeben. Nicht abgleichbar: Mustertext der Stiftung Warentest (Serverfehler), Brief-Tool der Verbraucherzentralen.
+- **Kostenlose HIBP-Alternativen geprüft:** XposedOrNot (kostenlos, ohne Schlüssel, aber Klartext-Adresse an Einzelperson in Indien), LeakCheck (UK), HPI und Uni Bonn (keine API; Bonn sperrt `/submit.php` per robots.txt, HPI erkennt automatisierte Anfragen – kein eigener Client). Entscheidung zu Einbau steht aus (Damien).
 
 ## WORKER-ENDE
 

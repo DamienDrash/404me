@@ -81,9 +81,12 @@ per leak; 404ME does not guess addresses. The country selects the letter's langu
 
 1. **Access request about the leak** (`leak_access`, Art. 15 GDPR, one month). Asks for
    a copy of your data and, about the incident, what was affected (including how
-   passwords were stored), when it happened and was discovered, the likely consequences
-   and measures taken, a contact point, and whether you were notified under Art. 34 –
-   the information Art. 34(2) and 33(3) GDPR list. Optional: erasure of data no longer
+   passwords were stored), what kind of incident it was and how it came about, when it
+   happened and was discovered, the likely consequences and measures taken, advice on
+   how to protect yourself, a contact point, and whether you were notified under
+   Art. 34 or which exception the company relies on. These questions are based on
+   Art. 34(2) and 33(3) GDPR and partly go beyond them; the letter asks for those parts
+   as a request. It also asks to be told about later findings. Optional: erasure of data no longer
    needed, including the account (Art. 17(1)(a)); the letter asks the company to answer
    first and erase afterwards, so the information stays complete. The access request
    never mentions money (see below).
@@ -113,9 +116,17 @@ per leak; 404ME does not guess addresses. The country selects the letter's langu
   the German Legal Services Act (RDG); profiles with a mandate cannot draft one.
 - **No legal assessment.** 404ME does not judge whether a claim will succeed or what
   amount is appropriate. For that, ask a consumer advice centre or a lawyer.
+- **Time limits are yours to watch.** Claims become time-barred – in Germany usually
+  three years from the end of the year in which you learned of the damage (§§ 195, 199
+  German Civil Code). Sending the claim letter alone does not stop that clock, and
+  404ME does not track it. Keep proof that your letters arrived.
 
-The leak letters have not been legally reviewed yet, like all 404ME templates
-(see [TEMPLATE-SOURCES.md](legal/TEMPLATE-SOURCES.md)).
+The leak letters were compared clause by clause with published model letters, the
+EDPB guidelines on data breaches and the official texts of the judgments they cite;
+every clause and its source is listed in [TEMPLATE-SOURCES.md](legal/TEMPLATE-SOURCES.md)
+(sections 2.8–2.10), and the sources are archived in [legal/sources/](legal/sources/README.md).
+Like all 404ME templates they have not been reviewed by a lawyer yet
+([issue #7](https://github.com/DamienDrash/404me/issues/7)).
 
 ## Where the data are
 

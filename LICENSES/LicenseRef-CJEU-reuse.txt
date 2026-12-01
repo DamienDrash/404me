@@ -1,0 +1,10 @@
+Court of Justice of the European Union – copyright notice (summary)
+
+The content of the Court's website is copyright of the European Union. The judicial
+decisions in the case-law database may be reproduced provided the source is
+acknowledged ("Court of Justice of the European Union"); the original meaning must not
+be distorted and changes must be indicated. Only the versions published in the Reports
+of Cases are authentic.
+
+Source: https://curia.europa.eu/site/jcms/d2_5167/en/copyright (retrieved 2026-12-01;
+details in docs/legal/sources/README.md).

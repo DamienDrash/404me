@@ -52,3 +52,21 @@ path = "docs/legal/sources/files/EDSA-*"
 precedence = "override"
 SPDX-FileCopyrightText = "European Data Protection Board"
 SPDX-License-Identifier = "LicenseRef-EDPB-reuse"
+
+[[annotations]]
+path = "docs/legal/sources/files/EDPB-*"
+precedence = "override"
+SPDX-FileCopyrightText = "European Data Protection Board"
+SPDX-License-Identifier = "LicenseRef-EDPB-reuse"
+
+[[annotations]]
+path = "docs/legal/sources/files/CJEU-*"
+precedence = "override"
+SPDX-FileCopyrightText = "European Union, Court of Justice of the European Union"
+SPDX-License-Identifier = "LicenseRef-CJEU-reuse"
+
+[[annotations]]
+path = "docs/legal/sources/files/BGH-*"
+precedence = "override"
+SPDX-FileCopyrightText = "Bundesgerichtshof"
+SPDX-License-Identifier = "LicenseRef-DE-amtliches-Werk"

@@ -1,0 +1,10 @@
+German official works – no copyright (§ 5 Urheberrechtsgesetz)
+
+Court decisions and official guiding principles of German courts enjoy no copyright
+protection (§ 5(1) UrhG). The Bundesgerichtshof's imprint additionally permits the
+reproduction of its press releases with the source given; that permission covers the
+text, not the website's images or layout.
+
+Sources: https://www.gesetze-im-internet.de/urhg/__5.html;
+https://www.bundesgerichtshof.de/DE/Oben/Impressum/impressum_node.html
+(retrieved 2026-12-01; details in docs/legal/sources/README.md).
