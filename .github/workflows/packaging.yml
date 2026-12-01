@@ -33,7 +33,7 @@ jobs:
           brew tap-new --no-git local/test
           brew trust local/test # Homebrew asks before loading code from a third-party tap
           tap="$(brew --repository)/Library/Taps/local/homebrew-test"
-          cp packaging/homebrew/Formula/404me.rb "$tap/Formula/"
+          cp packaging/homebrew/Formula/four04me.rb "$tap/Formula/"
           mkdir -p "$tap/Casks"
           cp packaging/homebrew/Casks/404me.rb "$tap/Casks/"
       - name: Formula – style, audit, install, test
@@ -41,12 +41,12 @@ jobs:
           HOMEBREW_NO_INSTALL_FROM_API: "1"
           HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
-          brew style local/test/404me
-          brew audit --formula --strict local/test/404me
-          brew install --formula local/test/404me
-          brew test local/test/404me
+          brew style local/test/four04me local/test/404me
+          brew audit --formula --strict local/test/four04me
+          brew install --formula local/test/four04me
+          brew test local/test/four04me
           404me --version
-          brew uninstall --formula local/test/404me
+          brew uninstall --formula local/test/four04me
       - name: Cask – audit, install, Gatekeeper
         if: runner.os == 'macOS'
         env:
@@ -95,12 +95,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Current winget client (the image's may not know the manifest schema yet)
+      - name: winget client
         shell: pwsh
-        run: |
-          Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
-          Repair-WinGetPackageManager -AllUsers -Latest
-          winget --version
+        run: winget --version
       - name: Validate and install the manifest
         shell: pwsh
         run: |

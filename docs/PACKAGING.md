@@ -7,7 +7,7 @@ real macOS, Linux and Windows machines by the `Packages` workflow
 
 | Manager | What | File | Where it is published |
 |---|---|---|---|
-| Homebrew formula | command line and MCP server, macOS (arm64, x64) and Linux x64 | `homebrew/Formula/404me.rb` | own tap `DamienDrash/homebrew-tap` |
+| Homebrew formula | command line and MCP server, macOS (arm64, x64) and Linux x64 | `homebrew/Formula/four04me.rb` | own tap `DamienDrash/homebrew-tap` |
 | Homebrew cask | desktop app for macOS (notarized, universal DMG) | `homebrew/Casks/404me.rb` | same tap |
 | winget | desktop app for Windows (NSIS installer, per user) | `winget/<version>/` | pull request to `microsoft/winget-pkgs` |
 | Scoop | command line and MCP server for Windows | `scoop/404me.json` | own bucket `DamienDrash/scoop-bucket`, or directly from the URL |
@@ -34,7 +34,7 @@ gh repo create DamienDrash/scoop-bucket --public --description "Scoop bucket for
 Per release, after `generate.py` and a green `Packages` run:
 
 - **Homebrew:** copy `packaging/homebrew/Formula` and `Casks` into the tap and push. Users then run
-  `brew install damiendrash/tap/404me` (command line) or `brew install --cask damiendrash/tap/404me` (app).
+  `brew install damiendrash/tap/four04me` (command line; Homebrew formula names cannot start with a digit) or `brew install --cask damiendrash/tap/404me` (app).
 - **Scoop:** copy `packaging/scoop/404me.json` into the bucket and push. Users run
   `scoop bucket add 404me https://github.com/DamienDrash/scoop-bucket` and `scoop install 404me`.
   Without the bucket: `scoop install https://raw.githubusercontent.com/DamienDrash/404me/main/packaging/scoop/404me.json`.
