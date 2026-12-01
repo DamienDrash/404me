@@ -47,8 +47,9 @@ const MAX_DESCRIPTION_CHARS: usize = 2000;
 const MAX_TITLE_CHARS: usize = 120;
 
 static NAME_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$").unwrap());
-static DOMAIN_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"^(?i)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$").unwrap());
+static DOMAIN_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"^(?i)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$").unwrap()
+});
 static API_KEY_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"^[A-Za-z0-9]{16,64}$").unwrap());
 
 /// One leak as published by HIBP (only the fields 404ME uses).
@@ -213,8 +214,7 @@ fn clean(s: &str, max: usize) -> String {
 /// Check and clean a list as HIBP sent it. Entries with an unusable name are dropped;
 /// a list without a single usable entry is refused.
 pub fn parse_list(json: &[u8], fetched_at: DateTime<Utc>) -> Result<BreachList> {
-    let raw: Vec<Breach> =
-        serde_json::from_slice(json).map_err(|e| Error::Net(format!("leak list: {e}")))?;
+    let raw: Vec<Breach> = serde_json::from_slice(json).map_err(|e| Error::Net(format!("leak list: {e}")))?;
     let mut seen = HashSet::new();
     let mut breaches = Vec::new();
     for mut b in raw {
@@ -299,7 +299,10 @@ pub fn check_accounts_at(
     pause: std::time::Duration,
 ) -> Result<Vec<AccountResult>> {
     if !valid_api_key(api_key) {
-        return Err(Error::Invalid(Msg::code("hibpKeyInvalid", "the HIBP API key is not valid")));
+        return Err(Error::Invalid(Msg::code(
+            "hibpKeyInvalid",
+            "the HIBP API key is not valid",
+        )));
     }
     let client = client()?;
     let mut out = Vec::new();
@@ -456,7 +459,10 @@ pub struct Controller {
 impl Controller {
     pub fn validate(&self) -> Result<()> {
         if self.name.trim().len() < 2 {
-            return Err(Error::Invalid(Msg::code("controllerName", "the company's name is required")));
+            return Err(Error::Invalid(Msg::code(
+                "controllerName",
+                "the company's name is required",
+            )));
         }
         let email = self.email.as_deref().map(str::trim).filter(|s| !s.is_empty());
         let postal = self.postal.as_deref().map(str::trim).filter(|s| !s.is_empty());
@@ -469,12 +475,18 @@ impl Controller {
         if let Some(e) = email
             && !(e.contains('@') && !e.contains(char::is_whitespace) && e.len() <= 254)
         {
-            return Err(Error::Invalid(Msg::code("controllerEmail", "the email address is not valid")));
+            return Err(Error::Invalid(Msg::code(
+                "controllerEmail",
+                "the email address is not valid",
+            )));
         }
         if let Some(c) = &self.country
             && !(c.len() == 2 && c.chars().all(|c| c.is_ascii_alphabetic()))
         {
-            return Err(Error::Invalid(Msg::code("countryCode", "country must be a 2-letter code")));
+            return Err(Error::Invalid(Msg::code(
+                "countryCode",
+                "country must be a 2-letter code",
+            )));
         }
         Ok(())
     }
@@ -495,7 +507,12 @@ pub fn steps_for(b: &Breach) -> Vec<&'static str> {
     let keys: HashSet<String> = b.class_keys().into_iter().collect();
     let has = |k: &[&str]| k.iter().any(|k| keys.contains(*k));
     let mut out = Vec::new();
-    if has(&["passwords", "password-hints", "auth-tokens", "security-questions-and-answers"]) {
+    if has(&[
+        "passwords",
+        "password-hints",
+        "auth-tokens",
+        "security-questions-and-answers",
+    ]) {
         out.push("change-password");
         out.push("reused-passwords");
         out.push("enable-2fa");
@@ -570,13 +587,19 @@ mod tests {
             "bad names and duplicates are dropped"
         );
         let a = l.get("Adobe").unwrap();
-        assert_eq!(a.description, "In October 2013, 153 million Adobe accounts were breached & more.");
+        assert_eq!(
+            a.description,
+            "In October 2013, 153 million Adobe accounts were breached & more."
+        );
         assert_eq!(a.url(), "https://haveibeenpwned.com/Breach/Adobe");
         assert_eq!(a.breach_day().unwrap().to_string(), "2013-10-04");
         let s = l.get("Shop").unwrap();
         assert_eq!(s.title, "Shop GmbH", "no HTML, no control characters");
         assert_eq!(s.description, "");
-        assert!(!l.get("Collection1").unwrap().has_controller(), "spam list: nobody to write to");
+        assert!(
+            !l.get("Collection1").unwrap().has_controller(),
+            "spam list: nobody to write to"
+        );
         assert!(parse_list(b"[]", Utc::now()).is_err());
         assert!(parse_list(b"{", Utc::now()).is_err());
     }
@@ -622,7 +645,10 @@ mod tests {
 
     #[test]
     fn domains_are_normalized() {
-        assert_eq!(normalize_domain("HTTPS://WWW.Example.COM:443/x?y").as_deref(), Some("example.com"));
+        assert_eq!(
+            normalize_domain("HTTPS://WWW.Example.COM:443/x?y").as_deref(),
+            Some("example.com")
+        );
         assert_eq!(normalize_domain("a@b.example.org").as_deref(), Some("b.example.org"));
         assert_eq!(normalize_domain("localhost"), None);
         assert_eq!(normalize_domain("-bad-.com"), None);
@@ -635,7 +661,11 @@ mod tests {
         assert_eq!(class_key("Driver's licenses"), "driver-s-licenses");
         assert_eq!(class_key("  Auth tokens "), "auth-tokens");
         assert_eq!(class_label("Email addresses", "de"), "E-Mail-Adressen");
-        assert_eq!(class_label("Some new class", "de"), "Some new class", "unknown: HIBP's name");
+        assert_eq!(
+            class_label("Some new class", "de"),
+            "Some new class",
+            "unknown: HIBP's name"
+        );
     }
 
     #[test]
@@ -643,11 +673,23 @@ mod tests {
         let l = list();
         assert_eq!(
             steps_for(l.get("Adobe").unwrap()),
-            ["change-password", "reused-passwords", "enable-2fa", "phishing-email", "request-access"]
+            [
+                "change-password",
+                "reused-passwords",
+                "enable-2fa",
+                "phishing-email",
+                "request-access"
+            ]
         );
         assert_eq!(
             steps_for(l.get("Shop").unwrap()),
-            ["check-payments", "identity-theft", "credit-report", "phishing-sms", "request-access"]
+            [
+                "check-payments",
+                "identity-theft",
+                "credit-report",
+                "phishing-sms",
+                "request-access"
+            ]
         );
         assert_eq!(
             steps_for(l.get("Collection1").unwrap()),

@@ -248,7 +248,10 @@ impl Engine {
             )));
         }
         if !leaks::valid_api_key(key) {
-            return Err(Error::Invalid(Msg::code("hibpKeyInvalid", "the HIBP API key is not valid")));
+            return Err(Error::Invalid(Msg::code(
+                "hibpKeyInvalid",
+                "the HIBP API key is not valid",
+            )));
         }
         secrets::set(HIBP_KEY_NAME, key.trim())?;
         self.store.set_setting(HIBP_CONSENT, &Utc::now().to_rfc3339())
@@ -288,7 +291,10 @@ impl Engine {
             )));
         }
         if !self.busy().insert("hibp".into()) {
-            return Err(Error::Policy(Msg::code("leakCheckBusy", "a leak check is already running")));
+            return Err(Error::Policy(Msg::code(
+                "leakCheckBusy",
+                "a leak check is already running",
+            )));
         }
         Ok(PreparedHibp {
             profile_id: p.id,
@@ -329,7 +335,10 @@ impl Engine {
         }
         let password = self.imap_password(&cfg)?;
         if !self.busy().insert("mailscan".into()) {
-            return Err(Error::Policy(Msg::code("leakCheckBusy", "a leak check is already running")));
+            return Err(Error::Policy(Msg::code(
+                "leakCheckBusy",
+                "a leak check is already running",
+            )));
         }
         Ok(PreparedMailboxScan {
             profile_id: profile_id.to_string(),
@@ -339,11 +348,7 @@ impl Engine {
     }
 
     /// Match the sender domains found (always releases the busy flag). Only matches are kept.
-    pub fn finish_mailbox_scan(
-        &self,
-        p: PreparedMailboxScan,
-        domains: Result<BTreeSet<String>>,
-    ) -> Result<LeakCheck> {
+    pub fn finish_mailbox_scan(&self, p: PreparedMailboxScan, domains: Result<BTreeSet<String>>) -> Result<LeakCheck> {
         self.busy().remove("mailscan");
         let domains: Vec<String> = domains?.into_iter().collect();
         let list = self.require_breach_list()?;
@@ -509,10 +514,7 @@ impl Engine {
             name: c.name.trim().to_string(),
             email: c.email.map(|e| e.trim().to_string()).filter(|e| !e.is_empty()),
             postal: c.postal.map(|e| e.trim().to_string()).filter(|e| !e.is_empty()),
-            country: c
-                .country
-                .map(|e| e.trim().to_uppercase())
-                .filter(|e| !e.is_empty()),
+            country: c.country.map(|e| e.trim().to_uppercase()).filter(|e| !e.is_empty()),
         };
         c.validate()?;
         self.store.set_leak_controller(&l.breach, &c)?;
@@ -624,7 +626,10 @@ impl Engine {
             Error::NotFound(Msg::new(
                 "leakUnknown",
                 [l.breach.clone()],
-                format!("{} is not in the leak list – update it with `404me leaks update`", l.breach),
+                format!(
+                    "{} is not in the leak list – update it with `404me leaks update`",
+                    l.breach
+                ),
             ))
         })?;
         if !breach.has_controller() {
@@ -708,7 +713,10 @@ impl Engine {
         Self::require_sent(&parent)?;
         self.confirmed_leak_of_case(&parent)?;
         if amount_eur == Some(0) {
-            return Err(Error::Invalid(Msg::code("amountZero", "the amount must be more than 0")));
+            return Err(Error::Invalid(Msg::code(
+                "amountZero",
+                "the amount must be more than 0",
+            )));
         }
         let b = self.broker(&parent.broker_id)?;
         let lang = self.letter_language(&p, &b);
