@@ -285,6 +285,11 @@ fn leak_case_runs_like_a_broker_case() {
     ] {
         assert!(d.body.contains(must), "{must}: {}", d.body);
     }
+    let sendable: Vec<_> = e.sendable_drafts().unwrap().into_iter().map(|r| r.kind).collect();
+    assert!(
+        !sendable.contains(&RequestKind::LeakDamages),
+        "a money claim is never part of a bulk send: {sendable:?}"
+    );
     let offer = e.draft_leak_damages(&l.id, None, None).unwrap();
     assert!(offer.body.contains("appropriate offer") && !offer.body.contains("EUR 500"));
 

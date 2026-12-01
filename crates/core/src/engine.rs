@@ -1994,7 +1994,8 @@ impl Engine {
         }
     }
 
-    /// Drafts that can be sent by SMTP right now (no complaints – those are filed by the user).
+    /// Drafts that can be sent by SMTP right now (no complaints – those are filed by the
+    /// user; no compensation claims – each is sent on its own, deliberately).
     pub fn sendable_drafts(&self) -> Result<Vec<Request>> {
         Ok(self
             .store
@@ -2004,6 +2005,7 @@ impl Engine {
                 r.status == Status::Draft
                     && r.channel == Channel::Smtp
                     && r.kind != RequestKind::Complaint
+                    && r.kind != RequestKind::LeakDamages
                     && r.recipient.as_deref().is_some_and(|t| t.contains('@'))
             })
             .collect())
