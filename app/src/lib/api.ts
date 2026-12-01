@@ -12,7 +12,11 @@ import type {
   BreachListInfo,
   Controller,
   Leak,
+  ImportCandidate,
   LeakCheck,
+  LeakSearchStatus,
+  MailService,
+  ServicePickup,
   LeakState,
   LeakView,
   CaseDetail,
@@ -132,6 +136,23 @@ export const api = {
   checkLeaksHibp: (profileId: string) => invoke<LeakCheck>("check_leaks_hibp", { profileId }),
   setHibpKey: (key: string, consent: boolean) => invoke<void>("set_hibp_key", { key, consent }),
   removeHibpKey: () => invoke<void>("remove_hibp_key"),
+  // Free searches (docs/LEAKS.md): HPI / Uni Bonn result mails, HIBP website, XposedOrNot, Pwned Passwords.
+  leakSearchStatus: (profileId: string) => invoke<LeakSearchStatus>("leak_search_status", { profileId }),
+  /** service: "hpi" | "uni_bonn" | "hibp_notify" | "hibp_search". The person submits the page themselves. */
+  openLeakService: (
+    profileId: string,
+    service: MailService | "hibp_search",
+    title: string | null,
+    leave: { question: string; here: string; browser: string; cancel: string },
+  ) => invoke<void>("open_leak_service", { profileId, service, title, leave }),
+  pickUpLeakResults: (profileId: string) => invoke<ServicePickup>("pick_up_leak_results", { profileId }),
+  leakImportPreview: (text: string) => invoke<ImportCandidate[]>("leak_import_preview", { text }),
+  importLeaks: (profileId: string, email: string, breaches: string[]) =>
+    invoke<LeakCheck>("import_leaks", { profileId, email, breaches }),
+  setXonConsent: (consent: boolean) => invoke<void>("set_xon_consent", { consent }),
+  checkLeaksXon: (profileId: string) => invoke<LeakCheck>("check_leaks_xon", { profileId }),
+  /** Times the password appears in known leaks (only 5 hash characters leave the device). */
+  checkPassword: (password: string) => invoke<number>("check_password", { password }),
   setLeakStep: (id: string, step: string, done: boolean) => invoke<Leak>("set_leak_step", { id, step, done }),
   setLeakState: (id: string, state: LeakState) => invoke<Leak>("set_leak_state", { id, state }),
   confirmLeak: (id: string) => invoke<Leak>("confirm_leak", { id }),

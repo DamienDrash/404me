@@ -253,7 +253,13 @@
     "impactTooLong": "Die Beschreibung der Folgen ist zu lang (höchstens 2000 Zeichen).",
     "controllerName": "Der Name des Unternehmens fehlt.",
     "controllerContact": "Gib eine E-Mail-Adresse oder eine Postanschrift des Unternehmens an.",
-    "controllerEmail": "Die E-Mail-Adresse ist ungültig."
+    "controllerEmail": "Die E-Mail-Adresse ist ungültig.",
+    "xonConsent": "Die Suche bei XposedOrNot sendet deine E-Mail-Adressen im Klartext dorthin – stimme dem zuerst zu.",
+    "xonRateLimit": "XposedOrNot erlaubt nur eine begrenzte Zahl an Suchen pro Tag – versuche es morgen wieder.",
+    "importTooLong": "Der eingefügte Text ist zu lang – kopiere nur die Liste der Lecks.",
+    "importTooMany": "Zu viele Lecks auf einmal – füge sie in kleineren Teilen hinzu.",
+    "importEmail": "Wähle eine der E-Mail-Adressen dieser Person.",
+    "passwordEmpty": "Gib ein Passwort zum Prüfen ein."
   },
   "onboarding": {
     "stepsLabel": "Schritte",
@@ -1050,7 +1056,7 @@
       "hibp": {
         "eyebrow": "Have I Been Pwned",
         "title": "E-Mail-Adressen suchen",
-        "text": "Deine E-Mail-Adressen werden mit deinem eigenen API-Schlüssel bei Have I Been Pwned gesucht – nur so zeigt sich, ob deine Adresse selbst in einem Leck war.",
+        "text": "Have I Been Pwned zeigt, in welchen Lecks deine E-Mail-Adresse war – so erfährst du, ob deine Adresse selbst betroffen ist.",
         "consentTitle": "Bevor du zustimmst",
         "consentText": "Bei dieser Suche werden die E-Mail-Adressen deiner Profile an Have I Been Pwned gesendet, einen Dienst außerhalb der EU.",
         "keyNeeded": "Du brauchst dafür einen eigenen, kostenpflichtigen API-Schlüssel:",
@@ -1064,7 +1070,91 @@
         "button": "Adressen suchen",
         "running": "Sucht … (einige Sekunden je Adresse)",
         "remove": "Schlüssel entfernen",
-        "removed": "Schlüssel und Zustimmung entfernt."
+        "removed": "Schlüssel und Zustimmung entfernt.",
+        "both": "Übertrage die Ergebnisse der kostenlosen Suche und/oder hinterlege einen kostenpflichtigen Schlüssel – du kannst einen Weg nutzen oder beide.",
+        "freeLabel": "Kostenlos · auf der Website",
+        "freeText": "Suche deine Adresse selbst auf haveibeenpwned.com. Kopiere dann das Ergebnis und füge es hier ein – 404ME findet die Namen der Lecks darin.",
+        "openSearch": "Auf haveibeenpwned.com suchen",
+        "pasteLabel": "Ergebnis kopieren und hier einfügen",
+        "findText": "Lecks im Text finden",
+        "candidates": {
+          "one": "{count} Leck im Text",
+          "other": "{count} Lecks im Text"
+        },
+        "candidatesHint": "Alle sind angehakt – entferne den Haken bei allen, die nicht deine sind.",
+        "noCandidates": "Im Text wurde kein Leck aus der Liste gefunden. Kopiere die ganze Ergebnisliste von der Seite.",
+        "forAddress": "Welche deiner Adressen wurde gesucht",
+        "add": {
+          "one": "{count} ausgewähltes hinzufügen",
+          "other": "{count} ausgewählte hinzufügen"
+        },
+        "or": "und / oder",
+        "keyRoute": "Mit eigenem, kostenpflichtigem Schlüssel"
+      },
+      "password": {
+        "eyebrow": "Nur 5 Zeichen verlassen das Gerät",
+        "title": "Passwort prüfen",
+        "text": "Prüfe, ob ein Passwort in bekannten Lecks vorkommt (Pwned Passwords). Nur die ersten 5 Zeichen seines SHA-1-Hashs verlassen das Gerät; das Passwort selbst wird nie gesendet oder gespeichert.",
+        "label": "Passwort",
+        "button": "Passwort prüfen",
+        "hint": "Das Feld wird nach der Prüfung geleert.",
+        "found": {
+          "one": "Dieses Passwort kommt {count}-mal in bekannten Lecks vor – ändere es überall, wo du es verwendest.",
+          "other": "Dieses Passwort kommt {count}-mal in bekannten Lecks vor – ändere es überall, wo du es verwendest."
+        },
+        "notFound": "Dieses Passwort wurde in keinem bekannten Leck gefunden."
+      },
+      "services": {
+        "eyebrow": "Kostenlos · Ergebnis per Mail",
+        "title": "Leak-Checker von HPI und Uni Bonn",
+        "text": "Zwei deutsche Hochschulen prüfen, ob deine Adresse in geleakten Daten steckt, und schicken dir das Ergebnis per Mail. 404ME öffnet ihre Seite in einem eigenen Fenster und holt danach die Ergebnis-Mail ab.",
+        "privacy": "Deine Adresse geht an den Dienst (Hasso-Plattner-Institut, Potsdam, oder Universität Bonn mit Identeco, Deutschland); das Ergebnis kommt per Mail an diese Adresse.",
+        "copyHint": "Kopiere deine Adresse.",
+        "address": "Deine Adresse",
+        "openHint": "Öffne einen Checker, füge die Adresse ein und sende das Formular selbst ab.",
+        "openHpi": "HPI-Checker öffnen",
+        "openBonn": "Uni-Bonn-Checker öffnen",
+        "selfSubmit": "404ME füllt das Formular nie aus und sendet es nie ab – beide Seiten verbieten automatische Anfragen.",
+        "weekly": "Die Uni Bonn erlaubt eine Prüfung pro Adresse und Woche.",
+        "pickHint": "Ist die Mail da, hol das Ergebnis ab.",
+        "pickUp": "Ergebnisse abholen",
+        "needImap": "Zum Abholen der Ergebnis-Mail braucht es ein Mailkonto mit IMAP.",
+        "waiting": "Wartet auf die Ergebnis-Mail von {service} …",
+        "waitingHint": "404ME schaut eine halbe Stunde lang alle 2 Minuten nach.",
+        "notifyText": "Have I Been Pwned schreibt dir außerdem kostenlos, wenn deine Adresse in einem neuen Leck auftaucht. Diese Mails holt derselbe Knopf ab.",
+        "notifyButton": "Bei Have I Been Pwned benachrichtigen lassen",
+        "reports": "Erhaltene Ergebnisse",
+        "received": "erhalten am {date}",
+        "found": "Adresse gefunden",
+        "notFound": "Nicht gefunden",
+        "unverified": "Absender nicht bestätigt",
+        "unverifiedText": "Dein Mailanbieter konnte den Absender nicht bestätigen. Die Lecks daraus werden erfasst, aber nicht als bestätigt.",
+        "verified": "bestätigt",
+        "notVerified": "unbestätigt",
+        "matched": "In der Leck-Liste unten",
+        "unmatched": "Nicht in der Leck-Liste – kein Unternehmen, an das du schreiben kannst",
+        "mails": {
+          "one": "{count} Ergebnis-Mail gelesen",
+          "other": "{count} Ergebnis-Mails gelesen"
+        },
+        "leave": "Dieser Link führt von der Seite des Leak-Checkers weg zu {host}. Wo soll er geöffnet werden?"
+      },
+      "xon": {
+        "eyebrow": "Optional · standardmäßig aus",
+        "title": "XposedOrNot",
+        "text": "Eine weitere kostenlose Suche nach deinen E-Mail-Adressen. Sie bleibt aus, bis du zustimmst, was das bedeutet.",
+        "warnTitle": "Sicherheitshinweis",
+        "warnPlain": "Deine E-Mail-Adressen werden im Klartext an XposedOrNot gesendet.",
+        "warnCountry": "Der Dienst wird aus Indien betrieben, einem Land ohne Angemessenheitsbeschluss der EU.",
+        "limit": "XposedOrNot erlaubt etwa 100 Suchen pro Tag.",
+        "privacy": "Datenschutzhinweise von XposedOrNot",
+        "consentCheck": "Ich habe das verstanden und bin einverstanden, dass meine E-Mail-Adressen an XposedOrNot gesendet werden.",
+        "enable": "Einschalten",
+        "enabled": "XposedOrNot eingeschaltet.",
+        "withdraw": "Einwilligung widerrufen",
+        "withdrawn": "Einwilligung widerrufen.",
+        "sends": "Wird im Klartext gesendet:",
+        "button": "Suchen"
       }
     },
     "result": {
@@ -1077,7 +1167,11 @@
         "one": "{count} schon bekannt",
         "other": "{count} schon bekannt"
       },
-      "unknown": "einige fehlen in der Liste – aktualisiere sie"
+      "unknown": "einige fehlen in der Liste – aktualisiere sie",
+      "unmatched": {
+        "one": "{count} nicht in der Leck-Liste",
+        "other": "{count} nicht in der Leck-Liste"
+      }
     },
     "list": {
       "title": "Gefundene Lecks",
@@ -1105,7 +1199,12 @@
     "source": {
       "hibp_account": "Adresse bei Have I Been Pwned gefunden",
       "domain": "Von dir genannt",
-      "mailbox": "Absender in deinem Postfach"
+      "mailbox": "Absender in deinem Postfach",
+      "hpi": "Ergebnis-Mail vom HPI Identity Leak Checker",
+      "uni_bonn": "Ergebnis-Mail vom Leak Checker der Uni Bonn",
+      "hibp_notify": "Benachrichtigung von Have I Been Pwned",
+      "hibp_web": "Von haveibeenpwned.com übertragen",
+      "xon": "Adresse bei XposedOrNot gefunden"
     },
     "flag": {
       "unverified": "Nicht bestätigt",

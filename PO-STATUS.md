@@ -24,6 +24,7 @@
 
 - 2026-12-01: Der Agent merged jeden PR selbst, sobald alle Checks grün sind (Admin-Merge, `--squash`) – Generalvollmacht für das Projektziel. Cline-Marketplace erst ab stable; bis dahin Installationstest mit simulierten Nutzern (Einsteiger, Fortgeschritten, Profi). Testabdeckung über 80 %.
 - 2026-12-01: **Datenlecks vor stable**, „sofort komplett und vollständig im Goldstandard“ (Antwort auf Frage 9): wo, was, von welchem Unternehmen, dann die nächsten Schritte (Briefe Art. 15/17/82/77 und praktische Schritte) – ROADMAP M1.15.
+- 2026-12-01 (Antwort auf Frage 10): HPI/Uni Bonn per Mail, „am besten aus der App heraus wegen der UX und der Immersion“; XposedOrNot optional mit Sicherheitshinweis; HIBP Pwned Passwords einbauen; bei HIBP wahlweise Ergebnisse übertragen und/oder einen kostenpflichtigen Schlüssel hinterlegen – ROADMAP M1.16.
 
 ## Offene Fragen
 
@@ -39,7 +40,7 @@
 
 9. ~~**Datenlecks aufnehmen?**~~ *Entschieden 2026-12-01: vor stable, siehe oben und M1.15.* Vorschlag: Prüfung, ob die eigenen Adressen in bekannten Datenlecks stecken (Quelle Have I Been Pwned: Liste der Lecks frei, Abfrage pro E-Mail nur mit kostenpflichtigem Schlüssel des Nutzers, ab 4,39 $/Monat; Namensnennung nach CC BY 4.0), dazu je Leck die Folgebriefe (Auskunft Art. 15, Löschung Art. 17, Schadensersatz Art. 82, Beschwerde Art. 77) und praktische Schritte. Neue Briefe brauchen das juristische Review wie die übrigen Vorlagen. *Default:* nach stable als 1.1 planen, damit stable nicht wartet.
 
-10. **Kostenlose Lecksuche pro Adresse?** HIBP verlangt für die Suche nach der eigenen Adresse einen bezahlten Schlüssel. Kostenlos ginge XposedOrNot (Adresse im Klartext an einen Einzelbetreiber in Indien, kein Angemessenheitsbeschluss) oder der Weg über HPI/Uni Bonn: Formular im Browser selbst abschicken, 404ME liest die Ergebnis-Mail per IMAP ein (braucht einmal Beispiel-Mails von Damien). *Default:* HPI/Uni-Bonn-Weg und Pwned Passwords bauen, XposedOrNot nur als ausgeschaltete Option mit Drittland-Einwilligung.
+10. ~~**Kostenlose Lecksuche pro Adresse?**~~ *Entschieden 2026-12-01, siehe oben und M1.16.* HIBP verlangt für die Suche nach der eigenen Adresse einen bezahlten Schlüssel. Kostenlos ginge XposedOrNot (Adresse im Klartext an einen Einzelbetreiber in Indien, kein Angemessenheitsbeschluss) oder der Weg über HPI/Uni Bonn: Formular im Browser selbst abschicken, 404ME liest die Ergebnis-Mail per IMAP ein (braucht einmal Beispiel-Mails von Damien). *Default:* HPI/Uni-Bonn-Weg und Pwned Passwords bauen, XposedOrNot nur als ausgeschaltete Option mit Drittland-Einwilligung.
 
 ## ESKALIERT-Flags
 
@@ -147,6 +148,11 @@
 ### 2026-12-01 (Datenleck-Briefe)
 - **Leck-Briefe abgeglichen wie die übrigen Vorlagen** (Issue #7): 22 neue Quellen archiviert (SHA-256, Wayback, Lizenz; 17 als Kopie im Repo) – EDPB-Leitlinien 9/2022 und 01/2021 zu Datenpannen, Musterbrief von datenanfragen.de nach einem Datenleck, ICO, Verbraucherzentralen, Stiftung Warentest, die amtlichen Texte von EuGH C-300/21, C-340/21, C-456/22, C-687/21, C-741/21, C-590/22, C-200/23, C-526/24 und BGH VI ZR 10/24. Vorschläge P14–P24 übernommen (Art und Ursache des Vorfalls, Schutzempfehlungen, Ausnahme nach Art. 34 Abs. 3, spätere Erkenntnisse, Art.-15-Liste wie `access`, Dokumentation Art. 33 Abs. 5 in der Beschwerde). Fehler gefunden und behoben: Art. 82 Abs. 3 war im deutschen Schadensersatzbrief sinngemäß falsch wiedergegeben. Nicht abgleichbar: Mustertext der Stiftung Warentest (Serverfehler), Brief-Tool der Verbraucherzentralen.
 - **Kostenlose HIBP-Alternativen geprüft:** XposedOrNot (kostenlos, ohne Schlüssel, aber Klartext-Adresse an Einzelperson in Indien), LeakCheck (UK), HPI und Uni Bonn (keine API; Bonn sperrt `/submit.php` per robots.txt, HPI erkennt automatisierte Anfragen – kein eigener Client). Entscheidung zu Einbau steht aus (Damien).
+
+### 2026-12-01 (Kostenlose Lecksuche, M1.16)
+- **Gebaut:** Passwort-Prüfung (Pwned Passwords, nur 5 Zeichen des SHA-1-Hashes, gepolsterte Antwort, nichts gespeichert); HPI- und Uni-Bonn-Checker öffnen sich im Formularfenster der App, die Person schickt selbst ab, 404ME holt die Ergebnis-Mails per IMAP (Server wählt nur Mails von hpi.de, uni-bonn.de, identeco.de, haveibeenpwned.com; lesend) und liest sie; Treffer werden der HIBP-Liste zugeordnet und nur bei vom Mail-Anbieter bestätigtem Absender als bestätigt erfasst. HIBP: kostenlose Website-Suche im Formularfenster, Ergebnis kopieren, 404ME findet die Lecknamen und erfasst nur die angehakten; Benachrichtigungs-Mails werden mit abgeholt; eigener Schlüssel bleibt. XposedOrNot nur nach eigener Einwilligung (Klartext, Indien), widerrufbar. CLI `leaks service|results|import|password|xon`, `leaks check --results/--xon`; MCP nur `leak_check_results` (lesend, kein Passwort, kein Netz).
+- **Format der HPI-Mail** aus einer echten Ergebnis-Mail in Damiens Postfach von 2018 übernommen (nur der Aufbau, keine Inhalte im Repo; Testdaten synthetisch). Das HPI hat inzwischen eine neue Seite (ilc.hpi.de); ob das Mail-Format gleich blieb, zeigt erst eine neue Ergebnis-Mail – der Parser fällt sonst auf den Abgleich der Lecknamen zurück. Das Format der Uni-Bonn-Mail ist nicht veröffentlicht: dort nur Abgleich der Lecknamen und Domains.
+- **Live geprüft:** Pwned Passwords („password“ 52.373.976-mal, zufälliges Passwort 0-mal); XposedOrNot mit test@example.com: 215 Lecks, 202 der HIBP-Liste zugeordnet, 13 ohne Firma angezeigt. Nicht live geprüft: Abholen echter HPI/Bonn-Ergebnis-Mails per IMAP (braucht eine neue Prüfung durch Damien).
 
 ## WORKER-ENDE
 

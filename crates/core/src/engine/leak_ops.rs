@@ -86,6 +86,10 @@ pub struct LeakCheck {
     pub known: usize,
     /// Leak names HIBP reported that are not in the downloaded list (update it).
     pub unknown_breaches: Vec<String>,
+    /// Leaks a free search named that are not in the HIBP list (shown in its result,
+    /// but there is no company to write to).
+    #[serde(default)]
+    pub unmatched: Vec<String>,
 }
 
 /// An HIBP account search ready to run without the database.
@@ -134,7 +138,7 @@ impl Engine {
         }
     }
 
-    fn require_breach_list(&self) -> Result<BreachList> {
+    pub(super) fn require_breach_list(&self) -> Result<BreachList> {
         self.breach_list()?.ok_or_else(|| {
             Error::NotFound(Msg::code(
                 "breachListMissing",
@@ -171,7 +175,7 @@ impl Engine {
     // ------------------------------------------------------------ finding leaks
 
     /// Record a leak for a person, or confirm one already recorded.
-    fn upsert_leak(
+    pub(super) fn upsert_leak(
         &self,
         profile_id: &str,
         breach: &str,

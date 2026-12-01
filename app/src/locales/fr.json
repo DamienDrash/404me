@@ -255,7 +255,13 @@
     "impactTooLong": "La description des conséquences est trop longue (2000 caractères au maximum).",
     "controllerName": "Le nom de l’entreprise manque.",
     "controllerContact": "Indiquez une adresse e-mail ou une adresse postale de l’entreprise.",
-    "controllerEmail": "L’adresse e-mail n’est pas valide."
+    "controllerEmail": "L’adresse e-mail n’est pas valide.",
+    "xonConsent": "La recherche sur XposedOrNot y envoie vos adresses e-mail en clair – acceptez-le d’abord.",
+    "xonRateLimit": "XposedOrNot n’autorise qu’un nombre limité de recherches par jour – réessayez demain.",
+    "importTooLong": "Le texte collé est trop long – copiez seulement la liste des fuites.",
+    "importTooMany": "Trop de fuites en une fois – ajoutez-les en plusieurs parties.",
+    "importEmail": "Choisissez l’une des adresses e-mail de cette personne.",
+    "passwordEmpty": "Saisissez un mot de passe à vérifier."
   },
   "onboarding": {
     "stepsLabel": "Étapes",
@@ -1063,7 +1069,7 @@
       "hibp": {
         "eyebrow": "Have I Been Pwned",
         "title": "Rechercher vos adresses e-mail",
-        "text": "Vos adresses e-mail sont recherchées sur Have I Been Pwned avec votre propre clé API – seul moyen de savoir si votre adresse elle-même figurait dans une fuite.",
+        "text": "Have I Been Pwned indique dans quelles fuites figurait votre adresse e-mail – c’est ainsi que vous savez si votre adresse elle-même est concernée.",
         "consentTitle": "Avant de donner votre accord",
         "consentText": "Cette recherche envoie les adresses e-mail de vos profils à Have I Been Pwned, un service situé hors de l’UE.",
         "keyNeeded": "Il vous faut votre propre clé API payante :",
@@ -1077,7 +1083,95 @@
         "button": "Rechercher les adresses",
         "running": "Recherche … (quelques secondes par adresse)",
         "remove": "Supprimer la clé",
-        "removed": "Clé et accord supprimés."
+        "removed": "Clé et accord supprimés.",
+        "both": "Transférez les résultats de la recherche gratuite et/ou enregistrez une clé payante – vous pouvez utiliser l’une des voies ou les deux.",
+        "freeLabel": "Gratuit · sur le site web",
+        "freeText": "Recherchez vous-même votre adresse sur haveibeenpwned.com. Copiez ensuite le résultat et collez-le ici – 404ME y repère les noms des fuites.",
+        "openSearch": "Rechercher sur haveibeenpwned.com",
+        "pasteLabel": "Copiez le résultat et collez-le ici",
+        "findText": "Trouver les fuites dans le texte",
+        "candidates": {
+          "one": "{count} fuite dans le texte",
+          "many": "{count} fuites dans le texte",
+          "other": "{count} fuites dans le texte"
+        },
+        "candidatesHint": "Toutes sont cochées – décochez celles qui ne vous concernent pas.",
+        "noCandidates": "Aucune fuite de la liste n’a été trouvée dans le texte. Copiez toute la liste de résultats de la page.",
+        "forAddress": "Laquelle de vos adresses a été recherchée",
+        "add": {
+          "one": "Ajouter {count} sélectionnée",
+          "many": "Ajouter {count} sélectionnées",
+          "other": "Ajouter {count} sélectionnées"
+        },
+        "or": "et / ou",
+        "keyRoute": "Avec votre propre clé payante"
+      },
+      "password": {
+        "eyebrow": "Seuls 5 caractères quittent l’appareil",
+        "title": "Vérifier un mot de passe",
+        "text": "Vérifiez si un mot de passe figure dans des fuites connues (Pwned Passwords). Seuls les 5 premiers caractères de son empreinte SHA-1 quittent l’appareil ; le mot de passe lui-même n’est jamais envoyé ni enregistré.",
+        "label": "Mot de passe",
+        "button": "Vérifier le mot de passe",
+        "hint": "Le champ est vidé après la vérification.",
+        "found": {
+          "one": "Ce mot de passe apparaît {count} fois dans des fuites connues – changez-le partout où vous l’utilisez.",
+          "many": "Ce mot de passe apparaît {count} fois dans des fuites connues – changez-le partout où vous l’utilisez.",
+          "other": "Ce mot de passe apparaît {count} fois dans des fuites connues – changez-le partout où vous l’utilisez."
+        },
+        "notFound": "Ce mot de passe n’a été trouvé dans aucune fuite connue."
+      },
+      "services": {
+        "eyebrow": "Gratuit · résultat par e-mail",
+        "title": "Vérificateurs de fuites du HPI et de l’université de Bonn",
+        "text": "Deux universités allemandes vérifient si votre adresse figure dans des données divulguées et vous envoient le résultat par e-mail. 404ME ouvre leur page dans une fenêtre dédiée, puis récupère l’e-mail de résultat.",
+        "privacy": "Votre adresse est transmise au service (Institut Hasso Plattner, Potsdam, ou université de Bonn avec Identeco, Allemagne) ; le résultat arrive par e-mail à cette adresse.",
+        "copyHint": "Copiez votre adresse.",
+        "address": "Votre adresse",
+        "openHint": "Ouvrez un vérificateur, collez l’adresse et envoyez le formulaire vous-même.",
+        "openHpi": "Ouvrir le vérificateur du HPI",
+        "openBonn": "Ouvrir le vérificateur de Bonn",
+        "selfSubmit": "404ME ne remplit ni n’envoie jamais le formulaire – les deux sites interdisent les requêtes automatisées.",
+        "weekly": "L’université de Bonn autorise une vérification par adresse et par semaine.",
+        "pickHint": "Une fois l’e-mail arrivé, récupérez le résultat.",
+        "pickUp": "Récupérer les résultats",
+        "needImap": "Pour récupérer l’e-mail de résultat, il faut un compte e-mail avec IMAP.",
+        "waiting": "En attente de l’e-mail de résultat de {service} …",
+        "waitingHint": "404ME vérifie toutes les 2 minutes pendant une demi-heure.",
+        "notifyText": "Have I Been Pwned vous écrit aussi gratuitement lorsque votre adresse apparaît dans une nouvelle fuite. Ces e-mails sont récupérés avec le même bouton.",
+        "notifyButton": "Être averti par Have I Been Pwned",
+        "reports": "Résultats reçus",
+        "received": "reçu le {date}",
+        "found": "Adresse trouvée",
+        "notFound": "Non trouvée",
+        "unverified": "Expéditeur non vérifié",
+        "unverifiedText": "Votre fournisseur de messagerie n’a pas pu confirmer l’expéditeur. Les fuites qui en proviennent sont enregistrées, mais pas confirmées.",
+        "verified": "vérifiée",
+        "notVerified": "non vérifiée",
+        "matched": "Dans la liste des fuites ci-dessous",
+        "unmatched": "Absente de la liste des fuites – aucune entreprise à qui écrire",
+        "mails": {
+          "one": "{count} e-mail de résultat lu",
+          "many": "{count} e-mails de résultat lus",
+          "other": "{count} e-mails de résultat lus"
+        },
+        "leave": "Ce lien quitte le site du vérificateur de fuites pour {host}. Où faut-il l’ouvrir ?"
+      },
+      "xon": {
+        "eyebrow": "Facultatif · désactivé par défaut",
+        "title": "XposedOrNot",
+        "text": "Une autre recherche gratuite de vos adresses e-mail. Désactivée tant que vous n’acceptez pas ce qu’elle implique.",
+        "warnTitle": "Avertissement de sécurité",
+        "warnPlain": "Vos adresses e-mail sont envoyées en clair à XposedOrNot.",
+        "warnCountry": "Le service est exploité depuis l’Inde, un pays sans décision d’adéquation de l’UE.",
+        "limit": "XposedOrNot autorise environ 100 recherches par jour.",
+        "privacy": "Politique de confidentialité de XposedOrNot",
+        "consentCheck": "J’ai compris et j’accepte que mes adresses e-mail soient envoyées à XposedOrNot.",
+        "enable": "Activer",
+        "enabled": "XposedOrNot activé.",
+        "withdraw": "Retirer le consentement",
+        "withdrawn": "Consentement retiré.",
+        "sends": "Sera envoyé en clair :",
+        "button": "Rechercher"
       }
     },
     "result": {
@@ -1092,7 +1186,12 @@
         "many": "{count} déjà connues",
         "other": "{count} déjà connues"
       },
-      "unknown": "certaines manquent dans la liste – mettez-la à jour"
+      "unknown": "certaines manquent dans la liste – mettez-la à jour",
+      "unmatched": {
+        "one": "{count} absente de la liste des fuites",
+        "many": "{count} absentes de la liste des fuites",
+        "other": "{count} absentes de la liste des fuites"
+      }
     },
     "list": {
       "title": "Fuites trouvées",
@@ -1120,7 +1219,12 @@
     "source": {
       "hibp_account": "Adresse trouvée sur Have I Been Pwned",
       "domain": "Indiqué par vous",
-      "mailbox": "Expéditeur dans votre boîte mail"
+      "mailbox": "Expéditeur dans votre boîte mail",
+      "hpi": "E-mail de résultat du HPI Identity Leak Checker",
+      "uni_bonn": "E-mail de résultat du Leak Checker de l’université de Bonn",
+      "hibp_notify": "Notification de Have I Been Pwned",
+      "hibp_web": "Transféré depuis haveibeenpwned.com",
+      "xon": "Adresse trouvée sur XposedOrNot"
     },
     "flag": {
       "unverified": "Non vérifiée",

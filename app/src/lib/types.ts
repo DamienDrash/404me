@@ -384,7 +384,7 @@ export interface BreachListInfo {
   license_url: string;
 }
 
-export type LeakSource = "hibp_account" | "domain" | "mailbox";
+export type LeakSource = "hibp_account" | "domain" | "mailbox" | "hpi" | "uni_bonn" | "hibp_notify" | "hibp_web" | "xon";
 export type LeakState = "open" | "done" | "dismissed";
 
 export interface Leak {
@@ -449,4 +449,55 @@ export interface LeakCheck {
   found: Leak[];
   known: number;
   unknown_breaches: string[];
+  /** Leaks a free search named that are not in the HIBP list (no company to write to). */
+  unmatched?: string[];
+}
+
+/** Free search services that answer by mail. */
+export type MailService = "hpi" | "uni_bonn" | "hibp_notify";
+
+export interface ServiceEntry {
+  /** The service as the result names it, e.g. "dropbox.com" or "Unknown (Exploit.in Compilation)". */
+  name: string;
+  domain?: string;
+  /** Free text, as the service wrote it (e.g. "Okt. 2016"). */
+  date?: string;
+  verified?: boolean;
+  /** HIBP data class names ("Passwords", …). */
+  data: string[];
+  /** Matching leak in the HIBP list. */
+  breach?: string;
+}
+
+export interface ServiceReport {
+  service: MailService;
+  email: string;
+  received_at: string;
+  found: boolean;
+  entries: ServiceEntry[];
+  /** The mail provider confirmed the sender (DKIM/SPF/DMARC). */
+  sender_verified: boolean;
+  /** The mail's layout was recognised (HPI); otherwise known leak names were picked out. */
+  layout_known: boolean;
+}
+
+export interface LeakSearchStatus {
+  reports: ServiceReport[];
+  /** [service, ISO time] the person last opened the service's page. */
+  opened: [MailService, string][];
+  xon_ready: boolean;
+  /** IMAP is set up, so result mails can be picked up. */
+  can_pick_up: boolean;
+}
+
+export interface ServicePickup {
+  reports: ServiceReport[];
+  check: LeakCheck;
+}
+
+export interface ImportCandidate {
+  breach: string;
+  title: string;
+  domain: string;
+  breach_date: string | null;
 }

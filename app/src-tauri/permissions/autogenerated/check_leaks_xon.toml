@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-check-leaks-xon"
+description = "Enables the check_leaks_xon command without any pre-configured scope."
+commands.allow = ["check_leaks_xon"]
+
+[[permission]]
+identifier = "deny-check-leaks-xon"
+description = "Denies the check_leaks_xon command without any pre-configured scope."
+commands.deny = ["check_leaks_xon"]

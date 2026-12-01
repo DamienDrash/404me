@@ -552,6 +552,220 @@ fn deleting_a_person_deletes_their_leaks() {
 
 // ------------------------------------------------------------------ fake HIBP
 
+// ------------------------------------------------------------ free searches
+
+/// A raw result mail as the IMAP server would hand it over.
+fn result_mail(
+    uid: u32,
+    from: &str,
+    to: &str,
+    auth: &str,
+    date: &str,
+    body: &str,
+) -> four04me_core::mail::IncomingMail {
+    let raw = format!(
+        "Authentication-Results: mx.example.org; {auth}\r\nFrom: {from}\r\nTo: {to}\r\nDate: {date}\r\n\
+         Subject: Ergebnis Ihrer Anfrage\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n{body}"
+    );
+    four04me_core::mail::parse_incoming(uid, raw.as_bytes()).unwrap()
+}
+
+const HPI_BODY: &str = "ACHTUNG\r\n\r\nIhre E-Mail Adresse taucht in mindestens einer gestohlenen Identitaetsdatenbank auf.\r\n\
+    --------------------------------------------------------------\r\n\
+    Betroffener Dienst: adobe.com\r\nDatum: Okt. 2013\r\nVerifiziert: Ja\r\n\r\nPasswort: Betroffen\r\nGeburtsdatum: -\r\n\
+    --------------------------------------------------------------\r\n\
+    Betroffener Dienst: Unknown (Private Sammlung 2020)\r\nDatum: Jan. 2020\r\nVerifiziert: Nein\r\n\r\nPasswort: Betroffen\r\n\
+    --------------------------------------------------------------\r\n";
+
+#[test]
+fn result_mails_of_free_searches_are_picked_up() {
+    let (e, _d) = engine();
+    unsafe { std::env::set_var("FOUR04ME_IMAP_PASSWORD", "test-only") };
+    with_list(&e);
+    let p = profile(&e, false);
+    assert_eq!(code(e.prepare_service_pickup(&p.id).err().unwrap()), "noMailAccount");
+    e.set_mail_config(
+        &four04me_core::mail::MailConfig {
+            from_name: "Erika".into(),
+            from_email: "erika@example.org".into(),
+            smtp_host: "127.0.0.1".into(),
+            smtp_port: 9,
+            smtp_security: four04me_core::mail::Security::Tls,
+            username: "erika".into(),
+            imap_host: Some("127.0.0.1".into()),
+            imap_port: 9,
+            max_per_hour: 10,
+        },
+        None,
+    )
+    .unwrap();
+    assert!(e.leak_search_status(&p.id).unwrap().can_pick_up);
+    e.note_service_opened(&p.id, four04me_core::leak_services::MailService::Hpi)
+        .unwrap();
+    assert_eq!(e.leak_search_status(&p.id).unwrap().opened.len(), 1);
+
+    let prep = e.prepare_service_pickup(&p.id).unwrap();
+    assert_eq!(code(e.prepare_service_pickup(&p.id).err().unwrap()), "leakCheckBusy");
+    let ok = "dmarc=pass header.from=hpi.de";
+    let mails = vec![
+        result_mail(
+            1,
+            "HPI Identity Leak Checker <sec-checker-admin@hpi.de>",
+            "erika@example.org",
+            ok,
+            "Mon, 30 Nov 2026 10:00:00 +0000",
+            HPI_BODY,
+        ),
+        // About someone else's address: ignored.
+        result_mail(
+            2,
+            "sec-checker-admin@hpi.de",
+            "someone@example.net",
+            ok,
+            "Mon, 30 Nov 2026 10:00:00 +0000",
+            HPI_BODY,
+        ),
+        // Not from a service (the server's FROM search is a substring match): ignored.
+        result_mail(
+            3,
+            "x@hpi.de.example",
+            "erika@example.org",
+            ok,
+            "Mon, 30 Nov 2026 10:00:00 +0000",
+            HPI_BODY,
+        ),
+    ];
+    let out = e.finish_service_pickup(prep, Ok(mails)).unwrap();
+    assert_eq!(out.reports.len(), 1);
+    let r = &out.reports[0];
+    assert!(r.found && r.sender_verified && r.layout_known);
+    assert_eq!(out.check.found.len(), 1);
+    let l = &out.check.found[0];
+    assert_eq!(
+        (l.breach.as_str(), l.source, l.confirmed),
+        ("Adobe", LeakSource::Hpi, true)
+    );
+    assert_eq!(l.matched, "erika@example.org");
+    assert_eq!(out.check.unmatched, ["Unknown (Private Sammlung 2020)"]);
+    let st = e.leak_search_status(&p.id).unwrap();
+    assert_eq!(st.reports.len(), 1);
+    assert_eq!(st.reports[0].entries.len(), 2);
+
+    // A newer "nothing found" replaces the stored result; an unverified sender does not
+    // confirm anything.
+    let prep = e.prepare_service_pickup(&p.id).unwrap();
+    let none =
+        "GLUECKWUNSCH\r\n\r\nIhre E-Mail-Adresse erika@example.org\r\ntaucht nicht in unserer Datenbank auf.\r\n";
+    let out = e
+        .finish_service_pickup(
+            prep,
+            Ok(vec![result_mail(
+                4,
+                "sec-checker-admin@hpi.de",
+                "erika@example.org",
+                "dmarc=fail",
+                "Tue, 01 Dec 2026 10:00:00 +0000",
+                none,
+            )]),
+        )
+        .unwrap();
+    assert!(!out.reports[0].found && !out.reports[0].sender_verified);
+    let st = e.leak_search_status(&p.id).unwrap();
+    assert_eq!(st.reports.len(), 1);
+    assert!(!st.reports[0].found);
+
+    // The busy flag is released after an error, too.
+    let prep = e.prepare_service_pickup(&p.id).unwrap();
+    assert!(
+        e.finish_service_pickup(prep, Err(four04me_core::Error::Net("down".into())))
+            .is_err()
+    );
+    assert!(e.prepare_service_pickup(&p.id).is_ok());
+}
+
+#[test]
+fn leaks_copied_from_hibp_are_previewed_then_recorded() {
+    let (e, _d) = engine();
+    let p = profile(&e, false);
+    assert_eq!(code(e.leak_import_preview("Adobe").unwrap_err()), "breachListMissing");
+    with_list(&e);
+    let c = e
+        .leak_import_preview("Oh no — pwned!\nAdobe: In October 2013 …\nShop GmbH: In 2024 …\nAdobeX is none.")
+        .unwrap();
+    let names: Vec<_> = c.iter().map(|c| c.breach.as_str()).collect();
+    assert_eq!(names, ["Adobe", "Shop"]);
+    assert_eq!(
+        code(
+            e.import_leaks(&p.id, "other@example.org", &["Adobe".into()])
+                .unwrap_err()
+        ),
+        "importEmail"
+    );
+    let out = e
+        .import_leaks(&p.id, " Erika@Example.org ", &["Adobe".into(), "Nope".into()])
+        .unwrap();
+    assert_eq!(out.found.len(), 1);
+    assert_eq!(out.found[0].source, LeakSource::HibpWeb);
+    assert!(out.found[0].confirmed);
+    assert_eq!(out.unknown_breaches, ["Nope"]);
+    // Again: nothing new.
+    let out = e.import_leaks(&p.id, "erika@example.org", &["Adobe".into()]).unwrap();
+    assert_eq!((out.found.len(), out.known), (0, 1));
+}
+
+#[test]
+fn xposedornot_needs_its_own_consent() {
+    let (e, _d) = engine();
+    with_list(&e);
+    let p = profile(&e, false);
+    assert_eq!(code(e.prepare_xon_check(&p.id).err().unwrap()), "xonConsent");
+    e.set_xon_consent(true).unwrap();
+    assert!(e.xon_ready().unwrap());
+    let xon = FakeHibp::start(vec![(
+        "/v1/check-email/erika@example.org",
+        200,
+        r#"{"breaches":[["Adobe","Shop","SomethingElse"]],"email":"erika@example.org","status":"success"}"#,
+    )]);
+    let prep = e.prepare_xon_check(&p.id).unwrap().with_base(&xon.base);
+    assert_eq!(code(e.prepare_xon_check(&p.id).err().unwrap()), "leakCheckBusy");
+    let res = prep.run();
+    let out = e.finish_xon_check(prep, res).unwrap();
+    let mut names: Vec<_> = out.found.iter().map(|l| (l.breach.as_str(), l.source)).collect();
+    names.sort_by_key(|n| n.0);
+    assert_eq!(names, [("Adobe", LeakSource::Xon), ("Shop", LeakSource::Xon)]);
+    assert_eq!(out.unmatched, ["SomethingElse"]);
+    let req = xon.requests();
+    assert!(req[0].starts_with("GET /v1/check-email/erika@example.org"), "{req:?}");
+    assert!(
+        !req[0].to_lowercase().contains("hibp-api-key"),
+        "no key goes to XposedOrNot"
+    );
+    // Not found is an empty answer, not an error.
+    let r =
+        four04me_core::leak_services::check_xon_at(&xon.base, &["none@example.org".into()], std::time::Duration::ZERO)
+            .unwrap();
+    assert!(r[0].breaches.is_empty());
+    e.set_xon_consent(false).unwrap();
+    assert_eq!(code(e.prepare_xon_check(&p.id).err().unwrap()), "xonConsent");
+}
+
+#[test]
+fn pwned_passwords_get_only_a_hash_prefix() {
+    let srv = FakeHibp::start(vec![(
+        "/range/5BAA6",
+        200,
+        "1E4C9B93F3F0682250B6CF8331B7EE68FD8:42\r\nAAAA:0\r\n",
+    )]);
+    let n = four04me_core::leak_services::pwned_password_count_at(&srv.base, "password").unwrap();
+    assert_eq!(n, 42);
+    let n = four04me_core::leak_services::pwned_password_count_at(&srv.base, "not in the answer").unwrap_or(99);
+    let req = srv.requests().join("\n");
+    assert!(req.contains("GET /range/5BAA6"), "{req}");
+    assert!(req.to_lowercase().contains("add-padding: true"), "{req}");
+    assert!(!req.contains("password"), "the password never leaves the device");
+    let _ = n;
+}
+
 struct FakeHibp {
     base: String,
     log: Arc<Mutex<Vec<String>>>,
@@ -586,6 +800,8 @@ impl FakeHibp {
                     .find(|(k, _, _)| {
                         if *k == "__list__" {
                             decoded == "/breaches"
+                        } else if k.starts_with('/') {
+                            decoded.starts_with(k)
                         } else {
                             decoded.starts_with(&format!("/breachedaccount/{k}?"))
                         }

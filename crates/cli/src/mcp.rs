@@ -173,6 +173,15 @@ fn tools(read_only: bool) -> Vec<Value> {
             true,
         ),
         tool(
+            "leak_check_results",
+            "Stored results of the person's free leak checks by mail (HPI Identity Leak Checker, Uni Bonn Leak Checker, Have I Been Pwned notifications): per service and address, when the result arrived, whether the address was found, whether the sender was confirmed by the mail provider, and the leaks named (with the matching leak of the list, if any). Read-only; nothing is sent. Starting a check, picking up result mails, XposedOrNot and password checks are done by the person in the app or CLI, never through this interface.",
+            obj(
+                json!({"profile_id": {"type": "string", "minLength": 1, "maxLength": 100, "description": "Profile id or its first characters"}}),
+                &["profile_id"],
+            ),
+            true,
+        ),
+        tool(
             "search_breaches",
             "Search the leak list downloaded on this device (Have I Been Pwned) by leak name, title or domain, newest first, at most 20. Nothing is sent anywhere. Includes the attribution for the leak data.",
             obj(
@@ -815,6 +824,11 @@ impl Server {
                 let v = e.leak_view(&id, l).map_err(err)?;
                 Ok(json!({"leak": leak_json(&v, l, true), "attribution": leaks::ATTRIBUTION}))
             }
+            "leak_check_results" => {
+                let pid = self.profile_id(need(args, "profile_id")?)?;
+                let reports = e.service_reports(&pid).map_err(err)?;
+                Ok(json!({"results": reports, "attribution": leaks::ATTRIBUTION}))
+            }
             "search_breaches" => {
                 let list = e.breach_list().map_err(err)?.ok_or_else(|| {
                     "the leak list has not been downloaded yet – the person runs `404me leaks update`".to_string()
@@ -1219,7 +1233,7 @@ mod tests {
             .as_array()
             .unwrap()
             .len();
-        assert_eq!(tools, 8);
+        assert_eq!(tools, 9);
         let (err, r) = call(&s, "get_dashboard", json!({}));
         assert!(!err);
         assert!(r["structuredContent"]["counts"].is_object());

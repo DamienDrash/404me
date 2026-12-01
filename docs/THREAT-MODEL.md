@@ -30,6 +30,8 @@ It describes the code as of the current `main` branch. Report vulnerabilities pr
    (SMTP/IMAP, TLS)   (GitHub, minisign)     (https, robots.txt)         (outside our control)
                          B5 GitHub releases / CI (build and distribution)
                          B7 Have I Been Pwned (leak list; optional address search)
+                         B8 Free leak checks (Pwned Passwords, HPI/Uni Bonn result mails,
+                            copied HIBP results, XposedOrNot opt-in)
 ```
 
 - **B0 – Device.** The operating system account is trusted. Other local users and someone who obtains the disk or a backup are not.
@@ -40,6 +42,7 @@ It describes the code as of the current `main` branch. Report vulnerabilities pr
 - **B5 – GitHub (source, CI, releases).** Trusted for building, but users should be able to check what they downloaded.
 - **B6 – Form-assistant webview.** Displays a broker's remote web form inside the app; that page is untrusted.
 - **B7 – Have I Been Pwned.** The public leak list (HTTPS, not signed) is untrusted input. The optional account search sends the user's email addresses there with the user's own API key; HIBP is trusted with those addresses only to the extent the user consented.
+- **B8 – Free leak checks.** Pwned Passwords (receives five characters of a SHA-1 hash), the HPI and Uni Bonn leak checkers (the user submits the address on their own pages; their result mails are untrusted input), text the user copies from HIBP's website (untrusted input), and XposedOrNot (opt-in; receives addresses in plain text).
 
 ## 3. Threats and mitigations (STRIDE)
 
@@ -63,6 +66,8 @@ It describes the code as of the current `main` branch. Report vulnerabilities pr
 | T16 | B7 | Tampering / Information disclosure | Tampered or malicious leak list (compromised HIBP, TLS interception) injects text into letters, the app or the MCP, or invents leaks | Names checked against a strict pattern, duplicates dropped; titles, descriptions and data classes reduced to one line of plain text and cut (`crates/core/src/leaks.rs` `parse_list`); size cap 20 MB, 30 s timeout, no redirects; letters use only name, title, date, domain and data classes, and every letter is a draft the user reviews; the company's contact is entered by the user, never taken from the list | A forged list can show leaks that never happened; the user sees HIBP's link for every leak. The list is not signed (HIBP offers no signature). |
 | T17 | B7 | Information disclosure | Email addresses reach HIBP | Only on the user's explicit consent (stored with a timestamp) and with the user's own key from the keychain; only the profile's own addresses; the request carries nothing else (`crates/core/src/engine/leak_ops.rs` `prepare_hibp_check`); the MCP server cannot run it | HIBP learns which addresses were searched from the user's IP. |
 | T18 | B1 | Information disclosure | Mailbox scan for leaks reads more of the mailbox than needed | Read-only (`EXAMINE`), only IMAP envelopes (`UID ENVELOPE`), never bodies, newest 20,000 messages; sender domains stay in memory, only matches with the leak list are stored (`crates/core/src/mail.rs` `fetch_sender_domains`) | The envelope also carries subjects and recipients over the user's own TLS connection; 404ME discards them. |
+| T19 | B8 | Spoofing / Tampering | A forged "result mail" (sender spoofed as hpi.de, uni-bonn.de or haveibeenpwned.com) or a crafted pasted text invents leaks, injects text, or exhausts memory | The server selects mails by sender domain, the sender is re-checked per RFC 5322 on the device (look-alike domains do not count); results count only for the profile's own addresses (recipient); leaks from a mail count as confirmed only when the user's provider confirmed the sender (DMARC pass, or DKIM/SPF pass for the service's domain); only leaks of the HIBP list are recorded, names cut and cleaned, at most 500 entries, 50 mails of at most 2 MB, pasted text at most 200,000 characters; pasted leaks are recorded only after the user ticks them (`crates/core/src/leak_services.rs`, `mail.rs` `fetch_from_domains`) | A forged mail can still add unconfirmed leaks, which the user sees with a warning. |
+| T20 | B8 | Information disclosure | A password or an address reaches a third party | Passwords: only five hex characters of the SHA-1 hash leave the device, answers padded, the password is neither stored nor logged, and no MCP tool accepts one. HPI/Bonn: 404ME never sends anything to them – the user submits the form in the separate window (no IPC, private session). XposedOrNot: only after explicit, revocable consent that names plain text and India; the MCP server cannot run it | XposedOrNot and the checkers learn the addresses the user checks. |
 
 ## 4. Residual risks (summary)
 

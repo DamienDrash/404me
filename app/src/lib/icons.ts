@@ -25,3 +25,6 @@ export { default as ShieldAlert } from "@lucide/svelte/icons/shield-alert";
 export { default as KeyRound } from "@lucide/svelte/icons/key-round";
 export { default as ExternalLink } from "@lucide/svelte/icons/external-link";
 export { default as MailSearch } from "@lucide/svelte/icons/mail-search";
+export { default as Lock } from "@lucide/svelte/icons/lock";
+export { default as ClipboardPaste } from "@lucide/svelte/icons/clipboard-paste";
+export { default as Bell } from "@lucide/svelte/icons/bell";

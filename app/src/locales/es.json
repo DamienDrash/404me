@@ -255,7 +255,13 @@
     "impactTooLong": "La descripción de las consecuencias es demasiado larga (2000 caracteres como máximo).",
     "controllerName": "Falta el nombre de la empresa.",
     "controllerContact": "Indica una dirección de correo o una dirección postal de la empresa.",
-    "controllerEmail": "La dirección de correo no es válida."
+    "controllerEmail": "La dirección de correo no es válida.",
+    "xonConsent": "La búsqueda en XposedOrNot envía allí tus direcciones de correo en texto claro: acéptalo primero.",
+    "xonRateLimit": "XposedOrNot solo permite un número limitado de búsquedas al día: vuelve a intentarlo mañana.",
+    "importTooLong": "El texto pegado es demasiado largo: copia solo la lista de filtraciones.",
+    "importTooMany": "Demasiadas filtraciones a la vez: añádelas en partes más pequeñas.",
+    "importEmail": "Elige una de las direcciones de correo de esta persona.",
+    "passwordEmpty": "Introduce una contraseña para comprobarla."
   },
   "onboarding": {
     "stepsLabel": "Pasos",
@@ -1063,7 +1069,7 @@
       "hibp": {
         "eyebrow": "Have I Been Pwned",
         "title": "Buscar tus direcciones de correo",
-        "text": "Tus direcciones de correo se buscan en Have I Been Pwned con tu propia clave API: es la única forma de saber si tu dirección estaba en una filtración.",
+        "text": "Have I Been Pwned muestra en qué filtraciones estaba tu dirección de correo: así sabes si tu dirección en sí está afectada.",
         "consentTitle": "Antes de aceptar",
         "consentText": "Esta búsqueda envía las direcciones de correo de tus perfiles a Have I Been Pwned, un servicio fuera de la UE.",
         "keyNeeded": "Necesitas tu propia clave API de pago:",
@@ -1077,7 +1083,95 @@
         "button": "Buscar direcciones",
         "running": "Buscando … (unos segundos por dirección)",
         "remove": "Quitar clave",
-        "removed": "Clave y consentimiento eliminados."
+        "removed": "Clave y consentimiento eliminados.",
+        "both": "Transfiere los resultados de la búsqueda gratuita y/o guarda una clave de pago: puedes usar una vía o las dos.",
+        "freeLabel": "Gratis · en el sitio web",
+        "freeText": "Busca tú mismo tu dirección en haveibeenpwned.com. Después copia el resultado y pégalo aquí: 404ME encuentra en él los nombres de las filtraciones.",
+        "openSearch": "Buscar en haveibeenpwned.com",
+        "pasteLabel": "Copia el resultado y pégalo aquí",
+        "findText": "Buscar filtraciones en el texto",
+        "candidates": {
+          "one": "{count} filtración en el texto",
+          "many": "{count} filtraciones en el texto",
+          "other": "{count} filtraciones en el texto"
+        },
+        "candidatesHint": "Todas están marcadas: desmarca las que no sean tuyas.",
+        "noCandidates": "No se encontró en el texto ninguna filtración de la lista. Copia toda la lista de resultados de la página.",
+        "forAddress": "Cuál de tus direcciones se buscó",
+        "add": {
+          "one": "Añadir {count} seleccionada",
+          "many": "Añadir {count} seleccionadas",
+          "other": "Añadir {count} seleccionadas"
+        },
+        "or": "y / o",
+        "keyRoute": "Con tu propia clave de pago"
+      },
+      "password": {
+        "eyebrow": "Solo 5 caracteres salen del dispositivo",
+        "title": "Comprobar una contraseña",
+        "text": "Comprueba si una contraseña aparece en filtraciones conocidas (Pwned Passwords). Solo los 5 primeros caracteres de su hash SHA-1 salen del dispositivo; la contraseña en sí nunca se envía ni se guarda.",
+        "label": "Contraseña",
+        "button": "Comprobar contraseña",
+        "hint": "El campo se vacía después de la comprobación.",
+        "found": {
+          "one": "Esta contraseña aparece {count} vez en filtraciones conocidas: cámbiala en todos los sitios donde la uses.",
+          "many": "Esta contraseña aparece {count} veces en filtraciones conocidas: cámbiala en todos los sitios donde la uses.",
+          "other": "Esta contraseña aparece {count} veces en filtraciones conocidas: cámbiala en todos los sitios donde la uses."
+        },
+        "notFound": "Esta contraseña no se encontró en ninguna filtración conocida."
+      },
+      "services": {
+        "eyebrow": "Gratis · resultado por correo",
+        "title": "Comprobadores de filtraciones del HPI y la Universidad de Bonn",
+        "text": "Dos universidades alemanas comprueban si tu dirección está en datos filtrados y te envían el resultado por correo. 404ME abre su página en una ventana propia y luego recoge el correo con el resultado.",
+        "privacy": "Tu dirección se envía al servicio (Instituto Hasso Plattner, Potsdam, o Universidad de Bonn con Identeco, Alemania); el resultado llega por correo a esa dirección.",
+        "copyHint": "Copia tu dirección.",
+        "address": "Tu dirección",
+        "openHint": "Abre un comprobador, pega la dirección y envía el formulario tú mismo.",
+        "openHpi": "Abrir el comprobador del HPI",
+        "openBonn": "Abrir el comprobador de Bonn",
+        "selfSubmit": "404ME nunca rellena ni envía el formulario: ambos sitios prohíben las consultas automatizadas.",
+        "weekly": "La Universidad de Bonn permite una comprobación por dirección y semana.",
+        "pickHint": "Cuando llegue el correo, recoge el resultado.",
+        "pickUp": "Recoger resultados",
+        "needImap": "Para recoger el correo con el resultado hace falta una cuenta de correo con IMAP.",
+        "waiting": "Esperando el correo con el resultado de {service} …",
+        "waitingHint": "404ME mira cada 2 minutos durante media hora.",
+        "notifyText": "Have I Been Pwned también te escribe gratis cuando tu dirección aparece en una filtración nueva. Esos correos se recogen con el mismo botón.",
+        "notifyButton": "Recibir avisos de Have I Been Pwned",
+        "reports": "Resultados recibidos",
+        "received": "recibido el {date}",
+        "found": "Dirección encontrada",
+        "notFound": "No encontrada",
+        "unverified": "Remitente no verificado",
+        "unverifiedText": "Tu proveedor de correo no pudo confirmar el remitente. Las filtraciones de este correo se registran, pero no como confirmadas.",
+        "verified": "verificada",
+        "notVerified": "sin verificar",
+        "matched": "En la lista de filtraciones de abajo",
+        "unmatched": "No está en la lista de filtraciones: no hay empresa a la que escribir",
+        "mails": {
+          "one": "{count} correo de resultado leído",
+          "many": "{count} correos de resultado leídos",
+          "other": "{count} correos de resultado leídos"
+        },
+        "leave": "Este enlace sale del sitio del verificador de filtraciones hacia {host}. ¿Dónde quieres abrirlo?"
+      },
+      "xon": {
+        "eyebrow": "Opcional · desactivado por defecto",
+        "title": "XposedOrNot",
+        "text": "Otra búsqueda gratuita de tus direcciones de correo. Queda desactivada hasta que aceptes lo que implica.",
+        "warnTitle": "Aviso de seguridad",
+        "warnPlain": "Tus direcciones de correo se envían en texto claro a XposedOrNot.",
+        "warnCountry": "El servicio se gestiona desde la India, un país sin decisión de adecuación de la UE.",
+        "limit": "XposedOrNot permite unas 100 búsquedas al día.",
+        "privacy": "Aviso de privacidad de XposedOrNot",
+        "consentCheck": "Lo entiendo y acepto que mis direcciones de correo se envíen a XposedOrNot.",
+        "enable": "Activar",
+        "enabled": "XposedOrNot activado.",
+        "withdraw": "Retirar el consentimiento",
+        "withdrawn": "Consentimiento retirado.",
+        "sends": "Se enviará en texto claro:",
+        "button": "Buscar"
       }
     },
     "result": {
@@ -1092,7 +1186,12 @@
         "many": "{count} ya conocidas",
         "other": "{count} ya conocidas"
       },
-      "unknown": "algunas faltan en la lista; actualízala"
+      "unknown": "algunas faltan en la lista; actualízala",
+      "unmatched": {
+        "one": "{count} no está en la lista de filtraciones",
+        "many": "{count} no están en la lista de filtraciones",
+        "other": "{count} no están en la lista de filtraciones"
+      }
     },
     "list": {
       "title": "Filtraciones encontradas",
@@ -1120,7 +1219,12 @@
     "source": {
       "hibp_account": "Dirección encontrada en Have I Been Pwned",
       "domain": "Indicado por ti",
-      "mailbox": "Remitente en tu buzón"
+      "mailbox": "Remitente en tu buzón",
+      "hpi": "Correo de resultado del HPI Identity Leak Checker",
+      "uni_bonn": "Correo de resultado del Leak Checker de la Universidad de Bonn",
+      "hibp_notify": "Aviso de Have I Been Pwned",
+      "hibp_web": "Transferido desde haveibeenpwned.com",
+      "xon": "Dirección encontrada en XposedOrNot"
     },
     "flag": {
       "unverified": "No verificada",

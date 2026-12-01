@@ -100,7 +100,7 @@ fn protocol_handshake_and_framing() {
     let batch = lines.iter().find(|l| l.is_array()).unwrap().as_array().unwrap();
     assert_eq!(batch.len(), 2);
     assert_eq!(batch[0]["id"], 5);
-    assert_eq!(batch[1]["result"]["tools"].as_array().unwrap().len(), 19);
+    assert_eq!(batch[1]["result"]["tools"].as_array().unwrap().len(), 20);
 
     assert_eq!(lines.last().unwrap()["id"], "str-id");
 }
@@ -112,7 +112,7 @@ fn tool_list_full_and_read_only() {
     let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
     let (_, r) = session(&h, &[], std::slice::from_ref(&list));
     let tools = by_id(&r, 1)["result"]["tools"].as_array().unwrap().clone();
-    assert_eq!(tools.len(), 19);
+    assert_eq!(tools.len(), 20);
     for t in &tools {
         let name = t["name"].as_str().unwrap();
         assert!(!name.contains("send") && !name.contains("delete"), "{name}");
@@ -136,7 +136,7 @@ fn tool_list_full_and_read_only() {
 
     let (_, r) = session(&h, &["--read-only"], &[list]);
     let tools = by_id(&r, 1)["result"]["tools"].as_array().unwrap().clone();
-    assert_eq!(tools.len(), 8);
+    assert_eq!(tools.len(), 9);
     assert!(tools.iter().all(|t| t["annotations"]["readOnlyHint"] == true));
 }
 
@@ -527,7 +527,7 @@ fn leak_tools_are_offered_read_only_and_full() {
             .collect()
     };
     let read = names(&["--read-only"]);
-    for n in ["list_leaks", "get_leak", "search_breaches"] {
+    for n in ["list_leaks", "get_leak", "search_breaches", "leak_check_results"] {
         assert!(read.contains(&n.to_string()), "{n}");
     }
     let all = names(&[]);
@@ -542,10 +542,32 @@ fn leak_tools_are_offered_read_only_and_full() {
     // Nothing that reaches the network.
     for n in &all {
         assert!(
-            !n.contains("hibp") && !n.contains("mailbox") && !n.contains("update_breach"),
+            !n.contains("hibp")
+                && !n.contains("mailbox")
+                && !n.contains("update_breach")
+                && !n.contains("xon")
+                && !n.contains("password")
+                && !n.contains("pick_up"),
             "{n}"
         );
     }
+}
+
+#[test]
+fn free_check_results_are_read_only() {
+    let (h, pid) = Home::with_profile();
+    let (_, r) = session(
+        &h,
+        &["--read-only"],
+        &[
+            call(1, "leak_check_results", json!({"profile_id": pid})),
+            call(2, "leak_check_results", json!({})),
+        ],
+    );
+    let (_, v) = result(&r, 1);
+    assert_eq!(v["results"], json!([]));
+    assert!(v["attribution"].as_str().unwrap().contains("CC BY 4.0"));
+    assert!(err_text(&r, 2).contains("profile_id"));
 }
 
 #[test]

@@ -253,7 +253,13 @@
     "impactTooLong": "The description of the consequences is too long (at most 2000 characters).",
     "controllerName": "The company's name is missing.",
     "controllerContact": "Enter an email address or a postal address of the company.",
-    "controllerEmail": "The email address is not valid."
+    "controllerEmail": "The email address is not valid.",
+    "xonConsent": "Searching at XposedOrNot sends your email addresses there in plain text – agree to that first.",
+    "xonRateLimit": "XposedOrNot allows only a limited number of searches per day – try again tomorrow.",
+    "importTooLong": "The pasted text is too long – copy only the list of leaks.",
+    "importTooMany": "Too many leaks in one go – add them in smaller parts.",
+    "importEmail": "Choose one of this person's email addresses.",
+    "passwordEmpty": "Enter a password to check."
   },
   "onboarding": {
     "stepsLabel": "Steps",
@@ -1050,7 +1056,7 @@
       "hibp": {
         "eyebrow": "Have I Been Pwned",
         "title": "Search your email addresses",
-        "text": "Your email addresses are searched at Have I Been Pwned with your own API key – the only way to find out whether your address itself was in a leak.",
+        "text": "Have I Been Pwned shows which leaks your email address was in – the way to find out whether your address itself was affected.",
         "consentTitle": "Before you agree",
         "consentText": "This search sends the email addresses of your profiles to Have I Been Pwned, a service outside the EU.",
         "keyNeeded": "You need your own paid API key for it:",
@@ -1064,7 +1070,91 @@
         "button": "Search addresses",
         "running": "Searching … (a few seconds per address)",
         "remove": "Remove key",
-        "removed": "Key and consent removed."
+        "removed": "Key and consent removed.",
+        "both": "Transfer the results of the free search and/or store a paid key – you can use either route or both.",
+        "freeLabel": "Free · on the website",
+        "freeText": "Search for your address on haveibeenpwned.com yourself. Then copy the result and paste it here – 404ME picks out the leak names.",
+        "openSearch": "Search on haveibeenpwned.com",
+        "pasteLabel": "Copy the result and paste it here",
+        "findText": "Find leaks in text",
+        "candidates": {
+          "one": "{count} leak in the text",
+          "other": "{count} leaks in the text"
+        },
+        "candidatesHint": "All are ticked – untick any that are not yours.",
+        "noCandidates": "No leak from the list was found in the text. Copy the whole list of results from the page.",
+        "forAddress": "Which of your addresses was searched",
+        "add": {
+          "one": "Add {count} selected",
+          "other": "Add {count} selected"
+        },
+        "or": "and / or",
+        "keyRoute": "With your own paid key"
+      },
+      "password": {
+        "eyebrow": "Only 5 characters leave the device",
+        "title": "Check a password",
+        "text": "Find out whether a password appears in known leaks (Pwned Passwords). Only the first 5 characters of its SHA-1 hash leave the device; the password itself is never sent or stored.",
+        "label": "Password",
+        "button": "Check password",
+        "hint": "The field is cleared after the check.",
+        "found": {
+          "one": "This password appears {count} time in known leaks – change it everywhere you use it.",
+          "other": "This password appears {count} times in known leaks – change it everywhere you use it."
+        },
+        "notFound": "This password was not found in known leaks."
+      },
+      "services": {
+        "eyebrow": "Free · result by mail",
+        "title": "HPI and Uni Bonn leak checkers",
+        "text": "Two German universities check whether your address is in leaked data and mail you the result. 404ME opens their page in a window of its own and then picks up the result mail.",
+        "privacy": "Your address goes to the service (Hasso Plattner Institute, Potsdam, or University of Bonn with Identeco, Germany); the result comes by mail to that address.",
+        "copyHint": "Copy your address.",
+        "address": "Your address",
+        "openHint": "Open a checker, paste the address and send the form yourself.",
+        "openHpi": "Open HPI checker",
+        "openBonn": "Open Uni Bonn checker",
+        "selfSubmit": "404ME never fills in or sends the form – both sites forbid automated requests.",
+        "weekly": "Uni Bonn allows one check per address per week.",
+        "pickHint": "When the mail has arrived, pick up the result.",
+        "pickUp": "Pick up results",
+        "needImap": "Picking up the result mail needs a mail account with IMAP.",
+        "waiting": "Waiting for the result mail from {service} …",
+        "waitingHint": "404ME looks every 2 minutes for half an hour.",
+        "notifyText": "Have I Been Pwned also mails you for free when your address shows up in a new leak. Its mails are picked up with the same button.",
+        "notifyButton": "Notify me at Have I Been Pwned",
+        "reports": "Results received",
+        "received": "received {date}",
+        "found": "Address found",
+        "notFound": "Not found",
+        "unverified": "Sender not verified",
+        "unverifiedText": "Your mail provider could not confirm the sender. Its leaks are recorded but not confirmed.",
+        "verified": "verified",
+        "notVerified": "unverified",
+        "matched": "In the leak list below",
+        "unmatched": "Not in the leak list – no company to write to",
+        "mails": {
+          "one": "{count} result mail read",
+          "other": "{count} result mails read"
+        },
+        "leave": "This link leads away from the leak checker's site to {host}. Where should it open?"
+      },
+      "xon": {
+        "eyebrow": "Optional · off by default",
+        "title": "XposedOrNot",
+        "text": "Another free search for your email addresses. Off unless you agree to what it means.",
+        "warnTitle": "Security warning",
+        "warnPlain": "Your email addresses are sent in plain text to XposedOrNot.",
+        "warnCountry": "The service is run from India, a country without an EU adequacy decision.",
+        "limit": "XposedOrNot allows about 100 searches per day.",
+        "privacy": "Privacy notice of XposedOrNot",
+        "consentCheck": "I understand and agree that my email addresses are sent to XposedOrNot.",
+        "enable": "Enable",
+        "enabled": "XposedOrNot enabled.",
+        "withdraw": "Withdraw consent",
+        "withdrawn": "Consent withdrawn.",
+        "sends": "Will be sent in plain text:",
+        "button": "Search"
       }
     },
     "result": {
@@ -1077,7 +1167,11 @@
         "one": "{count} already known",
         "other": "{count} already known"
       },
-      "unknown": "some are missing from the list – update it"
+      "unknown": "some are missing from the list – update it",
+      "unmatched": {
+        "one": "{count} not in the leak list",
+        "other": "{count} not in the leak list"
+      }
     },
     "list": {
       "title": "Leaks found",
@@ -1105,7 +1199,12 @@
     "source": {
       "hibp_account": "Address found at Have I Been Pwned",
       "domain": "Named by you",
-      "mailbox": "Sender in your mailbox"
+      "mailbox": "Sender in your mailbox",
+      "hpi": "Result mail from the HPI Identity Leak Checker",
+      "uni_bonn": "Result mail from the Uni Bonn Leak Checker",
+      "hibp_notify": "Notification from Have I Been Pwned",
+      "hibp_web": "Copied from haveibeenpwned.com",
+      "xon": "Address found at XposedOrNot"
     },
     "flag": {
       "unverified": "Unverified",

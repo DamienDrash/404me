@@ -15,9 +15,9 @@
 | Data leaks: list your leaks and show one (what leaked, the company, steps, letters); search the downloaded leak list | **Download** the leak list, **search HIBP** or **scan your mailbox** – the server opens no network connection |
 | Match services you name against the downloaded leak list; tick off steps, record the company's contact or that it confirmed the leak; draft the access request and, for a confirmed leak, the separate compensation claim | Draft a compensation claim on its own initiative, for an unconfirmed leak or for someone else |
 
-With `404me mcp --read-only` only the eight reading tools are offered (`list_cases`, `get_case`, `list_brokers`, `list_profiles`, `get_dashboard`, `list_leaks`, `get_leak`, `search_breaches`).
+With `404me mcp --read-only` only the nine reading tools are offered (`list_cases`, `get_case`, `list_brokers`, `list_profiles`, `get_dashboard`, `list_leaks`, `get_leak`, `leak_check_results`, `search_breaches`).
 
-Leak tools: `list_leaks`, `get_leak`, `search_breaches` (reading); `check_leaks_by_domain`, `update_leak`, `draft_leak_request`, `draft_leak_damages` (writing); `draft_complaint` also accepts the reason `breach`. Background: [LEAKS.md](LEAKS.md).
+Leak tools: `list_leaks`, `get_leak`, `leak_check_results`, `search_breaches` (reading); `check_leaks_by_domain`, `update_leak`, `draft_leak_request`, `draft_leak_damages` (writing); `draft_complaint` also accepts the reason `breach`. Background: [LEAKS.md](LEAKS.md).
 
 ## Privacy
 

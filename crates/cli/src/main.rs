@@ -12,6 +12,7 @@ use dialoguer::{Confirm, Input, Password, Select};
 use four04me_core::catalog::{Catalog, Category};
 use four04me_core::engine::{CreateOptions, LeakCheck, LeakView};
 use four04me_core::i18n::{self, fmt_date};
+use four04me_core::leak_services::{self, MailService, ServiceReport};
 use four04me_core::leaks::{self, Controller, Leak, LeakState};
 use four04me_core::mail::{MailConfig, Security};
 use four04me_core::model::{Agent, Channel, Profile, RequestKind, Status};
@@ -343,6 +344,23 @@ enum ReplyCmd {
     Add { reference: String, file: PathBuf },
 }
 
+#[derive(Clone, Copy, ValueEnum)]
+enum ServiceArg {
+    Hpi,
+    Bonn,
+    HibpNotify,
+}
+
+impl From<ServiceArg> for MailService {
+    fn from(s: ServiceArg) -> Self {
+        match s {
+            ServiceArg::Hpi => MailService::Hpi,
+            ServiceArg::Bonn => MailService::UniBonn,
+            ServiceArg::HibpNotify => MailService::HibpNotify,
+        }
+    }
+}
+
 #[derive(Subcommand)]
 enum LeaksCmd {
     /// Download the public leak list from Have I Been Pwned (no personal data is sent).
@@ -370,9 +388,55 @@ enum LeaksCmd {
         /// Match the sender domains in the configured IMAP inbox (headers only, read-only).
         #[arg(long)]
         mailbox: bool,
+        /// Pick up the result mails of the HPI and Uni Bonn leak checkers and of HIBP's
+        /// notifications from the IMAP inbox (only mails from those services, read-only).
+        #[arg(long)]
+        results: bool,
+        /// Send the person's email addresses to XposedOrNot in plain text (needs `leaks xon`).
+        #[arg(long)]
+        xon: bool,
         /// Machine-readable output.
         #[arg(long)]
         json: bool,
+    },
+    /// Free check by mail: open the HPI or Uni Bonn leak checker (or HIBP's free
+    /// notifications) and submit the form yourself; then `leaks check --results`.
+    Service {
+        #[arg(value_enum)]
+        service: ServiceArg,
+        #[arg(long)]
+        profile: Option<String>,
+    },
+    /// The results of the free checks by mail (HPI, Uni Bonn, HIBP notifications).
+    Results {
+        #[arg(long)]
+        profile: Option<String>,
+        /// Machine-readable output.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Record leaks from a copied result of HIBP's free search
+    /// (https://haveibeenpwned.com): a file, or `-` for standard input.
+    Import {
+        file: PathBuf,
+        /// The address the result is for (one of the person's addresses).
+        #[arg(long)]
+        email: String,
+        #[arg(long)]
+        profile: Option<String>,
+        /// Record every leak found without asking.
+        #[arg(long)]
+        yes: bool,
+    },
+    /// Check whether a password appears in known leaks (Pwned Passwords). Only the
+    /// first 5 characters of its SHA-1 hash are sent; read from a hidden prompt, or
+    /// from standard input when it is not a terminal.
+    Password,
+    /// Allow (interactive) or withdraw the search at XposedOrNot.
+    Xon {
+        /// Withdraw the consent.
+        #[arg(long)]
+        remove: bool,
     },
     /// The leaks recorded for a person (or everyone).
     List {
@@ -1531,6 +1595,58 @@ fn merge_check(total: &mut LeakCheck, r: LeakCheck) {
             total.unknown_breaches.push(u);
         }
     }
+    for u in r.unmatched {
+        if !total.unmatched.contains(&u) {
+            total.unmatched.push(u);
+        }
+    }
+}
+
+/// `404me leaks results`: one stored result of a free check by mail.
+fn print_report(r: &ServiceReport) {
+    let state = if r.found {
+        t("cli.leaks_report_found")
+    } else {
+        t("cli.leaks_report_clean")
+    };
+    println!(
+        "{}",
+        tf(
+            "cli.leaks_report_line",
+            &[
+                ("service", r.service.name()),
+                ("email", &r.email),
+                ("date", &fmt_date(r.received_at, lang())),
+                ("state", &state),
+            ]
+        )
+    );
+    if !r.sender_verified {
+        println!("  {}", t("cli.leaks_report_unverified"));
+    }
+    for e in &r.entries {
+        let mut facts: Vec<String> = Vec::new();
+        if let Some(d) = &e.date {
+            facts.push(d.clone());
+        }
+        if let Some(v) = e.verified {
+            facts.push(tf("cli.leaks_report_verified", &[("value", &yes_no(v))]));
+        }
+        if !e.data.is_empty() {
+            facts.push(
+                e.data
+                    .iter()
+                    .map(|c| leaks::class_label(c, lang()))
+                    .collect::<Vec<_>>()
+                    .join(", "),
+            );
+        }
+        let matched = match &e.breach {
+            Some(b) => tf("cli.leaks_report_matched", &[("name", b)]),
+            None => t("cli.leaks_report_unmatched"),
+        };
+        println!("  · {} – {} ({})", e.name, facts.join(" · "), matched);
+    }
 }
 
 fn leaks_cmd(cmd: LeaksCmd) -> Result<()> {
@@ -1576,9 +1692,11 @@ fn leaks_cmd(cmd: LeaksCmd) -> Result<()> {
             domains,
             hibp,
             mailbox,
+            results,
+            xon,
             json,
         } => {
-            if domains.is_empty() && !hibp && !mailbox {
+            if domains.is_empty() && !hibp && !mailbox && !results && !xon {
                 bail!(t("cli.leaks_check_need"));
             }
             let e = engine()?;
@@ -1601,6 +1719,28 @@ fn leaks_cmd(cmd: LeaksCmd) -> Result<()> {
                 );
                 let found = prep.run();
                 merge_check(&mut total, e.finish_hibp_check(prep, found)?);
+            }
+            if results {
+                let prep = e.prepare_service_pickup(&p.id)?;
+                eprintln!("{}", t("cli.leaks_results_reading"));
+                let mails = prep.run();
+                let pickup = e.finish_service_pickup(prep, mails)?;
+                for r in &pickup.reports {
+                    print_report(r);
+                }
+                if pickup.reports.is_empty() {
+                    eprintln!("{}", t("cli.leaks_results_none"));
+                }
+                merge_check(&mut total, pickup.check);
+            }
+            if xon {
+                let prep = e.prepare_xon_check(&p.id)?;
+                eprintln!(
+                    "{}",
+                    tf("cli.leaks_xon_sending", &[("count", &prep.emails.len().to_string())])
+                );
+                let found = prep.run();
+                merge_check(&mut total, e.finish_xon_check(prep, found)?);
             }
             if json {
                 let mut v = serde_json::to_value(&total)?;
@@ -1640,8 +1780,144 @@ fn leaks_cmd(cmd: LeaksCmd) -> Result<()> {
                     tf("cli.leaks_unknown", &[("list", &total.unknown_breaches.join(", "))])
                 );
             }
+            if !total.unmatched.is_empty() {
+                println!(
+                    "{}",
+                    tf("cli.leaks_unmatched", &[("list", &total.unmatched.join(", "))])
+                );
+            }
             println!("{}", t("cli.leaks_check_next"));
             println!("{}", leaks::ATTRIBUTION);
+        }
+        LeaksCmd::Service { service, profile } => {
+            let e = engine()?;
+            let p = pick_profile(&e, profile)?;
+            let s: MailService = service.into();
+            e.note_service_opened(&p.id, s)?;
+            println!(
+                "{}",
+                tf(
+                    "cli.leaks_service_open",
+                    &[("service", s.name()), ("operator", s.operator()), ("url", s.form_url())]
+                )
+            );
+            if !p.emails.is_empty() {
+                println!(
+                    "{}",
+                    tf("cli.leaks_service_addresses", &[("list", &p.emails.join(", "))])
+                );
+            }
+            println!("{}", t("cli.leaks_service_next"));
+        }
+        LeaksCmd::Results { profile, json } => {
+            let e = engine()?;
+            let p = pick_profile(&e, profile)?;
+            let reports = e.service_reports(&p.id)?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&reports)?);
+                return Ok(());
+            }
+            if reports.is_empty() {
+                println!("{}", t("cli.leaks_results_empty"));
+            }
+            for r in &reports {
+                print_report(r);
+            }
+        }
+        LeaksCmd::Import {
+            file,
+            email,
+            profile,
+            yes,
+        } => {
+            let e = engine()?;
+            let p = pick_profile(&e, profile)?;
+            let mut text = String::new();
+            if file.as_os_str() == "-" {
+                use std::io::Read;
+                std::io::stdin()
+                    .take(leak_services::MAX_IMPORT_CHARS as u64 * 4 + 1)
+                    .read_to_string(&mut text)?;
+            } else {
+                text = std::fs::read_to_string(&file)?;
+            }
+            let found = e.leak_import_preview(&text)?;
+            if found.is_empty() {
+                println!("{}", t("cli.leaks_import_none"));
+                return Ok(());
+            }
+            let mut chosen = Vec::new();
+            for c in &found {
+                let line = format!(
+                    "{} ({}{})",
+                    c.title,
+                    c.breach_date.as_deref().unwrap_or("?"),
+                    if c.domain.is_empty() {
+                        String::new()
+                    } else {
+                        format!(", {}", c.domain)
+                    }
+                );
+                if yes {
+                    println!("  · {line}");
+                    chosen.push(c.breach.clone());
+                } else if Confirm::new()
+                    .with_prompt(tf("cli.leaks_import_q", &[("leak", &line)]))
+                    .default(true)
+                    .interact()?
+                {
+                    chosen.push(c.breach.clone());
+                }
+            }
+            let out = e.import_leaks(&p.id, &email, &chosen)?;
+            println!(
+                "{}",
+                tf(
+                    "cli.leaks_import_done",
+                    &[("new", &out.found.len().to_string()), ("known", &out.known.to_string())]
+                )
+            );
+            println!("{}", t("cli.leaks_check_next"));
+        }
+        LeaksCmd::Password => {
+            use std::io::IsTerminal;
+            let pw = if std::io::stdin().is_terminal() {
+                println!("{}", t("cli.leaks_password_explain"));
+                Password::new().with_prompt(t("cli.leaks_password_prompt")).interact()?
+            } else {
+                let mut line = String::new();
+                std::io::stdin().read_line(&mut line)?;
+                line.trim_end_matches(['\r', '\n']).to_string()
+            };
+            let n = leak_services::pwned_password_count(&pw)?;
+            drop(pw);
+            if n == 0 {
+                println!("{}", t("cli.leaks_password_clean"));
+            } else {
+                println!("{}", tf("cli.leaks_password_found", &[("count", &n.to_string())]));
+            }
+        }
+        LeaksCmd::Xon { remove } => {
+            let e = engine()?;
+            if remove {
+                e.set_xon_consent(false)?;
+                println!("{}", t("cli.leaks_xon_removed"));
+                return Ok(());
+            }
+            println!(
+                "{}",
+                tf("cli.leaks_xon_explain", &[("url", leak_services::XON_PRIVACY_URL)])
+            );
+            if !Confirm::new()
+                .with_prompt(t("cli.leaks_xon_consent_q"))
+                .default(false)
+                .interact()?
+            {
+                println!("{}", t("cli.leaks_hibp_declined"));
+                return Ok(());
+            }
+            e.set_xon_consent(true)?;
+            println!("{}", t("cli.leaks_xon_saved"));
         }
         LeaksCmd::List { profile, json } => {
             let e = engine()?;

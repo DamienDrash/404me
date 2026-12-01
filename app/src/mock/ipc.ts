@@ -110,6 +110,18 @@ const handlers: Record<string, (a: Args) => unknown> = {
     const r = find(fx.leakOps.view(a.id).leak.case_id);
     return { ...r, id: `${r.id}-damages`, kind: "leak_damages", status: "draft", parent_id: r.id };
   },
+  leak_search_status: (a) => fx.leakSearch.status(a.profileId as string),
+  open_leak_service: (a) => fx.leakSearch.open(a.profileId as string, a.service as string),
+  pick_up_leak_results: (a) => fx.leakSearch.pickUp(a.profileId as string),
+  leak_import_preview: (a) => fx.leakSearch.preview(a.text as string),
+  import_leaks: (a) => fx.leakSearch.importLeaks(a.profileId as string, a.email as string, a.breaches as string[]),
+  set_xon_consent: (a) => fx.leakSearch.setXon(a.consent as boolean),
+  check_leaks_xon: () => fx.leakSearch.checkXon(),
+  // Pwned Passwords: the preview knows only one leaked password.
+  check_password: (a) => {
+    if (!a.password) throw { code: "passwordEmpty", kind: "invalid", args: [], message: "enter a password to check" };
+    return a.password === "password" ? 3 : 0;
+  },
   draft_complaint: (a) => find(a.id),
   open_external: () => null,
 };
