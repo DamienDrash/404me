@@ -10,17 +10,20 @@ I therefore ask you under Art. 15 GDPR to confirm whether you process personal d
 
 - a copy of the data free of charge (Art. 15(3) GDPR),
 - the purposes of the processing and the categories of personal data concerned (Art. 15(1)(a) and (b) GDPR),
-- the recipients to whom the data have been or will be disclosed, by name where possible (Art. 15(1)(c) GDPR),
-- the envisaged retention period or the criteria used to determine it (Art. 15(1)(d) GDPR),
-- any available information as to the source of the data (Art. 15(1)(g) GDPR).
+- the recipients to whom the data have been or will be disclosed, by name where possible (Art. 15(1)(c) GDPR), and for recipients in third countries the appropriate safeguards (Art. 15(2) GDPR),
+- the envisaged retention period or, if that is not possible, the criteria used to determine it (Art. 15(1)(d) GDPR),
+- any available information as to the source of the data (Art. 15(1)(g) GDPR),
+- whether automated decision-making, including profiling, takes place and, if so, meaningful information about the logic involved (Art. 15(1)(h) GDPR).
 
-Regarding the incident, I also ask for the following information, insofar as it is not already covered by Art. 15 GDPR; it corresponds to the information Art. 34(2) GDPR provides for when data subjects are notified:
+Regarding the incident, I also ask for the following information, insofar as it is not already covered by Art. 15 GDPR; it is based on the information Art. 34(2) GDPR provides for when data subjects are notified and goes partly beyond it:
 
 1. whether data concerning {{ "them" if mandate else "me" }} were affected by the incident and which data exactly (for passwords also in which form they were stored),
-2. when the incident took place, when you became aware of it, and whether unauthorised persons viewed, copied or passed on the data,
-3. the likely consequences and the measures you have taken or propose to take to address the breach and to mitigate its possible adverse effects (Art. 33(3)(c) and (d) GDPR),
+2. what kind of incident it was and how it came about (for example an attack from outside, a misconfiguration or data sent to the wrong recipient), when it took place, when you became aware of it, and whether unauthorised persons viewed, copied or passed on the data,
+3. the likely consequences and the measures you have taken or propose to take to address the breach and to mitigate its possible adverse effects (Art. 33(3)(c) and (d) GDPR), including specific recommendations on how {{ "the person I represent" if mandate else "I" }} can protect {{ "themselves" if mandate else "myself" }} against possible consequences,
 4. the name and contact details of your data protection officer or another contact point (Art. 33(3)(b) GDPR),
-5. whether and when you notified {{ "the person I represent" if mandate else "me" }} under Art. 34 GDPR and, if not, why not.
+5. whether and when you notified {{ "the person I represent" if mandate else "me" }} under Art. 34 GDPR and, if not, which exception under Art. 34(3) GDPR you rely on.
+
+Should you later obtain further findings about the incident that concern {{ "their" if mandate else "my" }} data, please inform {{ "the person I represent" if mandate else "me" }}.
 {% if with_erasure %}
 I also request{{ " on behalf of the person I represent" if mandate else "" }} the erasure of all personal data concerning {{ "them" if mandate else "me" }} that are no longer necessary for the purposes for which they were collected, including the customer account (Art. 17(1)(a) GDPR). Insofar as you rely on consent, I withdraw it with effect for the future (Art. 7(3), Art. 17(1)(b) GDPR). Please inform all recipients of the erasure (Art. 19 GDPR) and name specifically any retention obligations that prevent erasure (Art. 17(3) GDPR). Please answer the access request first and erase the data only afterwards, so that the information remains complete.
 {% endif %}

@@ -10,17 +10,20 @@ Vi chiedo pertanto, ai sensi dell'articolo 15 del GDPR, di confermare se trattat
 
 - una copia gratuita di tali dati (articolo 15, paragrafo 3, del GDPR),
 - le finalità del trattamento e le categorie di dati personali in questione (articolo 15, paragrafo 1, lettere a) e b), del GDPR),
-- i destinatari a cui i dati sono stati o saranno comunicati, possibilmente indicandoli nominativamente (articolo 15, paragrafo 1, lettera c), del GDPR),
-- il periodo di conservazione previsto oppure i criteri utilizzati per determinare tale periodo (articolo 15, paragrafo 1, lettera d), del GDPR),
-- tutte le informazioni disponibili sull'origine dei dati (articolo 15, paragrafo 1, lettera g), del GDPR).
+- i destinatari a cui i dati sono stati o saranno comunicati, possibilmente indicandoli nominativamente (articolo 15, paragrafo 1, lettera c), del GDPR), e, per i destinatari di paesi terzi, le garanzie adeguate (articolo 15, paragrafo 2, del GDPR),
+- il periodo di conservazione previsto oppure, se non è possibile, i criteri utilizzati per determinare tale periodo (articolo 15, paragrafo 1, lettera d), del GDPR),
+- tutte le informazioni disponibili sull'origine dei dati (articolo 15, paragrafo 1, lettera g), del GDPR),
+- l'esistenza o meno di un processo decisionale automatizzato, compresa la profilazione, e, in caso affermativo, informazioni significative sulla logica utilizzata (articolo 15, paragrafo 1, lettera h), del GDPR).
 
-In merito all'incidente Vi chiedo inoltre le seguenti informazioni, nella misura in cui non siano già comprese nell'articolo 15 del GDPR; esse corrispondono alle informazioni che l'articolo 34, paragrafo 2, del GDPR prevede per la comunicazione all'interessato:
+In merito all'incidente Vi chiedo inoltre le seguenti informazioni, nella misura in cui non siano già comprese nell'articolo 15 del GDPR; esse si basano sulle informazioni che l'articolo 34, paragrafo 2, del GDPR prevede per la comunicazione all'interessato e in parte vanno oltre:
 
 1. se dati {{ "che riguardano la persona rappresentata" if mandate else "che mi riguardano" }} sono stati interessati dall'incidente e quali esattamente (per le password, anche in quale forma erano conservate),
-2. quando si è verificato l'incidente, quando ne siete venuti a conoscenza e se persone non autorizzate hanno visualizzato, copiato o trasmesso i dati,
-3. le probabili conseguenze e le misure adottate o di cui si propone l'adozione per porre rimedio alla violazione e per attenuarne i possibili effetti negativi (articolo 33, paragrafo 3, lettere c) e d), del GDPR),
+2. di che tipo di incidente si è trattato e come si è verificato (ad esempio un attacco dall'esterno, un errore di configurazione o un invio a un destinatario errato), quando si è verificato, quando ne siete venuti a conoscenza e se persone non autorizzate hanno visualizzato, copiato o trasmesso i dati,
+3. le probabili conseguenze e le misure adottate o di cui si propone l'adozione per porre rimedio alla violazione e per attenuarne i possibili effetti negativi (articolo 33, paragrafo 3, lettere c) e d), del GDPR), comprese raccomandazioni concrete su come {{ "la persona rappresentata possa proteggersi" if mandate else "io possa proteggermi" }} da possibili conseguenze,
 4. il nome e i dati di contatto del Vostro responsabile della protezione dei dati o di un altro punto di contatto (articolo 33, paragrafo 3, lettera b), del GDPR),
-5. se e quando avete comunicato la violazione {{ "alla persona rappresentata" if mandate else "a me" }} ai sensi dell'articolo 34 del GDPR e, in caso negativo, per quale motivo.
+5. se e quando avete comunicato la violazione {{ "alla persona rappresentata" if mandate else "a me" }} ai sensi dell'articolo 34 del GDPR e, in caso negativo, su quale deroga di cui all'articolo 34, paragrafo 3, del GDPR Vi basate.
+
+Qualora in seguito disponiate di ulteriori elementi sull'incidente che riguardano {{ "i dati della persona rappresentata" if mandate else "i miei dati" }}, Vi chiedo di informarne {{ "la persona rappresentata" if mandate else "me" }}.
 {% if with_erasure %}
 Chiedo inoltre{{ " in nome della persona rappresentata" if mandate else "" }} la cancellazione di tutti i dati personali {{ "che la riguardano" if mandate else "che mi riguardano" }} che non sono più necessari rispetto alle finalità per le quali sono stati raccolti, compreso l'account cliente (articolo 17, paragrafo 1, lettera a), del GDPR). Nella misura in cui Vi basate sul consenso, lo revoco con effetto per il futuro (articolo 7, paragrafo 3, e articolo 17, paragrafo 1, lettera b), del GDPR). Vi chiedo di comunicare la cancellazione a tutti i destinatari (articolo 19 del GDPR) e di indicare concretamente gli eventuali obblighi di conservazione che ostano alla cancellazione (articolo 17, paragrafo 3, del GDPR). Vi chiedo di rispondere prima alla richiesta di accesso e di cancellare i dati solo successivamente, affinché le informazioni restino complete.
 {% endif %}

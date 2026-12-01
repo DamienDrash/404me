@@ -10,17 +10,20 @@ Ich bitte daher um Auskunft nach Art. 15 DSGVO, ob Sie personenbezogene Daten zu
 
 - eine unentgeltliche Kopie dieser Daten (Art. 15 Abs. 3 DSGVO),
 - die Verarbeitungszwecke und die Kategorien der Daten (Art. 15 Abs. 1 lit. a und b DSGVO),
-- die Empfänger, denen die Daten offengelegt wurden oder werden, möglichst namentlich (Art. 15 Abs. 1 lit. c DSGVO),
-- die geplante Speicherdauer oder die Kriterien für ihre Festlegung (Art. 15 Abs. 1 lit. d DSGVO),
-- alle verfügbaren Informationen über die Herkunft der Daten (Art. 15 Abs. 1 lit. g DSGVO).
+- die Empfänger, denen die Daten offengelegt wurden oder werden, möglichst namentlich (Art. 15 Abs. 1 lit. c DSGVO), bei Empfängern in Drittländern auch die geeigneten Garantien (Art. 15 Abs. 2 DSGVO),
+- die geplante Speicherdauer oder, falls das nicht möglich ist, die Kriterien für ihre Festlegung (Art. 15 Abs. 1 lit. d DSGVO),
+- alle verfügbaren Informationen über die Herkunft der Daten (Art. 15 Abs. 1 lit. g DSGVO),
+- ob eine automatisierte Entscheidungsfindung einschließlich Profiling stattfindet und, falls ja, aussagekräftige Informationen über die involvierte Logik (Art. 15 Abs. 1 lit. h DSGVO).
 
-Zu dem Vorfall bitte ich außerdem um folgende Angaben, soweit sie nicht schon von Art. 15 DSGVO erfasst sind; sie entsprechen den Informationen, die Art. 34 Abs. 2 DSGVO für die Benachrichtigung betroffener Personen vorsieht:
+Zu dem Vorfall bitte ich außerdem um folgende Angaben, soweit sie nicht schon von Art. 15 DSGVO erfasst sind; sie orientieren sich an den Informationen, die Art. 34 Abs. 2 DSGVO für die Benachrichtigung betroffener Personen vorsieht, und gehen teilweise darüber hinaus:
 
 1. ob Daten zu {{ poss }} Person von dem Vorfall betroffen waren und welche genau (bei Passwörtern auch, in welcher Form sie gespeichert waren),
-2. wann der Vorfall stattfand, wann Sie davon Kenntnis erlangt haben und ob Unbefugte die Daten eingesehen, kopiert oder weitergegeben haben,
-3. die wahrscheinlichen Folgen und die Maßnahmen, die Sie ergriffen haben oder vorschlagen, um die Verletzung zu beheben und ihre nachteiligen Auswirkungen abzumildern (Art. 33 Abs. 3 lit. c und d DSGVO),
+2. welcher Art der Vorfall war und wie es dazu kam (zum Beispiel Angriff von außen, Fehlkonfiguration oder Fehlversand), wann er stattfand, wann Sie davon Kenntnis erlangt haben und ob Unbefugte die Daten eingesehen, kopiert oder weitergegeben haben,
+3. die wahrscheinlichen Folgen und die Maßnahmen, die Sie ergriffen haben oder vorschlagen, um die Verletzung zu beheben und ihre nachteiligen Auswirkungen abzumildern (Art. 33 Abs. 3 lit. c und d DSGVO), einschließlich konkreter Empfehlungen, wie {{ "die vertretene Person sich" if mandate else "ich mich" }} vor möglichen Folgen schützen kann,
 4. Name und Kontaktdaten Ihrer bzw. Ihres Datenschutzbeauftragten oder einer sonstigen Anlaufstelle (Art. 33 Abs. 3 lit. b DSGVO),
-5. ob und wann Sie {{ "die vertretene Person" if mandate else "mich" }} nach Art. 34 DSGVO benachrichtigt haben, und falls nicht, aus welchem Grund.
+5. ob und wann Sie {{ "die vertretene Person" if mandate else "mich" }} nach Art. 34 DSGVO benachrichtigt haben, und falls nicht, auf welche Ausnahme nach Art. 34 Abs. 3 DSGVO Sie sich stützen.
+
+Sollten Ihnen später weitere Erkenntnisse zu dem Vorfall vorliegen, die {{ poss }} Daten betreffen, bitte ich Sie, {{ "die vertretene Person" if mandate else "mich" }} darüber zu unterrichten.
 {% if with_erasure %}
 Außerdem verlange ich{{ " im Namen der vertretenen Person" if mandate else "" }} die Löschung aller zu {{ poss }} Person gespeicherten Daten, die für die Zwecke, für die sie erhoben wurden, nicht mehr notwendig sind, einschließlich des Kundenkontos (Art. 17 Abs. 1 lit. a DSGVO). Soweit Sie sich auf eine Einwilligung stützen, widerrufe ich diese mit Wirkung für die Zukunft (Art. 7 Abs. 3, Art. 17 Abs. 1 lit. b DSGVO). Bitte teilen Sie die Löschung allen Empfängern mit (Art. 19 DSGVO) und benennen Sie Aufbewahrungspflichten, die einer Löschung entgegenstehen, konkret (Art. 17 Abs. 3 DSGVO). Bitte erteilen Sie zuerst die Auskunft und löschen Sie die Daten erst danach, damit die Auskunft vollständig bleibt.
 {% endif %}

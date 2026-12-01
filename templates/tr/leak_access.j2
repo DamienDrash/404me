@@ -10,17 +10,20 @@ Bu nedenle, AB Genel Veri Koruma Tüzüğü (GDPR) m. 15 uyarınca, {{ "temsil e
 
 - bu verilerin ücretsiz bir kopyası (GDPR m. 15/3),
 - işleme amaçları ve ilgili kişisel veri kategorileri (GDPR m. 15/1-a ve b),
-- verilerin açıklandığı veya açıklanacağı alıcılar, mümkünse isim olarak (GDPR m. 15/1-c),
-- öngörülen saklama süresi veya bu sürenin belirlenmesinde kullanılan kriterler (GDPR m. 15/1-d),
-- verilerin kaynağına ilişkin mevcut tüm bilgiler (GDPR m. 15/1-g).
+- verilerin açıklandığı veya açıklanacağı alıcılar, mümkünse isim olarak (GDPR m. 15/1-c), üçüncü ülkelerdeki alıcılar için ayrıca uygun güvenceler (GDPR m. 15/2),
+- öngörülen saklama süresi veya bu mümkün değilse sürenin belirlenmesinde kullanılan kriterler (GDPR m. 15/1-d),
+- verilerin kaynağına ilişkin mevcut tüm bilgiler (GDPR m. 15/1-g),
+- profilleme dahil otomatik karar verme yapılıp yapılmadığı ve yapılıyorsa ilgili mantık hakkında anlamlı bilgiler (GDPR m. 15/1-h).
 
-Olayla ilgili olarak, GDPR m. 15 kapsamında zaten yer almadığı ölçüde, aşağıdaki bilgileri de talep ediyorum; bunlar, GDPR m. 34/2'nin ilgili kişiye bildirim yapılması halinde öngördüğü bilgilere karşılık gelmektedir:
+Olayla ilgili olarak, GDPR m. 15 kapsamında zaten yer almadığı ölçüde, aşağıdaki bilgileri de talep ediyorum; bunlar, GDPR m. 34/2'nin ilgili kişiye bildirim yapılması halinde öngördüğü bilgilere dayanmakta ve kısmen bunların ötesine geçmektedir:
 
 1. {{ "temsil ettiğim kişiye" if mandate else "bana" }} ilişkin verilerin olaydan etkilenip etkilenmediği ve tam olarak hangi verilerin etkilendiği (parolalar bakımından ayrıca hangi biçimde saklandıkları),
-2. olayın ne zaman meydana geldiği, olaydan ne zaman haberdar olduğunuz ve yetkisiz kişilerin verileri görüntüleyip görüntülemediği, kopyalayıp kopyalamadığı veya başkalarına aktarıp aktarmadığı,
-3. olası sonuçlar ile ihlali gidermek ve olası olumsuz etkilerini azaltmak için aldığınız veya almayı önerdiğiniz tedbirler (GDPR m. 33/3-c ve d),
+2. olayın türü ve nasıl meydana geldiği (örneğin dışarıdan bir saldırı, hatalı yapılandırma veya verilerin yanlış alıcıya gönderilmesi), olayın ne zaman meydana geldiği, olaydan ne zaman haberdar olduğunuz ve yetkisiz kişilerin verileri görüntüleyip görüntülemediği, kopyalayıp kopyalamadığı veya başkalarına aktarıp aktarmadığı,
+3. olası sonuçlar ile ihlali gidermek ve olası olumsuz etkilerini azaltmak için aldığınız veya almayı önerdiğiniz tedbirler (GDPR m. 33/3-c ve d), {{ "temsil ettiğim kişinin olası sonuçlara karşı kendini nasıl koruyabileceğine" if mandate else "olası sonuçlara karşı kendimi nasıl koruyabileceğime" }} ilişkin somut öneriler dahil,
 4. veri koruma görevlinizin veya başka bir irtibat noktasının adı ve iletişim bilgileri (GDPR m. 33/3-b),
-5. GDPR m. 34 uyarınca {{ "temsil ettiğim kişiye" if mandate else "bana" }} bildirimde bulunup bulunmadığınız, bulunduysanız ne zaman, bulunmadıysanız neden bulunmadığınız.
+5. GDPR m. 34 uyarınca {{ "temsil ettiğim kişiye" if mandate else "bana" }} bildirimde bulunup bulunmadığınız, bulunduysanız ne zaman, bulunmadıysanız GDPR m. 34/3 kapsamındaki hangi istisnaya dayandığınız.
+
+Olayla ilgili olarak daha sonra {{ "temsil ettiğim kişinin verilerine" if mandate else "verilerime" }} ilişkin yeni bilgiler edinmeniz halinde {{ "temsil ettiğim kişiyi" if mandate else "beni" }} bilgilendirmenizi rica ederim.
 {% if with_erasure %}
 Ayrıca{{ " temsil ettiğim kişi adına" if mandate else "" }}, {{ "temsil ettiğim kişiye" if mandate else "bana" }} ilişkin olup toplandıkları amaçlar bakımından artık gerekli olmayan tüm kişisel verilerin, müşteri hesabı dahil, silinmesini talep ediyorum (GDPR m. 17/1-a). İşlemeyi rızaya dayandırdığınız ölçüde, rızayı ileriye etkili olarak geri alıyorum (GDPR m. 7/3, m. 17/1-b). Silme işlemini tüm alıcılara bildirmenizi (GDPR m. 19) ve silmeye engel olan saklama yükümlülüklerini somut olarak belirtmenizi (GDPR m. 17/3) rica ederim. Bilgilerin eksiksiz kalması için lütfen önce erişim talebini yanıtlayınız ve verileri ancak bundan sonra siliniz.
 {% endif %}

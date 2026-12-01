@@ -315,7 +315,8 @@ fn leak_case_runs_like_a_broker_case() {
         "Art. 34",
         "Passwörter",
         "Datenleck",
-        "Auskunft einschließlich",
+        "Art. 33 Abs. 5",
+        "Art. 34 Abs. 4",
     ] {
         assert!(c.body.contains(must) || c.subject.contains(must), "{must}: {}", c.body);
     }
