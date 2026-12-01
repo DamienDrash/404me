@@ -5,12 +5,12 @@
 
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import * as fx from "./fixtures";
-import type { Status } from "../lib/types";
+import type { Controller, LeakState, Status } from "../lib/types";
 
 type Args = Record<string, unknown>;
 
 function find(id: unknown) {
-  const r = fx.requests.find((x) => x.id === id);
+  const r = [...fx.requests, ...fx.leakRequests].find((x) => x.id === id);
   if (!r) throw `not found: ${String(id)}`;
   return r;
 }
@@ -55,7 +55,7 @@ const handlers: Record<string, (a: Args) => unknown> = {
   sendable_drafts: () =>
     fx.requests
       .filter((r) => r.status === "draft" && r.recipient)
-      .map((r) => ({ id: r.id, reference: r.reference, kind: r.kind, broker_name: fx.brokers.find((b) => b.id === r.broker_id)!.name, recipient: r.recipient! })),
+      .map((r) => ({ id: r.id, reference: r.reference, kind: r.kind, broker_name: fx.brokerOf(r.broker_id)?.name ?? r.broker_id, recipient: r.recipient! })),
   send_request: (a) => {
     const r = find(a.id);
     r.status = "sent";
@@ -79,6 +79,39 @@ const handlers: Record<string, (a: Args) => unknown> = {
   create_requests: () => ({ created: [fx.requests[3]], skipped: [] }),
   save_profile: (a) => a.profile,
   sync_replies: () => [],
+
+  // Data leaks (all invented; see fixtures.ts).
+  breach_list_info: () => fx.breachInfo,
+  update_breach_list: () => {
+    fx.breachInfo.fetched_at = new Date().toISOString();
+    return fx.breachInfo.count;
+  },
+  list_leaks: (a) => fx.leakViews((a.profileId as string | null) ?? null),
+  get_leak: (a) => fx.leakOps.view(a.id),
+  check_leaks_by_domain: (a) => fx.leakOps.checkDomains(a.profileId as string, a.domains as string[]),
+  scan_mailbox_leaks: () => ({ found: [], known: 1, unknown_breaches: [] }),
+  check_leaks_hibp: () => ({ found: [], known: 2, unknown_breaches: [] }),
+  set_hibp_key: (a) => {
+    if (!a.consent) throw { code: "hibpConsent", kind: "policy", args: [], message: "agree first" };
+    if (!/^[A-Za-z0-9]{16,64}$/.test(String(a.key).trim())) throw { code: "hibpKeyInvalid", kind: "invalid", args: [], message: "the HIBP API key is not valid" };
+    fx.breachInfo.hibp_ready = true;
+    return null;
+  },
+  remove_hibp_key: () => {
+    fx.breachInfo.hibp_ready = false;
+    return null;
+  },
+  set_leak_step: (a) => fx.leakOps.setStep(a.id, a.step as string, a.done as boolean),
+  set_leak_state: (a) => fx.leakOps.setState(a.id, a.state as LeakState),
+  confirm_leak: (a) => fx.leakOps.confirm(a.id),
+  set_leak_controller: (a) => fx.leakOps.setController(a.id, a.controller as Controller),
+  draft_leak_request: (a) => fx.leakOps.draftRequest(a.id),
+  draft_leak_damages: (a) => {
+    const r = find(fx.leakOps.view(a.id).leak.case_id);
+    return { ...r, id: `${r.id}-damages`, kind: "leak_damages", status: "draft", parent_id: r.id };
+  },
+  draft_complaint: (a) => find(a.id),
+  open_external: () => null,
 };
 
 export function installMock() {

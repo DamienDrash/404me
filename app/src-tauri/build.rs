@@ -56,6 +56,21 @@ const COMMANDS: &[&str] = &[
     "set_recheck_months",
     "search_sites",
     "set_search_opt_in",
+    "breach_list_info",
+    "update_breach_list",
+    "list_leaks",
+    "get_leak",
+    "check_leaks_by_domain",
+    "scan_mailbox_leaks",
+    "check_leaks_hibp",
+    "set_hibp_key",
+    "remove_hibp_key",
+    "set_leak_step",
+    "set_leak_state",
+    "confirm_leak",
+    "set_leak_controller",
+    "draft_leak_request",
+    "draft_leak_damages",
 ];
 
 fn main() {

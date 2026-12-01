@@ -21,3 +21,7 @@ export { default as Send } from "@lucide/svelte/icons/send";
 export { default as Settings } from "@lucide/svelte/icons/settings";
 export { default as Users } from "@lucide/svelte/icons/users";
 export { default as X } from "@lucide/svelte/icons/x";
+export { default as ShieldAlert } from "@lucide/svelte/icons/shield-alert";
+export { default as KeyRound } from "@lucide/svelte/icons/key-round";
+export { default as ExternalLink } from "@lucide/svelte/icons/external-link";
+export { default as MailSearch } from "@lucide/svelte/icons/mail-search";

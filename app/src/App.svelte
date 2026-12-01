@@ -12,6 +12,7 @@
   import Overview from "./screens/Overview.svelte";
   import Dashboard from "./screens/Dashboard.svelte";
   import Catalog from "./screens/Catalog.svelte";
+  import Leaks from "./screens/Leaks.svelte";
   import CaseView from "./screens/CaseView.svelte";
   import FormAssistant from "./screens/FormAssistant.svelte";
   import Profiles from "./screens/Profiles.svelte";
@@ -94,6 +95,8 @@
         <Overview />
       {:else if app.route.name === "catalog"}
         <Catalog />
+      {:else if app.route.name === "leaks"}
+        {#key app.route.id}<Leaks id={app.route.id} />{/key}
       {:else if app.route.name === "case"}
         {#key app.route.id}<CaseView id={app.route.id} />{/key}
       {:else if app.route.name === "form"}

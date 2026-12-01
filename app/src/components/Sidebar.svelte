@@ -5,7 +5,7 @@
   // so it stretches towards the new item and settles – it never fades.
   import { onMount, tick } from "svelte";
   import type { Component } from "svelte";
-  import { ChevronLeft, ChevronRight, Inbox, LayoutDashboard, Library, LifeBuoy, Plus, Search, Settings, Users } from "../lib/icons";
+  import { ChevronLeft, ChevronRight, Inbox, LayoutDashboard, Library, LifeBuoy, Plus, Search, Settings, ShieldAlert, Users } from "../lib/icons";
   import { api } from "../lib/api";
   import { app, attempt, type Route } from "../lib/app.svelte";
   import { t } from "../lib/i18n.svelte";
@@ -22,6 +22,8 @@
     { route: "dashboard", label: "nav.dashboard", key: "1", icon: LayoutDashboard },
     { route: "overview", label: "nav.overview", key: "2", icon: Inbox },
     { route: "catalog", label: "nav.catalog", key: "3", icon: Library },
+    // ⌘1–6 stay as they were; the leak screen came later and takes ⌘7.
+    { route: "leaks", label: "nav.leaks", key: "7", icon: ShieldAlert },
     { route: "profiles", label: "nav.profiles", key: "4", icon: Users },
     { route: "settings", label: "nav.settings", key: "5", icon: Settings },
     { route: "help", label: "nav.help", key: "6", icon: LifeBuoy },

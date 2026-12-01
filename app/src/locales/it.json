@@ -58,7 +58,8 @@
     "progressAria": "Avanzamento {percent} %: {done} su {contacted}",
     "progressNone": "Ancora nulla inviato",
     "progressOf": "{done} su {contacted}",
-    "railLabel": "Azioni di questa pagina"
+    "railLabel": "Azioni di questa pagina",
+    "leaks": "Violazioni di dati"
   },
   "toast": {
     "errorPrefix": "Errore:",
@@ -123,7 +124,9 @@
     "reminder": "Sollecito",
     "identity_reply": "Risposta alla richiesta di chiarimenti",
     "complaint": "Reclamo",
-    "mandate": "Delega"
+    "mandate": "Delega",
+    "leak_access": "Richiesta di accesso su una violazione",
+    "leak_damages": "Richiesta di risarcimento (violazione)"
   },
   "reply": {
     "confirmed": "sembra una conferma",
@@ -138,7 +141,8 @@
     "no_response": "Nessuna risposta entro il termine",
     "rejected": "Richiesta respinta",
     "obstruction": "Esercizio dei diritti ostacolato (ad es. solo un modulo con ostacoli)",
-    "refound": "Dati ricomparsi dopo la conclusione"
+    "refound": "Dati ricomparsi dopo la conclusione",
+    "breach": "Violazione che riguarda i miei dati"
   },
   "category": {
     "address-broker": "Commercio di indirizzi",
@@ -232,7 +236,26 @@
     "escalateTo": "Indica a chi viene affidata la pratica.",
     "tickFailed": "Impossibile controllare i termini.",
     "fileTooLarge": "Il file supera i 50 MB.",
-    "noSearch": "Questo broker non ha una pagina di ricerca nel catalogo."
+    "noSearch": "Questo broker non ha una pagina di ricerca nel catalogo.",
+    "breachListMissing": "L’elenco delle violazioni non è ancora stato scaricato. Vai su «Violazioni di dati» e fai clic su «Aggiorna elenco».",
+    "hibpConsent": "La ricerca su Have I Been Pwned invia lì i tuoi indirizzi e-mail: prima devi acconsentire.",
+    "hibpKeyInvalid": "La chiave API di Have I Been Pwned non è valida o non è stata accettata.",
+    "hibpKeyMissing": "Nessuna chiave API di Have I Been Pwned salvata.",
+    "noEmails": "Questa persona non ha indirizzi e-mail da cercare.",
+    "leakCheckBusy": "È già in corso una ricerca di violazioni.",
+    "unknownStep": "«{a}» non è un passo per questa violazione.",
+    "controllerMissing": "Indica prima a chi scrivere per questa violazione (dall’informativa privacy dell’azienda).",
+    "notLeakCase": "{a} non è una richiesta relativa a una violazione di dati.",
+    "leakNotConfirmed": "Non risulta che i tuoi dati fossero nella violazione {a}: confermalo prima (ricerca su Have I Been Pwned o risposta dell’azienda).",
+    "leakUnknown": "{a} non è nell’elenco delle violazioni: aggiorna l’elenco.",
+    "leakNoCompany": "{a} non indica alcuna azienda a cui scrivere (per esempio una lista di spam o una raccolta).",
+    "damagesOwnClaim": "Chiedere un risarcimento per un’altra persona può essere un servizio legale (RDG tedesca): la persona invia la lettera da sé o si fa consigliare.",
+    "leakNoRequest": "Invia prima la richiesta di accesso su questa violazione; la risposta mostra cosa è stato coinvolto.",
+    "amountZero": "L’importo deve essere maggiore di 0.",
+    "impactTooLong": "La descrizione delle conseguenze è troppo lunga (al massimo 2000 caratteri).",
+    "controllerName": "Manca il nome dell’azienda.",
+    "controllerContact": "Indica un indirizzo e-mail o un indirizzo postale dell’azienda.",
+    "controllerEmail": "L’indirizzo e-mail non è valido."
   },
   "onboarding": {
     "stepsLabel": "Passaggi",
@@ -991,5 +1014,199 @@
     "waitingDays": "in attesa da {days} giorni",
     "answeredDays": "risposta dopo {days} giorni",
     "spaceHint": "Trascina per ruotare · ← →"
+  },
+  "leaks": {
+    "title": "Violazioni di dati",
+    "subtitle": "Scopri in quali violazioni di dati note compari e cosa puoi fare adesso.",
+    "listCount": {
+      "one": "{n} violazione nell’elenco",
+      "many": "{n} violazioni nell’elenco",
+      "other": "{n} violazioni nell’elenco"
+    },
+    "listDate": "scaricato il {date}",
+    "listMissing": "Elenco non ancora scaricato",
+    "attribution": "Dati sulle violazioni",
+    "update": "Aggiorna elenco",
+    "updating": "Caricamento …",
+    "updated": {
+      "one": "Elenco scaricato: {count} violazione.",
+      "many": "Elenco scaricato: {count} violazioni.",
+      "other": "Elenco scaricato: {count} violazioni."
+    },
+    "profile": "Persona",
+    "noProfile": "Crea prima un profilo.",
+    "missing": {
+      "title": "Scarica prima l’elenco delle violazioni note",
+      "text": "L’elenco pubblico proviene da Have I Been Pwned. Durante il download non viene inviato nulla su di te.",
+      "button": "Scarica elenco"
+    },
+    "find": {
+      "title": "Trova violazioni",
+      "order": "Prima la via più riservata",
+      "running": "Ricerca …",
+      "needList": "Scarica prima l’elenco.",
+      "domains": {
+        "eyebrow": "Solo su questo dispositivo",
+        "title": "Inserisci i servizi",
+        "text": "Inserisci i servizi o gli indirizzi web dove hai un account: il confronto avviene su questo dispositivo e non viene inviato nulla.",
+        "label": "Servizi o domini, separati da virgole o a capo",
+        "button": "Confronta"
+      },
+      "mailbox": {
+        "eyebrow": "La tua casella",
+        "title": "Controlla i mittenti nella casella",
+        "text": "404ME usa l’account e-mail configurato e legge solo i mittenti nella posta in arrivo; vengono salvate solo le corrispondenze.",
+        "button": "Controlla casella",
+        "noMail": "Serve un account e-mail con IMAP.",
+        "setup": "Configura account e-mail"
+      },
+      "hibp": {
+        "eyebrow": "Have I Been Pwned",
+        "title": "Cerca i tuoi indirizzi e-mail",
+        "text": "I tuoi indirizzi e-mail vengono cercati su Have I Been Pwned con la tua chiave API: è l’unico modo per sapere se il tuo indirizzo era in una violazione.",
+        "consentTitle": "Prima di acconsentire",
+        "consentText": "Questa ricerca invia gli indirizzi e-mail dei tuoi profili a Have I Been Pwned, un servizio al di fuori dell’UE.",
+        "keyNeeded": "Ti serve una tua chiave API a pagamento:",
+        "consentCheck": "Acconsento all’invio dei miei indirizzi e-mail a Have I Been Pwned.",
+        "keyLabel": "Chiave API",
+        "save": "Salva chiave",
+        "saved": "Chiave salvata nel portachiavi.",
+        "ready": "Chiave salvata e consenso dato. Puoi rimuovere entrambi in qualsiasi momento.",
+        "sends": "Verrà inviato:",
+        "noEmails": "Questa persona non ha indirizzi e-mail.",
+        "button": "Cerca indirizzi",
+        "running": "Ricerca … (alcuni secondi per indirizzo)",
+        "remove": "Rimuovi chiave",
+        "removed": "Chiave e consenso rimossi."
+      }
+    },
+    "result": {
+      "new": {
+        "one": "{count} nuova violazione trovata",
+        "many": "{count} nuove violazioni trovate",
+        "other": "{count} nuove violazioni trovate"
+      },
+      "none": "Nessuna nuova violazione trovata",
+      "known": {
+        "one": "{count} già nota",
+        "many": "{count} già note",
+        "other": "{count} già note"
+      },
+      "unknown": "alcune mancano nell’elenco: aggiornalo"
+    },
+    "list": {
+      "title": "Violazioni trovate",
+      "for": "per {name}",
+      "empty": "Ancora nessuna violazione trovata per {name}. Usa una delle vie qui sopra.",
+      "emptyTab": "Qui al momento non c’è niente."
+    },
+    "state": {
+      "open": "Aperta",
+      "done": "Gestita",
+      "dismissed": "Non rilevante"
+    },
+    "stateBtn": {
+      "done": "Segna come gestita",
+      "dismissed": "Non rilevante",
+      "reopen": "Riapri"
+    },
+    "stateSaved": {
+      "open": "Riaperta.",
+      "done": "Segnata come gestita.",
+      "dismissed": "Segnata come non rilevante."
+    },
+    "confirmed": "I tuoi dati coinvolti",
+    "account": "Avevi un account lì",
+    "source": {
+      "hibp_account": "Indirizzo trovato su Have I Been Pwned",
+      "domain": "Indicato da te",
+      "mailbox": "Mittente nella tua casella"
+    },
+    "flag": {
+      "unverified": "Non verificata",
+      "fabricated": "Probabilmente inventata",
+      "sensitive": "Delicata",
+      "retired": "Ritirata",
+      "spam_list": "Lista di spam",
+      "malware": "Malware",
+      "stealer_log": "Log di furto dati"
+    },
+    "stepsOpen": {
+      "one": "{count} passo aperto",
+      "many": "{count} passi aperti",
+      "other": "{count} passi aperti"
+    },
+    "stepsDone": "Tutti i passi fatti",
+    "more": "+{count}",
+    "unknownLeak": "Questa violazione non è nell’elenco scaricato. Aggiorna l’elenco per vedere di più.",
+    "detail": {
+      "found": "trovata {when}",
+      "flags": "Note su questa violazione",
+      "whatLeaked": "Cosa è trapelato",
+      "description": "Descrizione",
+      "descriptionNote": "Testo originale di Have I Been Pwned, in inglese.",
+      "hibpPage": "Pagina su Have I Been Pwned",
+      "steps": "Cosa puoi fare adesso",
+      "progress": "{done} di {total} fatti",
+      "group": {
+        "protect": "Proteggiti",
+        "rights": "I tuoi diritti"
+      },
+      "facts": "Fatti",
+      "date": "Data della violazione",
+      "accounts": "Account coinvolti",
+      "domain": "Servizio",
+      "via": "Trovata tramite",
+      "matched": "Corrispondenza",
+      "foundAt": "Trovata il",
+      "state": "Stato",
+      "caseState": "Richiesta di accesso: {status}"
+    },
+    "controller": {
+      "title": "A chi scrivi",
+      "hint": "Nome e contatto si trovano nell’informativa privacy dell’azienda, di solito in fondo al suo sito web.",
+      "openSite": "Apri {domain}",
+      "name": "Nome dell’azienda",
+      "email": "E-mail per la privacy",
+      "postal": "Indirizzo postale",
+      "country": "Paese (codice, es. IE)",
+      "contactHint": "Basta un’e-mail o un indirizzo postale.",
+      "saved": "Destinatario salvato.",
+      "noCompany": "Non c’è un’azienda a cui scrivere per questa violazione, per esempio in una lista di spam o una raccolta. I passi per proteggerti valgono comunque."
+    },
+    "letters": {
+      "title": "Lettere",
+      "request": "Chiedi l’accesso",
+      "requestText": "Chiede all’azienda quali tuoi dati sono stati coinvolti e cosa ha fatto (art. 15 GDPR). Ha un mese per rispondere.",
+      "erasure": "Chiedi anche la cancellazione (art. 17 GDPR)",
+      "requestButton": "Prepara richiesta di accesso",
+      "requestDrafted": "Richiesta di accesso creata come bozza.",
+      "needController": "Indica prima, qui sopra, a chi scrivi.",
+      "openCase": "Apri pratica",
+      "damages": "Chiedi il risarcimento",
+      "damagesText": "Chiede il risarcimento del danno causato dalla violazione (art. 82 GDPR).",
+      "amount": "Importo in euro (facoltativo)",
+      "amountHint": "Senza importo la lettera chiede all’azienda una proposta.",
+      "impact": "Conseguenze con parole tue (facoltativo)",
+      "impactHint": "Per esempio tempo perso, e-mail di phishing o preoccupazione. Rafforza la richiesta.",
+      "damagesButton": "Prepara richiesta",
+      "damagesDrafted": "Richiesta di risarcimento creata come bozza.",
+      "why": {
+        "agent": "Chiedere un risarcimento per un’altra persona può essere un servizio legale. La persona lo invia da sé o si fa consigliare.",
+        "notConfirmed": "Possibile quando risulta che i tuoi dati erano coinvolti, tramite la ricerca su Have I Been Pwned o la risposta dell’azienda.",
+        "noRequest": "Possibile dopo aver inviato la richiesta di accesso.",
+        "notSent": "Possibile quando la richiesta di accesso è stata inviata."
+      },
+      "complaint": "Reclamo all’autorità di controllo",
+      "complaintText": "Segnala la violazione all’autorità per la protezione dei dati (art. 77 GDPR).",
+      "complaintButton": "Prepara reclamo",
+      "complaintDrafted": "Reclamo creato come bozza.",
+      "complaintWhy": "Possibile quando risulta che i tuoi dati erano coinvolti e la richiesta di accesso è stata inviata."
+    },
+    "confirm": {
+      "text": "L’azienda ti ha scritto o ha confermato che c’erano i tuoi dati? Allora registralo qui.",
+      "button": "I miei dati erano coinvolti",
+      "done": "Registrato: i tuoi dati erano coinvolti."
+    }
   }
 }

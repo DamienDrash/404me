@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-leak-step"
+description = "Enables the set_leak_step command without any pre-configured scope."
+commands.allow = ["set_leak_step"]
+
+[[permission]]
+identifier = "deny-set-leak-step"
+description = "Denies the set_leak_step command without any pre-configured scope."
+commands.deny = ["set_leak_step"]

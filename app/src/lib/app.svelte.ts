@@ -9,6 +9,7 @@ export type Route =
   | { name: "dashboard" }
   | { name: "overview" }
   | { name: "catalog" }
+  | { name: "leaks"; id?: string }
   | { name: "case"; id: string }
   | { name: "form"; id: string }
   | { name: "profiles" }
