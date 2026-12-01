@@ -178,4 +178,54 @@ mod tests {
         assert!(e.args().is_empty());
         assert_eq!(e.kind(), "invalid");
     }
+
+    #[test]
+    fn every_kind_has_a_stable_code_and_a_detail() {
+        let yaml = serde_yaml::from_str::<u32>("[").unwrap_err();
+        let json = serde_json::from_str::<u32>("x").unwrap_err();
+        let cases: Vec<(Error, &str, &str)> = vec![
+            (std::io::Error::other("disk full").into(), "io", "disk full"),
+            (
+                rusqlite::Error::InvalidColumnName("c".into()).into(),
+                "database",
+                "Invalid column name: c",
+            ),
+            (Error::CatalogInvalid("bad id".into()), "data", "bad id"),
+            (Error::Net("timeout".into()), "network", "timeout"),
+            (Error::Mail("refused".into()), "mail", "refused"),
+            (Error::Signature("forged".into()), "signature", "forged"),
+            (Error::Secret("locked".into()), "secret", "locked"),
+            (Error::NotFound("broker x".into()), "notFound", "broker x"),
+        ];
+        for (e, kind, detail) in cases {
+            assert_eq!(e.kind(), kind, "{e}");
+            assert_eq!(e.detail(), detail, "{e:?}");
+            assert_eq!(e.code(), None);
+        }
+        let e = Error::Json(json);
+        assert_eq!(e.kind(), "data");
+        assert!(e.msg().is_none() && e.args().is_empty());
+        assert!(e.to_string().starts_with("JSON error: ") && e.to_string().ends_with(&e.detail()));
+        let e = Error::Yaml {
+            file: "brokers/x.yaml".into(),
+            source: yaml,
+        };
+        assert_eq!(e.kind(), "data");
+        assert!(
+            e.detail().starts_with("YAML error in brokers/x.yaml: "),
+            "{}",
+            e.detail()
+        );
+        let e: Error = minijinja::Error::new(minijinja::ErrorKind::UndefinedError, "missing").into();
+        assert_eq!(e.kind(), "template");
+        assert!(e.detail().contains("missing"), "{}", e.detail());
+    }
+
+    #[test]
+    fn messages_convert_from_text() {
+        let m: Msg = "plain".into();
+        assert_eq!((m.code, m.args.len(), m.to_string()), ("", 0, "plain".to_string()));
+        let m = Msg::code("noMailAccount", "text");
+        assert_eq!((m.code, m.text.as_str()), ("noMailAccount", "text"));
+    }
 }

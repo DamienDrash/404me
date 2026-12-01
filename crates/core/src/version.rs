@@ -73,6 +73,19 @@ mod tests {
     }
 
     #[test]
+    fn stage_names() {
+        let names = [
+            Stage::PreAlpha,
+            Stage::Alpha,
+            Stage::Beta,
+            Stage::ReleaseCandidate,
+            Stage::Stable,
+        ]
+        .map(Stage::as_str);
+        assert_eq!(names, ["pre-alpha", "alpha", "beta", "release candidate", "stable"]);
+    }
+
+    #[test]
     fn this_build_has_a_stage() {
         assert!(display().starts_with(VERSION));
     }

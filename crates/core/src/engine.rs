@@ -2476,3 +2476,84 @@ mod name_tests {
         assert_eq!(super::safe_file_name(""), "file");
     }
 }
+
+#[cfg(test)]
+mod catalog_apply_tests {
+    use super::*;
+
+    /// The network part (`fetch_catalog`) is not run in tests; this checks what
+    /// happens with an already verified download.
+    #[test]
+    fn only_a_newer_catalog_is_applied_and_cached() {
+        let dir = tempfile::tempdir().unwrap();
+        let base = Catalog::embedded().unwrap();
+        let mut e = Engine::with_parts(
+            Store::in_memory().unwrap(),
+            base.clone(),
+            Paths::at(dir.path().to_path_buf()),
+        )
+        .unwrap();
+        let fetched = |c: Catalog| FetchedCatalog {
+            json: c.to_json().unwrap().into_bytes(),
+            sig: "untrusted comment: test\n".into(),
+            catalog: c,
+        };
+        // Same version: nothing changes, nothing is written.
+        assert_eq!(e.apply_catalog(fetched(base.clone())).unwrap(), None);
+        assert!(!e.paths.catalog_cache().exists());
+
+        let mut newer = base.clone();
+        newer.version = format!("{}.7", base.version);
+        newer.brokers.truncate(1);
+        let v = e.apply_catalog(fetched(newer.clone())).unwrap();
+        assert_eq!(v.as_deref(), Some(newer.version.as_str()));
+        assert_eq!(e.catalog.version, newer.version);
+        assert_eq!(e.catalog.brokers.len(), 1);
+        let cached = std::fs::read_to_string(e.paths.catalog_cache()).unwrap();
+        assert_eq!(Catalog::from_json(&cached).unwrap().version, newer.version);
+        let sig = std::fs::read_to_string(e.paths.catalog_cache().with_extension("json.minisig")).unwrap();
+        assert_eq!(sig, "untrusted comment: test\n");
+        // The cache is not trusted on the next start: the signature is not valid.
+        assert_eq!(load_catalog(&e.paths).unwrap().version, base.version);
+        // An older one is ignored.
+        assert_eq!(e.apply_catalog(fetched(base)).unwrap(), None);
+        assert_eq!(e.catalog.version, newer.version);
+    }
+
+    #[test]
+    fn event_descriptions() {
+        let ev = |kind: &str, payload: serde_json::Value| crate::store::Event {
+            id: 1,
+            request_id: "r".into(),
+            at: Utc::now(),
+            kind: kind.into(),
+            payload,
+        };
+        assert_eq!(describe_event(&ev("note", json!({})), "en"), None);
+        assert_eq!(describe_event(&ev("status", json!({"to": "sent"})), "en"), None);
+        assert_eq!(describe_event(&ev("status", json!({"to": "bogus"})), "en"), None);
+        assert_eq!(
+            describe_event(&ev("status", json!({"to": "completed"})), "en"),
+            Some(t("en", "event.completed"))
+        );
+        // A broken extension date still gives a line.
+        let s = describe_event(&ev("extension", json!({"until": "kaputt"})), "en").unwrap();
+        assert_eq!(s, tf("en", "event.extension", &[("date", "")]));
+        let s = describe_event(
+            &ev(
+                "reply",
+                json!({"from": "a@b", "subject": "Re", "sender_warning": "other"}),
+            ),
+            "en",
+        )
+        .unwrap();
+        assert_eq!(s, tf("en", "event.reply", &[("from", "a@b"), ("subject", "Re")]));
+        assert_eq!(feed_text(&ev("outcome", json!({"outcome": "?"})), "en"), None);
+        assert_eq!(feed_text(&ev("status", json!({"to": "draft"})), "en"), None);
+        assert_eq!(
+            feed_text(&ev("found", json!({"url": "https://x.example/\nInjected"})), "en"),
+            Some(tf("en", "event.found", &[("url", "https://x.example/ Injected")]))
+        );
+        assert_eq!(letter_label(RequestKind::Mandate, "en"), None);
+    }
+}

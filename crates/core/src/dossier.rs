@@ -142,3 +142,14 @@ fn cell(v: &str) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn table_cells_are_neutralised() {
+        assert_eq!(
+            super::cell("![x](https://t.example/p.gif) | <img>\r\n*b* `c` \\ _d_"),
+            "\\!\\[x\\](https://t.example/p.gif) \\| &lt;img&gt;  \\*b\\* \\`c\\` \\\\ \\_d\\_"
+        );
+    }
+}

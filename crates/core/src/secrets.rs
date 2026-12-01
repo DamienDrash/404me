@@ -60,3 +60,32 @@ pub fn smtp_password_name(username: &str) -> String {
 pub fn imap_password_name(username: &str) -> String {
     format!("imap:{username}")
 }
+
+// The keychain itself is never touched in tests; `database_key` with
+// `FOUR04ME_DB_KEY` is covered by `tests/engine_paths.rs`.
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn database_keys_are_32_hex_bytes() {
+        let hex64 = "00112233445566778899aabbccddeeff00112233445566778899AABBCCDDEEFF";
+        let k = parse_key(&format!("  {hex64}\n")).unwrap();
+        assert_eq!(k[0], 0x00);
+        assert_eq!(k[15], 0xff);
+        assert_eq!(k[31], 0xff);
+        let err = parse_key("zz").unwrap_err();
+        assert_eq!(
+            (err.kind(), err.detail().as_str()),
+            ("secret", "database key must be hex")
+        );
+        let err = parse_key("0011").unwrap_err();
+        assert_eq!(err.detail(), "database key must be 32 bytes");
+    }
+
+    #[test]
+    fn password_entries_are_per_protocol() {
+        assert_eq!(smtp_password_name("erika@example.org"), "smtp:erika@example.org");
+        assert_eq!(imap_password_name("erika@example.org"), "imap:erika@example.org");
+    }
+}

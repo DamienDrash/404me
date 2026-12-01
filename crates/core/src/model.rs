@@ -379,6 +379,76 @@ mod tests {
         assert!(!Status::Completed.can_transition(Status::Sent));
     }
 
+    fn valid() -> Profile {
+        serde_json::from_str(
+            r#"{"id":"p","full_name":"Erika Mustermann","address":"Musterstr. 1, 12345 Köln","country":"DE"}"#,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn profile_validation_names_the_field() {
+        let p = valid();
+        assert_eq!(p.language, "de", "default language");
+        p.validate().unwrap();
+        let code = |f: &dyn Fn(&mut Profile)| {
+            let mut q = valid();
+            f(&mut q);
+            q.validate().unwrap_err().code()
+        };
+        assert_eq!(code(&|q| q.full_name = " E ".into()), Some("fullNameRequired"));
+        assert_eq!(code(&|q| q.address = "Ort".into()), Some("addressRequired"));
+        assert_eq!(code(&|q| q.country = "DEU".into()), Some("countryCode"));
+        assert_eq!(code(&|q| q.language = "xx".into()), Some("language"));
+        assert_eq!(code(&|q| q.letter_language = Some("xx".into())), Some("language"));
+        let mut q = valid();
+        q.letter_language = Some("fr".into());
+        q.validate().unwrap();
+        assert_eq!(q.letter_language_for("DE"), "fr");
+        assert_eq!(valid().letter_language_for("AT"), "de");
+    }
+
+    #[test]
+    fn names_round_trip() {
+        for k in [
+            RequestKind::Bundle,
+            RequestKind::Access,
+            RequestKind::Reminder,
+            RequestKind::IdentityReply,
+            RequestKind::Complaint,
+            RequestKind::Mandate,
+        ] {
+            assert_eq!(RequestKind::parse(k.as_str()).unwrap(), k);
+            assert_eq!(k.is_primary(), matches!(k, RequestKind::Bundle | RequestKind::Access));
+        }
+        assert!(RequestKind::parse("letter").is_err());
+        for c in [
+            Channel::Smtp,
+            Channel::Draft,
+            Channel::Letter,
+            Channel::WebForm,
+            Channel::Portal,
+        ] {
+            assert_eq!(Channel::parse(c.as_str()).unwrap(), c);
+        }
+        assert!(Channel::parse("fax").is_err());
+        for s in Status::ALL {
+            assert_eq!(Status::parse(s.as_str()).unwrap(), s);
+            assert_ne!(s.label("en"), format!("status.{}", s.as_str()), "label for {s:?}");
+            assert_ne!(s.next_step("en"), format!("next.{}", s.as_str()), "next step for {s:?}");
+        }
+        let err = Status::parse("lost").unwrap_err();
+        assert_eq!(err.detail(), "unknown status lost");
+    }
+
+    #[test]
+    fn follow_up_deadlines() {
+        let d = Utc.with_ymd_and_hms(2026, 3, 1, 0, 0, 0).unwrap();
+        assert_eq!(deadlines::reminder_due(d).date_naive().to_string(), "2026-03-08");
+        assert_eq!(deadlines::complaint_due(d).date_naive().to_string(), "2026-03-15");
+        assert_eq!(deadlines::authority_silence(d).date_naive().to_string(), "2026-06-01");
+    }
+
     #[test]
     fn reference_format() {
         let r = new_reference();

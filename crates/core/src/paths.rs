@@ -55,3 +55,44 @@ impl Paths {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn everything_lives_under_the_root() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = Paths::at(dir.path().join("data"));
+        assert_eq!(p.db(), p.root.join("404me.db"));
+        assert_eq!(p.catalog_cache(), p.root.join("catalog.json"));
+        p.ensure().unwrap();
+        for d in [&p.root, &p.evidence_dir(), &p.outbox_dir(), &p.export_dir()] {
+            assert!(d.is_dir(), "{d:?}");
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                assert_eq!(std::fs::metadata(d).unwrap().permissions().mode() & 0o777, 0o700);
+            }
+        }
+        // Idempotent.
+        p.ensure().unwrap();
+    }
+
+    /// Without `FOUR04ME_HOME` (no test of this binary sets it) the platform's data
+    /// folder is used. Only the path is computed; nothing is created there.
+    /// `FOUR04ME_HOME` itself is covered by `tests/engine_paths.rs`.
+    #[test]
+    fn default_location_is_the_platform_data_folder() {
+        if std::env::var_os("FOUR04ME_HOME").is_some() {
+            return; // set in the developer's shell: nothing to check here
+        }
+        let p = Paths::resolve().unwrap();
+        assert!(p.root.is_absolute(), "{:?}", p.root);
+        assert!(
+            p.root.to_string_lossy().to_lowercase().contains("404me"),
+            "{:?}",
+            p.root
+        );
+    }
+}

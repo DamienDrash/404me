@@ -148,4 +148,21 @@ mod tests {
         assert_eq!(letter_language_for("at"), "de");
         assert_eq!(letter_language_for("US"), "en");
     }
+
+    #[test]
+    fn letter_language_per_country() {
+        for (country, lang) in [
+            ("CH", "de"),
+            ("BE", "fr"),
+            ("ES", "es"),
+            ("SM", "it"),
+            ("BG", "bg"),
+            ("TR", "tr"),
+            ("by", "ru"),
+            ("NL", "en"),
+        ] {
+            assert_eq!(letter_language_for(country), lang, "{country}");
+            assert!(is_supported(lang));
+        }
+    }
 }
