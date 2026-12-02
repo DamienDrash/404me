@@ -156,6 +156,12 @@
 - **Format der HPI-Mail** aus einer echten Ergebnis-Mail in Damiens Postfach von 2018 übernommen (nur der Aufbau, keine Inhalte im Repo; Testdaten synthetisch). Das HPI hat inzwischen eine neue Seite (ilc.hpi.de); ob das Mail-Format gleich blieb, zeigt erst eine neue Ergebnis-Mail – der Parser fällt sonst auf den Abgleich der Lecknamen zurück. Das Format der Uni-Bonn-Mail ist nicht veröffentlicht: dort nur Abgleich der Lecknamen und Domains.
 - **Live geprüft:** Pwned Passwords („password“ 52.373.976-mal, zufälliges Passwort 0-mal); XposedOrNot mit test@example.com: 215 Lecks, 202 der HIBP-Liste zugeordnet, 13 ohne Firma angezeigt. Nicht live geprüft: Abholen echter HPI/Bonn-Ergebnis-Mails per IMAP (braucht eine neue Prüfung durch Damien).
 
+### 2026-12-03 (B2: interne Testrunden)
+- B2/1 Agenten-Testlauf der CLI-Kernabläufe in einem isolierten Test-Home: 3 Fehler „hoch“ (Beschwerde an die Behörde eines anderen Bundeslands, wenn das Profil kein Bundesland hat; Daten und Fristen in UTC statt Ortszeit; Absturz bei geschlossener Pipe), dazu mittlere und niedrige Funde. Hoch und drei mittlere behoben in PR #33 mit Regressionstest, übrige als Issues #34–#37.
+- B2/2 Installer-Test: `installers.yml` kann jetzt Installer eines Release-Probelaufs prüfen (PR #32); Probelauf von `main` auf macOS, Windows und Linux grün, Bildschirmfotos zeigen die laufende App.
+- B2/3 Screenreader- und Bedienungsrunde = B6 (2026-12-02).
+- Damit ist B2 erfüllt, sobald PR #33 gemergt ist. Protokoll: docs/TEST-ROUNDS.md.
+
 ## WORKER-ENDE
 
 - *(kein Watchdog — App-Projekt)*
