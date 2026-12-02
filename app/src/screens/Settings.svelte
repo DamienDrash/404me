@@ -166,7 +166,12 @@
           <span class="small muted">{t("settings.search.cleared")}</span>
         {:else}
           <label class="small">
-            <input type="checkbox" checked={s.opted_in} onchange={(ev) => toggleSite(ev, s)} />
+            <input
+              type="checkbox"
+              aria-label={s.name}
+              checked={s.opted_in}
+              onchange={(ev) => toggleSite(ev, s)}
+            />
             {s.opted_in ? t("settings.search.optedIn") : t("settings.search.off")}
           </label>
         {/if}
