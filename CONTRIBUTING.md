@@ -30,7 +30,7 @@ To look at or test the interface without the Rust backend, `cd app && npm run pr
 
 ### Tests
 
-New functionality and bug fixes come with tests in the same pull request: unit tests next to the code, integration tests in `crates/*/tests/`, and for parsers of untrusted input a fuzz target or seed in `fuzz/`. CI runs the whole suite on Linux, macOS and Windows for every pull request; a pull request is merged only when it is green. Maintainer pull requests use GitHub auto-merge (squash): it merges once the required checks pass and every review conversation is resolved. Warnings count as errors (`clippy -D warnings`).
+New functionality and bug fixes come with tests in the same pull request: unit tests next to the code, integration tests in `crates/*/tests/`, and for parsers of untrusted input a fuzz target or seed in `fuzz/`. CI runs the whole suite on Linux, macOS and Windows for every pull request; a pull request is merged only when it is green. Maintainer pull requests get GitHub auto-merge (squash) after their review is done: it merges once the required checks pass and every review conversation is resolved. Warnings count as errors (`clippy -D warnings`).
 
 Test coverage is measured with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) (`cargo llvm-cov -p four04me-core -p four04me-cli --summary-only`); CI reports it for every pull request. On 2026-12-01 core and command line together were at 93.2 % of lines (core library 95 %, MCP server 99 %, command line 76 %). Not covered: paths that need a terminal, the network or the OS keychain.
 
