@@ -522,6 +522,9 @@ pub struct CaseDetail {
     /// Ids of letters (case and children) whose template has no legal review yet,
     /// with the letter language (release criterion A5).
     unreviewed: Vec<(String, String)>,
+    /// Language of every letter (case and children), so the app can mark the
+    /// letter text with `lang` and screen readers use the right voice (B6).
+    languages: Vec<(String, String)>,
 }
 
 /// A case with everything belonging to it. Accepts a child id and resolves its parent.
@@ -548,11 +551,13 @@ pub async fn get_case(db: State<'_, Db>, id: String, lang: Option<String>) -> Re
             .and_then(|p| e.catalog.authority_for(&p.country, p.region.as_deref()).cloned());
         let summary = e.summaries(None, lang)?.into_iter().find(|s| s.case.id == case.id);
         let mut unreviewed = Vec::new();
+        let mut languages = Vec::new();
         for r in std::iter::once(&case).chain(children.iter()) {
             let l = e.language_of(r)?;
             if four04me_core::templates::review(&l).is_none() {
-                unreviewed.push((r.id.clone(), l));
+                unreviewed.push((r.id.clone(), l.clone()));
             }
+            languages.push((r.id.clone(), l));
         }
         let transitions = Status::ALL
             .into_iter()
@@ -572,6 +577,7 @@ pub async fn get_case(db: State<'_, Db>, id: String, lang: Option<String>) -> Re
             authority,
             transitions,
             unreviewed,
+            languages,
             case,
         })
     })

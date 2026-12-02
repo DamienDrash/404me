@@ -5,10 +5,23 @@
   import MailForm from "../components/MailForm.svelte";
   import LocaleSwitcher from "../components/LocaleSwitcher.svelte";
   import { t } from "../lib/i18n.svelte";
+  import { tick } from "svelte";
 
   type Step = "intro" | "profile" | "mail";
   // svelte-ignore state_referenced_locally
   let step = $state<Step>(app.status?.initialized ? "profile" : "intro");
+
+  // When the step changes, move focus to its heading so screen readers
+  // announce the new step (B6); not on the first render.
+  let firstStep = true;
+  $effect(() => {
+    void step;
+    if (firstStep) {
+      firstStep = false;
+      return;
+    }
+    tick().then(() => document.querySelector<HTMLElement>("main h1")?.focus());
+  });
   let creating = $state(false);
   let accepted = $state(false);
 

@@ -257,6 +257,7 @@ export function detail(id: string): CaseDetail {
     mail_configured: true,
     transitions: r.status === "draft" ? [] : ["completed", "query", "rejected", "escalated"],
     unreviewed: r.profile_id === "p2" ? [[r.id, "fr"]] : [],
+    languages: [[r.id, r.profile_id === "p2" ? "fr" : "de"]],
   };
 }
 

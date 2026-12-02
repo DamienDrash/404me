@@ -41,13 +41,25 @@
       firstRoute = false;
       return;
     }
-    tick().then(() => {
-      const h = document.querySelector<HTMLElement>("main h1");
-      if (!h) return;
-      if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
-      h.focus({ preventScroll: false });
-    });
+    // Some screens (a case) load their data first, so their heading appears a
+    // little later: look for it for up to a second.
+    const run = ++focusRun;
+    // Take the focus after the new screen rendered (the old screen's button is gone).
+    tick().then(() => focusHeading(20, run, document.activeElement));
   });
+
+  let focusRun = 0;
+  /** Stops when another route change started, or the user moved focus meanwhile. */
+  function focusHeading(triesLeft: number, run: number, startFocus: Element | null) {
+    if (run !== focusRun || document.activeElement !== startFocus) return;
+    const h = document.querySelector<HTMLElement>("main h1");
+    if (!h) {
+      if (triesLeft > 0) setTimeout(() => focusHeading(triesLeft - 1, run, startFocus), 50);
+      return;
+    }
+    if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+    h.focus({ preventScroll: false });
+  }
 
   async function retry() {
     retrying = true;
@@ -88,7 +100,7 @@
   <a class="skip" href="#main">{t("app.skipToContent")}</a>
   <div class="layout">
     <Sidebar />
-    <main id="main">
+    <main id="main" tabindex="-1">
       {#if app.route.name === "dashboard"}
         <Dashboard />
       {:else if app.route.name === "overview"}
@@ -140,6 +152,10 @@
     color: var(--btn-ink);
     padding: 8px 14px;
     border-radius: 999px;
+  }
+  /* The skip link moves focus to <main>; WebKit needs tabindex for that (B6). */
+  #main:focus {
+    outline: none;
   }
   .skip:focus {
     left: 8px;
