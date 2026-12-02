@@ -3,6 +3,8 @@ name: Installer test
 # Installs a published release's desktop installers on fresh macOS, Windows and Linux
 # machines, starts the app, checks that it keeps running, takes a screenshot and uninstalls.
 # One of the internal test rounds of the rc phase (ROADMAP S2 b); runs after every release.
+# With `run_id` it tests the installers of a release dry run (release.yml started by hand)
+# instead, so a build from main can be tested before it is tagged (ROADMAP B2).
 on:
   release:
     types: [published]
@@ -11,15 +13,21 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag, e.g. v1.0.0-alpha.1
-        required: true
+        description: Release tag, e.g. v1.0.0-alpha.1 (ignored when run_id is set)
+        required: false
+      run_id:
+        description: Id of a release dry run whose installers to test instead of a release
+        required: false
 
 permissions:
   contents: read
+  # Download the artifacts of a release dry run (run_id).
+  actions: read
 
 env:
   # Pull requests that change this file test the newest release.
   TAG: ${{ inputs.tag || github.event.release.tag_name || 'v1.0.0-alpha.1' }}
+  RUN_ID: ${{ inputs.run_id }}
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -29,6 +37,14 @@ jobs:
     steps:
       - name: Download and verify
         run: |
+          if [ -n "$RUN_ID" ]; then
+            gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n app-macOS -n SHA256SUMS -D dl
+            find dl -type f -exec mv {} . \;
+            dmg=$(ls 404ME_*_universal.dmg)
+            shasum -a 256 -c --ignore-missing SHA256SUMS
+            echo "DMG=$dmg" >> "$GITHUB_ENV"
+            exit 0
+          fi
           v="${TAG#v}"
           dmg="404ME_${v}_macOS-signed.dmg"
           if gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$dmg" -p "$dmg.sha256"; then
@@ -66,9 +82,15 @@ jobs:
       - name: Download and verify
         shell: pwsh
         run: |
-          $v = $env:TAG.TrimStart('v')
-          $exe = "404ME_${v}_x64-setup.exe"
-          gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p $exe -p SHA256SUMS
+          if ($env:RUN_ID) {
+            gh run download $env:RUN_ID -R $env:GITHUB_REPOSITORY -n app-Windows -n SHA256SUMS -D dl
+            Get-ChildItem dl -Recurse -File | Move-Item -Destination .
+            $exe = (Get-ChildItem 404ME_*_x64-setup.exe).Name
+          } else {
+            $v = $env:TAG.TrimStart('v')
+            $exe = "404ME_${v}_x64-setup.exe"
+            gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p $exe -p SHA256SUMS
+          }
           $want = (Select-String -Path SHA256SUMS -Pattern ([regex]::Escape($exe))).Line.Split(' ')[0]
           if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $want.ToUpper()) { throw "checksum mismatch" }
           "SETUP=$exe" >> $env:GITHUB_ENV
@@ -105,8 +127,14 @@ jobs:
     steps:
       - name: Download and verify
         run: |
-          v="${TAG#v}"
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "404ME_${v}_amd64.deb" -p "404ME_${v}_amd64.AppImage" -p SHA256SUMS
+          if [ -n "$RUN_ID" ]; then
+            gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n app-Linux -n SHA256SUMS -D dl
+            find dl -type f -exec mv {} . \;
+            deb=$(ls 404ME_*_amd64.deb); v="${deb#404ME_}"; v="${v%_amd64.deb}"
+          else
+            v="${TAG#v}"
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "404ME_${v}_amd64.deb" -p "404ME_${v}_amd64.AppImage" -p SHA256SUMS
+          fi
           sha256sum -c --ignore-missing SHA256SUMS
           echo "V=$v" >> "$GITHUB_ENV"
       # Inside a D-Bus session like every desktop: without one, GTK waits for the D-Bus
