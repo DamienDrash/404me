@@ -261,7 +261,10 @@
     "importTooLong": "Il testo incollato è troppo lungo: copia solo l’elenco delle violazioni.",
     "importTooMany": "Troppe violazioni in una volta: aggiungile in parti più piccole.",
     "importEmail": "Scegli uno degli indirizzi e-mail di questa persona.",
-    "passwordEmpty": "Inserisci una password da controllare."
+    "passwordEmpty": "Inserisci una password da controllare.",
+    "regionNeeded": "Nel profilo manca la regione: in {a} i reclami vanno all’autorità della regione.",
+    "sentInFuture": "La data di invio è nel futuro.",
+    "extensionTooEarly": "Una proroga deve finire dopo il termine ({a})."
   },
   "onboarding": {
     "stepsLabel": "Passaggi",

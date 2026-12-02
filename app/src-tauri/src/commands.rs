@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use chrono::{DateTime, NaiveDate, TimeZone, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use four04me_core::catalog::{Authority, Broker, Category};
 use four04me_core::classify::ReplyClass;
 use four04me_core::engine::{
@@ -136,10 +136,7 @@ async fn send_one(db: &State<'_, Db>, id: &str) -> Res<Request> {
 fn parse_day(s: &str, hour: u32, min: u32) -> Res<DateTime<Utc>> {
     let d = NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d")
         .map_err(|_| AppError::coded("invalidDate", [s.to_string()], format!("invalid date: {s}")))?;
-    let t = d
-        .and_hms_opt(hour, min, 0)
-        .ok_or_else(|| AppError::coded("invalidTime", [], "invalid time"))?;
-    Ok(Utc.from_utc_datetime(&t))
+    four04me_core::i18n::local_day(d, hour, min).ok_or_else(|| AppError::coded("invalidTime", [], "invalid time"))
 }
 
 fn opt_day(s: Option<String>) -> Res<Option<DateTime<Utc>>> {

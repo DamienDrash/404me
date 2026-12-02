@@ -261,7 +261,10 @@
     "importTooLong": "El texto pegado es demasiado largo: copia solo la lista de filtraciones.",
     "importTooMany": "Demasiadas filtraciones a la vez: añádelas en partes más pequeñas.",
     "importEmail": "Elige una de las direcciones de correo de esta persona.",
-    "passwordEmpty": "Introduce una contraseña para comprobarla."
+    "passwordEmpty": "Introduce una contraseña para comprobarla.",
+    "regionNeeded": "El perfil necesita su región: en {a}, las reclamaciones van a la autoridad de la región.",
+    "sentInFuture": "La fecha de envío está en el futuro.",
+    "extensionTooEarly": "Una prórroga debe terminar después del plazo ({a})."
   },
   "onboarding": {
     "stepsLabel": "Pasos",

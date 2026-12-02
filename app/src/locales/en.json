@@ -259,7 +259,10 @@
     "importTooLong": "The pasted text is too long – copy only the list of leaks.",
     "importTooMany": "Too many leaks in one go – add them in smaller parts.",
     "importEmail": "Choose one of this person's email addresses.",
-    "passwordEmpty": "Enter a password to check."
+    "passwordEmpty": "Enter a password to check.",
+    "regionNeeded": "The profile needs its federal state or region: complaints in {a} go to the authority of the state or region.",
+    "sentInFuture": "The send date lies in the future.",
+    "extensionTooEarly": "An extension must end after the deadline ({a})."
   },
   "onboarding": {
     "stepsLabel": "Steps",

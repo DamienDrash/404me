@@ -153,9 +153,10 @@
       <input id="pf-country" type="text" bind:value={country} required maxlength="2" minlength="2" />
     </div>
     <div class="field">
-      <label for="pf-region">{country.toUpperCase() === "DE" ? t("profileForm.state") : t("profileForm.region")}</label>
+      <label for="pf-region">{country.toUpperCase() === "DE" ? `${t("profileForm.state")} *` : t("profileForm.region")}</label>
       {#if country.toUpperCase() === "DE"}
-        <select id="pf-region" bind:value={region}>
+        <!-- Required: complaints go to the authority of the federal state (B2 round 1, P1). -->
+        <select id="pf-region" bind:value={region} required>
           <option value="">{t("profileForm.pleaseChoose")}</option>
           {#each REGIONS as [code, name] (code)}
             <option value={code}>{name}</option>

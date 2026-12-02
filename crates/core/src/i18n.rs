@@ -99,6 +99,21 @@ pub fn letter_language_for(country: &str) -> &'static str {
     }
 }
 
+/// A calendar day the user typed, at `hour:min` in the user's local time (B2 round 1,
+/// P2): "2026-03-01" must still read 01.03.2026 when shown again.
+pub fn local_day(d: chrono::NaiveDate, hour: u32, min: u32) -> Option<DateTime<Utc>> {
+    use chrono::TimeZone;
+    let t = d.and_hms_opt(hour, min, 0)?;
+    // A gap in local time (clock change) falls back to UTC rather than failing.
+    Some(
+        chrono::Local
+            .from_local_datetime(&t)
+            .earliest()
+            .map(|x| x.with_timezone(&Utc))
+            .unwrap_or_else(|| Utc.from_utc_datetime(&t)),
+    )
+}
+
 /// Date as customarily written in letters of that language.
 pub fn fmt_date(d: DateTime<Utc>, lang: &str) -> String {
     let f = match normalize(lang) {
@@ -106,7 +121,9 @@ pub fn fmt_date(d: DateTime<Utc>, lang: &str) -> String {
         "fr" | "es" | "it" => "%d/%m/%Y",
         _ => "%Y-%m-%d",
     };
-    d.format(f).to_string()
+    // In the user's local time: at 00:10 on 3 December the letter must not say
+    // 2 December, nor the deadline one day early (B2 round 1, P2).
+    d.with_timezone(&chrono::Local).format(f).to_string()
 }
 
 #[cfg(test)]

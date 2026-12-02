@@ -1065,3 +1065,38 @@ fn leak_damages_are_refused_for_someone_else() {
     h.run(&["leaks", "confirm", &id]).ok();
     h.run(&["leaks", "damages", &id]).fails_with("legal service");
 }
+
+/// Findings of the internal test round B2/1 (2026-12-03).
+#[test]
+fn test_round_findings_stay_fixed() {
+    let (h, pid) = Home::with_profile();
+
+    // P1: a German profile without federal state is refused, so a complaint never
+    // goes to another state's authority.
+    let f = h.file(
+        "no-region.json",
+        br#"{"full_name":"Max Muster","address":"Weg 2, 10117 Berlin","country":"DE","language":"de"}"#,
+    );
+    h.run(&["profile", "import", f.to_str().unwrap()])
+        .fails_with("region needed");
+
+    // P6: a mistyped broker id fails instead of "0 drafts" with success.
+    let out = h.run(&["request", "--profile", &pid, "--broker", "no-such-broker"]);
+    assert_eq!(out.code, Some(1), "stdout:\n{}", out.stdout);
+    assert!(out.stdout.contains("skipped no-such-broker"), "{}", out.stdout);
+
+    let out = h.run(&["request", "--profile", &pid, "--broker", "schufa"]);
+    out.ok();
+    let r = out.refs().remove(0);
+
+    // P3: a send date in the future is refused, the case stays a draft.
+    h.run(&["mark-sent", &r, "--channel", "letter", "--date", "2099-01-01"])
+        .fails_with("future");
+    h.run(&["mark-sent", &r, "--channel", "letter", "--date", "2026-01-02"])
+        .ok()
+        .has("2026-02-02");
+
+    // P8: an extension must end after the deadline.
+    h.run(&["extend", &r, "2026-01-15"]).fails_with("after the deadline");
+    h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-01");
+}

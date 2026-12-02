@@ -259,7 +259,10 @@
     "importTooLong": "Yapıştırılan metin çok uzun – yalnızca sızıntı listesini kopyalayın.",
     "importTooMany": "Tek seferde çok fazla sızıntı – daha küçük parçalar halinde ekleyin.",
     "importEmail": "Bu kişinin e-posta adreslerinden birini seçin.",
-    "passwordEmpty": "Kontrol edilecek bir parola girin."
+    "passwordEmpty": "Kontrol edilecek bir parola girin.",
+    "regionNeeded": "Profilde bölge eksik: {a} için şikâyetler bölgenin denetim makamına gider.",
+    "sentInFuture": "Gönderim tarihi gelecekte.",
+    "extensionTooEarly": "Uzatma, süreden ({a}) sonra bitmelidir."
   },
   "onboarding": {
     "stepsLabel": "Adımlar",
