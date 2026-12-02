@@ -43,13 +43,18 @@
     }
     // Some screens (a case) load their data first, so their heading appears a
     // little later: look for it for up to a second.
-    tick().then(() => focusHeading(20));
+    const run = ++focusRun;
+    // Take the focus after the new screen rendered (the old screen's button is gone).
+    tick().then(() => focusHeading(20, run, document.activeElement));
   });
 
-  function focusHeading(triesLeft: number) {
+  let focusRun = 0;
+  /** Stops when another route change started, or the user moved focus meanwhile. */
+  function focusHeading(triesLeft: number, run: number, startFocus: Element | null) {
+    if (run !== focusRun || document.activeElement !== startFocus) return;
     const h = document.querySelector<HTMLElement>("main h1");
     if (!h) {
-      if (triesLeft > 0) setTimeout(() => focusHeading(triesLeft - 1), 50);
+      if (triesLeft > 0) setTimeout(() => focusHeading(triesLeft - 1, run, startFocus), 50);
       return;
     }
     if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
