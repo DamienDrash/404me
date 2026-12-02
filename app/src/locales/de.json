@@ -259,7 +259,10 @@
     "importTooLong": "Der eingefügte Text ist zu lang – kopiere nur die Liste der Lecks.",
     "importTooMany": "Zu viele Lecks auf einmal – füge sie in kleineren Teilen hinzu.",
     "importEmail": "Wähle eine der E-Mail-Adressen dieser Person.",
-    "passwordEmpty": "Gib ein Passwort zum Prüfen ein."
+    "passwordEmpty": "Gib ein Passwort zum Prüfen ein.",
+    "regionNeeded": "Für {a} fehlt das Bundesland im Profil: Beschwerden gehen an die Aufsichtsbehörde des Bundeslands.",
+    "sentInFuture": "Das Versanddatum liegt in der Zukunft.",
+    "extensionTooEarly": "Eine Verlängerung muss nach der Frist ({a}) enden."
   },
   "onboarding": {
     "stepsLabel": "Schritte",

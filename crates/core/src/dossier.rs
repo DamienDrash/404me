@@ -58,7 +58,7 @@ pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
         let details = cell(&e.payload.to_string());
         s.push_str(&format!(
             "| {} | {} | {} |\n",
-            e.at.format("%Y-%m-%d %H:%M"),
+            e.at.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M"),
             e.kind,
             details
         ));
@@ -68,7 +68,7 @@ pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
         s.push_str(&format!(
             "- {} `{}` ({}) – {}\n",
             r.sent_at
-                .map(|t| t.format("%Y-%m-%d").to_string())
+                .map(|t| t.with_timezone(&chrono::Local).format("%Y-%m-%d").to_string())
                 .unwrap_or_else(|| t(l, "dossier.not_sent")),
             r.reference,
             r.kind.as_str(),

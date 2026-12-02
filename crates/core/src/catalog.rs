@@ -266,10 +266,27 @@ impl Catalog {
                 return Some(a);
             }
         }
-        candidates
-            .clone()
-            .find(|a| a.region.is_none() && a.scope != AuthorityScope::Telecom)
-            .or_else(|| candidates.clone().next())
+        let national = candidates.clone().filter(|a| a.region.is_none());
+        if let Some(a) = national.clone().find(|a| a.scope != AuthorityScope::Telecom) {
+            return Some(a);
+        }
+        // Where the authorities are regional (Germany: one per federal state), the
+        // complaint must not go to some other region's authority, nor to a national
+        // authority that is not competent for private companies: no answer then, and
+        // the profile needs its region (B2 round 1, P1).
+        if candidates.clone().any(|a| a.region.is_some()) {
+            return None;
+        }
+        // Only a national telecom authority: better than none.
+        national.clone().next()
+    }
+
+    /// True if complaints for `country` go to regional authorities and `region` does
+    /// not name one of them (the profile needs its federal state or region).
+    pub fn region_needed(&self, country: &str, region: Option<&str>) -> bool {
+        let c = country.to_uppercase();
+        self.authority_for(&c, region).is_none()
+            && self.authorities.iter().any(|a| a.country == c && a.region.is_some())
     }
 
     /// Structural checks; returns a list of problems (empty = valid).
@@ -547,6 +564,23 @@ mod tests {
         assert_eq!(c.authority_for("DE", Some("BY")).unwrap().id, "de-national");
         assert_eq!(c.authority_for("DE", None).unwrap().id, "de-national");
         assert!(c.authority_for("FR", None).is_none());
+        // Regional authorities but no national one for private companies: the region
+        // is needed, never another region's authority or the telecom authority.
+        let regional = catalog(
+            vec![],
+            vec![
+                authority("de-bund", None, AuthorityScope::Telecom),
+                authority("de-bb", Some("BB"), AuthorityScope::Both),
+                authority("de-be", Some("BE"), AuthorityScope::Both),
+            ],
+        );
+        assert_eq!(regional.authority_for("DE", Some("BE")).unwrap().id, "de-be");
+        assert!(regional.authority_for("DE", None).is_none());
+        assert!(regional.authority_for("DE", Some("XX")).is_none());
+        assert!(regional.region_needed("de", None));
+        assert!(!regional.region_needed("DE", Some("be")));
+        assert!(!c.region_needed("DE", None));
+        assert!(!c.region_needed("FR", None));
         // Only a telecom authority: better than none.
         let only_telecom = catalog(vec![], vec![authority("de-bund", None, AuthorityScope::Telecom)]);
         assert_eq!(only_telecom.authority_for("DE", Some("NW")).unwrap().id, "de-bund");

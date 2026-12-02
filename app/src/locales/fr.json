@@ -261,7 +261,10 @@
     "importTooLong": "Le texte collé est trop long – copiez seulement la liste des fuites.",
     "importTooMany": "Trop de fuites en une fois – ajoutez-les en plusieurs parties.",
     "importEmail": "Choisissez l’une des adresses e-mail de cette personne.",
-    "passwordEmpty": "Saisissez un mot de passe à vérifier."
+    "passwordEmpty": "Saisissez un mot de passe à vérifier.",
+    "regionNeeded": "Le profil doit indiquer la région : en {a}, les plaintes vont à l’autorité de la région.",
+    "sentInFuture": "La date d’envoi est dans le futur.",
+    "extensionTooEarly": "Une prolongation doit se terminer après le délai ({a})."
   },
   "onboarding": {
     "stepsLabel": "Étapes",

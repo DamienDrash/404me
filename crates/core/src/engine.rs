@@ -281,7 +281,19 @@ impl Engine {
             p.id = new_id();
         }
         p.country = p.country.to_uppercase();
-        p.region = p.region.map(|r| r.to_uppercase());
+        p.region = p.region.map(|r| r.trim().to_uppercase()).filter(|r| !r.is_empty());
+        // Complaints go to the authority of the person's federal state (Germany):
+        // without it, 404ME could not name the right authority (B2 round 1, P1).
+        if self.catalog.region_needed(&p.country, p.region.as_deref()) {
+            return Err(Error::Invalid(Msg::new(
+                "regionNeeded",
+                [p.country.clone()],
+                format!(
+                    "region needed: complaints in {} go to the authority of the federal state or region; set it in the profile",
+                    p.country
+                ),
+            )));
+        }
         self.store.save_profile(&p)?;
         Ok(p)
     }
@@ -767,7 +779,16 @@ impl Engine {
                 format!("{} was already sent", r.reference),
             )));
         }
-        self.mark_sent(&mut r, channel, at.unwrap_or_else(Utc::now))?;
+        let at = at.unwrap_or_else(Utc::now);
+        // A send date in the future would set a wrong deadline that cannot be corrected
+        // afterwards (B2 round 1, P3). A day of slack covers time zones.
+        if at > Utc::now() + chrono::Days::new(1) {
+            return Err(Error::Invalid(Msg::code(
+                "sentInFuture",
+                "the send date lies in the future",
+            )));
+        }
+        self.mark_sent(&mut r, channel, at)?;
         // Keep the .eml the user sent from their own mail program as evidence.
         let eml = self.paths.outbox_dir().join(format!("{}.eml", r.reference));
         if channel == Channel::Draft && eml.exists() {
@@ -886,8 +907,15 @@ impl Engine {
         {
             return Err(Error::Policy(Msg::new(
                 "notOverdueYet",
-                [r.reference.clone(), d.format("%Y-%m-%d").to_string()],
-                format!("the deadline of {} runs until {}", r.reference, d.format("%Y-%m-%d")),
+                [
+                    r.reference.clone(),
+                    d.with_timezone(&chrono::Local).format("%Y-%m-%d").to_string(),
+                ],
+                format!(
+                    "the deadline of {} runs until {}",
+                    r.reference,
+                    d.with_timezone(&chrono::Local).format("%Y-%m-%d")
+                ),
             )));
         }
         // "Found again" only with a recorded finding (security arena A1): it reopens new
@@ -920,6 +948,19 @@ impl Engine {
             .sent_at
             .ok_or_else(|| Error::Invalid(Msg::code("notSentYet", "request not sent yet")))?;
         let max = deadlines::max_extension(sent);
+        // An extension extends: a date before the normal deadline is a typo (P8).
+        if let Some(d) = r.deadline_at
+            && until <= d
+        {
+            return Err(Error::Invalid(Msg::new(
+                "extensionTooEarly",
+                [d.with_timezone(&chrono::Local).format("%Y-%m-%d").to_string()],
+                format!(
+                    "an extension must end after the deadline ({})",
+                    d.with_timezone(&chrono::Local).format("%Y-%m-%d")
+                ),
+            )));
+        }
         r.extended_until = Some(until.min(max));
         self.store.update_request(&r)?;
         self.store.log(
@@ -1001,7 +1042,9 @@ impl Engine {
         match parent.effective_deadline() {
             Some(d) if Utc::now() > d => Ok(()),
             d => {
-                let d = d.map(|d| d.format("%Y-%m-%d").to_string()).unwrap_or_default();
+                let d = d
+                    .map(|d| d.with_timezone(&chrono::Local).format("%Y-%m-%d").to_string())
+                    .unwrap_or_default();
                 Err(Error::Policy(Msg::new(
                     "notOverdueYet",
                     [parent.reference.clone(), d.clone()],
@@ -1138,6 +1181,16 @@ impl Engine {
             .catalog
             .authority_for(&p.country, p.region.as_deref())
             .ok_or_else(|| {
+                if self.catalog.region_needed(&p.country, p.region.as_deref()) {
+                    return Error::Invalid(Msg::new(
+                        "regionNeeded",
+                        [p.country.clone()],
+                        format!(
+                            "region needed: complaints in {} go to the authority of the federal state or region; set it in the profile",
+                            p.country
+                        ),
+                    ));
+                }
                 Error::NotFound(Msg::new(
                     "noAuthority",
                     [p.country.clone()],

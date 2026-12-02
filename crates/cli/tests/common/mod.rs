@@ -232,4 +232,4 @@ pub const BREACHES: &str = r#"{"fetched_at": "2026-11-30T10:00:00Z", "breaches":
    "DataClasses": ["Names", "Physical addresses", "Dates of birth", "Phone numbers", "Partial credit card data"], "IsVerified": true}
 ]}"#;
 
-pub const REPRESENTED: &str = r#"{"full_name":"Max Muster","address":"Weg 2, 10115 Berlin","country":"DE","agent":{"name":"Verein Beispiel e.V.","address":"Vereinsweg 1, 10115 Berlin","email":"verein@example.org"}}"#;
+pub const REPRESENTED: &str = r#"{"full_name":"Max Muster","address":"Weg 2, 10115 Berlin","country":"DE","region":"BE","agent":{"name":"Verein Beispiel e.V.","address":"Vereinsweg 1, 10115 Berlin","email":"verein@example.org"}}"#;

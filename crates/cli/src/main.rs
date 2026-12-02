@@ -5,7 +5,7 @@ mod mcp;
 use std::path::PathBuf;
 
 use anyhow::{Context, Result, anyhow, bail};
-use chrono::{NaiveDate, TimeZone, Utc};
+use chrono::{NaiveDate, Utc};
 use clap::{CommandFactory, FromArgMatches, Parser, Subcommand, ValueEnum};
 use comfy_table::Table;
 use dialoguer::{Confirm, Input, Password, Select};
@@ -538,6 +538,26 @@ fn parse_status(s: &str) -> Result<Status, String> {
 const STACK_SIZE: usize = 8 * 1024 * 1024;
 
 fn main() {
+    // `404me show X | head`: when the reader closes the pipe, end quietly instead of
+    // panicking in println! (B2 round 1, P14).
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let msg = info
+            .payload()
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| info.payload().downcast_ref::<&str>().copied())
+            .unwrap_or("");
+        // Only a closed pipe (Unix EPIPE; Windows "pipe is being closed"/"has been
+        // ended"): any other write error, e.g. a full disk, must still fail loudly.
+        let closed_pipe = ["Broken pipe", "os error 32)", "os error 232)", "os error 109)"]
+            .iter()
+            .any(|p| msg.contains(p));
+        if msg.contains("failed printing to stdout") && closed_pipe {
+            std::process::exit(0);
+        }
+        default_hook(info);
+    }));
     let worker = std::thread::Builder::new()
         .name("404me".into())
         .stack_size(STACK_SIZE)
@@ -970,6 +990,12 @@ fn run() -> Result<()> {
                 println!("{}", tf("cli.skipped", &[("id", id), ("reason", &why.to_string())]));
             }
             println!("{}", tf("cli.drafts_done", &[("count", &ok.len().to_string())]));
+            // Nothing created because of a mistyped broker id: the reason is printed
+            // above, the exit code says it failed (B2 round 1, P6). An existing open
+            // case is not an error.
+            if ok.is_empty() && skipped.iter().any(|(id, _)| e.broker(id).is_err()) {
+                std::process::exit(1);
+            }
             // One note per letter language that has no legal review yet.
             let mut seen = std::collections::BTreeSet::new();
             for r in &ok {
@@ -1006,7 +1032,12 @@ fn run() -> Result<()> {
             }
             println!("\n{}", t("cli.history"));
             for ev in e.store.events(&r.id)? {
-                println!("  {}  {}  {}", ev.at.format("%Y-%m-%d %H:%M"), ev.kind, ev.payload);
+                println!(
+                    "  {}  {}  {}",
+                    ev.at.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M"),
+                    ev.kind,
+                    ev.payload
+                );
             }
         }
         Cmd::Send {
@@ -1078,7 +1109,7 @@ fn run() -> Result<()> {
                 ManualChannel::Letter => Channel::Letter,
                 ManualChannel::WebForm => Channel::WebForm,
             };
-            let at = date.map(|d| Utc.from_utc_datetime(&d.and_hms_opt(12, 0, 0).unwrap()));
+            let at = date.map(|d| four04me_core::i18n::local_day(d, 12, 0).unwrap());
             let r = e.mark_sent_manually(&reference, ch, at, note.as_deref())?;
             e.after_child_sent(&r.id)?;
             let d = r.effective_deadline().map(day).unwrap_or("–".into());
@@ -1248,10 +1279,7 @@ fn run() -> Result<()> {
         }
         Cmd::Extend { reference, until } => {
             let e = engine()?;
-            let r = e.record_extension(
-                &reference,
-                Utc.from_utc_datetime(&until.and_hms_opt(23, 59, 0).unwrap()),
-            )?;
+            let r = e.record_extension(&reference, four04me_core::i18n::local_day(until, 23, 59).unwrap())?;
             let d = r.effective_deadline().map(day).unwrap_or_default();
             println!("{}", tf("cli.extended", &[("date", &d)]));
         }
@@ -1464,7 +1492,7 @@ fn run() -> Result<()> {
             let e = engine()?;
             let p = pick_profile(&e, profile)?;
             let b = e.broker(&broker)?;
-            let until = Utc.from_utc_datetime(&valid_until.and_hms_opt(12, 0, 0).unwrap());
+            let until = four04me_core::i18n::local_day(valid_until, 12, 0).unwrap();
             let until = fmt_date(until, &e.letter_language(&p, &b));
             let l = e.mandate_text(&p.id, &broker, with_access, &until)?;
             println!("{}", l.body);
