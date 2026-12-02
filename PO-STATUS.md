@@ -3,8 +3,8 @@
 **Phase:** 2 (Umsetzung)
 **Fortschritt:** 95,0 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
-**Version:** 1.0.0-alpha.1 (veröffentlicht 2026-11-30 als Vorabversion, https://github.com/DamienDrash/404me/releases/tag/v1.0.0-alpha.1)
-**Reifegrad:** alpha — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
+**Version:** 1.0.0-beta.1 (vorbereitet 2026-12-03; davor 1.0.0-alpha.1, veröffentlicht 2026-11-30 als Vorabversion)
+**Reifegrad:** beta — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
 **Vertrieb:** in Entwicklung
 **Plattformen:** macOS, Windows, Linux (Desktop + CLI)
 
@@ -161,6 +161,10 @@
 - B2/2 Installer-Test: `installers.yml` kann jetzt Installer eines Release-Probelaufs prüfen (PR #32); Probelauf von `main` auf macOS, Windows und Linux grün, Bildschirmfotos zeigen die laufende App.
 - B2/3 Screenreader- und Bedienungsrunde = B6 (2026-12-02).
 - Damit ist B2 erfüllt, sobald PR #33 gemergt ist. Protokoll: docs/TEST-ROUNDS.md.
+
+### 2026-12-03 (Wechsel auf beta vorbereitet)
+- B7 vor beta erneut geprüft: kein offener Fehler „hoch“ (Belege in ROADMAP B7). Damit sind B1–B7 erfüllt.
+- Version auf `1.0.0-beta.1` gehoben (Cargo, App, CLI-Abhängigkeit, README-Status und Abzeichen, CHANGELOG-Abschnitt), `scripts/check-version.sh v1.0.0-beta.1` grün. Nächste Schritte nach dem Merge: Tag `v1.0.0-beta.1`, signierte macOS-DMG mit `scripts/release-macos.sh --upload`, Release veröffentlichen, Paketmanifeste und llms-install.md auf die neue Version, Glama-Release (Aufgabe A).
 
 ## WORKER-ENDE
 
