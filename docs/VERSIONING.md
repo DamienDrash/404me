@@ -6,7 +6,7 @@
 |---|---|---|
 | **pre-alpha** | `0.y.z` | In development. Features and data format may change without migration. Not meant for real cases. |
 | **alpha** | `1.0.0-alpha.N` | All features for 1.0 exist and work end to end. For testers with real cases; bugs are expected. |
-| **beta** | `1.0.0-beta.N` | Feature freeze: bug fixes only. Legally reviewed German templates, signed installers. |
+| **beta** | `1.0.0-beta.N` | Feature freeze: bug fixes only. Signed macOS installer, online catalog updates. |
 | **release candidate** | `1.0.0-rc.N` | Candidate for stable. Changes only for critical bugs. |
 | **stable** | `1.0.0` and later | Recommended for everyone. From then on SemVer applies strictly: incompatible change → new major version. |
 
@@ -43,10 +43,10 @@ A stage change is only allowed when **all** criteria of the target stage are met
 ### Criteria for beta (`1.0.0-beta.1`)
 
 1. All alpha criteria.
-2. German templates legally reviewed (written feedback archived).
-3. At least 10 real cases completed by testers, feedback recorded as issues.
+2. ~~German templates legally reviewed~~ — dropped on 2026-12-02 (maintainer decision): templates stay marked as not legally reviewed, and nothing in 404ME is legal advice.
+3. At least 3 internal test rounds without an open bug of severity "high", findings recorded as issues (replaces "10 real cases by testers", 2026-12-02).
 4. Catalog: every entry checked within the last 6 months; signing key created, online updates active.
-5. Installers for macOS and Windows signed.
+5. macOS installer signed and notarized; Windows deliberately unsigned (no paid certificate, SmartScreen note in the user guide).
 6. Security review: documented threat model and `cargo audit` without open findings in CI.
 7. Screen reader test (VoiceOver and NVDA).
 8. No open bug of severity "high".
@@ -54,8 +54,8 @@ A stage change is only allowed when **all** criteria of the target stage are met
 ### Criteria for stable (`1.0.0`)
 
 1. All beta criteria.
-2. Templates legally reviewed in all offered letter languages. Unreviewed languages are not offered for letters.
-3. At least 4 weeks of beta or release candidate without a critical bug.
-4. Trademark check for "404ME" completed.
+2. ~~Templates legally reviewed in all offered letter languages~~ — dropped on 2026-12-02 (maintainer decision): all letter languages stay, each marked as not legally reviewed.
+3. At least 7 days of release candidate without a critical bug, with the nightly CI green on Linux, macOS and Windows every day and at least 3 documented internal test rounds (shortened from 4 weeks, 2026-11-30).
+4. ~~Trademark check for "404ME"~~ — dropped on 2026-11-30 (maintainer decision).
 5. Release built reproducibly, signed, checksums published.
 6. User documentation complete.
