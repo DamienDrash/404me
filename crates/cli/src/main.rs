@@ -548,7 +548,12 @@ fn main() {
             .map(String::as_str)
             .or_else(|| info.payload().downcast_ref::<&str>().copied())
             .unwrap_or("");
-        if msg.contains("failed printing to stdout") {
+        // Only a closed pipe (Unix EPIPE; Windows "pipe is being closed"/"has been
+        // ended"): any other write error, e.g. a full disk, must still fail loudly.
+        let closed_pipe = ["Broken pipe", "os error 32)", "os error 232)", "os error 109)"]
+            .iter()
+            .any(|p| msg.contains(p));
+        if msg.contains("failed printing to stdout") && closed_pipe {
             std::process::exit(0);
         }
         default_hook(info);
