@@ -19,7 +19,7 @@ The full threat model – assets, trust boundaries, STRIDE table with file refer
 | Stolen or shared device | Database encrypted with SQLCipher, key in the operating system's keychain; data folder with permissions 0700 |
 | Leaked credentials | Mail passwords only in the keychain, never in files or logs |
 | Tampered catalog (wrong recipient address) | Catalog embedded in the binary; online updates only with a valid minisign signature |
-| Malicious template via pull request | Only the maintainer can merge; outside pull requests to `templates/` and `catalog/` are reviewed by the maintainer before merging (the branch rules no longer enforce a review: since 2026-12-02 maintainer pull requests merge by auto-merge once the required checks pass) |
+| Malicious template via pull request | Only the maintainer can merge; outside pull requests to `templates/` and `catalog/` are reviewed by the maintainer before merging (the branch rules no longer enforce a review: since 2026-12-02 maintainer pull requests merge by auto-merge, switched on after their review, once the required checks pass) |
 | Form assistant loads third-party pages | Separate window without access to app commands (Tauri capabilities) |
 | AI assistant via MCP | Local stdio only; cannot send, delete or assess; `--read-only` mode; profile listings omit address and birth date. Tool output does reach the assistant's AI provider – see [docs/MCP.md](docs/MCP.md) |
 | Telemetry / tracking | None. Network access: your mail server, optionally catalog updates from GitHub, optionally search on approved sites |
