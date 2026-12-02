@@ -1,6 +1,6 @@
 # ROADMAP · 404ME
 
-**Stand:** 2026-12-02 · **Fortschritt: 95,0 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
+**Stand:** 2026-12-03 · **Fortschritt: 95,0 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: Installer für macOS (signiert und notarisiert), Windows und Linux, Vorlagen mit Quellen (juristische Prüfung wird nachgetragen, bis dahin gekennzeichnet), gepflegter Katalog, öffentlich im Einsatz.
 
@@ -8,7 +8,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 
 ## Reifegrad
 
-**Aktuell: alpha (`1.0.0-alpha.1`, veröffentlicht 2026-11-30 22:27 UTC als Vorabversion: https://github.com/DamienDrash/404me/releases/tag/v1.0.0-alpha.1).** Nächste Stufe: beta (`1.0.0-beta.1`). Schema und Kriterien: [docs/VERSIONING.md](docs/VERSIONING.md). Ein Stufenwechsel braucht alle Haken der Zielstufe mit Beleg.
+**Aktuell: beta (`1.0.0-beta.1`, vorbereitet 2026-12-03; alle Beta-Kriterien mit Beleg erfüllt).** Davor alpha (`1.0.0-alpha.1`, veröffentlicht 2026-11-30 als Vorabversion). Nächste Stufe: release candidate (`1.0.0-rc.1`), dann stable 1.0.0 nach S2. Schema und Kriterien: [docs/VERSIONING.md](docs/VERSIONING.md). Ein Stufenwechsel braucht alle Haken der Zielstufe mit Beleg.
 
 **Kriterien alpha**
 - [x] **A1 Kernabläufe Ende zu Ende in CLI und App** — Beleg: Funktionslauf 2026-11-30 (PO-STATUS Tageslog), M1.9
@@ -25,7 +25,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [x] B4 macOS-Installer signiert und notarisiert, Windows bewusst unsigniert (Entscheidung Damien 2026-11-30, kein kostenpflichtiges Zertifikat; SmartScreen-Hinweis in docs/USER-GUIDE.md) — M5.2. Beleg 2026-11-30: `scripts/release-macos.sh` mit der Developer ID aus dem lokalen Schlüsselbund, Probebau des Arbeitsstands: App und DMG bei Apple „Accepted“, gestapelt, `spctl` „Notarized Developer ID“ für App und DMG, Hardened Runtime, Zeitstempel, App aus dem DMG startet. Release: `404ME_1.0.0-alpha.1_macOS-signed.dmg` (SHA-256 `99c7225…2c5c189f`, gebaut aus 746109d) mit `.sha256` im Release v1.0.0-alpha.1; `spctl` und `stapler validate` ok
 - [x] ⚙ **B5 Bedrohungsmodell dokumentiert, `cargo audit` in CI ohne Funde** — Beleg: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), CI-Job „Security audit“ grün in Lauf 46439388440 (Commit 2418a83, alle Jobs grün); eine begründete Ausnahme in `.cargo/audit.toml` (RUSTSEC-2024-0429, glib über Tauri/GTK, nur Linux-App)
 - [x] B6 Screenreader-Test (VoiceOver, NVDA) — M6.3; beide Läufe 2026-12-02 ohne Fehler „hoch“ ([docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)): behoben (mittel) Sprunglink in WebKit, Fokus bei Schrittwechsel und beim Öffnen eines Falls, Namen der Personensuche-Schalter, Zoom per Tastatur, `lang` am Brieftext; offen nur Funde „niedrig“. Schrittwechsel und Fall-Fokus unter Windows mit der ersten Beta nachprüfen
-- [~] B7 Kein offener Fehler mit Schweregrad „hoch“ — Stand 2026-12-01: keine offenen Issues; drei interne Sicherheits-Reviews ohne Befund „hoch“ (4a: 2 mittel, 7 niedrig; 4b: 2 mittel, 19 niedrig oder Hinweis; Agenten-Arena 4c: 9 niedrig – alle behoben, [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)). Beim Wechsel zu beta erneut prüfen, dann mit Testenden (B2)
+- [x] B7 Kein offener Fehler mit Schweregrad „hoch“ — erneut geprüft 2026-12-03 vor beta: die drei Fehler „hoch“ aus der Testrunde B2/1 sind behoben (PR #33); offen nur #34–#36 (mittel), #37 (niedrig), #25 (nächtlicher CI-Lauf: Runner nicht zugeteilt, Infrastruktur), #7 und #1 (Aufrufe zu juristischem und unabhängigem Sicherheits-Review); `cargo audit` ohne Schwachstelle, `npm audit` 0, keine Dependabot- oder Secret-Scanning-Alerts; Code-Scanning nur Scorecard-Regeln zur Repo-Praxis (Code-Review, Branch-Protection, Maintained, SAST). Davor: drei interne Sicherheits-Reviews ohne Befund „hoch“ ([docs/THREAT-MODEL.md](docs/THREAT-MODEL.md))
 
 **Kriterien stable 1.0.0** (zusätzlich zu beta)
 - [x] S1 ~~Vorlagen aller angebotenen Briefsprachen juristisch geprüft~~ — **entfällt** (Entscheidung Damien 2026-12-02): stable mit allen 8 Briefsprachen, jede sichtbar als „juristisch ungeprüft, keine Rechtsberatung“ gekennzeichnet (A5); eine Prüfung (M5.5, Issue #7) wird nachgetragen, sobald es sie gibt
