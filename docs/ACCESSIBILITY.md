@@ -53,6 +53,27 @@ macOS 27, VoiceOver (German), the app built from `main` (WKWebView), a fresh tes
 
 Low, left open: empty required fields are announced as "invalid data" before anything is typed (WebKit marks them `:invalid`); date fields announce their parts ("day stepper") without the label (WebKit); the native validation message is in the system language ("Fill out this field"); the bullet of each promise is read as its own item; after the "Requests created" dialog closes, focus goes to the web area, because its button is disabled again. None of them is severity "high".
 
+### NVDA run (2026-12-02)
+
+Windows 11 on ARM (UTM VM), NVDA 2026.3.2 portable, the installed 1.0.0-alpha.1 (WebView2), English UI, a fresh test database. Speech read from NVDA's log (level "input/output"), keys sent by a small script in the user session.
+
+| Step | Result |
+|---|---|
+| 1 Start | Pass: window title and the first heading are announced. |
+| 2 Skip link | Pass: WebView2 moves focus to `<main>` (already in alpha.1). |
+| 3 Navigation | Pass: entries announced, the current one as "current page"; `Ctrl+2` opens Cases. |
+| 4 Onboarding | Labels and the error "Please fill out this field" pass. The step change is not announced in alpha.1; fixed in this branch (VoiceOver step 4), to be re-checked on Windows with the first beta. |
+| 5 Catalog | Pass: filters, profile choice, the "Requests created" dialog is read in full. |
+| 6 Case | Pass: notice before the letter, letter readable; the "Mark as sent" dialog traps focus, `Esc` closes it, focus returns. Opening a case is not announced in alpha.1; fixed in this branch (VoiceOver step 6). |
+| 7 Dashboard | Pass: headings, progress figures, broker table by rows and columns. |
+| 8 Settings | Pass: language change takes effect on the labels; re-check interval saved. |
+| 9 Toasts | Pass: "Saved." and "Error: Please enter 1 to 24 months." announced, focus stays. |
+| 10 Zoom, high contrast | **Problem (medium), fixed:** `Ctrl` + `=` did nothing, because Tauri turns WebView2's zoom keys off by default (WCAG 1.4.4). The main window now has `zoomHotkeysEnabled`; checked on macOS: `⌘` + `=` five times gives about 200 % with nothing cut off. High contrast (Windows "Night sky"): pass, borders, text, checkbox and step indicator stay visible. |
+
+**Problem (medium), fixed:** NVDA read every letter with the voice of the app language, also German or French letters in an English app. The letter text now carries `lang` with the letter's language (`get_case` returns it for the case and its children), so screen readers switch voice.
+
+Low, left open: toasts include their close button in the announcement ("Dismiss message"); the "Mark as sent …" button is read as "Mark as sent ."; `aria-keyshortcuts` is read as "Meta+2 Control+2". None of them is severity "high".
+
 ## Screen reader test protocol (B6)
 
 Run it once with **VoiceOver** (macOS, Safari WebKit via the app) and once with **NVDA** (Windows, WebView2), using a test database (never real data).

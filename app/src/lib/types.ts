@@ -198,6 +198,8 @@ export interface CaseDetail {
   transitions: Status[];
   /** [request id, letter language] of letters whose template has no legal review yet. */
   unreviewed: [string, string][];
+  /** [request id, letter language] of every letter, for the `lang` attribute. */
+  languages: [string, string][];
 }
 
 export interface AppStatus {

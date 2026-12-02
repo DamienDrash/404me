@@ -67,6 +67,10 @@
     const names: Record<string, string> = { de: "Deutsch", en: "English", fr: "Français", es: "Español", it: "Italiano", ru: "Русский", bg: "Български", tr: "Türkçe" };
     return names[hit[1]] ?? hit[1];
   }
+  /** Language of a letter, so screen readers read it with the right voice (B6). */
+  function letterLang(id: string): string | undefined {
+    return d?.languages.find(([rid]) => rid === id)?.[1];
+  }
   /** How a completed case ended (latest "outcome" event; set from the reply, changeable). */
   const outcome = $derived.by(() => {
     const ev = (d?.events ?? []).filter((e) => e.kind === "outcome");
@@ -328,7 +332,7 @@
           <dt>{t("case.subject")}</dt><dd>{c.subject}</dd>
         </dl>
         {#if c.status === "draft" && unreviewedLang(c.id)}<p class="notice small" role="note">{t("case.unreviewed", { language: unreviewedLang(c.id) ?? "" })}</p>{/if}
-        <pre class="letter print-area">{c.body}</pre>
+        <pre class="letter print-area" lang={letterLang(c.id)}>{c.body}</pre>
         <div class="actions spaced">
           <CopyField label={t("case.text")} value={c.body} buttonOnly />
         </div>
@@ -350,7 +354,7 @@
                 <dt>{t("case.subject")}</dt><dd>{ch.subject}</dd>
               </dl>
               {#if ch.status === "draft" && unreviewedLang(ch.id)}<p class="notice small" role="note">{t("case.unreviewed", { language: unreviewedLang(ch.id) ?? "" })}</p>{/if}
-              <pre class="letter">{ch.body}</pre>
+              <pre class="letter" lang={letterLang(ch.id)}>{ch.body}</pre>
               {#if ch.kind === "identity_reply"}
                 <p class="small muted">{t("case.identityHint")}</p>
               {/if}

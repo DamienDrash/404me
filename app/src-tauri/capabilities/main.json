@@ -8,6 +8,7 @@
   "local": true,
   "permissions": [
     "core:default",
+    "core:webview:allow-set-webview-zoom",
     "allow-app-status",
     "allow-init-app",
     "allow-retry-open",
