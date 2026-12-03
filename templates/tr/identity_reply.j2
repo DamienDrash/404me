@@ -16,4 +16,6 @@ GDPR m. 12/6 uyarınca ek bilgi ancak kimlik konusunda makul şüpheler bulunmas
 Kanaatimce bu bilgilerle eşleştirme mümkündür. Bu nedenle talebin daha fazla gecikmeden GDPR m. 12/3'te öngörülen süre içinde işleme alınmasını rica ederim.
 
 Saygılarımla,
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

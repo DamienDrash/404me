@@ -332,6 +332,7 @@
           <dt>{t("case.subject")}</dt><dd>{c.subject}</dd>
         </dl>
         {#if c.status === "draft" && unreviewedLang(c.id)}<p class="notice small" role="note">{t("case.unreviewed", { language: unreviewedLang(c.id) ?? "" })}</p>{/if}
+        {#if c.status === "draft" && d.profile?.agent}<p class="notice small" role="note">{t("case.mandateAttach", { name: d.profile.full_name })}</p>{/if}
         <pre class="letter print-area" lang={letterLang(c.id)}>{c.body}</pre>
         <div class="actions spaced">
           <CopyField label={t("case.text")} value={c.body} buttonOnly />

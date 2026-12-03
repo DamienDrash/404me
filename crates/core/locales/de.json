@@ -382,5 +382,6 @@
   "cli.leaks_xon_explain": "XposedOrNot ist kostenlos und braucht keinen Schlüssel, wird aber aus Indien betrieben, einem Land ohne Angemessenheitsbeschluss der EU, und erhält jede E-Mail-Adresse im Klartext. Erlaubt sind etwa 100 Suchen pro Tag. Datenschutzhinweise: {url}",
   "cli.leaks_xon_consent_q": "Bist du einverstanden, dass deine E-Mail-Adressen bei einer Suche im Klartext an XposedOrNot gehen?",
   "cli.leaks_xon_saved": "Einwilligung gespeichert. Suche mit `404me leaks check --xon`; widerrufen mit `404me leaks xon --remove`.",
-  "cli.leaks_xon_removed": "Einwilligung für XposedOrNot widerrufen."
+  "cli.leaks_xon_removed": "Einwilligung für XposedOrNot widerrufen.",
+  "cli.mandate_attach": "Hinweis: Das Schreiben sagt, die Vollmacht liege bei. Lege die von {name} unterschriebene Vollmacht bei (Druck: 404me mandate), als Anhang der E-Mail oder in den Brief, und hänge sie mit 404me attach an den Fall."
 }

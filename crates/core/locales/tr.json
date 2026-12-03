@@ -382,5 +382,6 @@
   "cli.leaks_xon_explain": "XposedOrNot ücretsizdir ve anahtar gerektirmez, ancak AB yeterlilik kararı olmayan Hindistan’dan işletilir ve her e-posta adresini düz metin olarak alır. Günde yaklaşık 100 aramaya izin verir. Gizlilik bildirimi: {url}",
   "cli.leaks_xon_consent_q": "Arama yaptığında e-posta adreslerinin düz metin olarak XposedOrNot’a gönderilmesini kabul ediyor musun?",
   "cli.leaks_xon_saved": "Onay kaydedildi. `404me leaks check --xon` ile ara; `404me leaks xon --remove` ile geri çek.",
-  "cli.leaks_xon_removed": "XposedOrNot için onay geri çekildi."
+  "cli.leaks_xon_removed": "XposedOrNot için onay geri çekildi.",
+  "cli.mandate_attach": "Not: Mektupta vekâletnamenin ekte olduğu yazıyor. {name} tarafından imzalanan vekâletnameyi (yazdırmak için: 404me mandate) e-postaya ya da zarfa ekleyin ve 404me attach ile dosyaya ekleyin."
 }

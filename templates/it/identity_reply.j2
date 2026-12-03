@@ -16,4 +16,6 @@ Ai sensi dell'articolo 12, paragrafo 6, del GDPR, informazioni aggiuntive posson
 A mio avviso questi dati consentono l'abbinamento. Vi chiedo pertanto di trattare la richiesta senza ulteriore ritardo entro il termine di cui all'articolo 12, paragrafo 3, del GDPR.
 
 Distinti saluti
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

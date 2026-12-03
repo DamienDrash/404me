@@ -54,4 +54,6 @@ Bu bilgiler yalnızca eşleştirme amacıyla verilmektedir. GDPR m. 12/6 uyarın
 Lütfen alınan önlemler hakkında gecikmeksizin ve her halükârda talebin alınmasından itibaren bir ay içinde (GDPR m. 12/3), yani en geç {{ request.deadline }} tarihine kadar, {{ request.ref }} referansını belirterek bu e-posta adresine bilgi veriniz.
 
 Saygılarımla,
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

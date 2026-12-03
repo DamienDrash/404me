@@ -157,6 +157,11 @@ mod tests {
                     let l = t.render(lang, kind, ctx(c, m)).unwrap();
                     assert!(!l.subject.is_empty(), "{lang}/{kind}");
                     assert!(!l.body.contains("{{"), "{lang}/{kind}");
+                    // "Reply to the address below" needs the agent's address there (#35).
+                    if m && ["bundle", "access", "identity_reply", "leak_access"].contains(&kind) {
+                        assert!(l.body.trim_end().ends_with("x@example.org"), "{lang}/{kind}");
+                        assert!(l.body.contains("\nStr 1\n"), "{lang}/{kind}");
+                    }
                     // the subject label ("Betreff:", "Objet:", …) is stripped
                     let label_left = [
                         "Betreff",
