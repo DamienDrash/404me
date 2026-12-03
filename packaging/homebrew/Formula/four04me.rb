@@ -11,19 +11,19 @@ class Four04me < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/DamienDrash/404me/releases/download/v1.0.0-beta.1/404me-v1.0.0-beta.1-aarch64-apple-darwin.tar.gz"
-      sha256 "4225653f68440b17437afc26ae57087d3c218a31e338f61e735f492bd15ad7c6"
+      url "https://github.com/DamienDrash/404me/releases/download/v1.0.0-rc.1/404me-v1.0.0-rc.1-aarch64-apple-darwin.tar.gz"
+      sha256 "a976d5120f0ba59fc67439defbc1093c72ca2f18435646f9a98104896fb3a243"
     end
     on_intel do
-      url "https://github.com/DamienDrash/404me/releases/download/v1.0.0-beta.1/404me-v1.0.0-beta.1-x86_64-apple-darwin.tar.gz"
-      sha256 "9464f3159f48095fa5f1a745e05925eb5e71d2d66313267ca213eb703668beef"
+      url "https://github.com/DamienDrash/404me/releases/download/v1.0.0-rc.1/404me-v1.0.0-rc.1-x86_64-apple-darwin.tar.gz"
+      sha256 "27cff86e99cf1e8942798877550861059aba8ed44891e6a258a33ed992409255"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/DamienDrash/404me/releases/download/v1.0.0-beta.1/404me-v1.0.0-beta.1-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "07ae67b9b92c6dbeecd571de6e97481be61b3be1fe718a23a1916e70dbabd913"
+      url "https://github.com/DamienDrash/404me/releases/download/v1.0.0-rc.1/404me-v1.0.0-rc.1-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "4c742aaa2dc445521e26da1a2ae1803f8bdf5a2c028dc170524cafffcb16bc33"
     end
   end
 

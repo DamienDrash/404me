@@ -8,7 +8,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 
 ## Reifegrad
 
-**Aktuell: release candidate (`1.0.0-rc.1`, vorbereitet 2026-12-03; alle Funde der Testrunde B2/1 behoben, #34–#37).** Davor beta (`1.0.0-beta.1`, veröffentlicht 2026-12-03) und alpha (`1.0.0-alpha.1`, veröffentlicht 2026-11-30), beide als Vorabversion. Nächste Stufe: stable 1.0.0 nach S2 (die 7 Tage zählen ab Veröffentlichung von rc.1). Schema und Kriterien: [docs/VERSIONING.md](docs/VERSIONING.md). Ein Stufenwechsel braucht alle Haken der Zielstufe mit Beleg.
+**Aktuell: release candidate (`1.0.0-rc.1`, veröffentlicht 2026-12-03 als Vorabversion; alle Funde der Testrunde B2/1 behoben, #34–#37).** Davor beta (`1.0.0-beta.1`, veröffentlicht 2026-12-03) und alpha (`1.0.0-alpha.1`, veröffentlicht 2026-11-30), beide als Vorabversion. Nächste Stufe: stable 1.0.0 nach S2 (die 7 Tage zählen ab Veröffentlichung von rc.1 am 2026-12-03 14:48 UTC, frühestens 2026-12-10). Schema und Kriterien: [docs/VERSIONING.md](docs/VERSIONING.md). Ein Stufenwechsel braucht alle Haken der Zielstufe mit Beleg.
 
 **Kriterien alpha**
 - [x] **A1 Kernabläufe Ende zu Ende in CLI und App** — Beleg: Funktionslauf 2026-11-30 (PO-STATUS Tageslog), M1.9

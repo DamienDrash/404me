@@ -11,7 +11,7 @@
 # Debian 13 (glibc 2.41); the Linux program needs glibc 2.35 or newer.
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
-ARG VERSION=v1.0.0-beta.1
+ARG VERSION=v1.0.0-rc.1
 ARG TARGET=x86_64-unknown-linux-gnu
 
 RUN apt-get update \

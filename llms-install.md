@@ -1,18 +1,18 @@
 # Installing the 404ME MCP server (instructions for AI agents)
 
-404ME ("Person not found") is free, local software that asks data brokers to delete a person's data under the GDPR. `404me mcp` is a local MCP server over stdio. It opens no network connection, and no tool sends, deletes or gives legal assessments. Stage: beta (v1.0.0-beta.1). The letters are not legal advice.
+404ME ("Person not found") is free, local software that asks data brokers to delete a person's data under the GDPR. `404me mcp` is a local MCP server over stdio. It opens no network connection, and no tool sends, deletes or gives legal assessments. Stage: release candidate (v1.0.0-rc.1). The letters are not legal advice.
 
 ## 1. Get the command line program
 
 Download the archive for the user's platform from the release
-<https://github.com/DamienDrash/404me/releases/tag/v1.0.0-beta.1> (a pre-release, so "latest" does not point to it):
+<https://github.com/DamienDrash/404me/releases/tag/v1.0.0-rc.1> (a pre-release, so "latest" does not point to it):
 
 | Platform | Asset |
 |---|---|
-| macOS, Apple silicon (`uname -m` prints `arm64`) | `404me-v1.0.0-beta.1-aarch64-apple-darwin.tar.gz` |
-| macOS, Intel (`uname -m` prints `x86_64`) | `404me-v1.0.0-beta.1-x86_64-apple-darwin.tar.gz` |
-| Windows x86_64 | `404me-v1.0.0-beta.1-x86_64-pc-windows-msvc.tar.gz` (contains `404me.exe`; unpack with `tar -xzf` in PowerShell) |
-| Linux x86_64 with glibc 2.35 or newer (check with `ldd --version`) | `404me-v1.0.0-beta.1-x86_64-unknown-linux-gnu.tar.gz` |
+| macOS, Apple silicon (`uname -m` prints `arm64`) | `404me-v1.0.0-rc.1-aarch64-apple-darwin.tar.gz` |
+| macOS, Intel (`uname -m` prints `x86_64`) | `404me-v1.0.0-rc.1-x86_64-apple-darwin.tar.gz` |
+| Windows x86_64 | `404me-v1.0.0-rc.1-x86_64-pc-windows-msvc.tar.gz` (contains `404me.exe`; unpack with `tar -xzf` in PowerShell) |
+| Linux x86_64 with glibc 2.35 or newer (check with `ldd --version`) | `404me-v1.0.0-rc.1-x86_64-unknown-linux-gnu.tar.gz` |
 
 Download it together with `SHA256SUMS` from the same release and check it. `--ignore-missing` skips the other files listed in `SHA256SUMS`:
 
@@ -27,7 +27,7 @@ Unpack the archive into a folder of its own, e.g. `~/404me/`. It contains just t
 
 macOS: downloads with `curl` or `gh` run directly. A file downloaded in a browser is quarantined and Gatekeeper refuses to open it; remove the flag with `xattr -d com.apple.quarantine <path>/404me` or allow it under System Settings → Privacy & Security → Open Anyway.
 
-Claude Desktop users can instead open `404me-mcp-1.0.0-beta.1.mcpb` from the same release (checksum in `404me-mcp-1.0.0-beta.1.mcpb.sha256`); it installs the server in one step.
+Claude Desktop users can instead open `404me-mcp-1.0.0-rc.1.mcpb` from the same release (checksum in `404me-mcp-1.0.0-rc.1.mcpb.sha256`); it installs the server in one step.
 
 ## 2. One-time setup (the user does this)
 
