@@ -269,7 +269,10 @@
     "extensionTooEarly": "Продление должно заканчиваться после срока ({a}).",
     "escalateToEmpty": "Укажите, кто берёт дело.",
     "notAComplaint": "Это не жалоба.",
-    "complaintIsChild": "Это не жалоба. Жалоба по этому делу — {a}."
+    "complaintIsChild": "Это не жалоба. Жалоба по этому делу — {a}.",
+    "requestNotFound": "Запрос {a}",
+    "profileNotFound": "Человек {a}",
+    "leakNotFound": "Утечка данных {a}"
   },
   "onboarding": {
     "stepsLabel": "Шаги",

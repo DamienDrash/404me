@@ -267,7 +267,10 @@
     "extensionTooEarly": "Una proroga deve finire dopo il termine ({a}).",
     "escalateToEmpty": "Indica chi prende in carico il caso.",
     "notAComplaint": "Non è un reclamo.",
-    "complaintIsChild": "Non è un reclamo. Il reclamo di questo caso è {a}."
+    "complaintIsChild": "Non è un reclamo. Il reclamo di questo caso è {a}.",
+    "requestNotFound": "Richiesta {a}",
+    "profileNotFound": "Persona {a}",
+    "leakNotFound": "Violazione di dati {a}"
   },
   "onboarding": {
     "stepsLabel": "Passaggi",

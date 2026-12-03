@@ -265,7 +265,10 @@
     "extensionTooEarly": "Eine Verlängerung muss nach der Frist ({a}) enden.",
     "escalateToEmpty": "Gib an, wer den Fall übernimmt.",
     "notAComplaint": "Das ist keine Beschwerde.",
-    "complaintIsChild": "Das ist keine Beschwerde. Die Beschwerde zu diesem Fall ist {a}."
+    "complaintIsChild": "Das ist keine Beschwerde. Die Beschwerde zu diesem Fall ist {a}.",
+    "requestNotFound": "Anfrage {a}",
+    "profileNotFound": "Person {a}",
+    "leakNotFound": "Datenleck {a}"
   },
   "onboarding": {
     "stepsLabel": "Schritte",

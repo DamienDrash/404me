@@ -265,7 +265,10 @@
     "extensionTooEarly": "Uzatma, süreden ({a}) sonra bitmelidir.",
     "escalateToEmpty": "Davayı kimin devralacağını belirtin.",
     "notAComplaint": "Bu bir şikâyet değil.",
-    "complaintIsChild": "Bu bir şikâyet değil. Bu davanın şikâyeti {a}."
+    "complaintIsChild": "Bu bir şikâyet değil. Bu davanın şikâyeti {a}.",
+    "requestNotFound": "Talep {a}",
+    "profileNotFound": "Kişi {a}",
+    "leakNotFound": "Veri sızıntısı {a}"
   },
   "onboarding": {
     "stepsLabel": "Adımlar",

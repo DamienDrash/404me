@@ -267,7 +267,10 @@
     "extensionTooEarly": "Une prolongation doit se terminer après le délai ({a}).",
     "escalateToEmpty": "Indiquez qui reprend le dossier.",
     "notAComplaint": "Ce n'est pas une réclamation.",
-    "complaintIsChild": "Ce n'est pas une réclamation. La réclamation de ce dossier est {a}."
+    "complaintIsChild": "Ce n'est pas une réclamation. La réclamation de ce dossier est {a}.",
+    "requestNotFound": "Demande {a}",
+    "profileNotFound": "Personne {a}",
+    "leakNotFound": "Fuite de données {a}"
   },
   "onboarding": {
     "stepsLabel": "Étapes",
