@@ -35,16 +35,33 @@
   <a href="#with-your-ai-assistant-mcp">AI assistant</a> ·
   <a href="docs/USER-GUIDE.md">User guide</a> ·
   <a href="docs/legal/LEGAL-FRAMEWORK.md">Legal framework</a> ·
+  <a href="docs/COMPARISON.md">Comparison</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="#support-404me"><b>Sponsor</b></a>
 </p>
 
 > [!TIP]
-> **404ME is free and stays free – no subscription, no ads, no tracking.** Commercial removal services charge a yearly subscription for the same job. If 404ME saves you that, consider [sponsoring the project](https://github.com/sponsors/DamienDrash): it pays for keeping the broker catalog correct, for signed installers and for a legal review of the letters. [What your support pays for ↓](#support-404me)
+> **404ME is free and stays free – no subscription, no ads, no tracking.** Commercial removal services that cover Germany cost about €60–180 a year ([comparison](docs/COMPARISON.md)) and need your personal data, an account and often a power of attorney. If 404ME saves you that, consider [sponsoring the project](https://github.com/sponsors/DamienDrash): it pays for keeping the broker catalog correct, for signed installers and for a legal review of the letters. [What your support pays for ↓](#support-404me)
 
 > Status: **beta** · version 1.0.0-beta.1. Feature freeze: only bug fixes until 1.0.0. Meant for real cases; tell us about every bug. The letter templates have not been legally reviewed and are marked as such – nothing in 404ME is legal advice. What is needed for beta and stable (1.0.0) is listed in [docs/VERSIONING.md](docs/VERSIONING.md), progress with evidence in [ROADMAP.md](ROADMAP.md).
 
 ---
+
+## Why 404ME
+
+| | 404ME | Incogni | DeleteMe | Datenputzer | Optery | datenanfragen.de |
+|---|---|---|---|---|---|---|
+| Price | **free** | €11.98/month or €71.88/year (Unlimited €143.88/year) | $129–180/year | €5–7/month | $39–249/year | free |
+| 5 years | **€0** | €359–719 | $645 | about €195–300 | $195 and up | €0 |
+| Covers Germany / EU | **yes** | yes | selected countries | yes | no | yes |
+| Who sends the requests | you, from your own mailbox | Incogni, in your name | DeleteMe | Datenputzer | Optery, as your agent | you |
+| Your personal data goes to | **nobody – stays on your device** | Incogni | DeleteMe | Datenputzer | Optery | nobody |
+| Power of attorney / account | **none** | authorisation form, account | account | account | optional power of attorney, account | none |
+| Open source | **MIT or Apache-2.0** | not stated | not stated | not stated | not stated | MIT |
+| Deadlines, reminders, complaint to the authority | **yes** | repeat requests | rescans | unknown | rescans | no |
+| Brokers | 48, verified by hand | 420+ | not stated | over 100 | 375–620+ | company database |
+
+Cheapest plans for one person, as the vendors published them on 3 December 2026; Incogni's yearly price is shown as a 50 % discount. The paid services cover far more brokers and send and follow up for you; 404ME keeps everything on your device and costs nothing. More services (Kanary, Onerep, Privacy Bee, Aura, Norton), what each one does and does not do, and every source: **[docs/COMPARISON.md](docs/COMPARISON.md)**.
 
 ## What 404ME does
 
