@@ -1,14 +1,21 @@
 name: Container
 
 # Builds packaging/docker/Dockerfile and checks that the MCP server in it answers
-# initialize and tools/list over stdio.
+# initialize and tools/list over stdio. On a published release (or a manual run with a
+# version) the tested image goes to ghcr.io/damiendrash/404me.
 on:
   pull_request:
     paths: ["packaging/docker/**", ".github/workflows/docker.yml"]
   push:
     branches: [main]
     paths: ["packaging/docker/**", ".github/workflows/docker.yml"]
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to publish to ghcr.io (e.g. v1.0.0-rc.1); empty = build and test only"
+        required: false
 
 permissions:
   contents: read
@@ -17,27 +24,68 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build -t 404me packaging/docker
+      - name: Build
+        run: |
+          args=()
+          if [ -n "$TAG" ]; then
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "bad tag: $TAG"; exit 1; }
+            args+=(--build-arg "VERSION=$TAG")
+          fi
+          docker build "${args[@]}" \
+            --label org.opencontainers.image.source=https://github.com/DamienDrash/404me \
+            --label org.opencontainers.image.description="404ME MCP server: ask data brokers to delete your data under the GDPR" \
+            --label org.opencontainers.image.licenses="MIT OR Apache-2.0" \
+            -t 404me packaging/docker
       - name: MCP handshake
+        env:
+          FOUR04ME_DB_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
         run: |
           printf '%s\n' \
             '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
             '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
             '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_brokers","arguments":{}}}' \
-            | docker run -i --rm 404me > out.jsonl
+            | docker run -i --rm -e FOUR04ME_DB_KEY -v 404me-ci:/data 404me > out.jsonl
           python3 - <<'PY'
           import json
           r = {m["id"]: m for m in map(json.loads, open("out.jsonl")) if "id" in m}
           assert r[1]["result"]["serverInfo"]["name"] == "404me", r[1]
           tools = [t["name"] for t in r[2]["result"]["tools"]]
-          # The image installs the released program of the Dockerfile's VERSION:
-          # v1.0.0-rc.1 has 20 tools (data leak tools and leak_check_results).
-          assert len(tools) == 20, tools
+          # v1.0.0-rc.1 has 20 tools (data leak tools and leak_check_results);
+          # later releases may add tools.
+          assert len(tools) >= 20, tools
           assert not r[3]["result"].get("isError"), r[3]
           print("ok:", len(tools), "tools")
           PY
+      - name: Data persists in the volume, and only the right key opens it
+        env:
+          FOUR04ME_DB_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+        run: |
+          docker run --rm -e FOUR04ME_DB_KEY -v 404me-ci:/data 404me status
+          if docker run --rm -e FOUR04ME_DB_KEY=1111111111111111111111111111111111111111111111111111111111111111 \
+               -v 404me-ci:/data 404me status; then
+            echo "a wrong key opened the database"; exit 1
+          fi
+      - name: Push to ghcr.io
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image=ghcr.io/damiendrash/404me
+          tags=("${TAG#v}")
+          # "latest" only for stable releases; pre-releases get their version tag only.
+          [[ "$TAG" == *-* ]] || tags+=(latest)
+          for t in "${tags[@]}"; do
+            docker tag 404me "$image:$t"
+            docker push "$image:$t"
+          done

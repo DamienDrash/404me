@@ -4,6 +4,12 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Added
+- Container image on GitHub's registry for every release: `ghcr.io/damiendrash/404me` (docs/PACKAGING.md).
+
+### Fixed
+- Container: the image no longer carries a demo key and a database made with it. A new `/data` volume used to receive that database, and your own key could not open it; now the database is created with your key on the first start.
+
 ## [1.0.0-rc.1] – 2026-12-03
 
 Release candidate for 1.0.0: from now on only critical bugs are fixed. Stable follows after at least 7 days without a critical bug, with the nightly CI green every day and three internal test rounds on this candidate (ROADMAP S2). All findings of internal test round B2/1 (#34–#37) are fixed.
