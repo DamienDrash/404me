@@ -8,7 +8,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 
 ## Reifegrad
 
-**Aktuell: beta (`1.0.0-beta.1`, vorbereitet 2026-12-03; alle Beta-Kriterien mit Beleg erfüllt).** Davor alpha (`1.0.0-alpha.1`, veröffentlicht 2026-11-30 als Vorabversion). Nächste Stufe: release candidate (`1.0.0-rc.1`), dann stable 1.0.0 nach S2. Schema und Kriterien: [docs/VERSIONING.md](docs/VERSIONING.md). Ein Stufenwechsel braucht alle Haken der Zielstufe mit Beleg.
+**Aktuell: beta (`1.0.0-beta.1`, veröffentlicht 2026-12-03 als Vorabversion; alle Beta-Kriterien mit Beleg erfüllt).** Davor alpha (`1.0.0-alpha.1`, veröffentlicht 2026-11-30 als Vorabversion). Nächste Stufe: release candidate (`1.0.0-rc.1`), dann stable 1.0.0 nach S2. Schema und Kriterien: [docs/VERSIONING.md](docs/VERSIONING.md). Ein Stufenwechsel braucht alle Haken der Zielstufe mit Beleg.
 
 **Kriterien alpha**
 - [x] **A1 Kernabläufe Ende zu Ende in CLI und App** — Beleg: Funktionslauf 2026-11-30 (PO-STATUS Tageslog), M1.9
@@ -99,7 +99,7 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 
 - [x] **M6.1 Logo/App-Icon aus Vorlage in 1024 px** — Beleg: `assets/app-icon.png`, `assets/logo-*.png`
 - [x] **M6.2 Tastaturbedienung, Fokus, Kontrast, Hell/Dunkel** — Beleg: App-Bericht, `app/src/app.css`
-- [x] **M6.3 Test mit Screenreader (VoiceOver/NVDA)** — Beleg: B6, beide Läufe 2026-12-02 ohne Fehler „hoch“, Protokoll in docs/ACCESSIBILITY.md
+- [x] **M6.3 Test mit Screenreader (VoiceOver/NVDA)** — Beleg: B6, beide Läufe 2026-12-02 ohne Fehler „hoch“, Protokoll in docs/ACCESSIBILITY.md; offen: NVDA-Nachprüfung der beiden Ansage-Korrekturen (Schrittwechsel, Fall öffnen) auf beta.1 unter Windows
 - [x] **M6.4 Barrierefreiheit vorbereitet** — Beleg: Fokus auf Überschrift bei Bildschirmwechsel, Diagramm als Wochen-Regler per Pfeiltasten (Funktionslauf 2026-11-30), Farbfelder unter `forced-colors`, `svelte-check --fail-on-warnings` 0 Warnungen; axe-core 4: 0 Verstöße auf allen 6 Bildschirmen, Fallansicht und Dialog in hell und dunkel; Tastaturdurchlauf (Skip-Link, Tab-Reihenfolge, sichtbarer Fokus überall, ⌘1–6/⌘B/⌘K, Esc schließt Dialog) – Vorschau `npm run preview:mock`, 2026-11-30; docs/ACCESSIBILITY.md
 
 ## M7 · Dokumentation · Gewicht 5 · erfüllt: 5
