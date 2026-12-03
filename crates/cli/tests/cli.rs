@@ -1100,3 +1100,27 @@ fn test_round_findings_stay_fixed() {
     h.run(&["extend", &r, "2026-01-15"]).fails_with("after the deadline");
     h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-01");
 }
+
+/// Letter and web-form cases are exported as text, and the hint after `request`
+/// names the way each draft goes out (#36).
+#[test]
+fn letter_cases_export_as_text() {
+    let (h, pid) = Home::with_profile();
+    let out = h.run(&["request", "--profile", &pid, "--broker", "arnold-demmerer"]);
+    out.ok().has("By letter or web form (1)").lacks("send --all-drafts");
+    let r = out.refs().remove(0);
+    let out = h.run(&["draft", &r]);
+    out.ok().has(".txt").has("--channel letter");
+    let path = out
+        .stdout
+        .lines()
+        .next()
+        .unwrap()
+        .split(": ")
+        .nth(1)
+        .unwrap()
+        .trim()
+        .to_string();
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert!(text.contains(&r), "{text}");
+}

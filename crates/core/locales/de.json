@@ -212,7 +212,7 @@
   "cli.no_brokers": "Keine Datenhändler ausgewählt – nutze --broker, --category oder --all",
   "cli.draft_line": "Entwurf {ref}  {broker}  ({channel})",
   "cli.skipped": "{id} übersprungen: {reason}",
-  "cli.drafts_done": "{count} Entwürfe. Prüfen mit `404me show <ref>`, senden mit `404me send --all-drafts`.",
+  "cli.drafts_done": "{count} Entwürfe. Prüfen mit `404me show <ref>`.",
   "cli.deadline": "Frist: {date}",
   "cli.to": "An",
   "cli.subject": "Betreff",
@@ -383,5 +383,8 @@
   "cli.leaks_xon_consent_q": "Bist du einverstanden, dass deine E-Mail-Adressen bei einer Suche im Klartext an XposedOrNot gehen?",
   "cli.leaks_xon_saved": "Einwilligung gespeichert. Suche mit `404me leaks check --xon`; widerrufen mit `404me leaks xon --remove`.",
   "cli.leaks_xon_removed": "Einwilligung für XposedOrNot widerrufen.",
+  "cli.drafts_mail": "Per E-Mail ({count}): senden mit `404me send --all-drafts` (Mailkonto nötig, `404me mail`) oder als .eml für dein Mailprogramm mit `404me draft <ref>`.",
+  "cli.drafts_manual": "Per Brief oder Webformular ({count}): Text mit `404me draft <ref>` speichern, selbst senden oder ins Formular übertragen, danach `404me mark-sent <ref> --channel letter` bzw. `--channel web-form`.",
+  "cli.text_saved": "Text gespeichert: {path}\nNach dem Versand: `404me mark-sent {ref} --channel {channel}`",
   "cli.mandate_attach": "Hinweis: Das Schreiben sagt, die Vollmacht liege bei. Lege die von {name} unterschriebene Vollmacht bei (Druck: 404me mandate), als Anhang der E-Mail oder in den Brief, und hänge sie mit 404me attach an den Fall."
 }
