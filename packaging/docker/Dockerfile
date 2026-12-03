@@ -2,12 +2,12 @@
 # (Glama) and for people who prefer containers. It installs the released command line
 # program after checking it against the release's SHA256SUMS.
 #
-#   docker build -t 404me packaging/docker
-#   docker run -i --rm -v 404me-data:/data -e FOUR04ME_DB_KEY=<64 hex> 404me
+#   docker run -i --rm -v 404me-data:/data -e FOUR04ME_DB_KEY=<64 hex> ghcr.io/damiendrash/404me
+#   docker build -t 404me packaging/docker      # or build it yourself
 #
 # There is no keychain in a container: the database key comes from FOUR04ME_DB_KEY.
-# The image has a throwaway demo key and an empty database so automated checks can
-# start the server; for real use pass your own key and keep /data in a volume.
+# The image holds no key and no database; entrypoint.sh creates the database with your
+# key on the first start. Keep /data in a volume, and keep the key: it unlocks the data.
 # Debian 13 (glibc 2.41); the Linux program needs glibc 2.35 or newer.
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
@@ -30,10 +30,9 @@ RUN useradd --create-home --uid 10001 app && mkdir /data && chown app /data
 USER app
 WORKDIR /home/app
 
-# Demo key for automated checks only (not a secret: the database is empty).
-ENV FOUR04ME_HOME=/data \
-    FOUR04ME_DB_KEY=0000000000000000000000000000000000000000000000000000000000000000
-RUN 404me init
+COPY --chmod=0755 entrypoint.sh /usr/local/bin/404me-entrypoint
+ENV FOUR04ME_HOME=/data
+VOLUME /data
 
-ENTRYPOINT ["404me"]
+ENTRYPOINT ["404me-entrypoint"]
 CMD ["mcp"]
