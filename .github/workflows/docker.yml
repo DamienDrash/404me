@@ -36,7 +36,7 @@ jobs:
           assert r[1]["result"]["serverInfo"]["name"] == "404me", r[1]
           tools = [t["name"] for t in r[2]["result"]["tools"]]
           # The image installs the released program of the Dockerfile's VERSION:
-          # v1.0.0-beta.1 has 20 tools (data leak tools and leak_check_results).
+          # v1.0.0-rc.1 has 20 tools (data leak tools and leak_check_results).
           assert len(tools) == 20, tools
           assert not r[3]["result"].get("isError"), r[3]
           print("ok:", len(tools), "tools")
