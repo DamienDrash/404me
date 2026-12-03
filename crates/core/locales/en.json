@@ -385,5 +385,6 @@
   "cli.leaks_xon_removed": "Consent for XposedOrNot withdrawn.",
   "cli.drafts_mail": "By email ({count}): send with `404me send --all-drafts` (needs a mail account, `404me mail`) or export an .eml for your mail program with `404me draft <ref>`.",
   "cli.drafts_manual": "By letter or web form ({count}): save the text with `404me draft <ref>`, post it or fill in the form yourself, then `404me mark-sent <ref> --channel letter` or `--channel web-form`.",
-  "cli.text_saved": "Text saved: {path}\nAfter sending: `404me mark-sent {ref} --channel {channel}`"
+  "cli.text_saved": "Text saved: {path}\nAfter sending: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Note: the letter says the mandate is enclosed. Enclose the mandate signed by {name} (print it with 404me mandate) as an email attachment or in the envelope, and add it to the case with 404me attach."
 }

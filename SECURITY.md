@@ -30,6 +30,10 @@ The full threat model – assets, trust boundaries, STRIDE table with file refer
 - `Cargo.lock` is committed; release builds use `--locked`.
 - `cargo audit` runs on every push and pull request (CI job *Security audit*). Known advisories that cannot be fixed yet are listed with a reason in [`.cargo/audit.toml`](.cargo/audit.toml) – nothing is ignored silently.
 
+## Continuity
+
+404ME has one maintainer. So that the project, its releases and the catalog do not become orphaned if the maintainer can no longer act, a successor is designated for the maintainer's GitHub account ([account successor](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-access-to-your-personal-repositories/maintaining-ownership-continuity-of-your-personal-accounts-repositories)). The successor can archive the repository or transfer it to a new owner. Until then they have no access to the repository. Everything needed to rebuild a release is in the repository and [docs/RELEASING.md](docs/RELEASING.md), except the signing keys, which a new owner replaces with their own.
+
 ## Verifying a download
 
 Every release carries a `SHA256SUMS` file over all assets and GitHub build-provenance attestations. How to check them (and how to reproduce a CLI build) is described in [docs/RELEASING.md](docs/RELEASING.md#verifying-a-release).

@@ -385,5 +385,6 @@
   "cli.leaks_xon_removed": "XposedOrNot için onay geri çekildi.",
   "cli.drafts_mail": "E-posta ile ({count}): `404me send --all-drafts` ile gönderin (e-posta hesabı gerekir, `404me mail`) ya da `404me draft <ref>` ile e-posta programınız için .eml dışa aktarın.",
   "cli.drafts_manual": "Mektup veya web formu ile ({count}): metni `404me draft <ref>` ile kaydedin, kendiniz gönderin ya da formu doldurun, ardından `404me mark-sent <ref> --channel letter` veya `--channel web-form`.",
-  "cli.text_saved": "Metin kaydedildi: {path}\nGönderdikten sonra: `404me mark-sent {ref} --channel {channel}`"
+  "cli.text_saved": "Metin kaydedildi: {path}\nGönderdikten sonra: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Not: Mektupta vekâletnamenin ekte olduğu yazıyor. {name} tarafından imzalanan vekâletnameyi (yazdırmak için: 404me mandate) e-postaya ya da zarfa ekleyin ve 404me attach ile dosyaya ekleyin."
 }

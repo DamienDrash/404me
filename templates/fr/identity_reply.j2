@@ -16,4 +16,6 @@ Conformément à l'article 12, paragraphe 6, du RGPD, des informations suppléme
 Ces informations devraient, selon moi, permettre le rattachement. Je vous prie donc de traiter la demande sans autre retard dans le délai prévu à l'article 12, paragraphe 3, du RGPD.
 
 Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

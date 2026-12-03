@@ -54,4 +54,6 @@ Questi dati servono esclusivamente all'abbinamento. Ai sensi dell'articolo 12, p
 Vi prego di informarmi delle iniziative intraprese senza ingiustificato ritardo e, comunque, al più tardi entro un mese dal ricevimento della richiesta (articolo 12, paragrafo 3, del GDPR), ossia entro il {{ request.deadline }}, a questo indirizzo e-mail, indicando il riferimento {{ request.ref }}.
 
 Distinti saluti
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

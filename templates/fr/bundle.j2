@@ -54,4 +54,6 @@ Ces informations servent exclusivement à l'identification dans vos fichiers. Co
 Je vous prie de m'informer des mesures prises dans les meilleurs délais et en tout état de cause dans un délai d'un mois à compter de la réception de la demande (article 12, paragraphe 3, du RGPD), soit au plus tard le {{ request.deadline }}, à cette adresse e-mail, en indiquant la référence {{ request.ref }}.
 
 Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

@@ -16,4 +16,6 @@ Under Art. 12(6) GDPR additional information may only be requested where there a
 With these details matching should, in my view, be possible. Please therefore process the request without further delay within the time limit of Art. 12(3) GDPR.
 
 Yours faithfully
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

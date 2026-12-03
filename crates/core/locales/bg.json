@@ -385,5 +385,6 @@
   "cli.leaks_xon_removed": "Съгласието за XposedOrNot е оттеглено.",
   "cli.drafts_mail": "По имейл ({count}): изпратете с `404me send --all-drafts` (нужен е пощенски акаунт, `404me mail`) или експортирайте .eml за пощенската програма с `404me draft <ref>`.",
   "cli.drafts_manual": "С писмо или уеб формуляр ({count}): запазете текста с `404me draft <ref>`, изпратете го или попълнете формуляра сами, после `404me mark-sent <ref> --channel letter` или `--channel web-form`.",
-  "cli.text_saved": "Текстът е запазен: {path}\nСлед изпращане: `404me mark-sent {ref} --channel {channel}`"
+  "cli.text_saved": "Текстът е запазен: {path}\nСлед изпращане: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Бележка: в писмото пише, че пълномощното е приложено. Приложете пълномощното, подписано от {name} (отпечатване: 404me mandate), към имейла или в плика и го добавете към случая с 404me attach."
 }

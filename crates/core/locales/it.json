@@ -385,5 +385,6 @@
   "cli.leaks_xon_removed": "Consenso per XposedOrNot revocato.",
   "cli.drafts_mail": "Via e-mail ({count}): inviale con `404me send --all-drafts` (serve un account di posta, `404me mail`) o esporta un .eml per il tuo programma di posta con `404me draft <ref>`.",
   "cli.drafts_manual": "Per lettera o modulo web ({count}): salva il testo con `404me draft <ref>`, spediscilo o compila il modulo tu stesso, poi `404me mark-sent <ref> --channel letter` o `--channel web-form`.",
-  "cli.text_saved": "Testo salvato: {path}\nDopo l’invio: `404me mark-sent {ref} --channel {channel}`"
+  "cli.text_saved": "Testo salvato: {path}\nDopo l’invio: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Nota: la lettera dice che la delega è allegata. Allega la delega firmata da {name} (stampala con 404me mandate) all’e-mail o nella busta, e aggiungila al caso con 404me attach."
 }

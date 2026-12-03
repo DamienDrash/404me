@@ -35,9 +35,9 @@ jobs:
           r = {m["id"]: m for m in map(json.loads, open("out.jsonl")) if "id" in m}
           assert r[1]["result"]["serverInfo"]["name"] == "404me", r[1]
           tools = [t["name"] for t in r[2]["result"]["tools"]]
-          # The image installs a released program: 12 tools up to v1.0.0-alpha.1,
-          # 19 from the release with the data leak tools on.
-          assert len(tools) in (12, 19), tools
+          # The image installs the released program of the Dockerfile's VERSION:
+          # v1.0.0-beta.1 has 20 tools (data leak tools and leak_check_results).
+          assert len(tools) == 20, tools
           assert not r[3]["result"].get("isError"), r[3]
           print("ok:", len(tools), "tools")
           PY

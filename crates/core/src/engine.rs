@@ -564,9 +564,11 @@ impl Engine {
         if r.body.contains(&new) {
             return Ok(false);
         }
-        // The text states the deadline as of the last refresh, some day since creation.
-        let mut day = at;
-        while day >= r.created_at - Duration::days(1) {
+        // The text states the deadline as of the last refresh: some day between creation
+        // and today, or `at` itself (a letter marked as sent on an earlier day, #34).
+        let earliest = r.created_at.min(at) - Duration::days(1);
+        let mut day = at.max(Utc::now());
+        while day >= earliest {
             let old = fmt_date(deadlines::response_deadline(day), &lang);
             if r.body.contains(&old) {
                 r.body = r.body.replace(&old, &new);
@@ -801,6 +803,12 @@ impl Engine {
                 "sentInFuture",
                 "the send date lies in the future",
             )));
+        }
+        // A letter or form text handed out on `at` states the deadline from that day,
+        // as the stored deadline does, so letter and reminder agree (#34). An exported
+        // .eml (channel "draft") went out exactly as exported and is kept as it is.
+        if channel != Channel::Draft {
+            self.refresh_deadline_text(&mut r, at)?;
         }
         self.mark_sent(&mut r, channel, at)?;
         // Keep the .eml the user sent from their own mail program as evidence.

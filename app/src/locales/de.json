@@ -700,7 +700,8 @@
       "hintUser": "von dir festgelegt.",
       "hintStatus": "beim Abschluss angenommen (keine passende Antwort gespeichert); korrigiere es, falls es nicht stimmt."
     },
-    "unreviewed": "Diese Briefvorlage ({language}) ist noch nicht juristisch geprüft. Lies das Schreiben, bevor du es sendest."
+    "unreviewed": "Diese Briefvorlage ({language}) ist noch nicht juristisch geprüft. Lies das Schreiben, bevor du es sendest.",
+    "mandateAttach": "Das Schreiben sagt, die Vollmacht liege bei: Lege die von {name} unterschriebene Vollmacht bei (Profile → Vollmacht erstellen) und hänge sie danach als Beleg an diesen Fall."
   },
   "form": {
     "windowTitle": "Formular – {name}",

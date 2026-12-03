@@ -385,5 +385,6 @@
   "cli.leaks_xon_removed": "Согласие для XposedOrNot отозвано.",
   "cli.drafts_mail": "По e-mail ({count}): отправьте с помощью `404me send --all-drafts` (нужна учётная запись почты, `404me mail`) или экспортируйте .eml для почтовой программы: `404me draft <ref>`.",
   "cli.drafts_manual": "Письмом или через веб-форму ({count}): сохраните текст с помощью `404me draft <ref>`, отправьте его или заполните форму сами, затем `404me mark-sent <ref> --channel letter` или `--channel web-form`.",
-  "cli.text_saved": "Текст сохранён: {path}\nПосле отправки: `404me mark-sent {ref} --channel {channel}`"
+  "cli.text_saved": "Текст сохранён: {path}\nПосле отправки: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Примечание: в письме сказано, что доверенность приложена. Приложите доверенность, подписанную {name} (распечатать: 404me mandate), к письму или e-mail и добавьте её к делу командой 404me attach."
 }

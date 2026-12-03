@@ -385,5 +385,6 @@
   "cli.leaks_xon_removed": "Consentimiento para XposedOrNot retirado.",
   "cli.drafts_mail": "Por correo ({count}): envíalos con `404me send --all-drafts` (necesita una cuenta de correo, `404me mail`) o exporta un .eml para tu programa de correo con `404me draft <ref>`.",
   "cli.drafts_manual": "Por carta o formulario web ({count}): guarda el texto con `404me draft <ref>`, envíalo o rellena el formulario tú mismo y luego `404me mark-sent <ref> --channel letter` o `--channel web-form`.",
-  "cli.text_saved": "Texto guardado: {path}\nDespués del envío: `404me mark-sent {ref} --channel {channel}`"
+  "cli.text_saved": "Texto guardado: {path}\nDespués del envío: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Nota: la carta dice que se adjunta la autorización. Adjunte la autorización firmada por {name} (imprímala con 404me mandate) al correo o en el sobre, y añádala al caso con 404me attach."
 }

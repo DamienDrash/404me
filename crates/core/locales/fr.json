@@ -385,5 +385,6 @@
   "cli.leaks_xon_removed": "Consentement pour XposedOrNot retiré.",
   "cli.drafts_mail": "Par e-mail ({count}) : envoyez avec `404me send --all-drafts` (compte e-mail nécessaire, `404me mail`) ou exportez un .eml pour votre messagerie avec `404me draft <ref>`.",
   "cli.drafts_manual": "Par lettre ou formulaire web ({count}) : enregistrez le texte avec `404me draft <ref>`, envoyez-le ou remplissez le formulaire vous-même, puis `404me mark-sent <ref> --channel letter` ou `--channel web-form`.",
-  "cli.text_saved": "Texte enregistré : {path}\nAprès l’envoi : `404me mark-sent {ref} --channel {channel}`"
+  "cli.text_saved": "Texte enregistré : {path}\nAprès l’envoi : `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Remarque : la lettre indique que le mandat est joint. Joignez le mandat signé par {name} (à imprimer avec 404me mandate) en pièce jointe ou dans l’enveloppe, et ajoutez-le au dossier avec 404me attach."
 }

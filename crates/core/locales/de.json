@@ -385,5 +385,6 @@
   "cli.leaks_xon_removed": "Einwilligung für XposedOrNot widerrufen.",
   "cli.drafts_mail": "Per E-Mail ({count}): senden mit `404me send --all-drafts` (Mailkonto nötig, `404me mail`) oder als .eml für dein Mailprogramm mit `404me draft <ref>`.",
   "cli.drafts_manual": "Per Brief oder Webformular ({count}): Text mit `404me draft <ref>` speichern, selbst senden oder ins Formular übertragen, danach `404me mark-sent <ref> --channel letter` bzw. `--channel web-form`.",
-  "cli.text_saved": "Text gespeichert: {path}\nNach dem Versand: `404me mark-sent {ref} --channel {channel}`"
+  "cli.text_saved": "Text gespeichert: {path}\nNach dem Versand: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Hinweis: Das Schreiben sagt, die Vollmacht liege bei. Lege die von {name} unterschriebene Vollmacht bei (Druck: 404me mandate), als Anhang der E-Mail oder in den Brief, und hänge sie mit 404me attach an den Fall."
 }

@@ -54,4 +54,6 @@ Diese Angaben dienen ausschließlich der Zuordnung. Zusätzliche Informationen z
 Bitte teilen Sie mir die ergriffenen Maßnahmen unverzüglich, spätestens innerhalb eines Monats nach Eingang (Art. 12 Abs. 3 DSGVO), also bis zum {{ request.deadline }}, an diese E-Mail-Adresse mit. Bitte geben Sie bei Rückfragen die Referenz {{ request.ref }} an.
 
 Mit freundlichen Grüßen
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}
