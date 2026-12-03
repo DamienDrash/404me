@@ -319,6 +319,20 @@ fn draft_deadline_is_refreshed_until_sent_then_frozen() {
     // Sent letters are never rewritten.
     let again = e.refresh_draft(&r.id).unwrap();
     assert_eq!(again.body, r.body);
+
+    // A printed letter marked as sent on an earlier day states the deadline from
+    // that day, like the stored deadline (#34).
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap_or_else(|_| {
+            let other = e.catalog.brokers.iter().find(|b| b.id != "beispiel-adress").unwrap();
+            e.create_request(&p.id, &other.id, &CreateOptions::default()).unwrap()
+        });
+    let sent = Utc::now() - Duration::days(20);
+    let r = e.mark_sent_manually(&r.id, Channel::Letter, Some(sent), None).unwrap();
+    assert_eq!(r.deadline_at, Some(response_deadline(sent)));
+    assert!(r.body.contains(&fmt(response_deadline(sent))), "{}", r.body);
+    assert!(!r.body.contains(&today), "{}", r.body);
 }
 
 #[test]
