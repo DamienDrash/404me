@@ -387,5 +387,6 @@
   "cli.unknown_status": "Stato sconosciuto {value}; validi: {list}",
   "cli.mandate_past": "La data di fine della delega (--valid-until) è nel passato.",
   "cli.reminder_exists": "Esiste già una bozza di sollecito: {ref}",
-  "cli.needs_terminal": "Questo passaggio pone una domanda, ma non c'è un terminale. Usa {flag}."
+  "cli.needs_terminal": "Questo passaggio pone una domanda, ma non c'è un terminale. Usa {flag}.",
+  "cli.col_person": "Persona"
 }

@@ -387,5 +387,6 @@
   "cli.unknown_status": "unknown status {value}; valid: {list}",
   "cli.mandate_past": "The mandate's end date (--valid-until) lies in the past.",
   "cli.reminder_exists": "A reminder draft already exists: {ref}",
-  "cli.needs_terminal": "This step asks a question, but there is no terminal. Use {flag}."
+  "cli.needs_terminal": "This step asks a question, but there is no terminal. Use {flag}.",
+  "cli.col_person": "Person"
 }

@@ -387,5 +387,6 @@
   "cli.unknown_status": "Statut inconnu {value} ; valeurs valides : {list}",
   "cli.mandate_past": "La date de fin du mandat (--valid-until) est passée.",
   "cli.reminder_exists": "Un brouillon de relance existe déjà : {ref}",
-  "cli.needs_terminal": "Cette étape pose une question, mais il n'y a pas de terminal. Utilisez {flag}."
+  "cli.needs_terminal": "Cette étape pose une question, mais il n'y a pas de terminal. Utilisez {flag}.",
+  "cli.col_person": "Personne"
 }

@@ -5,7 +5,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 ## [Unreleased]
 
 ### Fixed
-- **Command line polish from test round B2/1** (#37): a mandate cannot end in the past and names the recipient once; `remind` shows the reminder `tick` already drafted instead of a second one; `escalate --to ""` is refused; `complaint-filed` with a case reference points to the case's complaint; the hint after `found` names `--profile`; without a terminal, `request`, `leaks import` and `profile add` name the flag or command to use instead of "not a terminal"; `set-status` lists the valid statuses; an empty `brokers --search` says so; French "néant" instead of "aucun".
+- **Command line polish from test round B2/1** (#37): a mandate cannot end in the past and names the recipient once; `remind` shows the reminder `tick` already drafted instead of a second one; `escalate --to ""` is refused; `complaint-filed` with a case reference points to the case's complaint; the hint after `found` names `--profile`; without a terminal, `request`, `leaks import` and `profile add` name the flag or command to use instead of "not a terminal"; `set-status` lists the valid statuses; `dashboard` of several people shows a person column; an empty `brokers --search` says so; French "néant" instead of "aucun".
 
 ## [1.0.0-beta.1] – 2026-12-03
 

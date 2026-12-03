@@ -387,5 +387,6 @@
   "cli.unknown_status": "Неизвестный статус {value}; допустимые: {list}",
   "cli.mandate_past": "Дата окончания доверенности (--valid-until) уже прошла.",
   "cli.reminder_exists": "Черновик напоминания уже есть: {ref}",
-  "cli.needs_terminal": "Этот шаг задаёт вопрос, но терминала нет. Используйте {flag}."
+  "cli.needs_terminal": "Этот шаг задаёт вопрос, но терминала нет. Используйте {flag}.",
+  "cli.col_person": "Лицо"
 }

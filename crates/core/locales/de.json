@@ -387,5 +387,6 @@
   "cli.unknown_status": "Unbekannter Status {value}; gültig: {list}",
   "cli.mandate_past": "Das Ende der Vollmacht (--valid-until) liegt in der Vergangenheit.",
   "cli.reminder_exists": "Es gibt schon einen Erinnerungsentwurf: {ref}",
-  "cli.needs_terminal": "Dieser Schritt stellt eine Frage, aber es gibt kein Terminal. Verwende {flag}."
+  "cli.needs_terminal": "Dieser Schritt stellt eine Frage, aber es gibt kein Terminal. Verwende {flag}.",
+  "cli.col_person": "Person"
 }

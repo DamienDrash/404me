@@ -1134,4 +1134,7 @@ fn cli_polish_findings_stay_fixed() {
     // A second profile without a terminal: name the flag instead of "not a terminal".
     h.import(ERIKA);
     h.run(&["request", "--broker", "schufa"]).fails_with("--profile");
+
+    // The dashboard of several people says whose row it is.
+    h.run(&["dashboard"]).ok().has("Person").has("Max Muster");
 }

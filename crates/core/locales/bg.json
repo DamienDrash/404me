@@ -387,5 +387,6 @@
   "cli.unknown_status": "Неизвестен статус {value}; валидни: {list}",
   "cli.mandate_past": "Крайната дата на пълномощното (--valid-until) е в миналото.",
   "cli.reminder_exists": "Вече има чернова на напомняне: {ref}",
-  "cli.needs_terminal": "Тази стъпка задава въпрос, но няма терминал. Използвайте {flag}."
+  "cli.needs_terminal": "Тази стъпка задава въпрос, но няма терминал. Използвайте {flag}.",
+  "cli.col_person": "Лице"
 }

@@ -387,5 +387,6 @@
   "cli.unknown_status": "Estado desconocido {value}; válidos: {list}",
   "cli.mandate_past": "La fecha de fin del poder (--valid-until) ya ha pasado.",
   "cli.reminder_exists": "Ya existe un borrador de recordatorio: {ref}",
-  "cli.needs_terminal": "Este paso hace una pregunta, pero no hay terminal. Usa {flag}."
+  "cli.needs_terminal": "Este paso hace una pregunta, pero no hay terminal. Usa {flag}.",
+  "cli.col_person": "Persona"
 }

@@ -1207,21 +1207,33 @@ fn run() -> Result<()> {
             if d.totals.attention > 0 {
                 println!("{}", tf("cli.attention", &[("count", &d.totals.attention.to_string())]));
             }
+            // Rows of several people: say whose row it is (B2 round 1).
+            let names: std::collections::HashMap<String, String> =
+                e.store.profiles()?.into_iter().map(|p| (p.id, p.full_name)).collect();
+            let several = pid.is_none() && names.len() > 1;
             let mut table = new_table();
-            table.set_header([
+            let mut header = vec![
                 t("cli.col_broker"),
                 t("cli.col_country"),
                 t("cli.col_state"),
                 t("cli.col_since"),
                 t("cli.col_source"),
                 t("cli.col_next"),
-            ]);
+            ];
+            if several {
+                header.insert(0, t("cli.col_person"));
+            }
+            table.set_header(header);
             for r in &d.brokers {
                 let source = match (r.source.kind.as_str(), r.source.at) {
                     ("none", _) | (_, None) => String::new(),
                     (k, Some(at)) => tf(&format!("source.{k}"), &[("date", &day(at))]),
                 };
-                table.add_row([
+                let mut row = vec![];
+                if several {
+                    row.push(names.get(&r.profile_id).cloned().unwrap_or_default());
+                }
+                row.extend([
                     r.broker_name.clone(),
                     r.country.clone(),
                     r.state_label.clone(),
@@ -1229,6 +1241,7 @@ fn run() -> Result<()> {
                     source,
                     r.next_step.clone().unwrap_or_default(),
                 ]);
+                table.add_row(row);
             }
             println!("{table}");
             let now = Utc::now();

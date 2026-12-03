@@ -387,5 +387,6 @@
   "cli.unknown_status": "Bilinmeyen durum {value}; geçerli olanlar: {list}",
   "cli.mandate_past": "Vekâletnamenin bitiş tarihi (--valid-until) geçmişte.",
   "cli.reminder_exists": "Zaten bir hatırlatma taslağı var: {ref}",
-  "cli.needs_terminal": "Bu adım bir soru soruyor ama terminal yok. {flag} kullanın."
+  "cli.needs_terminal": "Bu adım bir soru soruyor ama terminal yok. {flag} kullanın.",
+  "cli.col_person": "Kişi"
 }
