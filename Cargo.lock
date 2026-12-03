@@ -1549,7 +1549,7 @@ dependencies = [
 
 [[package]]
 name = "four04me-app"
-version = "1.0.0-beta.1"
+version = "1.0.0-rc.1"
 dependencies = [
  "chrono",
  "four04me-core",
@@ -1563,7 +1563,7 @@ dependencies = [
 
 [[package]]
 name = "four04me-cli"
-version = "1.0.0-beta.1"
+version = "1.0.0-rc.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1578,7 +1578,7 @@ dependencies = [
 
 [[package]]
 name = "four04me-core"
-version = "1.0.0-beta.1"
+version = "1.0.0-rc.1"
 dependencies = [
  "chrono",
  "directories",

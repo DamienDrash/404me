@@ -3,8 +3,8 @@
 **Phase:** 2 (Umsetzung)
 **Fortschritt:** 97,5 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
-**Version:** 1.0.0-beta.1 (veröffentlicht 2026-12-03 als Vorabversion; davor 1.0.0-alpha.1, veröffentlicht 2026-11-30 als Vorabversion)
-**Reifegrad:** beta — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
+**Version:** 1.0.0-rc.1 (vorbereitet 2026-12-03; davor 1.0.0-beta.1, veröffentlicht 2026-12-03 als Vorabversion)
+**Reifegrad:** release candidate — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
 **Vertrieb:** in Entwicklung
 **Plattformen:** macOS, Windows, Linux (Desktop + CLI)
 
@@ -165,6 +165,11 @@
 ### 2026-12-03 (Wechsel auf beta vorbereitet)
 - B7 vor beta erneut geprüft: kein offener Fehler „hoch“ (Belege in ROADMAP B7). Damit sind B1–B7 erfüllt.
 - Version auf `1.0.0-beta.1` gehoben (Cargo, App, CLI-Abhängigkeit, README-Status und Abzeichen, CHANGELOG-Abschnitt), `scripts/check-version.sh v1.0.0-beta.1` grün. Nächste Schritte nach dem Merge: Tag `v1.0.0-beta.1`, signierte macOS-DMG mit `scripts/release-macos.sh --upload`, Release veröffentlichen, Paketmanifeste und llms-install.md auf die neue Version, Glama-Release (Aufgabe A).
+
+### 2026-12-03 (Wechsel auf release candidate vorbereitet)
+- Alle Funde aus B2/1 behoben: #34 (PR #39), #35 (PR #40), #36 (PR #44), #37 (PR #45). Offen sind nur #7 und #1 (Community, kein Fehler).
+- B7 erneut geprüft: kein offener Fehler „hoch“.
+- Version auf `1.0.0-rc.1` gehoben (Cargo, App, CLI-Abhängigkeit, README-Status und Abzeichen, CHANGELOG-Abschnitt). Ab dem Release zählt S2: ≥ 7 Tage rc ohne kritischen Fehler, nächtliche CI jeden Tag grün, drei interne Testrunden auf rc.1.
 
 ## WORKER-ENDE
 

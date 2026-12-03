@@ -2,7 +2,7 @@
 
 All facts about other services were read on **3 December 2026** from the sources linked below each table, mostly the vendors' own pricing pages and help centres. Prices are shown in the currency the page used, for one person, without tax; promotions, regional prices and taxes differ. Where a vendor's page refused automated access, the fact comes from a search snippet or a review and is marked *(not verified at source)*. *unknown* means the sources did not say. If something here is out of date or wrong, please [open an issue](https://github.com/DamienDrash/404me/issues) with a source.
 
-404ME's own column describes version 1.0.0-beta.1.
+404ME's own column describes version 1.0.0-rc.1.
 
 ## What it costs
 
