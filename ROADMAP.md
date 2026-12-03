@@ -1,6 +1,6 @@
 # ROADMAP · 404ME
 
-**Stand:** 2026-12-03 · **Fortschritt: 95,0 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
+**Stand:** 2026-12-03 · **Fortschritt: 97,5 %** (gewichtet, belegt; je Meilenstein Gewicht × erledigt/gesamt)
 
 404ME – Person not found: freie, lokal laufende Software (CLI und Desktop-App), mit der Privatpersonen und Organisationen Datenbroker nach DSGVO zur Löschung auffordern, Fristen verfolgen und Beschwerden vorbereiten. „Fertig“ heißt: Installer für macOS (signiert und notarisiert), Windows und Linux, Vorlagen mit Quellen (juristische Prüfung wird nachgetragen, bis dahin gekennzeichnet), gepflegter Katalog, öffentlich im Einsatz.
 
@@ -95,11 +95,11 @@ Referenzdokumente: [Konzept](docs/CONCEPT.md) · [Rechtsrahmen](docs/legal/LEGAL
 - [ ] 👤 **M5.5 Juristisches Review der übersetzten Vorlagen (FR, ES, IT, RU, BG, TR)** — maschinell übersetzt, siehe Offene Frage 5
 - [x] **M5.4 Markenprüfung „404ME“ (DPMA/EUIPO) und Domain** — entfällt: Entscheidung Damien 2026-11-30, bewusst verzichtet
 
-## M6 · Barrierefreiheit und Gestaltung · Gewicht 10 · erfüllt: 7,5
+## M6 · Barrierefreiheit und Gestaltung · Gewicht 10 · erfüllt: 10
 
 - [x] **M6.1 Logo/App-Icon aus Vorlage in 1024 px** — Beleg: `assets/app-icon.png`, `assets/logo-*.png`
 - [x] **M6.2 Tastaturbedienung, Fokus, Kontrast, Hell/Dunkel** — Beleg: App-Bericht, `app/src/app.css`
-- [ ] **M6.3 Test mit Screenreader (VoiceOver/NVDA)** — Protokoll in docs/ACCESSIBILITY.md
+- [x] **M6.3 Test mit Screenreader (VoiceOver/NVDA)** — Beleg: B6, beide Läufe 2026-12-02 ohne Fehler „hoch“, Protokoll in docs/ACCESSIBILITY.md
 - [x] **M6.4 Barrierefreiheit vorbereitet** — Beleg: Fokus auf Überschrift bei Bildschirmwechsel, Diagramm als Wochen-Regler per Pfeiltasten (Funktionslauf 2026-11-30), Farbfelder unter `forced-colors`, `svelte-check --fail-on-warnings` 0 Warnungen; axe-core 4: 0 Verstöße auf allen 6 Bildschirmen, Fallansicht und Dialog in hell und dunkel; Tastaturdurchlauf (Skip-Link, Tab-Reihenfolge, sichtbarer Fokus überall, ⌘1–6/⌘B/⌘K, Esc schließt Dialog) – Vorschau `npm run preview:mock`, 2026-11-30; docs/ACCESSIBILITY.md
 
 ## M7 · Dokumentation · Gewicht 5 · erfüllt: 5
