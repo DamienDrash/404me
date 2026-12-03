@@ -1,7 +1,7 @@
 {
   "name": "404me-app",
   "private": true,
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-rc.1",
   "description": "404ME – Person not found. Desktop app (Tauri 2 + Svelte 5).",
   "license": "MIT OR Apache-2.0",
   "type": "module",

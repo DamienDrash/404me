@@ -4,9 +4,20 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] – 2026-12-03
+
+Release candidate for 1.0.0: from now on only critical bugs are fixed. Stable follows after at least 7 days without a critical bug, with the nightly CI green every day and three internal test rounds on this candidate (ROADMAP S2). All findings of internal test round B2/1 (#34–#37) are fixed.
+
 ### Fixed
+- **Deadline in letters from the send date** (#34): a printed letter or form text marked as sent on an earlier day states the deadline from that day, like the stored deadline, so letter and reminder agree. An exported .eml stays exactly as it was exported.
+- **Letters for a represented person** (#35): they end with the representative's address and email (all eight languages), and CLI and app say to enclose the mandate signed by the person and attach it to the case.
+- **Letter and web-form cases export as text** (#36): `404me draft <ref>` saves their text (recipient or form address, subject, letter) to print or copy into the form and names the `mark-sent` channel; after `request`, the hint says how each draft goes out instead of always suggesting `send --all-drafts`.
 - **Command line polish from test round B2/1** (#37): a mandate cannot end in the past and names the recipient once; `remind` shows the reminder `tick` already drafted instead of a second one; `escalate --to ""` is refused; `complaint-filed` with a case reference points to the case's complaint; the hint after `found` names `--profile`; without a terminal, `request`, `leaks import` and `profile add` name the flag or command to use instead of "not a terminal"; `set-status` lists the valid statuses; `dashboard` of several people shows a person column; an empty `brokers --search` says so; French "néant" instead of "aucun".
 - **Command line in your language** (#37): errors from the core are shown in the interface language (kind and message, as in the app; where the app points to a screen, the CLI names its command), "not found" errors for requests, people and leaks carry a code; `broker <id>` shows labelled fields instead of raw YAML (`--yaml` keeps the catalog entry); `send` without `--yes` and any other question without a terminal say what to do.
+
+### Documentation
+- README compares 404ME with paid removal services, cost first; the full comparison with sources is in docs/COMPARISON.md.
+- SECURITY.md: continuity – a successor is designated for the maintainer's GitHub account.
 
 ## [1.0.0-beta.1] – 2026-12-03
 
