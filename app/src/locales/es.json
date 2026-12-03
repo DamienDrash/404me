@@ -714,7 +714,8 @@
       "hintUser": "fijado por ti.",
       "hintStatus": "supuesto al cerrar el caso (no hay respuesta correspondiente guardada); corrígelo si no es correcto."
     },
-    "unreviewed": "Esta plantilla de carta ({language}) aún no ha sido revisada jurídicamente. Lee la carta antes de enviarla."
+    "unreviewed": "Esta plantilla de carta ({language}) aún no ha sido revisada jurídicamente. Lee la carta antes de enviarla.",
+    "mandateAttach": "La carta dice que se adjunta la autorización: adjunte la autorización firmada por {name} (Perfiles → Crear autorización) y añádala después a este caso como prueba."
   },
   "form": {
     "windowTitle": "Formulario – {name}",

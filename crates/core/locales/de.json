@@ -212,7 +212,7 @@
   "cli.no_brokers": "Keine Datenhändler ausgewählt – nutze --broker, --category oder --all",
   "cli.draft_line": "Entwurf {ref}  {broker}  ({channel})",
   "cli.skipped": "{id} übersprungen: {reason}",
-  "cli.drafts_done": "{count} Entwürfe. Prüfen mit `404me show <ref>`, senden mit `404me send --all-drafts`.",
+  "cli.drafts_done": "{count} Entwürfe. Prüfen mit `404me show <ref>`.",
   "cli.deadline": "Frist: {date}",
   "cli.to": "An",
   "cli.subject": "Betreff",
@@ -425,5 +425,9 @@
   "cli.err.xonConsent": "Die Suche bei XposedOrNot sendet deine E-Mail-Adressen im Klartext dorthin – stimme dem zuerst mit `404me leaks xon` zu.",
   "cli.err.leakUnknown": "{a} ist nicht in der Liste der Datenlecks – aktualisiere sie mit `404me leaks update`.",
   "cli.err.caseCompleted": "Fall {a} ist abgeschlossen. Eine neue Anfrage ist erst möglich, wenn deine Daten wiedergefunden und erfasst wurden (`404me found`).",
-  "cli.err.draftNotSent": "{a} ist ein Entwurf – sende ihn oder erfasse, dass du ihn selbst gesendet hast (`404me mark-sent`)."
+  "cli.err.draftNotSent": "{a} ist ein Entwurf – sende ihn oder erfasse, dass du ihn selbst gesendet hast (`404me mark-sent`).",
+  "cli.drafts_mail": "Per E-Mail ({count}): senden mit `404me send --all-drafts` (Mailkonto nötig, `404me mail`) oder als .eml für dein Mailprogramm mit `404me draft <ref>`.",
+  "cli.drafts_manual": "Per Brief oder Webformular ({count}): Text mit `404me draft <ref>` speichern, selbst senden oder ins Formular übertragen, danach `404me mark-sent <ref> --channel letter` bzw. `--channel web-form`.",
+  "cli.text_saved": "Text gespeichert: {path}\nNach dem Versand: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Hinweis: Das Schreiben sagt, die Vollmacht liege bei. Lege die von {name} unterschriebene Vollmacht bei (Druck: 404me mandate), als Anhang der E-Mail oder in den Brief, und hänge sie mit 404me attach an den Fall."
 }

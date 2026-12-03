@@ -212,7 +212,7 @@
   "cli.no_brokers": "Nessun broker selezionato – usa --broker, --category o --all",
   "cli.draft_line": "Bozza {ref}  {broker}  ({channel})",
   "cli.skipped": "saltato {id}: {reason}",
-  "cli.drafts_done": "{count} bozze. Controllale con `404me show <ref>`, inviale con `404me send --all-drafts`.",
+  "cli.drafts_done": "{count} bozze. Controllale con `404me show <ref>`.",
   "cli.deadline": "Termine: {date}",
   "cli.to": "A",
   "cli.subject": "Oggetto",
@@ -425,5 +425,9 @@
   "cli.err.xonConsent": "La ricerca su XposedOrNot invia lì i tuoi indirizzi e-mail in chiaro – dai prima il consenso con `404me leaks xon`.",
   "cli.err.leakUnknown": "{a} non è nell'elenco delle violazioni di dati – aggiornalo con `404me leaks update`.",
   "cli.err.caseCompleted": "La pratica {a} è chiusa. Una nuova richiesta è possibile solo dopo che i tuoi dati sono stati ritrovati e registrati (`404me found`).",
-  "cli.err.draftNotSent": "{a} è una bozza – inviala o registra di averla inviata tu (`404me mark-sent`)."
+  "cli.err.draftNotSent": "{a} è una bozza – inviala o registra di averla inviata tu (`404me mark-sent`).",
+  "cli.drafts_mail": "Via e-mail ({count}): inviale con `404me send --all-drafts` (serve un account di posta, `404me mail`) o esporta un .eml per il tuo programma di posta con `404me draft <ref>`.",
+  "cli.drafts_manual": "Per lettera o modulo web ({count}): salva il testo con `404me draft <ref>`, spediscilo o compila il modulo tu stesso, poi `404me mark-sent <ref> --channel letter` o `--channel web-form`.",
+  "cli.text_saved": "Testo salvato: {path}\nDopo l’invio: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Nota: la lettera dice che la delega è allegata. Allega la delega firmata da {name} (stampala con 404me mandate) all’e-mail o nella busta, e aggiungila al caso con 404me attach."
 }

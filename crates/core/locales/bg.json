@@ -212,7 +212,7 @@
   "cli.no_brokers": "Не са избрани брокери – използвайте --broker, --category или --all",
   "cli.draft_line": "Чернова {ref}  {broker}  ({channel})",
   "cli.skipped": "пропуснато {id}: {reason}",
-  "cli.drafts_done": "Чернови: {count}. Прегледайте с `404me show <ref>`, изпратете с `404me send --all-drafts`.",
+  "cli.drafts_done": "Чернови: {count}. Прегледайте с `404me show <ref>`.",
   "cli.deadline": "Срок: {date}",
   "cli.to": "До",
   "cli.subject": "Тема",
@@ -425,5 +425,9 @@
   "cli.err.xonConsent": "Търсенето в XposedOrNot изпраща там имейл адресите ти в явен текст – първо дай съгласие с `404me leaks xon`.",
   "cli.err.leakUnknown": "{a} не е в списъка с изтичания на данни – обнови го с `404me leaks update`.",
   "cli.err.caseCompleted": "Случай {a} е приключен. Ново искане е възможно едва след като данните ти бъдат намерени отново и записани (`404me found`).",
-  "cli.err.draftNotSent": "{a} е чернова – изпрати я или отбележи, че си я изпратил сам (`404me mark-sent`)."
+  "cli.err.draftNotSent": "{a} е чернова – изпрати я или отбележи, че си я изпратил сам (`404me mark-sent`).",
+  "cli.drafts_mail": "По имейл ({count}): изпратете с `404me send --all-drafts` (нужен е пощенски акаунт, `404me mail`) или експортирайте .eml за пощенската програма с `404me draft <ref>`.",
+  "cli.drafts_manual": "С писмо или уеб формуляр ({count}): запазете текста с `404me draft <ref>`, изпратете го или попълнете формуляра сами, после `404me mark-sent <ref> --channel letter` или `--channel web-form`.",
+  "cli.text_saved": "Текстът е запазен: {path}\nСлед изпращане: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Бележка: в писмото пише, че пълномощното е приложено. Приложете пълномощното, подписано от {name} (отпечатване: 404me mandate), към имейла или в плика и го добавете към случая с 404me attach."
 }

@@ -706,7 +706,8 @@
       "hintUser": "set by you.",
       "hintStatus": "assumed at completion (no matching reply stored); correct it if it is wrong."
     },
-    "unreviewed": "This letter template ({language}) has not been legally reviewed yet. Read the letter before you send it."
+    "unreviewed": "This letter template ({language}) has not been legally reviewed yet. Read the letter before you send it.",
+    "mandateAttach": "The letter says the authorisation is enclosed: enclose the authorisation signed by {name} (Profiles → Create authorisation), then attach it to this case as evidence."
   },
   "form": {
     "windowTitle": "Web form – {name}",

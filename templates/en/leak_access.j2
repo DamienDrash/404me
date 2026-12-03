@@ -36,4 +36,6 @@ Address: {{ profile.primary_address }}
 Please respond without undue delay and in any event within one month of receipt (Art. 12(3) GDPR), i.e. by {{ request.deadline }}, quoting reference {{ request.ref }}.
 
 Yours faithfully
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

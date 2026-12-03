@@ -714,7 +714,8 @@
       "hintUser": "impostato da te.",
       "hintStatus": "presunto alla chiusura (nessuna risposta corrispondente salvata); correggilo se non è corretto."
     },
-    "unreviewed": "Questo modello di lettera ({language}) non è ancora stato verificato da un giurista. Leggi la lettera prima di inviarla."
+    "unreviewed": "Questo modello di lettera ({language}) non è ancora stato verificato da un giurista. Leggi la lettera prima di inviarla.",
+    "mandateAttach": "La lettera dice che la delega è allegata: allega la delega firmata da {name} (Profili → Crea delega), poi aggiungila a questo caso come prova."
   },
   "form": {
     "windowTitle": "Modulo – {name}",

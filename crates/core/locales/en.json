@@ -212,7 +212,7 @@
   "cli.no_brokers": "No brokers selected – use --broker, --category or --all",
   "cli.draft_line": "Draft {ref}  {broker}  ({channel})",
   "cli.skipped": "skipped {id}: {reason}",
-  "cli.drafts_done": "{count} drafts. Review with `404me show <ref>`, send with `404me send --all-drafts`.",
+  "cli.drafts_done": "{count} drafts. Review with `404me show <ref>`.",
   "cli.deadline": "Deadline: {date}",
   "cli.to": "To",
   "cli.subject": "Subject",
@@ -425,5 +425,9 @@
   "cli.err.xonConsent": "Searching at XposedOrNot sends your email addresses there in plain text – agree to that first with `404me leaks xon`.",
   "cli.err.leakUnknown": "{a} is not in the list of data leaks – update it with `404me leaks update`.",
   "cli.err.caseCompleted": "Case {a} is completed. A new request is only possible once the data has been recorded as found again (`404me found`).",
-  "cli.err.draftNotSent": "{a} is a draft – send it or record that you sent it yourself (`404me mark-sent`)."
+  "cli.err.draftNotSent": "{a} is a draft – send it or record that you sent it yourself (`404me mark-sent`).",
+  "cli.drafts_mail": "By email ({count}): send with `404me send --all-drafts` (needs a mail account, `404me mail`) or export an .eml for your mail program with `404me draft <ref>`.",
+  "cli.drafts_manual": "By letter or web form ({count}): save the text with `404me draft <ref>`, post it or fill in the form yourself, then `404me mark-sent <ref> --channel letter` or `--channel web-form`.",
+  "cli.text_saved": "Text saved: {path}\nAfter sending: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Note: the letter says the mandate is enclosed. Enclose the mandate signed by {name} (print it with 404me mandate) as an email attachment or in the envelope, and add it to the case with 404me attach."
 }

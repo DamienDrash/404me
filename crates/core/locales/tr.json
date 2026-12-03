@@ -212,7 +212,7 @@
   "cli.no_brokers": "Veri aracısı seçilmedi – --broker, --category veya --all kullanın",
   "cli.draft_line": "Taslak {ref}  {broker}  ({channel})",
   "cli.skipped": "{id} atlandı: {reason}",
-  "cli.drafts_done": "{count} taslak. `404me show <ref>` ile inceleyin, `404me send --all-drafts` ile gönderin.",
+  "cli.drafts_done": "{count} taslak. `404me show <ref>` ile inceleyin.",
   "cli.deadline": "Süre: {date}",
   "cli.to": "Alıcı",
   "cli.subject": "Konu",
@@ -425,5 +425,9 @@
   "cli.err.xonConsent": "XposedOrNot'ta arama yapmak e-posta adreslerini oraya düz metin olarak gönderir – önce `404me leaks xon` ile onay ver.",
   "cli.err.leakUnknown": "{a} veri sızıntıları listesinde yok – `404me leaks update` ile güncelle.",
   "cli.err.caseCompleted": "{a} dosyası kapandı. Yeni bir talep ancak verilerin yeniden bulunup kaydedildikten sonra mümkün (`404me found`).",
-  "cli.err.draftNotSent": "{a} bir taslak – gönder ya da kendin gönderdiğini kaydet (`404me mark-sent`)."
+  "cli.err.draftNotSent": "{a} bir taslak – gönder ya da kendin gönderdiğini kaydet (`404me mark-sent`).",
+  "cli.drafts_mail": "E-posta ile ({count}): `404me send --all-drafts` ile gönderin (e-posta hesabı gerekir, `404me mail`) ya da `404me draft <ref>` ile e-posta programınız için .eml dışa aktarın.",
+  "cli.drafts_manual": "Mektup veya web formu ile ({count}): metni `404me draft <ref>` ile kaydedin, kendiniz gönderin ya da formu doldurun, ardından `404me mark-sent <ref> --channel letter` veya `--channel web-form`.",
+  "cli.text_saved": "Metin kaydedildi: {path}\nGönderdikten sonra: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Not: Mektupta vekâletnamenin ekte olduğu yazıyor. {name} tarafından imzalanan vekâletnameyi (yazdırmak için: 404me mandate) e-postaya ya da zarfa ekleyin ve 404me attach ile dosyaya ekleyin."
 }

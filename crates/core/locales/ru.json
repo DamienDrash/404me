@@ -212,7 +212,7 @@
   "cli.no_brokers": "Брокеры не выбраны – используйте --broker, --category или --all",
   "cli.draft_line": "Черновик {ref}  {broker}  ({channel})",
   "cli.skipped": "пропущено {id}: {reason}",
-  "cli.drafts_done": "Черновиков: {count}. Проверьте их с помощью `404me show <ref>`, отправьте с помощью `404me send --all-drafts`.",
+  "cli.drafts_done": "Черновиков: {count}. Проверьте их с помощью `404me show <ref>`.",
   "cli.deadline": "Срок: {date}",
   "cli.to": "Кому",
   "cli.subject": "Тема",
@@ -425,5 +425,9 @@
   "cli.err.xonConsent": "Поиск в XposedOrNot отправляет туда твои адреса e-mail открытым текстом – сначала дай согласие через `404me leaks xon`.",
   "cli.err.leakUnknown": "{a} нет в списке утечек данных – обнови его через `404me leaks update`.",
   "cli.err.caseCompleted": "Дело {a} закрыто. Новый запрос возможен только после того, как твои данные снова найдены и записаны (`404me found`).",
-  "cli.err.draftNotSent": "{a} — черновик: отправь его или отметь, что отправил сам (`404me mark-sent`)."
+  "cli.err.draftNotSent": "{a} — черновик: отправь его или отметь, что отправил сам (`404me mark-sent`).",
+  "cli.drafts_mail": "По e-mail ({count}): отправьте с помощью `404me send --all-drafts` (нужна учётная запись почты, `404me mail`) или экспортируйте .eml для почтовой программы: `404me draft <ref>`.",
+  "cli.drafts_manual": "Письмом или через веб-форму ({count}): сохраните текст с помощью `404me draft <ref>`, отправьте его или заполните форму сами, затем `404me mark-sent <ref> --channel letter` или `--channel web-form`.",
+  "cli.text_saved": "Текст сохранён: {path}\nПосле отправки: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Примечание: в письме сказано, что доверенность приложена. Приложите доверенность, подписанную {name} (распечатать: 404me mandate), к письму или e-mail и добавьте её к делу командой 404me attach."
 }

@@ -212,7 +212,7 @@
   "cli.no_brokers": "No se ha seleccionado ningún bróker – usa --broker, --category o --all",
   "cli.draft_line": "Borrador {ref}  {broker}  ({channel})",
   "cli.skipped": "omitido {id}: {reason}",
-  "cli.drafts_done": "{count} borradores. Revísalos con `404me show <ref>` y envíalos con `404me send --all-drafts`.",
+  "cli.drafts_done": "{count} borradores. Revísalos con `404me show <ref>`.",
   "cli.deadline": "Plazo: {date}",
   "cli.to": "Para",
   "cli.subject": "Asunto",
@@ -425,5 +425,9 @@
   "cli.err.xonConsent": "Buscar en XposedOrNot envía allí tus direcciones de correo en texto plano – acepta primero con `404me leaks xon`.",
   "cli.err.leakUnknown": "{a} no está en la lista de filtraciones de datos – actualízala con `404me leaks update`.",
   "cli.err.caseCompleted": "El caso {a} está cerrado. Solo se puede hacer una nueva solicitud cuando tus datos se hayan vuelto a encontrar y registrar (`404me found`).",
-  "cli.err.draftNotSent": "{a} es un borrador – envíalo o registra que lo enviaste tú mismo (`404me mark-sent`)."
+  "cli.err.draftNotSent": "{a} es un borrador – envíalo o registra que lo enviaste tú mismo (`404me mark-sent`).",
+  "cli.drafts_mail": "Por correo ({count}): envíalos con `404me send --all-drafts` (necesita una cuenta de correo, `404me mail`) o exporta un .eml para tu programa de correo con `404me draft <ref>`.",
+  "cli.drafts_manual": "Por carta o formulario web ({count}): guarda el texto con `404me draft <ref>`, envíalo o rellena el formulario tú mismo y luego `404me mark-sent <ref> --channel letter` o `--channel web-form`.",
+  "cli.text_saved": "Texto guardado: {path}\nDespués del envío: `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Nota: la carta dice que se adjunta la autorización. Adjunte la autorización firmada por {name} (imprímala con 404me mandate) al correo o en el sobre, y añádala al caso con 404me attach."
 }

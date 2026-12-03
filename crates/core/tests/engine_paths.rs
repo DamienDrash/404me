@@ -283,8 +283,14 @@ fn agent_signs_the_mandate_and_the_letters() {
     let r = e
         .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
         .unwrap();
-    // Signed by the agent, not by the person.
-    assert!(r.body.trim_end().ends_with("Verbraucherhilfe e.V."), "{}", r.body);
+    // Signed by the agent, not by the person, with the agent's address below (#35).
+    assert!(
+        r.body
+            .trim_end()
+            .ends_with("Verbraucherhilfe e.V.\nHilfeweg 2, 50667 Köln\nhilfe@verbraucher.example"),
+        "{}",
+        r.body
+    );
 }
 
 #[test]

@@ -212,7 +212,7 @@
   "cli.no_brokers": "Aucun courtier sélectionné – utilisez --broker, --category ou --all",
   "cli.draft_line": "Brouillon {ref}  {broker}  ({channel})",
   "cli.skipped": "{id} ignoré : {reason}",
-  "cli.drafts_done": "{count} brouillons. Vérifiez-les avec `404me show <ref>`, envoyez-les avec `404me send --all-drafts`.",
+  "cli.drafts_done": "{count} brouillons. Vérifiez-les avec `404me show <ref>`.",
   "cli.deadline": "Délai : {date}",
   "cli.to": "À",
   "cli.subject": "Objet",
@@ -425,5 +425,9 @@
   "cli.err.xonConsent": "La recherche sur XposedOrNot y envoie tes adresses e-mail en clair – donne d'abord ton accord avec `404me leaks xon`.",
   "cli.err.leakUnknown": "{a} ne figure pas dans la liste des fuites de données – mets-la à jour avec `404me leaks update`.",
   "cli.err.caseCompleted": "Le dossier {a} est clos. Une nouvelle demande n'est possible qu'une fois tes données retrouvées et enregistrées (`404me found`).",
-  "cli.err.draftNotSent": "{a} est un brouillon – envoie-le ou indique que tu l'as envoyé toi-même (`404me mark-sent`)."
+  "cli.err.draftNotSent": "{a} est un brouillon – envoie-le ou indique que tu l'as envoyé toi-même (`404me mark-sent`).",
+  "cli.drafts_mail": "Par e-mail ({count}) : envoyez avec `404me send --all-drafts` (compte e-mail nécessaire, `404me mail`) ou exportez un .eml pour votre messagerie avec `404me draft <ref>`.",
+  "cli.drafts_manual": "Par lettre ou formulaire web ({count}) : enregistrez le texte avec `404me draft <ref>`, envoyez-le ou remplissez le formulaire vous-même, puis `404me mark-sent <ref> --channel letter` ou `--channel web-form`.",
+  "cli.text_saved": "Texte enregistré : {path}\nAprès l’envoi : `404me mark-sent {ref} --channel {channel}`",
+  "cli.mandate_attach": "Remarque : la lettre indique que le mandat est joint. Joignez le mandat signé par {name} (à imprimer avec 404me mandate) en pièce jointe ou dans l’enveloppe, et ajoutez-le au dossier avec 404me attach."
 }

@@ -36,4 +36,6 @@ Indirizzo: {{ profile.primary_address }}
 Vi prego di rispondere senza ingiustificato ritardo e, comunque, al più tardi entro un mese dal ricevimento della richiesta (articolo 12, paragrafo 3, del GDPR), ossia entro il {{ request.deadline }}, indicando il riferimento {{ request.ref }}.
 
 Distinti saluti
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

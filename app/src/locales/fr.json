@@ -714,7 +714,8 @@
       "hintUser": "défini par vous.",
       "hintStatus": "supposé à la clôture (aucune réponse correspondante enregistrée) ; corrigez-le s'il est inexact."
     },
-    "unreviewed": "Ce modèle de lettre ({language}) n'a pas encore été vérifié par un juriste. Relisez la lettre avant de l'envoyer."
+    "unreviewed": "Ce modèle de lettre ({language}) n'a pas encore été vérifié par un juriste. Relisez la lettre avant de l'envoyer.",
+    "mandateAttach": "La lettre indique que le mandat est joint : joignez le mandat signé par {name} (Profils → Créer un mandat), puis ajoutez-le à ce dossier comme preuve."
   },
   "form": {
     "windowTitle": "Formulaire – {name}",

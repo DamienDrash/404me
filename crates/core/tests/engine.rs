@@ -319,6 +319,20 @@ fn draft_deadline_is_refreshed_until_sent_then_frozen() {
     // Sent letters are never rewritten.
     let again = e.refresh_draft(&r.id).unwrap();
     assert_eq!(again.body, r.body);
+
+    // A printed letter marked as sent on an earlier day states the deadline from
+    // that day, like the stored deadline (#34).
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap_or_else(|_| {
+            let other = e.catalog.brokers.iter().find(|b| b.id != "beispiel-adress").unwrap();
+            e.create_request(&p.id, &other.id, &CreateOptions::default()).unwrap()
+        });
+    let sent = Utc::now() - Duration::days(20);
+    let r = e.mark_sent_manually(&r.id, Channel::Letter, Some(sent), None).unwrap();
+    assert_eq!(r.deadline_at, Some(response_deadline(sent)));
+    assert!(r.body.contains(&fmt(response_deadline(sent))), "{}", r.body);
+    assert!(!r.body.contains(&today), "{}", r.body);
 }
 
 #[test]
@@ -764,8 +778,14 @@ fn exported_mail_from_matches_the_letter() {
     let r = e
         .create_request(&max.id, "beispiel-adress", &CreateOptions::default())
         .unwrap();
-    // Signed by the agent, answers asked "to this email address".
-    assert!(r.body.trim_end().ends_with("Verein Beispiel e.V."), "{}", r.body);
+    // Signed by the agent, with the agent's address below for the answer (#35).
+    assert!(
+        r.body
+            .trim_end()
+            .ends_with("Verein Beispiel e.V.\nVereinsweg 1, 10115 Berlin\nverein@example.org"),
+        "{}",
+        r.body
+    );
     let eml = std::fs::read_to_string(e.export_eml(&r.id).unwrap()).unwrap();
     let from = eml
         .lines()
