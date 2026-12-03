@@ -705,6 +705,20 @@ impl Engine {
 
     /// Write a draft as .eml into the outbox; the user sends it from their mail program
     /// and then confirms with `mark_sent_manually`.
+    /// Export a letter or web-form case as plain text to print or to copy into the
+    /// form (#36): recipient (postal address, or the form's web address), subject and
+    /// letter. Mail cases are exported as .eml with [`Engine::export_eml`].
+    pub fn export_text(&self, request_id: &str) -> Result<PathBuf> {
+        let mut r = self.store.request(request_id)?;
+        self.refresh_deadline_text(&mut r, Utc::now())?;
+        self.store.update_request(&r)?;
+        let to = r.recipient.clone().unwrap_or_default();
+        let content = format!("{}\n\n{}\n\n{}", to.trim(), r.subject, r.body);
+        let path = self.paths.outbox_dir().join(format!("{}.txt", r.reference));
+        std::fs::write(&path, content)?;
+        Ok(path)
+    }
+
     pub fn export_eml(&self, request_id: &str) -> Result<PathBuf> {
         let mut r = self.store.request(request_id)?;
         let profile = self.store.profile(&r.profile_id)?;
@@ -2027,6 +2041,7 @@ impl Engine {
         let _ = std::fs::remove_dir_all(self.paths.evidence_dir().join(&r.id));
         let _ = std::fs::remove_dir_all(self.paths.export_dir().join(&r.id));
         let _ = std::fs::remove_file(self.paths.outbox_dir().join(format!("{}.eml", r.reference)));
+        let _ = std::fs::remove_file(self.paths.outbox_dir().join(format!("{}.txt", r.reference)));
         let _ = std::fs::remove_file(self.paths.export_dir().join(format!("{}-dossier.zip", r.reference)));
     }
 

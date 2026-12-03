@@ -990,6 +990,15 @@ fn run() -> Result<()> {
                 println!("{}", tf("cli.skipped", &[("id", id), ("reason", &why.to_string())]));
             }
             println!("{}", tf("cli.drafts_done", &[("count", &ok.len().to_string())]));
+            // How each draft goes out depends on its channel (#36).
+            let by_mail = ok.iter().filter(|r| r.channel == Channel::Smtp).count();
+            let manual = ok.len() - by_mail;
+            if by_mail > 0 {
+                println!("{}", tf("cli.drafts_mail", &[("count", &by_mail.to_string())]));
+            }
+            if manual > 0 {
+                println!("{}", tf("cli.drafts_manual", &[("count", &manual.to_string())]));
+            }
             // Nothing created because of a mistyped broker id: the reason is printed
             // above, the exit code says it failed (B2 round 1, P6). An existing open
             // case is not an error.
@@ -1087,15 +1096,37 @@ fn run() -> Result<()> {
         }
         Cmd::Draft { reference } => {
             let e = engine()?;
-            unreviewed_note(&e, &e.store.request(&reference)?)?;
-            let path = e.export_eml(&reference)?;
-            println!(
-                "{}",
-                tf(
-                    "cli.draft_saved",
-                    &[("path", &path.display().to_string()), ("ref", &reference)]
-                )
-            );
+            let r = e.store.request(&reference)?;
+            unreviewed_note(&e, &r)?;
+            // Mail cases as .eml; letters and web forms as text to print or copy (#36).
+            if r.channel == Channel::Smtp || r.recipient.as_deref().is_some_and(|t| t.contains('@')) {
+                let path = e.export_eml(&reference)?;
+                println!(
+                    "{}",
+                    tf(
+                        "cli.draft_saved",
+                        &[("path", &path.display().to_string()), ("ref", &reference)]
+                    )
+                );
+            } else {
+                let path = e.export_text(&reference)?;
+                let channel = if r.channel == Channel::WebForm {
+                    "web-form"
+                } else {
+                    "letter"
+                };
+                println!(
+                    "{}",
+                    tf(
+                        "cli.text_saved",
+                        &[
+                            ("path", &path.display().to_string()),
+                            ("ref", &reference),
+                            ("channel", channel)
+                        ]
+                    )
+                );
+            }
         }
         Cmd::MarkSent {
             reference,
