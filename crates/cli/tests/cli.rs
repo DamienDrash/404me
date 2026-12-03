@@ -651,7 +651,7 @@ fn mandate_only_for_represented_profiles() {
     h.init();
     let erika = h.import(ERIKA);
     let max = h.import(REPRESENTED);
-    h.run(&["mandate", "schufa", "--profile", &erika, "--valid-until", "2027-01-01"])
+    h.run(&["mandate", "schufa", "--profile", &erika, "--valid-until", "2099-01-01"])
         .fails_with("no agent");
     let out = h.run(&[
         "mandate",
@@ -659,17 +659,17 @@ fn mandate_only_for_represented_profiles() {
         "--profile",
         &max,
         "--valid-until",
-        "2027-01-01",
+        "2099-01-01",
         "--with-access",
     ]);
-    out.ok().has("Max Muster").has("Verein Beispiel e.V.").has("2027");
+    out.ok().has("Max Muster").has("Verein Beispiel e.V.").has("2099");
     h.run(&[
         "mandate",
         "no-such-broker",
         "--profile",
         &max,
         "--valid-until",
-        "2027-01-01",
+        "2099-01-01",
     ])
     .fails_with("broker");
 }
@@ -1099,4 +1099,39 @@ fn test_round_findings_stay_fixed() {
     // P8: an extension must end after the deadline.
     h.run(&["extend", &r, "2026-01-15"]).fails_with("after the deadline");
     h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-01");
+}
+
+#[test]
+fn cli_polish_findings_stay_fixed() {
+    // Issue #37 (B2 round 1, low findings).
+    let h = Home::new();
+    h.init();
+    let max = h.import(REPRESENTED);
+
+    // A mandate cannot end in the past, and the recipient is named once.
+    h.run(&["mandate", "schufa", "--profile", &max, "--valid-until", "2020-01-01"])
+        .fails_with("past");
+    let out = h.run(&["mandate", "schufa", "--profile", &max, "--valid-until", "2099-01-01"]);
+    out.ok();
+    assert_eq!(out.stdout.matches("SCHUFA Holding AG").count(), 1, "{}", out.stdout);
+
+    // An unknown status lists the valid ones.
+    let out = h.run(&["set-status", "X", "foo"]);
+    out.usage_error();
+    assert!(out.stderr.contains("complaint_filed"), "{}", out.stderr);
+
+    // An empty search says so instead of printing an empty table.
+    h.run(&["brokers", "--search", "zzzz-no-such-name"])
+        .ok()
+        .has("No broker matches");
+
+    // Escalating needs someone to hand over to.
+    let out = h.run(&["request", "--profile", &max, "--broker", "schufa"]);
+    out.ok();
+    let r = out.refs().remove(0);
+    h.run(&["escalate", &r, "--to", "  "]).fails_with("takes the case over");
+
+    // A second profile without a terminal: name the flag instead of "not a terminal".
+    h.import(ERIKA);
+    h.run(&["request", "--broker", "schufa"]).fails_with("--profile");
 }

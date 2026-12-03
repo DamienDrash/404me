@@ -236,7 +236,7 @@
   "cli.complaint_view": "Ver el texto: `404me show {ref}` · Anexos: `404me dossier {case}`",
   "cli.complaint_after": "Después de presentarla: `404me complaint-filed {ref}`",
   "cli.escalated": "{ref} derivado a {to}. Expediente: `404me dossier {ref}`",
-  "cli.found_saved": "Nuevo hallazgo guardado. Ya es posible una nueva solicitud: `404me request --broker {broker}`",
+  "cli.found_saved": "Nuevo hallazgo guardado. Ya es posible una nueva solicitud: `404me request --broker {broker} --profile {profile}`",
   "cli.found_logged": "Nuevo hallazgo guardado en el caso {ref} ({status}). Podrás presentar una nueva solicitud cuando ese caso se cierre.",
   "cli.no_search": "Ningún bróker del catálogo tiene todavía una página de búsqueda autorizada. Revisa tú mismo los sitios de búsqueda de personas y registra los resultados con `404me found`.",
   "cli.tick": "Vencidos: {overdue}\nRecordatorios preparados: {reminders}\nReclamaciones preparadas: {complaints}\nAutoridad de control sin respuesta durante más de 3 meses (art. 78, apdo. 2, del RGPD): {silent}",
@@ -382,5 +382,10 @@
   "cli.leaks_xon_explain": "XposedOrNot es gratuito y no necesita clave, pero se gestiona desde la India, un país sin decisión de adecuación de la UE, y recibe cada dirección de correo en texto claro. Permite unas 100 búsquedas al día. Aviso de privacidad: {url}",
   "cli.leaks_xon_consent_q": "¿Aceptas que tus direcciones de correo se envíen en texto claro a XposedOrNot al buscar?",
   "cli.leaks_xon_saved": "Consentimiento registrado. Busca con `404me leaks check --xon`; retíralo con `404me leaks xon --remove`.",
-  "cli.leaks_xon_removed": "Consentimiento para XposedOrNot retirado."
+  "cli.leaks_xon_removed": "Consentimiento para XposedOrNot retirado.",
+  "cli.brokers_none": "Ningún bróker coincide.",
+  "cli.unknown_status": "Estado desconocido {value}; válidos: {list}",
+  "cli.mandate_past": "La fecha de fin del poder (--valid-until) ya ha pasado.",
+  "cli.reminder_exists": "Ya existe un borrador de recordatorio: {ref}",
+  "cli.needs_terminal": "Este paso hace una pregunta, pero no hay terminal. Usa {flag}."
 }

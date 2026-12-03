@@ -236,7 +236,7 @@
   "cli.complaint_view": "View the text: `404me show {ref}` · Attachments: `404me dossier {case}`",
   "cli.complaint_after": "After filing it: `404me complaint-filed {ref}`",
   "cli.escalated": "{ref} handed over to {to}. Dossier: `404me dossier {ref}`",
-  "cli.found_saved": "Re-finding saved. A new request is now possible: `404me request --broker {broker}`",
+  "cli.found_saved": "Re-finding saved. A new request is now possible: `404me request --broker {broker} --profile {profile}`",
   "cli.found_logged": "Re-finding saved in case {ref} ({status}). A new request becomes possible once that case is closed.",
   "cli.no_search": "No broker in the catalog has an approved search page yet. Check people-search sites yourself and record hits with `404me found`.",
   "cli.tick": "Overdue: {overdue}\nReminders prepared: {reminders}\nComplaints prepared: {complaints}\nAuthority silent for more than 3 months (Art. 78(2) GDPR): {silent}",
@@ -382,5 +382,10 @@
   "cli.leaks_xon_explain": "XposedOrNot is free and needs no key, but it is run from India, a country without an EU adequacy decision, and receives each email address in plain text. It allows about 100 searches a day. Privacy notice: {url}",
   "cli.leaks_xon_consent_q": "Do you agree that your email addresses are sent to XposedOrNot in plain text when you search?",
   "cli.leaks_xon_saved": "Consent recorded. Search with `404me leaks check --xon`; withdraw with `404me leaks xon --remove`.",
-  "cli.leaks_xon_removed": "Consent for XposedOrNot withdrawn."
+  "cli.leaks_xon_removed": "Consent for XposedOrNot withdrawn.",
+  "cli.brokers_none": "No broker matches.",
+  "cli.unknown_status": "unknown status {value}; valid: {list}",
+  "cli.mandate_past": "The mandate's end date (--valid-until) lies in the past.",
+  "cli.reminder_exists": "A reminder draft already exists: {ref}",
+  "cli.needs_terminal": "This step asks a question, but there is no terminal. Use {flag}."
 }

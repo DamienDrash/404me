@@ -264,7 +264,10 @@
     "passwordEmpty": "Introduce una contraseña para comprobarla.",
     "regionNeeded": "El perfil necesita su región: en {a}, las reclamaciones van a la autoridad de la región.",
     "sentInFuture": "La fecha de envío está en el futuro.",
-    "extensionTooEarly": "Una prórroga debe terminar después del plazo ({a})."
+    "extensionTooEarly": "Una prórroga debe terminar después del plazo ({a}).",
+    "escalateToEmpty": "Indica quién se hace cargo del caso.",
+    "notAComplaint": "No es una reclamación.",
+    "complaintIsChild": "No es una reclamación. La reclamación de este caso es {a}."
   },
   "onboarding": {
     "stepsLabel": "Pasos",

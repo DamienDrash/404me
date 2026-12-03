@@ -530,7 +530,10 @@ enum CatalogCmd {
 }
 
 fn parse_status(s: &str) -> Result<Status, String> {
-    Status::parse(s).map_err(|e| e.to_string())
+    Status::parse(s).map_err(|_| {
+        let valid: Vec<_> = Status::ALL.iter().map(|x| x.as_str()).collect();
+        tf("cli.unknown_status", &[("value", s), ("list", &valid.join(", "))])
+    })
 }
 
 /// Stack for the command thread. The argument parser for all subcommands needs more
@@ -619,6 +622,7 @@ fn pick_profile(e: &Engine, id: Option<String>) -> Result<Profile> {
         0 => bail!(t("cli.no_profile")),
         1 => Ok(ps.remove(0)),
         _ => {
+            require_terminal("--profile <id>")?;
             let names: Vec<_> = ps.iter().map(|p| format!("{} ({})", p.full_name, &p.id[..8])).collect();
             let i = Select::new()
                 .with_prompt(t("cli.which_person"))
@@ -627,6 +631,17 @@ fn pick_profile(e: &Engine, id: Option<String>) -> Result<Profile> {
                 .interact()?;
             Ok(ps.remove(i))
         }
+    }
+}
+
+/// A question needs a terminal; without one, name the flag that answers it (B2 round 1).
+fn require_terminal(flag: &str) -> Result<()> {
+    use std::io::IsTerminal;
+    // dialoguer asks on stderr and fails with "not a terminal" when that is redirected.
+    if std::io::stderr().is_terminal() {
+        Ok(())
+    } else {
+        bail!(tf("cli.needs_terminal", &[("flag", flag)]))
     }
 }
 
@@ -684,6 +699,7 @@ fn run() -> Result<()> {
             println!("{}", t("cli.next_profile"));
         }
         Cmd::Profile(ProfileCmd::Add) => {
+            require_terminal("`404me profile import <file.json>`")?;
             let e = engine()?;
             let full_name: String = Input::new().with_prompt(t("cli.p_full_name")).interact_text()?;
             let address: String = Input::new().with_prompt(t("cli.p_address")).interact_text()?;
@@ -814,6 +830,7 @@ fn run() -> Result<()> {
                 t("cli.col_channel"),
                 t("cli.col_seat"),
             ]);
+            let mut shown = 0;
             for b in &cat.brokers {
                 if category.is_some_and(|c| !b.categories.contains(&c.into())) {
                     continue;
@@ -842,7 +859,14 @@ fn run() -> Result<()> {
                     channel,
                     b.jurisdiction.clone(),
                 ]);
+                shown += 1;
             }
+            // An empty search says so instead of printing an empty table (B2 round 1).
+            let table = if shown == 0 {
+                t("cli.brokers_none")
+            } else {
+                table.to_string()
+            };
             println!(
                 "{table}\n{}",
                 tf(
@@ -1332,8 +1356,18 @@ fn run() -> Result<()> {
         Cmd::Remind { reference } => {
             let e = engine()?;
             let r = e.store.request(&reference)?;
-            let c = e.draft_reminder(&r.id)?;
-            println!("{}", tf("cli.reminder_created", &[("ref", &c.reference)]));
+            // `tick` may have drafted one already: show it instead of a second (B2 round 1).
+            let open = e
+                .store
+                .children(&r.id)?
+                .into_iter()
+                .rfind(|c| c.kind == RequestKind::Reminder && c.status == Status::Draft);
+            if let Some(c) = open {
+                println!("{}", tf("cli.reminder_exists", &[("ref", &c.reference)]));
+            } else {
+                let c = e.draft_reminder(&r.id)?;
+                println!("{}", tf("cli.reminder_created", &[("ref", &c.reference)]));
+            }
         }
         Cmd::IdentityReply { reference } => {
             let e = engine()?;
@@ -1368,14 +1402,17 @@ fn run() -> Result<()> {
         Cmd::Escalate { reference, to } => {
             let e = engine()?;
             let r = e.escalate(&reference, &to)?;
-            println!("{}", tf("cli.escalated", &[("ref", &r.reference), ("to", &to)]));
+            println!("{}", tf("cli.escalated", &[("ref", &r.reference), ("to", to.trim())]));
         }
         Cmd::Found { broker, url, profile } => {
             let e = engine()?;
             let p = pick_profile(&e, profile)?;
             e.record_finding(&p.id, &broker, &url, "manual")?;
             if e.check_may_create(&p.id, &broker).is_ok() {
-                println!("{}", tf("cli.found_saved", &[("broker", &broker)]));
+                println!(
+                    "{}",
+                    tf("cli.found_saved", &[("broker", &broker), ("profile", &p.id[..8])])
+                );
             } else if let Some(c) = e
                 .store
                 .cases(&p.id, &broker)?
@@ -1492,6 +1529,9 @@ fn run() -> Result<()> {
             let e = engine()?;
             let p = pick_profile(&e, profile)?;
             let b = e.broker(&broker)?;
+            if valid_until < chrono::Local::now().date_naive() {
+                bail!(t("cli.mandate_past"));
+            }
             let until = four04me_core::i18n::local_day(valid_until, 12, 0).unwrap();
             let until = fmt_date(until, &e.letter_language(&p, &b));
             let l = e.mandate_text(&p.id, &broker, with_access, &until)?;
@@ -1886,6 +1926,9 @@ fn leaks_cmd(cmd: LeaksCmd) -> Result<()> {
                         format!(", {}", c.domain)
                     }
                 );
+                if !yes {
+                    require_terminal("--yes")?;
+                }
                 if yes {
                     println!("  · {line}");
                     chosen.push(c.breach.clone());

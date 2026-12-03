@@ -262,7 +262,10 @@
     "passwordEmpty": "Kontrol edilecek bir parola girin.",
     "regionNeeded": "Profilde bölge eksik: {a} için şikâyetler bölgenin denetim makamına gider.",
     "sentInFuture": "Gönderim tarihi gelecekte.",
-    "extensionTooEarly": "Uzatma, süreden ({a}) sonra bitmelidir."
+    "extensionTooEarly": "Uzatma, süreden ({a}) sonra bitmelidir.",
+    "escalateToEmpty": "Davayı kimin devralacağını belirtin.",
+    "notAComplaint": "Bu bir şikâyet değil.",
+    "complaintIsChild": "Bu bir şikâyet değil. Bu davanın şikâyeti {a}."
   },
   "onboarding": {
     "stepsLabel": "Adımlar",

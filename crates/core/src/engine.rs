@@ -368,7 +368,8 @@ impl Engine {
             },
             "broker": {
                 "name": b.name,
-                "postal": b.contacts.postal.clone().unwrap_or_default(),
+                // The mandate writes "name, postal": drop the name when the address repeats it.
+                "postal": postal_without_name(&b.name, b.contacts.postal.as_deref().unwrap_or_default()),
                 "credit_agency": b.is_credit_agency(),
                 "publishes": b.publishes(),
                 "matching_fields": b.identity.matching_fields,
@@ -1269,7 +1270,20 @@ impl Engine {
     pub fn mark_complaint_filed(&self, complaint_id: &str, at: Option<DateTime<Utc>>) -> Result<Request> {
         let mut c = self.store.request(complaint_id)?;
         if c.kind != RequestKind::Complaint {
-            return Err(Error::Invalid("not a complaint".into()));
+            // Given the case's reference: point to its complaint (B2 round 1).
+            let complaint = self
+                .store
+                .children(&c.id)?
+                .into_iter()
+                .rfind(|x| x.kind == RequestKind::Complaint);
+            return Err(Error::Invalid(match complaint {
+                Some(x) => Msg::new(
+                    "complaintIsChild",
+                    [x.reference.clone()],
+                    format!("not a complaint; the complaint of this case is {}", x.reference),
+                ),
+                None => Msg::code("notAComplaint", "not a complaint"),
+            }));
         }
         if c.status == Status::Draft {
             let ch = c.channel;
@@ -1283,6 +1297,13 @@ impl Engine {
 
     /// Hand a case over for individual advice instead of arguing automatically (§ 2 RDG).
     pub fn escalate(&self, case_id: &str, to_whom: &str) -> Result<Request> {
+        let to_whom = to_whom.trim();
+        if to_whom.is_empty() {
+            return Err(Error::Invalid(Msg::code(
+                "escalateToEmpty",
+                "name who takes the case over",
+            )));
+        }
         let r = self.set_status(case_id, Status::Escalated, Some(&format!("handed over to {to_whom}")))?;
         Ok(r)
     }
@@ -2727,5 +2748,33 @@ mod catalog_apply_tests {
             Some(tf("en", "event.found", &[("url", "https://x.example/ Injected")]))
         );
         assert_eq!(letter_label(RequestKind::Mandate, "en"), None);
+    }
+}
+
+/// A broker's postal address without a leading repetition of its name ("SCHUFA Holding AG,
+/// SCHUFA Holding AG, Abteilung …" in the mandate, B2 round 1).
+fn postal_without_name(name: &str, postal: &str) -> String {
+    let p = postal.trim();
+    match p.strip_prefix(name.trim()) {
+        Some(rest) if rest.is_empty() || rest.starts_with([',', '\n']) => {
+            rest.trim_start_matches([',', '\n', ' ']).to_string()
+        }
+        _ => p.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod postal_tests {
+    use super::postal_without_name;
+
+    #[test]
+    fn drops_a_repeated_name_only() {
+        assert_eq!(
+            postal_without_name("SCHUFA Holding AG", "SCHUFA Holding AG, Postfach 10 34 41, 50474 Köln"),
+            "Postfach 10 34 41, 50474 Köln"
+        );
+        assert_eq!(postal_without_name("Acme", "Acme\nWeg 1"), "Weg 1");
+        assert_eq!(postal_without_name("Acme", "Acmestraße 1"), "Acmestraße 1");
+        assert_eq!(postal_without_name("Acme", "Weg 1"), "Weg 1");
     }
 }
