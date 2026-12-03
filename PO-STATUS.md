@@ -171,6 +171,10 @@
 - B7 erneut geprüft: kein offener Fehler „hoch“.
 - Version auf `1.0.0-rc.1` gehoben (Cargo, App, CLI-Abhängigkeit, README-Status und Abzeichen, CHANGELOG-Abschnitt). Ab dem Release zählt S2: ≥ 7 Tage rc ohne kritischen Fehler, nächtliche CI jeden Tag grün, drei interne Testrunden auf rc.1.
 
+### 2026-12-03 (Verbreitung auf rc.1)
+- Glama: Release 0.1.3 aus Commit 24d516d mit dem geprüften Linux-Programm von v1.0.0-rc.1 (Build-Test grün, Boost aus).
+- winget: Einreichung gestellt, microsoft/winget-pkgs#496214 (`DamienDrash.404ME` 1.0.0-rc.1); CLA von Damien unterschrieben, Prüfung durch Microsoft läuft.
+
 ## WORKER-ENDE
 
 - *(kein Watchdog — App-Projekt)*
