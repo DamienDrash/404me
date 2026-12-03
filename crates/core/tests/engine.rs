@@ -764,8 +764,14 @@ fn exported_mail_from_matches_the_letter() {
     let r = e
         .create_request(&max.id, "beispiel-adress", &CreateOptions::default())
         .unwrap();
-    // Signed by the agent, answers asked "to this email address".
-    assert!(r.body.trim_end().ends_with("Verein Beispiel e.V."), "{}", r.body);
+    // Signed by the agent, with the agent's address below for the answer (#35).
+    assert!(
+        r.body
+            .trim_end()
+            .ends_with("Verein Beispiel e.V.\nVereinsweg 1, 10115 Berlin\nverein@example.org"),
+        "{}",
+        r.body
+    );
     let eml = std::fs::read_to_string(e.export_eml(&r.id).unwrap()).unwrap();
     let from = eml
         .lines()
