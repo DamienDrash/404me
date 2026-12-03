@@ -6,7 +6,7 @@ use chrono::{DateTime, Utc};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
 
-use crate::error::{Error, Result};
+use crate::error::{Error, Msg, Result};
 use crate::leaks::{Controller, Leak};
 use crate::model::{Channel, Profile, Request, RequestKind, Status};
 
@@ -261,7 +261,7 @@ impl Store {
             .conn
             .query_row("SELECT data FROM profiles WHERE id = ?1", [id], |r| r.get(0))
             .optional()?
-            .ok_or_else(|| Error::NotFound(format!("profile {id}").into()))?;
+            .ok_or_else(|| Error::NotFound(Msg::new("profileNotFound", [id], format!("profile {id}"))))?;
         Ok(serde_json::from_str(&s)?)
     }
     /// Deletes the profile and everything linked to it (right to be forgotten locally).
@@ -322,7 +322,11 @@ impl Store {
             ],
         )?;
         if n == 0 {
-            return Err(Error::NotFound(format!("request {}", r.id).into()));
+            return Err(Error::NotFound(Msg::new(
+                "requestNotFound",
+                [r.id.as_str()],
+                format!("request {}", r.id),
+            )));
         }
         Ok(())
     }
@@ -358,7 +362,7 @@ impl Store {
     pub fn request(&self, id: &str) -> Result<Request> {
         self.query_requests("SELECT * FROM requests WHERE id = ?1 OR reference = ?1", [id])?
             .pop()
-            .ok_or_else(|| Error::NotFound(format!("request {id}").into()))
+            .ok_or_else(|| Error::NotFound(Msg::new("requestNotFound", [id], format!("request {id}"))))
     }
     pub fn requests(&self) -> Result<Vec<Request>> {
         self.query_requests("SELECT * FROM requests ORDER BY created_at", [])
@@ -510,7 +514,7 @@ impl Store {
             .conn
             .query_row("SELECT data FROM leaks WHERE id = ?1", [id], |r| r.get(0))
             .optional()?
-            .ok_or_else(|| Error::NotFound(format!("leak {id}").into()))?;
+            .ok_or_else(|| Error::NotFound(Msg::new("leakNotFound", [id], format!("leak {id}"))))?;
         Ok(serde_json::from_str(&s)?)
     }
     pub fn leak_by_breach(&self, profile_id: &str, breach: &str) -> Result<Option<Leak>> {

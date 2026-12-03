@@ -195,10 +195,18 @@ fn brokers_list_filter_and_show() {
         .lacks("schufa")
         .has("Catalog version");
 
-    h.run(&["broker", "schufa"])
+    h.run(&["broker", "schufa", "--yaml"])
         .ok()
         .has("id: schufa")
         .has("jurisdiction: DE");
+    // Without --yaml: labelled fields in the user's language, no raw YAML (#37).
+    h.run(&["--lang", "de", "broker", "schufa"])
+        .ok()
+        .has("Niederlassung in der EU")
+        .has("Kategorie:")
+        .has("Auskunftei")
+        .has("--yaml")
+        .lacks("jurisdiction:");
     h.run(&["broker", "no-such-broker"]).fails_with("not in the catalog");
     h.run(&["--lang", "de", "brokers", "--category", "credit-agency"])
         .ok()
@@ -401,7 +409,8 @@ fn show_draft_send_without_account() {
         .has("To: ")
         .has("Subject: ")
         .has("History:");
-    h.run(&["show", "404ME-ZZZZZZ"]).fails_with("not found");
+    h.run(&["show", "404ME-ZZZZZZ"])
+        .fails_with("Not found: Request 404ME-ZZZZZZ");
 
     // Sending: nothing selected; confirmation needs a terminal; no mail account.
     h.run(&["send"]).fails_with("Nothing to send");
@@ -430,13 +439,13 @@ fn show_draft_send_without_account() {
         .trim();
     let eml = std::fs::read_to_string(path).unwrap();
     assert!(eml.contains(&r), "subject carries the reference");
-    h.run(&["draft", "404ME-ZZZZZZ"]).fails_with("not found");
+    h.run(&["draft", "404ME-ZZZZZZ"]).fails_with("Not found");
 
     // Exported for the user's own mail program: no longer among the drafts 404ME sends.
     h.run(&["send", "--all-drafts", "--yes"]).fails_with("Nothing to send");
 
     h.run(&["mail", "test"]).fails_with("No mail account");
-    h.run(&["reply", "sync"]).fails_with("no mail account");
+    h.run(&["reply", "sync"]).fails_with("No mail account");
     assert_eq!(h.run(&["mail", "setup"]).code, Some(1));
 }
 
@@ -463,7 +472,7 @@ fn case_lifecycle_after_manual_sending() {
     .has(&format!("{r} marked as sent"))
     .has("2026-02-02");
     h.run(&["mark-sent", &r, "--channel", "letter"])
-        .fails_with("already sent");
+        .fails_with("has already been sent");
     h.run(&["show", &r]).ok().has("Deadline: 2026-02-02").has("sent");
 
     // The broker announces an extension.
@@ -489,7 +498,7 @@ fn case_lifecycle_after_manual_sending() {
     let c = h.run(&["complain", &r, "--reason", "rejected"]);
     c.ok().has("Complaint").has(&format!("dossier {r}"));
     let complaint = c.refs().remove(0);
-    h.run(&["complaint-filed", &r]).fails_with("not a complaint");
+    h.run(&["complaint-filed", &r]).fails_with("Not a complaint");
     h.run(&["complaint-filed", &complaint])
         .ok()
         .has(&format!("{r} → Complaint filed"));
@@ -571,8 +580,8 @@ fn completed_case_outcome_recheck_and_refound() {
     h.run(&["recheck"]).ok().has("Search again:");
     h.run(&["recheck", "3"]).ok().has("3 mo.");
     h.run(&["recheck"]).ok().has("3 mo.");
-    h.run(&["recheck", "99"]).fails_with("1 to 24");
-    h.run(&["recheck", "0"]).fails_with("1 to 24");
+    h.run(&["recheck", "99"]).fails_with("between 1 and 24");
+    h.run(&["recheck", "0"]).fails_with("between 1 and 24");
 
     // Found again after completion: a new request becomes possible.
     h.run(&[
@@ -628,7 +637,7 @@ fn evidence_replies_and_attachments() {
     assert_eq!(hash.len(), 16);
     assert!(hash.chars().all(|c| c.is_ascii_hexdigit()));
     h.run(&["attach", "404ME-ZZZZZZ", shot.to_str().unwrap()])
-        .fails_with("not found");
+        .fails_with("Not found");
     let missing = h.dir.path().join("missing.png");
     h.run(&["attach", &r, missing.to_str().unwrap()]).fails_with("Error");
 
@@ -642,7 +651,7 @@ fn evidence_replies_and_attachments() {
         .ok()
         .has("Reply saved. Suggestion:");
     h.run(&["reply", "add", "404ME-ZZZZZZ", f.to_str().unwrap()])
-        .fails_with("not found");
+        .fails_with("Not found");
 }
 
 #[test]
@@ -651,25 +660,25 @@ fn mandate_only_for_represented_profiles() {
     h.init();
     let erika = h.import(ERIKA);
     let max = h.import(REPRESENTED);
-    h.run(&["mandate", "schufa", "--profile", &erika, "--valid-until", "2027-01-01"])
-        .fails_with("no agent");
+    h.run(&["mandate", "schufa", "--profile", &erika, "--valid-until", "2099-01-01"])
+        .fails_with("no representative");
     let out = h.run(&[
         "mandate",
         "schufa",
         "--profile",
         &max,
         "--valid-until",
-        "2027-01-01",
+        "2099-01-01",
         "--with-access",
     ]);
-    out.ok().has("Max Muster").has("Verein Beispiel e.V.").has("2027");
+    out.ok().has("Max Muster").has("Verein Beispiel e.V.").has("2099");
     h.run(&[
         "mandate",
         "no-such-broker",
         "--profile",
         &max,
         "--valid-until",
-        "2027-01-01",
+        "2099-01-01",
     ])
     .fails_with("broker");
 }
@@ -754,7 +763,7 @@ fn leaks_need_the_list_and_a_way_to_search() {
     // HIBP: nothing is sent without consent (and no keychain is read before it).
     h.run(&["leaks", "check", "--hibp"]).fails_with("agree to that first");
     // Mailbox: needs the mail account.
-    h.run(&["leaks", "check", "--mailbox"]).fails_with("no mail account");
+    h.run(&["leaks", "check", "--mailbox"]).fails_with("No mail account");
     // The key is only stored after an explicit yes on a terminal.
     let out = h.run(&["leaks", "hibp-key"]);
     assert_eq!(out.code, Some(1), "{}", out.stderr);
@@ -772,7 +781,7 @@ fn free_leak_checks_from_the_command_line() {
     h.with_breaches();
     // Nothing is sent without the person's own steps.
     h.run(&["leaks", "check", "--xon"]).fails_with("agree to that first");
-    h.run(&["leaks", "check", "--results"]).fails_with("no mail account");
+    h.run(&["leaks", "check", "--results"]).fails_with("No mail account");
     let out = h.run(&["leaks", "xon"]);
     assert_eq!(out.code, Some(1), "consent needs a terminal: {}", out.stderr);
     out.has("India").has("plain text").has("xposedornot.com/privacy");
@@ -956,7 +965,7 @@ fn leaks_letters_damages_and_complaint() {
     // Whom to write to comes first.
     h.run(&["leaks", "request", &id]).fails_with("whom to write to");
     h.run(&["leaks", "controller", &id, "--name", "Adobe Ireland"])
-        .fails_with("email address or postal address");
+        .fails_with("an email address or a postal address");
     h.run(&[
         "leaks",
         "controller",
@@ -1078,7 +1087,7 @@ fn test_round_findings_stay_fixed() {
         br#"{"full_name":"Max Muster","address":"Weg 2, 10117 Berlin","country":"DE","language":"de"}"#,
     );
     h.run(&["profile", "import", f.to_str().unwrap()])
-        .fails_with("region needed");
+        .fails_with("federal state or region");
 
     // P6: a mistyped broker id fails instead of "0 drafts" with success.
     let out = h.run(&["request", "--profile", &pid, "--broker", "no-such-broker"]);
@@ -1099,6 +1108,54 @@ fn test_round_findings_stay_fixed() {
     // P8: an extension must end after the deadline.
     h.run(&["extend", &r, "2026-01-15"]).fails_with("after the deadline");
     h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-01");
+}
+
+#[test]
+fn cli_polish_findings_stay_fixed() {
+    // Issue #37 (B2 round 1, low findings).
+    let h = Home::new();
+    h.init();
+
+    // Core errors read in the user's language.
+    h.run(&["--lang", "de", "show", "404ME-ZZZZZZ"])
+        .fails_with("Nicht gefunden: Anfrage 404ME-ZZZZZZ");
+    h.run(&["--lang", "fr", "show", "404ME-ZZZZZZ"])
+        .fails_with("Demande 404ME-ZZZZZZ");
+    // A prompt without a terminal says what to do instead of "not a terminal".
+    let out = h.run(&["--lang", "de", "mail", "setup"]);
+    out.fails_with("Terminal");
+    assert!(!out.stderr.contains("not a terminal"), "{}", out.stderr);
+    let max = h.import(REPRESENTED);
+
+    // A mandate cannot end in the past, and the recipient is named once.
+    h.run(&["mandate", "schufa", "--profile", &max, "--valid-until", "2020-01-01"])
+        .fails_with("past");
+    let out = h.run(&["mandate", "schufa", "--profile", &max, "--valid-until", "2099-01-01"]);
+    out.ok();
+    assert_eq!(out.stdout.matches("SCHUFA Holding AG").count(), 1, "{}", out.stdout);
+
+    // An unknown status lists the valid ones.
+    let out = h.run(&["set-status", "X", "foo"]);
+    out.usage_error();
+    assert!(out.stderr.contains("complaint_filed"), "{}", out.stderr);
+
+    // An empty search says so instead of printing an empty table.
+    h.run(&["brokers", "--search", "zzzz-no-such-name"])
+        .ok()
+        .has("No broker matches");
+
+    // Escalating needs someone to hand over to.
+    let out = h.run(&["request", "--profile", &max, "--broker", "schufa"]);
+    out.ok();
+    let r = out.refs().remove(0);
+    h.run(&["escalate", &r, "--to", "  "]).fails_with("takes the case over");
+
+    // A second profile without a terminal: name the flag instead of "not a terminal".
+    h.import(ERIKA);
+    h.run(&["request", "--broker", "schufa"]).fails_with("--profile");
+
+    // The dashboard of several people says whose row it is.
+    h.run(&["dashboard"]).ok().has("Person").has("Max Muster");
 }
 
 /// Letter and web-form cases are exported as text, and the hint after `request`

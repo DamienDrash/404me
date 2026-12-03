@@ -45,6 +45,173 @@ fn tf(key: &str, args: &[(&str, &str)]) -> String {
     i18n::tf(lang(), key, args)
 }
 
+/// The app's error texts (`errors.<code>`, `errors.prefix.<kind>`), shared with the CLI
+/// so coded core errors read in the user's language (B2 round 1, #37).
+const APP_LOCALES: [(&str, &str); 8] = [
+    ("de", include_str!("../../../app/src/locales/de.json")),
+    ("en", include_str!("../../../app/src/locales/en.json")),
+    ("fr", include_str!("../../../app/src/locales/fr.json")),
+    ("es", include_str!("../../../app/src/locales/es.json")),
+    ("it", include_str!("../../../app/src/locales/it.json")),
+    ("ru", include_str!("../../../app/src/locales/ru.json")),
+    ("bg", include_str!("../../../app/src/locales/bg.json")),
+    ("tr", include_str!("../../../app/src/locales/tr.json")),
+];
+
+/// Error codes whose app text points to the app's screens; the CLI names its command
+/// instead (`cli.err.<code>`).
+const CLI_ERROR_OVERRIDES: [&str; 10] = [
+    "noMailAccount",
+    "noMailPassword",
+    "breachListMissing",
+    "notReady",
+    "hibpKeyMissing",
+    "hibpConsent",
+    "xonConsent",
+    "leakUnknown",
+    "caseCompleted",
+    "draftNotSent",
+];
+
+/// `errors.<path>` from the app texts of `lang`, falling back to English.
+fn app_error_text(lang: &str, path: &[&str]) -> Option<String> {
+    let lookup = |l: &str| -> Option<String> {
+        let json = APP_LOCALES.iter().find(|(c, _)| *c == l)?.1;
+        let v: serde_json::Value = serde_json::from_str(json).ok()?;
+        let mut node = v.get("errors")?;
+        for p in path {
+            node = node.get(p)?;
+        }
+        node.as_str().map(str::to_string)
+    };
+    lookup(lang).or_else(|| lookup("en"))
+}
+
+/// A core error in the user's language: translated kind prefix and, for coded
+/// messages, the translated text with `{a}`, `{b}`, `{c}` filled in. `None` when the
+/// error has no known kind text (then the English text stays).
+fn localized_core_error(e: &four04me_core::Error, lang: &str) -> Option<String> {
+    let prefix = app_error_text(lang, &["prefix", e.kind()])?;
+    let text = match e.msg().filter(|m| !m.code.is_empty()) {
+        Some(m) => {
+            let template = if CLI_ERROR_OVERRIDES.contains(&m.code) {
+                Some(i18n::t(lang, &format!("cli.err.{}", m.code)))
+            } else {
+                app_error_text(lang, &[m.code])
+            };
+            match template {
+                Some(mut s) => {
+                    for (name, value) in ["a", "b", "c"].iter().zip(&m.args) {
+                        s = s.replace(&format!("{{{name}}}"), value);
+                    }
+                    s
+                }
+                None => m.text.clone(),
+            }
+        }
+        None => e.detail(),
+    };
+    Some(format!("{prefix}: {text}"))
+}
+
+/// The error chain as `{:#}` prints it, with core errors in the user's language.
+fn error_line(e: &anyhow::Error, lang: &str) -> String {
+    // A prompt without a terminal that no command-specific check caught (dialoguer
+    // reports it as an I/O error): say what to do instead of "not a terminal".
+    if e.chain().any(|c| {
+        c.downcast_ref::<std::io::Error>()
+            .is_some_and(|io| io.to_string() == "not a terminal")
+            || c.downcast_ref::<dialoguer::Error>()
+                .is_some_and(|d| d.to_string().ends_with("not a terminal"))
+    }) {
+        return i18n::t(lang, "cli.needs_terminal_only");
+    }
+    e.chain()
+        .map(|c| {
+            c.downcast_ref::<four04me_core::Error>()
+                .and_then(|ce| localized_core_error(ce, lang))
+                .unwrap_or_else(|| c.to_string())
+        })
+        .collect::<Vec<_>>()
+        .join(": ")
+}
+
+/// One catalog entry in the user's language (B2 round 1, #37). The catalog's own
+/// notes exist only in English and are labelled as such.
+fn print_broker(b: &four04me_core::catalog::Broker) {
+    let nday = |d: chrono::NaiveDate| i18n::local_day(d, 12, 0).map(day).unwrap_or_else(|| d.to_string());
+    let yes_no = |v: bool| t(if v { "cli.b_yes" } else { "cli.b_no" });
+    let mut rows: Vec<(String, String)> = vec![
+        (t("cli.col_name"), format!("{} ({})", b.name, b.id)),
+        (t("cli.col_seat"), b.jurisdiction.clone()),
+        (t("cli.b_eu"), yes_no(b.eu_establishment)),
+        (
+            t("cli.col_category"),
+            b.categories
+                .iter()
+                .map(|c| t(&format!("category.{}", c.as_str())))
+                .collect::<Vec<_>>()
+                .join(", "),
+        ),
+    ];
+    let mut opt = |key: &str, v: &Option<String>| {
+        if let Some(v) = v.as_deref().filter(|v| !v.is_empty()) {
+            rows.push((t(key), v.to_string()));
+        }
+    };
+    opt("cli.b_privacy_email", &b.contacts.privacy_email);
+    opt("cli.b_dpo_email", &b.contacts.dpo_email);
+    opt("cli.col_address", &b.contacts.postal);
+    opt("cli.b_web_form", &b.contacts.web_form);
+    opt("cli.b_art27", &b.art27_representative);
+    opt("cli.b_authority", &b.supervisory_authority);
+    if !b.identity.matching_fields.is_empty() {
+        let fields = b
+            .identity
+            .matching_fields
+            .iter()
+            .map(|f| {
+                let key = format!("cli.field_{f}");
+                let s = t(&key);
+                if s == key { f.clone() } else { s }
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        rows.push((t("cli.b_matching"), fields));
+    }
+    rows.push((t("cli.b_id_demand"), yes_no(b.identity.known_id_demand)));
+    if let Some(s) = &b.search {
+        let on = s.robots_ok == Some(true);
+        rows.push((
+            t("cli.b_search"),
+            t(if on { "cli.b_search_on" } else { "cli.b_search_off" }),
+        ));
+    }
+    if let Some(d) = b.behaviour.avg_response_days {
+        rows.push((t("cli.b_response"), tf("cli.b_days", &[("days", &d.to_string())])));
+    }
+    if !b.behaviour.known_tactics.is_empty() {
+        rows.push((t("cli.b_tactics"), b.behaviour.known_tactics.join("; ")));
+    }
+    if let Some(n) = b.notes.as_deref().filter(|n| !n.is_empty()) {
+        rows.push((t("cli.b_notes"), n.to_string()));
+    }
+    rows.push((
+        t("cli.b_source"),
+        tf(
+            "cli.b_source_value",
+            &[("url", &b.source.url), ("date", &nday(b.source.retrieved))],
+        ),
+    ));
+    rows.push((t("cli.b_verified"), nday(b.last_verified)));
+    let width = rows.iter().map(|(k, _)| k.chars().count()).max().unwrap_or(0);
+    for (k, v) in rows {
+        let pad = width - k.chars().count();
+        println!("{k}:{} {v}", " ".repeat(pad));
+    }
+    println!("\n{}", tf("cli.b_yaml_hint", &[("id", &b.id)]));
+}
+
 fn day(d: chrono::DateTime<Utc>) -> String {
     fmt_date(d, lang())
 }
@@ -146,7 +313,12 @@ enum Cmd {
         search: Option<String>,
     },
     /// Show one broker.
-    Broker { id: String },
+    Broker {
+        id: String,
+        /// Print the catalog entry as YAML.
+        #[arg(long)]
+        yaml: bool,
+    },
     /// Configure the mail account used for sending.
     #[command(subcommand)]
     Mail(MailCmd),
@@ -530,7 +702,10 @@ enum CatalogCmd {
 }
 
 fn parse_status(s: &str) -> Result<Status, String> {
-    Status::parse(s).map_err(|e| e.to_string())
+    Status::parse(s).map_err(|_| {
+        let valid: Vec<_> = Status::ALL.iter().map(|x| x.as_str()).collect();
+        tf("cli.unknown_status", &[("value", s), ("list", &valid.join(", "))])
+    })
 }
 
 /// Stack for the command thread. The argument parser for all subcommands needs more
@@ -566,7 +741,7 @@ fn main() {
     match worker.join() {
         Ok(Ok(())) => {}
         Ok(Err(e)) => {
-            eprintln!("{}: {e:#}", t("cli.error"));
+            eprintln!("{}: {}", t("cli.error"), error_line(&e, lang()));
             std::process::exit(1);
         }
         Err(panic) => std::panic::resume_unwind(panic),
@@ -626,6 +801,7 @@ fn pick_profile(e: &Engine, id: Option<String>) -> Result<Profile> {
         0 => bail!(t("cli.no_profile")),
         1 => Ok(ps.remove(0)),
         _ => {
+            require_terminal("--profile <id>")?;
             let names: Vec<_> = ps.iter().map(|p| format!("{} ({})", p.full_name, &p.id[..8])).collect();
             let i = Select::new()
                 .with_prompt(t("cli.which_person"))
@@ -634,6 +810,17 @@ fn pick_profile(e: &Engine, id: Option<String>) -> Result<Profile> {
                 .interact()?;
             Ok(ps.remove(i))
         }
+    }
+}
+
+/// A question needs a terminal; without one, name the flag that answers it (B2 round 1).
+fn require_terminal(flag: &str) -> Result<()> {
+    use std::io::IsTerminal;
+    // dialoguer asks on stderr and fails with "not a terminal" when that is redirected.
+    if std::io::stderr().is_terminal() {
+        Ok(())
+    } else {
+        bail!(tf("cli.needs_terminal", &[("flag", flag)]))
     }
 }
 
@@ -691,6 +878,7 @@ fn run() -> Result<()> {
             println!("{}", t("cli.next_profile"));
         }
         Cmd::Profile(ProfileCmd::Add) => {
+            require_terminal("`404me profile import <file.json>`")?;
             let e = engine()?;
             let full_name: String = Input::new().with_prompt(t("cli.p_full_name")).interact_text()?;
             let address: String = Input::new().with_prompt(t("cli.p_address")).interact_text()?;
@@ -821,6 +1009,7 @@ fn run() -> Result<()> {
                 t("cli.col_channel"),
                 t("cli.col_seat"),
             ]);
+            let mut shown = 0;
             for b in &cat.brokers {
                 if category.is_some_and(|c| !b.categories.contains(&c.into())) {
                     continue;
@@ -849,7 +1038,14 @@ fn run() -> Result<()> {
                     channel,
                     b.jurisdiction.clone(),
                 ]);
+                shown += 1;
             }
+            // An empty search says so instead of printing an empty table (B2 round 1).
+            let table = if shown == 0 {
+                t("cli.brokers_none")
+            } else {
+                table.to_string()
+            };
             println!(
                 "{table}\n{}",
                 tf(
@@ -861,12 +1057,16 @@ fn run() -> Result<()> {
                 )
             );
         }
-        Cmd::Broker { id } => {
+        Cmd::Broker { id, yaml } => {
             let cat = Catalog::embedded()?;
             let b = cat
                 .broker(&id)
                 .ok_or_else(|| anyhow!(tf("cli.broker_not_found", &[("id", &id)])))?;
-            println!("{}", serde_yaml::to_string(b)?);
+            if yaml {
+                println!("{}", serde_yaml::to_string(b)?);
+            } else {
+                print_broker(b);
+            }
         }
         Cmd::Mail(MailCmd::Setup) => {
             let e = engine()?;
@@ -1077,6 +1277,9 @@ fn run() -> Result<()> {
             if targets.is_empty() {
                 bail!(t("cli.nothing_to_send"));
             }
+            if !yes {
+                require_terminal("--yes")?;
+            }
             if !yes
                 && !Confirm::new()
                     .with_prompt(tf("cli.send_q", &[("count", &targets.len().to_string())]))
@@ -1221,21 +1424,33 @@ fn run() -> Result<()> {
             if d.totals.attention > 0 {
                 println!("{}", tf("cli.attention", &[("count", &d.totals.attention.to_string())]));
             }
+            // Rows of several people: say whose row it is (B2 round 1).
+            let names: std::collections::HashMap<String, String> =
+                e.store.profiles()?.into_iter().map(|p| (p.id, p.full_name)).collect();
+            let several = pid.is_none() && names.len() > 1;
             let mut table = new_table();
-            table.set_header([
+            let mut header = vec![
                 t("cli.col_broker"),
                 t("cli.col_country"),
                 t("cli.col_state"),
                 t("cli.col_since"),
                 t("cli.col_source"),
                 t("cli.col_next"),
-            ]);
+            ];
+            if several {
+                header.insert(0, t("cli.col_person"));
+            }
+            table.set_header(header);
             for r in &d.brokers {
                 let source = match (r.source.kind.as_str(), r.source.at) {
                     ("none", _) | (_, None) => String::new(),
                     (k, Some(at)) => tf(&format!("source.{k}"), &[("date", &day(at))]),
                 };
-                table.add_row([
+                let mut row = vec![];
+                if several {
+                    row.push(names.get(&r.profile_id).cloned().unwrap_or_default());
+                }
+                row.extend([
                     r.broker_name.clone(),
                     r.country.clone(),
                     r.state_label.clone(),
@@ -1243,6 +1458,7 @@ fn run() -> Result<()> {
                     source,
                     r.next_step.clone().unwrap_or_default(),
                 ]);
+                table.add_row(row);
             }
             println!("{table}");
             let now = Utc::now();
@@ -1370,8 +1586,18 @@ fn run() -> Result<()> {
         Cmd::Remind { reference } => {
             let e = engine()?;
             let r = e.store.request(&reference)?;
-            let c = e.draft_reminder(&r.id)?;
-            println!("{}", tf("cli.reminder_created", &[("ref", &c.reference)]));
+            // `tick` may have drafted one already: show it instead of a second (B2 round 1).
+            let open = e
+                .store
+                .children(&r.id)?
+                .into_iter()
+                .rfind(|c| c.kind == RequestKind::Reminder && c.status == Status::Draft);
+            if let Some(c) = open {
+                println!("{}", tf("cli.reminder_exists", &[("ref", &c.reference)]));
+            } else {
+                let c = e.draft_reminder(&r.id)?;
+                println!("{}", tf("cli.reminder_created", &[("ref", &c.reference)]));
+            }
         }
         Cmd::IdentityReply { reference } => {
             let e = engine()?;
@@ -1406,14 +1632,17 @@ fn run() -> Result<()> {
         Cmd::Escalate { reference, to } => {
             let e = engine()?;
             let r = e.escalate(&reference, &to)?;
-            println!("{}", tf("cli.escalated", &[("ref", &r.reference), ("to", &to)]));
+            println!("{}", tf("cli.escalated", &[("ref", &r.reference), ("to", to.trim())]));
         }
         Cmd::Found { broker, url, profile } => {
             let e = engine()?;
             let p = pick_profile(&e, profile)?;
             e.record_finding(&p.id, &broker, &url, "manual")?;
             if e.check_may_create(&p.id, &broker).is_ok() {
-                println!("{}", tf("cli.found_saved", &[("broker", &broker)]));
+                println!(
+                    "{}",
+                    tf("cli.found_saved", &[("broker", &broker), ("profile", &p.id[..8])])
+                );
             } else if let Some(c) = e
                 .store
                 .cases(&p.id, &broker)?
@@ -1530,6 +1759,9 @@ fn run() -> Result<()> {
             let e = engine()?;
             let p = pick_profile(&e, profile)?;
             let b = e.broker(&broker)?;
+            if valid_until < chrono::Local::now().date_naive() {
+                bail!(t("cli.mandate_past"));
+            }
             let until = four04me_core::i18n::local_day(valid_until, 12, 0).unwrap();
             let until = fmt_date(until, &e.letter_language(&p, &b));
             let l = e.mandate_text(&p.id, &broker, with_access, &until)?;
@@ -1924,6 +2156,9 @@ fn leaks_cmd(cmd: LeaksCmd) -> Result<()> {
                         format!(", {}", c.domain)
                     }
                 );
+                if !yes {
+                    require_terminal("--yes")?;
+                }
                 if yes {
                     println!("  · {line}");
                     chosen.push(c.breach.clone());

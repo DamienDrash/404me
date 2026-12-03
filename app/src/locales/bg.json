@@ -262,7 +262,13 @@
     "passwordEmpty": "Въведете парола за проверка.",
     "regionNeeded": "В профила липсва регион: в {a} жалбите се подават до органа на региона.",
     "sentInFuture": "Датата на изпращане е в бъдещето.",
-    "extensionTooEarly": "Удължаването трябва да изтича след срока ({a})."
+    "extensionTooEarly": "Удължаването трябва да изтича след срока ({a}).",
+    "escalateToEmpty": "Посочете кой поема случая.",
+    "notAComplaint": "Това не е жалба.",
+    "complaintIsChild": "Това не е жалба. Жалбата по този случай е {a}.",
+    "requestNotFound": "Искане {a}",
+    "profileNotFound": "Лице {a}",
+    "leakNotFound": "Изтичане на данни {a}"
   },
   "onboarding": {
     "stepsLabel": "Стъпки",

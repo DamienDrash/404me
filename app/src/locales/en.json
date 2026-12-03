@@ -262,7 +262,13 @@
     "passwordEmpty": "Enter a password to check.",
     "regionNeeded": "The profile needs its federal state or region: complaints in {a} go to the authority of the state or region.",
     "sentInFuture": "The send date lies in the future.",
-    "extensionTooEarly": "An extension must end after the deadline ({a})."
+    "extensionTooEarly": "An extension must end after the deadline ({a}).",
+    "escalateToEmpty": "Name who takes the case over.",
+    "notAComplaint": "Not a complaint.",
+    "complaintIsChild": "Not a complaint. The complaint of this case is {a}.",
+    "requestNotFound": "Request {a}",
+    "profileNotFound": "Person {a}",
+    "leakNotFound": "Data leak {a}"
   },
   "onboarding": {
     "stepsLabel": "Steps",

@@ -264,7 +264,13 @@
     "passwordEmpty": "Inserisci una password da controllare.",
     "regionNeeded": "Nel profilo manca la regione: in {a} i reclami vanno all’autorità della regione.",
     "sentInFuture": "La data di invio è nel futuro.",
-    "extensionTooEarly": "Una proroga deve finire dopo il termine ({a})."
+    "extensionTooEarly": "Una proroga deve finire dopo il termine ({a}).",
+    "escalateToEmpty": "Indica chi prende in carico il caso.",
+    "notAComplaint": "Non è un reclamo.",
+    "complaintIsChild": "Non è un reclamo. Il reclamo di questo caso è {a}.",
+    "requestNotFound": "Richiesta {a}",
+    "profileNotFound": "Persona {a}",
+    "leakNotFound": "Violazione di dati {a}"
   },
   "onboarding": {
     "stepsLabel": "Passaggi",

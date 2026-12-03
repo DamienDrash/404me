@@ -264,7 +264,13 @@
     "passwordEmpty": "Saisissez un mot de passe à vérifier.",
     "regionNeeded": "Le profil doit indiquer la région : en {a}, les plaintes vont à l’autorité de la région.",
     "sentInFuture": "La date d’envoi est dans le futur.",
-    "extensionTooEarly": "Une prolongation doit se terminer après le délai ({a})."
+    "extensionTooEarly": "Une prolongation doit se terminer après le délai ({a}).",
+    "escalateToEmpty": "Indiquez qui reprend le dossier.",
+    "notAComplaint": "Ce n'est pas une réclamation.",
+    "complaintIsChild": "Ce n'est pas une réclamation. La réclamation de ce dossier est {a}.",
+    "requestNotFound": "Demande {a}",
+    "profileNotFound": "Personne {a}",
+    "leakNotFound": "Fuite de données {a}"
   },
   "onboarding": {
     "stepsLabel": "Étapes",
