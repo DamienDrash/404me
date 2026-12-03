@@ -54,4 +54,6 @@ These details are provided for matching only. Under Art. 12(6) GDPR additional i
 Please inform me of the action taken without undue delay and in any event within one month of receipt (Art. 12(3) GDPR), i.e. by {{ request.deadline }}, at this email address, quoting reference {{ request.ref }}.
 
 Yours faithfully
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

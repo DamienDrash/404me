@@ -36,4 +36,6 @@ Anschrift: {{ profile.primary_address }}
 Bitte antworten Sie unverzüglich, spätestens innerhalb eines Monats nach Eingang (Art. 12 Abs. 3 DSGVO), also bis zum {{ request.deadline }}, und geben Sie die Referenz {{ request.ref }} an.
 
 Mit freundlichen Grüßen
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

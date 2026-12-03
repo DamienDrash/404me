@@ -16,4 +16,6 @@ Nach Art. 12 Abs. 6 DSGVO dürfen zusätzliche Informationen nur bei begründete
 Mit diesen Angaben ist eine Zuordnung nach meiner Auffassung möglich. Ich bitte daher, den Antrag ohne weitere Verzögerung innerhalb der Frist des Art. 12 Abs. 3 DSGVO zu bearbeiten.
 
 Mit freundlichen Grüßen
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

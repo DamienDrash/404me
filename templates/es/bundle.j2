@@ -54,4 +54,6 @@ Estos datos sirven exclusivamente para la identificación en sus registros. Conf
 Les ruego que me informen de las actuaciones realizadas sin dilación indebida y, en cualquier caso, en el plazo de un mes a partir de la recepción de la solicitud (artículo 12, apartado 3, del RGPD), es decir, a más tardar el {{ request.deadline }}, a esta dirección de correo electrónico, indicando la referencia {{ request.ref }}.
 
 Atentamente,
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

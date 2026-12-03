@@ -36,4 +36,6 @@ Adres: {{ profile.primary_address }}
 Lütfen gecikmeksizin ve her halükârda talebin alınmasından itibaren bir ay içinde (GDPR m. 12/3), yani en geç {{ request.deadline }} tarihine kadar, {{ request.ref }} referansını belirterek yanıt veriniz.
 
 Saygılarımla,
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

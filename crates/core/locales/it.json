@@ -382,5 +382,6 @@
   "cli.leaks_xon_explain": "XposedOrNot è gratuito e non richiede chiavi, ma è gestito dall’India, un paese senza decisione di adeguatezza dell’UE, e riceve ogni indirizzo e-mail in chiaro. Consente circa 100 ricerche al giorno. Informativa privacy: {url}",
   "cli.leaks_xon_consent_q": "Accetti che i tuoi indirizzi e-mail vengano inviati in chiaro a XposedOrNot quando cerchi?",
   "cli.leaks_xon_saved": "Consenso registrato. Cerca con `404me leaks check --xon`; revocalo con `404me leaks xon --remove`.",
-  "cli.leaks_xon_removed": "Consenso per XposedOrNot revocato."
+  "cli.leaks_xon_removed": "Consenso per XposedOrNot revocato.",
+  "cli.mandate_attach": "Nota: la lettera dice che la delega è allegata. Allega la delega firmata da {name} (stampala con 404me mandate) all’e-mail o nella busta, e aggiungila al caso con 404me attach."
 }

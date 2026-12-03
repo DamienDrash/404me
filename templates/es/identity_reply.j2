@@ -16,4 +16,6 @@ Conforme al artículo 12, apartado 6, del RGPD, solo puede solicitarse informaci
 A mi juicio, con estos datos es posible la vinculación. Por ello, les ruego que tramiten la solicitud sin más demora dentro del plazo previsto en el artículo 12, apartado 3, del RGPD.
 
 Atentamente,
-{{ sender.name }}
+{{ sender.name }}{% if mandate %}
+{{ agent.address }}
+{{ agent.email }}{% endif %}

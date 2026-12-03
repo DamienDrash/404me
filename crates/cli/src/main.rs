@@ -601,6 +601,13 @@ fn unreviewed_note(e: &Engine, r: &four04me_core::model::Request) -> Result<()> 
             .unwrap_or(l.as_str());
         eprintln!("{}", tf("cli.unreviewed", &[("language", name)]));
     }
+    // A represented person: the letter says the signed mandate is enclosed (#35).
+    if r.kind.is_primary()
+        && let Ok(p) = e.store.profile(&r.profile_id)
+        && p.agent.is_some()
+    {
+        eprintln!("{}", tf("cli.mandate_attach", &[("name", &p.full_name)]));
+    }
     Ok(())
 }
 
