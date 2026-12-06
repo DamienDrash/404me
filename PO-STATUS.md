@@ -175,6 +175,10 @@
 - Glama: Release 0.1.3 aus Commit 24d516d mit dem geprüften Linux-Programm von v1.0.0-rc.1 (Build-Test grün, Boost aus).
 - winget: Einreichung gestellt, microsoft/winget-pkgs#496214 (`DamienDrash.404ME` 1.0.0-rc.1); CLA von Damien unterschrieben, Prüfung durch Microsoft läuft.
 
+### 2026-12-06 (Listen)
+- **MobinX/awesome-mcp-list:** 404ME am 2026-12-04 vom Maintainer aufgenommen (Commit c613b92, Abschnitt „Legal & Compliance“; unser PR #1603 dafür geschlossen). README zeigt jetzt ein Badge dafür.
+- **ghcr.io:** Image `1.0.0-rc.1` neu als Einzel-Manifest veröffentlicht (#50); Paketseite zeigt Beschreibung, kein `unknown/unknown` mehr.
+
 ## WORKER-ENDE
 
 - *(kein Watchdog — App-Projekt)*
