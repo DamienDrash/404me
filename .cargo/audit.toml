@@ -17,6 +17,13 @@ ignore = [
     # available to Tauri 2). 404ME never calls `VariantStrIter`; the affected code path
     # is GVariant string-array iteration. Re-check when Tauri moves off gtk-rs 0.18.
     "RUSTSEC-2024-0429",
+    # RUSTSEC-2026-0717 – tao 0.35.3: null pointer dereference if no X11 display can be
+    # opened. Fixed in tao >= 0.37.2, but every released tauri-runtime-wry (2.11.4, latest
+    # stable) requires tao ^0.35, so it cannot be updated until Tauri ships a runtime on a
+    # newer tao. Linux/X11 only; the effect is a crash at startup without a display (no
+    # memory disclosure or code execution, no secrets involved). Re-check with every Tauri
+    # update; remove this entry as soon as tao >= 0.37.2 resolves.
+    "RUSTSEC-2026-0717",
 ]
 informational_warnings = ["unmaintained", "unsound", "notice"]
 
