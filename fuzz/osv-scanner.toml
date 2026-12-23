@@ -66,3 +66,8 @@ reason = "zbus_names unmaintained notice, via zbus (Linux Secret Service for key
 id = "RUSTSEC-2026-0372"
 ignoreUntil = 2027-06-01
 reason = "zvariant_derive unmaintained notice, via zbus (Linux Secret Service for keyring, tauri-plugin-opener). See .cargo/audit.toml."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0717"
+ignoreUntil = 2027-03-01
+reason = "tao 0.35 unsound: null pointer dereference without an X11 display (Linux, startup crash only); fix needs tao >= 0.37.2 but tauri-runtime-wry requires ^0.35. See .cargo/audit.toml."
