@@ -284,7 +284,7 @@ pub fn totals(rows: &[BrokerRow]) -> Totals {
         contacted,
         done,
         attention,
-        progress: (contacted > 0).then(|| done as f64 / contacted as f64),
+        progress: (contacted > 0).then_some(done as f64 / contacted as f64),
     }
 }
 
