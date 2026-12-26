@@ -23,7 +23,7 @@ Zu dem Vorfall bitte ich außerdem um folgende Angaben, soweit sie nicht schon v
 4. Name und Kontaktdaten Ihrer bzw. Ihres Datenschutzbeauftragten oder einer sonstigen Anlaufstelle (Art. 33 Abs. 3 lit. b DSGVO),
 5. ob und wann Sie {{ "die vertretene Person" if mandate else "mich" }} nach Art. 34 DSGVO benachrichtigt haben, und falls nicht, auf welche Ausnahme nach Art. 34 Abs. 3 DSGVO Sie sich stützen.
 
-Sollten Ihnen später weitere Erkenntnisse zu dem Vorfall vorliegen, die {{ poss }} Daten betreffen, bitte ich Sie, {{ "die vertretene Person" if mandate else "mich" }} darüber zu unterrichten.
+Sollten Ihnen später weitere Erkenntnisse zu dem Vorfall vorliegen, die {{ "ihre" if mandate else "meine" }} Daten betreffen, bitte ich Sie, {{ "die vertretene Person" if mandate else "mich" }} darüber zu unterrichten.
 {% if with_erasure %}
 Außerdem verlange ich{{ " im Namen der vertretenen Person" if mandate else "" }} die Löschung aller zu {{ poss }} Person gespeicherten Daten, die für die Zwecke, für die sie erhoben wurden, nicht mehr notwendig sind, einschließlich des Kundenkontos (Art. 17 Abs. 1 lit. a DSGVO). Soweit Sie sich auf eine Einwilligung stützen, widerrufe ich diese mit Wirkung für die Zukunft (Art. 7 Abs. 3, Art. 17 Abs. 1 lit. b DSGVO). Bitte teilen Sie die Löschung allen Empfängern mit (Art. 19 DSGVO) und benennen Sie Aufbewahrungspflichten, die einer Löschung entgegenstehen, konkret (Art. 17 Abs. 3 DSGVO). Bitte erteilen Sie zuerst die Auskunft und löschen Sie die Daten erst danach, damit die Auskunft vollständig bleibt.
 {% endif %}

@@ -199,6 +199,7 @@
     "alreadySentStays": "{a} has already been sent and stays in the record.",
     "beingSent": "{a} is being sent right now.",
     "draftNotSent": "{a} is a draft – send it or record that you sent it yourself.",
+    "draftOutdated": "{a} was written before the extension and states the old deadline. Wait for the new deadline, then have a new letter drafted.",
     "notOverdueYet": "The deadline of {a} runs until {b} – the case only becomes overdue after that.",
     "refoundNeedsFinding": "Record where your data was found again for {a} first.",
     "caseNotSent": "{a} has not been sent yet – a follow-up letter would refer to a request that never left.",

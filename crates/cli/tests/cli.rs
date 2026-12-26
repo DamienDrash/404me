@@ -415,13 +415,13 @@ fn show_draft_send_without_account() {
     // Sending: nothing selected; confirmation needs a terminal; no mail account.
     h.run(&["send"]).fails_with("Nothing to send");
     assert_eq!(h.run(&["send", &r]).code, Some(1));
-    h.run(&["send", &r, "--yes"])
-        .ok()
-        .has(&format!("not sent {r}"))
-        .has("mail setup");
-    h.run(&["send", "--all-drafts", "--yes"])
-        .ok()
-        .has(&format!("not sent {r}"));
+    // The exit code says that nothing went out (RC/1, M12).
+    let out = h.run(&["send", &r, "--yes"]);
+    assert_eq!(out.code, Some(1));
+    out.has(&format!("not sent {r}")).has("mail setup");
+    let out = h.run(&["send", "--all-drafts", "--yes"]);
+    assert_eq!(out.code, Some(1));
+    out.has(&format!("not sent {r}"));
     // Still a draft.
     h.run(&["show", &r]).ok().has("Draft");
 
@@ -476,7 +476,7 @@ fn case_lifecycle_after_manual_sending() {
     h.run(&["show", &r]).ok().has("Deadline: 2026-02-02").has("sent");
 
     // The broker announces an extension.
-    h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-01");
+    h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-02"); // 1 March is a Sunday
 
     // Follow-up letters are children of the case.
     let rem = h.run(&["remind", &r]);
@@ -1107,7 +1107,7 @@ fn test_round_findings_stay_fixed() {
 
     // P8: an extension must end after the deadline.
     h.run(&["extend", &r, "2026-01-15"]).fails_with("after the deadline");
-    h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-01");
+    h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-02"); // 1 March is a Sunday
 }
 
 #[test]

@@ -494,7 +494,7 @@ fn hourly_limit_counts_sent_mails() {
         .update_request(&{
             let mut x = e.store.request(&a.id).unwrap();
             x.status = Status::Overdue;
-            x.deadline_at = Some(Utc::now() - Duration::days(1));
+            x.deadline_at = Some(Utc::now() - Duration::days(10));
             x
         })
         .unwrap();
@@ -669,12 +669,14 @@ fn feed_and_dashboard_cover_every_kind_of_event() {
     let p = profile(&e);
     // Overdue case with a recorded extension: due a week after the extended deadline.
     let r = sent_case(&e, &p, "beispiel-adress", 60);
-    let until = Utc::now() - Duration::days(2);
+    // Six days: past even if the extended deadline fell on a row of days of rest.
+    let until = Utc::now() - Duration::days(6);
     e.record_extension(&r.id, until).unwrap();
     e.tick(Utc::now()).unwrap();
     let sum = e.summaries(None, "de").unwrap();
     assert_eq!(sum[0].case.status, Status::Overdue);
-    assert_eq!(sum[0].due, Some(four04me_core::model::deadlines::reminder_due(until)));
+    use four04me_core::model::deadlines::{last_day, reminder_due};
+    assert_eq!(sum[0].due, Some(reminder_due(last_day(until))));
     e.escalate(&r.id, "Anwalt").unwrap();
 
     // Confirmed by the broker's reply, no own finding: listed, source "reply".
@@ -833,9 +835,9 @@ fn fetched_replies_are_matched_to_their_cases() {
     let seen: HashSet<u32> = serde_json::from_str(&e.store.setting("imap-seen").unwrap().unwrap()).unwrap();
     assert_eq!(seen, HashSet::from([1]));
     assert_eq!(e.store.setting("imap-uidvalidity").unwrap().as_deref(), Some("8"));
-    // The timeline names the stranger's reply with its warning.
+    // The timeline (used in letters) marks the stranger's reply neutrally.
     let tl = e.case_timeline(&e.store.request(&b.id).unwrap(), "en").unwrap();
-    let warn = four04me_core::i18n::t("en", "sender.senderUnknown");
+    let warn = four04me_core::i18n::t("en", "timeline.sender_unconfirmed");
     assert!(tl.iter().any(|(_, t)| t.contains(&warn)), "{tl:?}");
 }
 
@@ -864,4 +866,332 @@ fn completion_outcome_follows_the_latest_reply() {
     assert_eq!(outcome.payload["source"], "reply");
     e.set_outcome(&r.id, Outcome::NoData).unwrap();
     assert!(e.add_reply_manually("missing", reply.as_bytes()).is_err());
+}
+
+// ------------------------------------------------ internal round RC/1
+
+/// H2: a recorded extension discards the reminder that denies it and lets the case wait.
+#[test]
+fn an_extension_discards_the_outdated_reminder() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    assert_eq!(e.tick(Utc::now()).unwrap().reminders_drafted.len(), 1);
+    let r = e.record_extension(&r.id, Utc::now() + Duration::days(20)).unwrap();
+    assert_eq!(r.status, Status::Sent);
+    assert!(e.store.children(&r.id).unwrap().is_empty());
+    assert_eq!(e.draft_reminder(&r.id).unwrap_err().code(), Some("notOverdueYet"));
+    let rep = e.tick(Utc::now()).unwrap();
+    assert!(rep.overdue.is_empty() && rep.reminders_drafted.is_empty(), "{rep:?}");
+}
+
+/// M8: a second call returns the open draft.
+#[test]
+fn a_reminder_is_drafted_once() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    let a = e.draft_reminder(&r.id).unwrap();
+    assert_eq!(e.draft_reminder(&r.id).unwrap().id, a.id);
+}
+
+/// H3: a case without a known authority is reported, all others are processed.
+/// M1: an authority without a postal address leaves no "None" in the complaint.
+#[test]
+fn one_blocked_case_does_not_stop_the_deadlines_of_others() {
+    let (e, _d) = engine();
+    let mut abroad = person();
+    abroad.full_name = "Person In Bulgaria".into();
+    abroad.country = "BG".into();
+    abroad.region = None;
+    let abroad = e.add_profile(abroad).unwrap();
+    let blocked = sent_case(&e, &abroad, "beispiel-adress", 90);
+    let rem = e.draft_reminder(&blocked.id).unwrap();
+    e.tick(Utc::now()).unwrap();
+    e.mark_sent_manually(&rem.id, Channel::Letter, Some(Utc::now() - Duration::days(20)), None)
+        .unwrap();
+    e.after_child_sent(&rem.id).unwrap();
+    let p = profile(&e);
+    let other = sent_case(&e, &p, "beispiel-adress", 60);
+    let rep = e.tick(Utc::now()).unwrap();
+    assert_eq!(rep.failed.len(), 1, "{rep:?}");
+    assert_eq!(rep.failed[0].reference, blocked.reference);
+    assert_eq!(rep.failed[0].code.as_deref(), Some("noAuthority"));
+    assert_eq!(e.store.request(&other.id).unwrap().status, Status::Overdue);
+    let c = e.draft_complaint(&other.id, "no_response").unwrap();
+    assert!(!c.body.lines().any(|l| l.trim() == "None"), "{}", c.body);
+}
+
+/// M2: "after confirmed erasure" is not claimed when the broker said it held no data.
+#[test]
+fn refound_complaint_states_the_recorded_outcome() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 20);
+    e.set_status(&r.id, Status::Completed, None).unwrap();
+    e.set_outcome(&r.id, Outcome::NoData).unwrap();
+    e.record_finding(&p.id, "beispiel-adress", "https://example.org/x", "manual")
+        .unwrap();
+    let c = e.draft_complaint(&r.id, "refound").unwrap();
+    assert!(c.body.contains("es seien keine Daten gespeichert"), "{}", c.body);
+    assert!(!c.body.contains("bestätigter Löschung"), "{}", c.body);
+}
+
+/// M10: tomorrow is not a date on which something was sent.
+#[test]
+fn a_send_date_tomorrow_is_refused() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    let res = e.mark_sent_manually(&r.id, Channel::Letter, Some(Utc::now() + Duration::days(1)), None);
+    assert_eq!(res.unwrap_err().code(), Some("sentInFuture"));
+}
+
+// ------------------------------------------------ internal round RC/2
+
+/// R2-1: an extension also discards a complaint that says nobody answered in time.
+#[test]
+fn an_extension_discards_the_no_response_complaint() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    e.tick(Utc::now()).unwrap();
+    e.draft_complaint(&r.id, "no_response").unwrap();
+    let r = e.record_extension(&r.id, Utc::now() + Duration::days(20)).unwrap();
+    assert_eq!(r.status, Status::Sent);
+    assert!(e.store.children(&r.id).unwrap().is_empty());
+}
+
+/// R2-2: a reminder that an earlier version left in place after an extension can
+/// neither be sent nor exported, and the next `tick` removes it.
+#[test]
+fn a_stale_reminder_from_an_earlier_version_is_blocked_and_removed() {
+    let (e, _d) = engine();
+    e.set_mail_config(&mail_cfg(5), None).unwrap();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    e.tick(Utc::now()).unwrap();
+    let rem = e.draft_reminder(&r.id).unwrap();
+    // What 1.0.0-rc.1 did: it only stored the date.
+    let mut c = e.store.request(&r.id).unwrap();
+    c.extended_until = Some(Utc::now() + Duration::days(20));
+    e.store.update_request(&c).unwrap();
+    e.store.log(&r.id, "extension", serde_json::json!({})).unwrap();
+    assert_eq!(e.prepare_send(&rem.id).err().unwrap().code(), Some("draftOutdated"));
+    assert_eq!(e.export_eml(&rem.id).unwrap_err().code(), Some("draftOutdated"));
+    assert_eq!(e.export_text(&rem.id).unwrap_err().code(), Some("draftOutdated"));
+    e.tick(Utc::now()).unwrap();
+    assert!(e.store.children(&r.id).unwrap().is_empty());
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Sent);
+}
+
+/// R2-4: an exported reminder may have been sent before the extension arrived: it stays
+/// and its sending can be recorded. The new deadline gets its own reminder.
+#[test]
+fn an_exported_reminder_survives_an_extension() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    let rem = e.draft_reminder(&r.id).unwrap();
+    e.export_text(&rem.id).unwrap();
+    // Extended deadline already over, so that `tick` goes on at once.
+    e.record_extension(&r.id, Utc::now() - Duration::days(15)).unwrap();
+    assert_eq!(e.export_text(&rem.id).unwrap_err().code(), Some("draftOutdated"));
+    let rep = e.tick(Utc::now()).unwrap();
+    assert_eq!(rep.reminders_drafted.len(), 1, "{rep:?}");
+    let at = Utc::now() - Duration::days(16);
+    let sent = e.mark_sent_manually(&rem.id, Channel::Letter, Some(at), None).unwrap();
+    assert_eq!(sent.sent_at, Some(at));
+}
+
+/// R2-6: a complaint about data found again can be filed.
+#[test]
+fn a_refound_complaint_can_be_filed() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 20);
+    e.set_status(&r.id, Status::Completed, None).unwrap();
+    e.record_finding(&p.id, "beispiel-adress", "https://example.org/x", "manual")
+        .unwrap();
+    let c = e.draft_complaint(&r.id, "refound").unwrap();
+    let case = e.mark_complaint_filed(&c.id, None).unwrap();
+    assert_eq!(case.status, Status::Refound);
+    let rep = e.tick(Utc::now() + Duration::days(100)).unwrap();
+    assert_eq!(rep.authority_silent, vec![r.reference]);
+}
+
+/// R2-7: a reminder sent before `tick` noticed the missed deadline moves the case on.
+#[test]
+fn a_reminder_sent_before_tick_moves_the_case_on() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    let rem = e.draft_reminder(&r.id).unwrap();
+    e.mark_sent_manually(&rem.id, Channel::Letter, Some(Utc::now() - Duration::days(20)), None)
+        .unwrap();
+    e.after_child_sent(&rem.id).unwrap();
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Reminded);
+    assert_eq!(e.tick(Utc::now()).unwrap().complaints_drafted.len(), 1);
+}
+
+/// R2-3, R2-8: only the deadline sentence is restated, whatever date it had.
+#[test]
+fn restating_the_deadline_leaves_the_users_own_dates_alone() {
+    use four04me_core::i18n::fmt_date;
+    use four04me_core::model::deadlines::response_deadline;
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let sent = Utc::now() - Duration::days(5);
+    let (today, then) = (
+        fmt_date(response_deadline(Utc::now()), "de"),
+        fmt_date(response_deadline(sent), "de"),
+    );
+    let own = format!("Ich ziehe am {then} um, danach am {today}.");
+    let opts = CreateOptions {
+        objection_reasons: Some(own.clone()),
+        ..Default::default()
+    };
+    let r = e.create_request(&p.id, "beispiel-adress", &opts).unwrap();
+    let r = e.mark_sent_manually(&r.id, Channel::Letter, Some(sent), None).unwrap();
+    assert!(r.body.contains(&own), "{}", r.body);
+    assert!(r.body.contains(&format!("also bis zum {then}")), "{}", r.body);
+}
+
+// ------------------------------------------------ internal round RC/3
+
+/// R3-1: unsent drafts of 1.0.0-alpha.1 (other wording) get the current deadline too.
+#[test]
+fn drafts_with_the_alpha_wording_are_restated() {
+    use four04me_core::i18n::fmt_date;
+    use four04me_core::model::deadlines::response_deadline;
+    let cases = [
+        ("de", "Bitte antworten Sie bis spätestens {} (Art. 12 Abs. 3 DSGVO)."),
+        ("en", "Please reply by {} (Art. 12(3) GDPR)."),
+        ("fr", "Je vous prie de répondre au plus tard le {} (article 12)."),
+        ("es", "Les ruego que respondan a más tardar el {} (artículo 12)."),
+        ("it", "Vi prego di rispondere entro il {} (articolo 12)."),
+        ("ru", "Прошу ответить не позднее {} (ст. 12 п. 3)."),
+        ("bg", "Моля, отговорете не по-късно от {} (член 12)."),
+        ("tr", "Lütfen en geç {} tarihine kadar yanıt veriniz."),
+    ];
+    for (lang, text) in cases {
+        let (e, _d) = engine();
+        let mut p = profile(&e);
+        p.letter_language = Some(lang.into());
+        e.store.save_profile(&p).unwrap();
+        let mut r = e
+            .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+            .unwrap();
+        let old = fmt_date(Utc::now() - Duration::days(400), lang);
+        r.body = text.replace("{}", &old);
+        e.store.delete_request(&r.id).unwrap();
+        e.store.insert_request(&r).unwrap();
+        let body = e.refresh_draft(&r.id).unwrap().body;
+        let new = fmt_date(response_deadline(Utc::now()), lang);
+        assert_eq!(body, text.replace("{}", &new), "{lang}");
+    }
+}
+
+/// R3-2: the history names the deadline that was missed, also after an extension.
+#[test]
+fn the_history_keeps_the_missed_deadline_after_an_extension() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    let missed = r.effective_deadline().unwrap();
+    e.tick(Utc::now()).unwrap();
+    let text = four04me_core::i18n::t("de", "event.overdue");
+    let day = |r: &four04me_core::model::Request| {
+        let tl = e.case_timeline(r, "de").unwrap();
+        tl.iter().find(|(_, t)| *t == text).unwrap().0
+    };
+    assert_eq!(day(&e.store.request(&r.id).unwrap()), missed);
+    let r = e.record_extension(&r.id, Utc::now() + Duration::days(20)).unwrap();
+    assert_eq!(day(&r), missed);
+}
+
+/// R3-3, R3-4: after any extension the case waits, gets its own reminder and only then a
+/// complaint – also if the extended deadline has passed already. No flip-flop.
+#[test]
+fn an_extension_starts_the_follow_up_again() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 70);
+    e.tick(Utc::now()).unwrap();
+    let send_reminder = |days: i64| {
+        let rem = e.draft_reminder(&r.id).unwrap();
+        e.mark_sent_manually(&rem.id, Channel::Letter, Some(Utc::now() - Duration::days(days)), None)
+            .unwrap();
+        e.after_child_sent(&rem.id).unwrap();
+    };
+    send_reminder(30);
+    assert_eq!(e.tick(Utc::now()).unwrap().complaints_drafted.len(), 1);
+    let c = e.record_extension(&r.id, Utc::now() - Duration::days(15)).unwrap();
+    assert_eq!(c.status, Status::Sent);
+    let rep = e.tick(Utc::now()).unwrap();
+    assert_eq!((rep.overdue.len(), rep.reminders_drafted.len()), (1, 1), "{rep:?}");
+    assert!(rep.complaints_drafted.is_empty(), "{rep:?}");
+    let again = e.tick(Utc::now()).unwrap();
+    assert!(
+        again.overdue.is_empty() && again.reminders_drafted.is_empty(),
+        "{again:?}"
+    );
+    send_reminder(14);
+    assert_eq!(e.tick(Utc::now()).unwrap().complaints_drafted.len(), 1);
+}
+
+/// R3-5: the watch on the authority runs per complaint, not for the closed one.
+#[test]
+fn the_authority_watch_runs_per_complaint() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 200);
+    let first = e.draft_complaint(&r.id, "obstruction").unwrap();
+    e.mark_complaint_filed(&first.id, Some(Utc::now() - Duration::days(120)))
+        .unwrap();
+    assert_eq!(e.tick(Utc::now()).unwrap().authority_silent.len(), 1);
+    e.set_status(&r.id, Status::Completed, None).unwrap();
+    e.record_finding(&p.id, "beispiel-adress", "https://example.org/x", "manual")
+        .unwrap();
+    let later = Utc::now() + Duration::days(100);
+    assert!(e.tick(later).unwrap().authority_silent.is_empty());
+    let c = e.draft_complaint(&r.id, "refound").unwrap();
+    e.mark_complaint_filed(&c.id, None).unwrap();
+    assert_eq!(e.tick(later).unwrap().authority_silent.len(), 1);
+}
+
+// ------------------------------------------------ internal round RC/4
+
+/// R4-1: an extension stored by 1.0.0-alpha.1 (23:59 UTC) means the day that was entered.
+#[test]
+fn an_alpha_extension_keeps_the_day_that_was_entered() {
+    use chrono::TimeZone;
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 5);
+    let mut c = e.store.request(&r.id).unwrap();
+    c.extended_until = Some(Utc.with_ymd_and_hms(2027, 1, 6, 23, 59, 0).unwrap());
+    e.store.update_request(&c).unwrap();
+    let read = e.store.request(&r.id).unwrap().extended_until.unwrap();
+    let day = read.with_timezone(&chrono::Local).date_naive();
+    assert_eq!(day.to_string(), "2027-01-06");
+}
+
+/// R4-2: a case that is overdue again after an extension into the past is shown as stuck,
+/// not as unknown.
+#[test]
+fn an_overdue_case_after_a_past_extension_is_stuck_in_the_dashboard() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 70);
+    e.tick(Utc::now()).unwrap();
+    let before = e.dashboard(Some(&p.id), "de").unwrap();
+    e.record_extension(&r.id, Utc::now() - Duration::days(15)).unwrap();
+    e.tick(Utc::now()).unwrap();
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Overdue);
+    let after = e.dashboard(Some(&p.id), "de").unwrap();
+    let state = |d: &four04me_core::dashboard::Dashboard| format!("{:?}", d.brokers[0].state);
+    assert_eq!(state(&after), state(&before));
 }

@@ -199,6 +199,7 @@
     "alreadySentStays": "{a} zaten gönderildi ve dosyada kalır.",
     "beingSent": "{a} şu anda gönderiliyor.",
     "draftNotSent": "{a} bir taslak – gönder ya da kendin gönderdiğini kaydet.",
+    "draftOutdated": "{a} uzatmadan önce yazıldı ve eski süreyi belirtiyor. Yeni süreyi bekleyin, ardından yeni bir mektup oluşturun.",
     "notOverdueYet": "{a} için süre {b} tarihine kadar sürüyor – dava ancak bundan sonra gecikmiş sayılır.",
     "refoundNeedsFinding": "Önce {a} için verilerinin nerede yeniden bulunduğunu kaydet.",
     "caseNotSent": "{a} henüz gönderilmedi – takip mektubu hiç gönderilmemiş bir başvuruya atıfta bulunurdu.",
