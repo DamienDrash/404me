@@ -1,0 +1,22 @@
+id: info-veriti
+name: "Info Veriti Polska Sp. z o.o. Obsługa Serwisu Internetowego Sp. j."
+jurisdiction: PL
+categories: [credit-agency, directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "infoveriti@infoveriti.pl"
+  dpo_email: "IOD@infoveriti.pl"
+  postal: "Info Veriti, ul. Serwituty 23, 02-233 Warszawa, Poland"
+  web_form: null
+source:
+  url: "https://www.infoveriti.pl/page-polityka-prywatnosci.html"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides reports on companies and people based on the Polish court register (KRS). Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

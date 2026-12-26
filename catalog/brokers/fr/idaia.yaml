@@ -1,0 +1,22 @@
+id: idaia
+name: "IDAIA (Cartégie, Base Plus, EasyFichiers)"
+jurisdiction: FR
+categories: [address-broker, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo@idaia.group"
+  postal: "IDAIA – DPO – 3 rue Christian Franceries, Parc Chavailles 2, BP 80011, 33522 BRUGES, France"
+  web_form: null
+source:
+  url: "https://www.cartegie.com/donnees-personnelles"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email, phone]
+  known_id_demand: true
+search: null
+behaviour:
+  known_tactics: []
+notes: "Markets B2B and consumer contact databases for marketing campaigns, including databases supplied by partner publishers."
+last_verified: 2026-12-26

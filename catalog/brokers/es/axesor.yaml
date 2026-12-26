@@ -1,0 +1,22 @@
+id: axesor
+name: "AXESOR CONOCER PARA DECIDIR S.A."
+jurisdiction: ES
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "bcatcliente@experian.com"
+  dpo_email: "dpospain@experian.com"
+  postal: "AXESOR CONOCER PARA DECIDIR S.A., C/Graham Bell s/n Ed. Experian 18100 Armilla (Granada) / España"
+  web_form: null
+source:
+  url: "https://www.axesor.es/informacion-tratamientos-rgpd"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Experian group company that prepares commercial reports on companies and sole traders from official gazettes and the chambers of commerce census. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

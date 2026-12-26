@@ -1,0 +1,22 @@
+id: ksv1870
+name: "KSV1870 Information GmbH"
+jurisdiction: AT
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "ksv1870.datenschutzbeauftragter@ksv.at"
+  postal: "KSV1870 Information GmbH, Wagenseilgasse 7, 1120 Vienna, Austria"
+  web_form: null
+source:
+  url: "https://www.ksv.at/en/data-protection-notice-ksv1870-information-gmbh-pursuant-gdpr"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Austrian credit reference agency that also holds a trade licence for address publishing and direct marketing."
+last_verified: 2026-12-26

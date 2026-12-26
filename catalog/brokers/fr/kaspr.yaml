@@ -1,0 +1,22 @@
+id: kaspr
+name: "KASPR SAS"
+jurisdiction: FR
+categories: [address-broker, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@kaspr.io"
+  dpo_email: null
+  postal: "KASPR SAS, 8 rue Dunois - 75013 Paris, France"
+  web_form: null
+source:
+  url: "https://www.kaspr.io/privacy-policy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides customers with business profiles containing contact data collected from public sources and data partners. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

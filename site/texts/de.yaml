@@ -1,0 +1,288 @@
+# German site texts. Values are trusted HTML; everything filled in is escaped.
+# en.yaml must have the same keys (checked by the build).
+code: de
+locale: de_DE
+months: [Januar, Februar, März, April, Mai, Juni, Juli, August, September, Oktober, November, Dezember]
+date: "{d}. {m} {y}"
+and: und
+or: oder
+skip: Zum Inhalt springen
+other_lang: English
+other_lang_label: "This page in English"
+tagline: Person not found
+nav_label: Hauptnavigation
+crumb_label: Brotkrumen
+nav: {home: Start, brokers: Datenhändler, comparison: Vergleich, authorities: Behörden}
+download: 404ME herunterladen
+source_code: Quellcode auf GitHub
+footer_about: "404ME ist freie Software (MIT oder Apache-2.0). Die Einträge stammen aus dem offenen Katalog, Stand {version}."
+footer_legal: "Keine Rechtsberatung. Diese Website setzt keine Cookies, misst keine Besuche und lädt nichts von anderen Anbietern."
+footer_label: Fußzeile
+imprint: Impressum
+privacy: Datenschutz
+sponsor: Projekt unterstützen
+paths:
+  brokers: datenhaendler
+  category: kategorie
+  comparison: vergleich
+  authorities: aufsichtsbehoerden
+  imprint: impressum
+  privacy: datenschutz
+fields: {name: Name, address: Anschrift, birthdate: Geburtsdatum, email: E-Mail-Adresse, phone: Telefonnummer}
+channels: {email: E-Mail, form: Webformular, letter: Brief}
+letter_languages: {de: Deutsch, en: Englisch, fr: Französisch, es: Spanisch, it: Italienisch, ru: Russisch, bg: Bulgarisch, tr: Türkisch}
+categories:
+  address-broker:
+    slug: adresshaendler
+    one: Adresshändler
+    many: Adresshändler
+    text: "Adresshändler stellen Postadressen für Werbung und Adresspflege bereit, oft ergänzt um Angaben zu Zielgruppen. Gegen Direktwerbung hilft der Widerspruch nach Art. 21 Abs. 2 DSGVO: Er braucht keine Begründung und muss beachtet werden."
+  credit-agency:
+    slug: auskunfteien
+    one: Auskunftei
+    many: Auskunfteien
+    text: "Auskunfteien geben anderen Unternehmen Informationen, mit denen diese ein Risiko einschätzen, zum Beispiel vor einem Vertrag auf Rechnung. Solche Daten dürfen unter Umständen auch gegen deinen Willen gespeichert bleiben. Eine kostenlose Auskunft zeigt dir, was dort steht."
+  lettershop:
+    slug: lettershops
+    one: Lettershop
+    many: Lettershops
+    text: "Lettershops drucken und versenden Werbepost, meist im Auftrag anderer Unternehmen. Oft entscheidet der Auftraggeber über die Daten. Frag deshalb auch, woher deine Adresse kam."
+  market-research:
+    slug: marktforschung
+    one: Marktforschungsunternehmen
+    many: Marktforschung
+    text: "Marktforschungsunternehmen werten Umfragen, Panels und Mediennutzung aus. Wenn du selbst an einem Panel teilnimmst, beendet die Löschung in der Regel auch die Teilnahme."
+  people-search:
+    slug: personensuche
+    one: Personensuchdienst
+    many: Personensuche
+    text: "Bei einem Personensuchdienst können andere nach Namen, Adressen oder Telefonnummern suchen. Weil Einträge öffentlich sein können, gehört in den Antrag auch die Bitte, Suchmaschinen über die Löschung zu informieren (Art. 17 Abs. 2 DSGVO)."
+  directory:
+    slug: verzeichnisse
+    one: Verzeichnis
+    many: Verzeichnisse
+    text: "Verzeichnisse veröffentlichen Einträge mit Name, Anschrift und Telefonnummer, etwa als Telefonbuch. Ein Eintrag kann auch über deinen Telefonanbieter gekommen sein. Widersprich dort ebenfalls, sonst kann er wiederkommen."
+  data-marketplace:
+    slug: datenmarktplaetze
+    one: Datenmarktplatz
+    many: Datenmarktplätze
+    text: "Datenmarktplätze bringen Anbieter und Käufer von Datensätzen zusammen oder verkaufen selbst Datenprodukte. Frag nach den Empfängern: Nach Art. 19 DSGVO müssen sie auf dein Verlangen genannt werden."
+  adtech:
+    slug: werbetechnik
+    one: Werbetechnik-Unternehmen
+    many: Werbetechnik
+    text: "Werbetechnik-Unternehmen ordnen Geräte und Browser Zielgruppen für Online-Werbung zu. Oft kennen sie keinen Namen, sondern nur eine Kennung, die zum Beispiel aus der E-Mail-Adresse berechnet wird. Dann kann es sein, dass sie dich ohne diese Angabe nicht finden."
+
+root:
+  title: "404ME – Person not found"
+  desc: "Kostenlose App, mit der du deine Daten bei Datenhändlern löschen lässt. Free app to have your data deleted by data brokers."
+  text: "Lass deine Daten bei Datenhändlern löschen: kostenlos und auf deinem eigenen Gerät."
+  go: Weiter auf Deutsch
+
+notfound:
+  title: "404 – Seite nicht gefunden"
+  text: "Diese Adresse gibt es hier nicht (mehr). Vielleicht wurde ein Eintrag umbenannt oder entfernt."
+  link: Alle Datenhändler ansehen
+
+home:
+  title: "404ME: Daten bei Datenhändlern löschen, kostenlos"
+  desc: "Mit der kostenlosen App 404ME verlangst du von {n} Datenhändlern die Löschung deiner Daten. Deine Angaben bleiben auf deinem Gerät. Für macOS, Windows, Linux."
+  h1: "Lass deine Daten bei Datenhändlern löschen"
+  lead: "404ME schreibt die Anträge nach der DSGVO, du sendest sie aus deinem eigenen Postfach. Die App ist kostenlos, braucht kein Konto und behält deine Angaben auf deinem Gerät."
+  browse: Datenhändler ansehen
+  facts:
+    - ["{brokers}", "Datenhändler im Katalog, mit Quelle und Prüfdatum"]
+    - ["{authorities}", "Aufsichtsbehörden für Beschwerden"]
+    - ["{languages}", "Sprachen für App und Briefe"]
+    - ["0 €", "ohne Abo, Werbung oder Bezahlversion"]
+  how_h: So funktioniert es
+  how:
+    - ["Datenhändler auswählen", "Du legst dein Profil an und wählst Firmen aus dem Katalog. Zu jeder Firma steht dort, woher die Kontaktdaten stammen und wann sie geprüft wurden."]
+    - ["Antrag senden", "404ME schreibt pro Firma einen Brief: Widerspruch, Löschung und Mitteilung an die Empfänger. Du liest ihn und sendest ihn per E-Mail, als Brief oder über das Formular der Firma."]
+    - ["Frist im Blick behalten", "Die Firma hat einen Monat Zeit. 404ME erinnert dich, bereitet die Nachfrage vor und füllt, wenn nötig, die Beschwerde an deine Aufsichtsbehörde aus."]
+  shots_h: Ein Blick in die App
+  shots_note: "Die Bilder zeigen die englische Oberfläche mit erfundenen Beispieldaten. Die App gibt es auch auf Deutsch."
+  shots:
+    dashboard: ["Übersicht: was erledigt ist und was dich braucht", "Übersicht der App mit Fortschritt in Prozent, einer Liste der Zustände und der Spalte „Needs you“ mit den nächsten Schritten."]
+    case: ["Ein Fall mit Brief, Frist und Verlauf", "Fallansicht der App: links der Brief an die Beispielfirma Datenhaus Muster AG, rechts Status, Frist und nächste Schritte."]
+    catalog: ["Der Katalog mit Auswahl für neue Anträge", "Katalogansicht der App mit Suche, Kategorien und einer Tabelle, in der mehrere Datenhändler ausgewählt sind."]
+  animation: "Ganze Animation ansehen (WebP, {mb} MB, läuft in Schleife)"
+  cli_h: Auch für die Kommandozeile
+  cli: "Wer lieber im Terminal arbeitet, bekommt dieselben Funktionen als Befehl <code>404me</code>. Für KI-Assistenten gibt es einen lokalen MCP-Server, der Entwürfe vorbereiten, aber nichts senden kann."
+  cli_alt: "Terminal-Sitzung: Mit dem Befehl 404me wird ein Profil angelegt, ein Antrag an mehrere Datenhändler erstellt und der Status mit Fristen angezeigt."
+  data_h: Was mit deinen Daten passiert
+  data:
+    - "Dein Profil, die Briefe und die Antworten liegen verschlüsselt auf deinem Gerät. Einen Server, der sie sammelt, gibt es nicht."
+    - "Die Anträge gehen von deinem Postfach direkt an die Firma. Sie erfährt dabei die Angaben, die im Brief stehen."
+    - "Du brauchst kein Konto und erteilst niemandem eine Vollmacht."
+    - "Der Quellcode ist offen. Jeder kann nachsehen, was die App tut."
+  limits_h: Was 404ME nicht kann
+  limits:
+    - "404ME kann keine Löschung garantieren. Firmen dürfen manche Daten behalten, zum Beispiel wegen gesetzlicher Aufbewahrungspflichten."
+    - "Bei Auskunfteien ist die Löschung nur begrenzt möglich. Dort beginnt 404ME mit einer Auskunft."
+    - "Bei Firmen außerhalb der EU lassen sich die Rechte aus der DSGVO oft schwer durchsetzen."
+    - "Bezahlte Dienste decken mehr Firmen ab und nehmen dir den Versand ab. Der <a href=\"{comparison}\">Vergleich</a> zeigt die Unterschiede."
+    - "404ME löst keine CAPTCHAs. Formulare füllst du selbst aus, die App zeigt dir den passenden Text."
+    - "Die Briefvorlagen beruhen auf veröffentlichten Mustern, sind aber nicht anwaltlich geprüft. 404ME ist keine Rechtsberatung."
+  dl_h: Herunterladen
+  dl_pre: "Aktuell ist Version {version}, eine Vorabversion vor der ersten stabilen Ausgabe."
+  dl_stable: "Aktuell ist Version {version}."
+  dl:
+    - ["macOS", "Die Datei <code>macOS-signed.dmg</code> ist von Apple geprüft und öffnet sich ohne Warnung."]
+    - ["Windows", "Die Datei <code>x64-setup.exe</code> ist noch nicht signiert. Windows zeigt beim ersten Start deshalb eventuell eine Warnung."]
+    - ["Linux", "Es gibt ein AppImage und ein <code>.deb</code>-Paket."]
+  dl_button: Zu den Downloads auf GitHub
+  dl_guide: Anleitung (Englisch)
+  popular_h: Datenhändler nach Art
+
+index:
+  title: "Datenhändler: Liste mit Kontakt für die Löschung"
+  desc: "{n} Datenhändler, Adresshändler und Auskunfteien mit Datenschutz-Kontakt, Quelle und Prüfdatum. Wähle eine Firma und lass deine Daten löschen."
+  h1: Bei welcher Firma willst du deine Daten löschen?
+  lead: "Hier findest du {n} Firmen, die mit personenbezogenen Daten arbeiten. Jede Seite nennt den veröffentlichten Kontakt, einen fertigen Brief und die Frist."
+  neutral: "Ein Eintrag beschreibt nur, was eine Firma tut. Er heißt nicht, dass sie etwas falsch macht oder Daten über dich hat."
+  cat_title: "{many}: Daten löschen lassen, Liste mit Kontakt"
+  cat_desc: "{many} im Katalog von 404ME ({n}): Datenschutz-Kontakt, fertiger Brief nach DSGVO und Frist für jede Firma."
+  cat_h1: "{many}: Daten löschen lassen"
+  search: Firma suchen
+  search_ph: "Name, Marke oder Land"
+  found: "Treffer: {n}"
+  none: "Keine Firma gefunden. Prüfe die Schreibweise."
+  missing: "Fehlt eine Firma? <a href=\"{url}\">Schlag sie auf GitHub vor.</a>"
+  by_type: Nach Art der Firma
+  by_country: Nach Land
+  all: Alle
+
+broker:
+  title: "Daten bei {short} löschen: Kontakt und Brief"
+  title_credit: "{short}: Daten löschen, Auskunft, Widerspruch"
+  desc: "So verlangst du die Löschung deiner Daten bei {name}: {channel}, fertiger Brief nach DSGVO und Frist. Kontakt geprüft am {date}."
+  desc_credit: "Was du bei {name} löschen lassen kannst und was nicht: Auskunft, Widerspruch, fertiger Brief. Kontakt geprüft am {date}."
+  h1: "Daten bei {short} löschen lassen"
+  h1_credit: "Daten bei {short}: Auskunft, Widerspruch, Löschung"
+  lead_email: "Schreib an <a href=\"mailto:{email}\">{email}</a>, widersprich der Werbung und verlange die Löschung. Den Text dafür findest du unten. Nach der DSGVO hat die Firma dann einen Monat Zeit."
+  lead_form: "{name} nennt keine E-Mail-Adresse für den Datenschutz, bietet aber ein <a href=\"{form}\" rel=\"nofollow noopener\">Webformular</a>. Den Text dafür findest du unten. Nach der DSGVO hat die Firma dann einen Monat Zeit."
+  lead_letter: "{name} nennt weder E-Mail-Adresse noch Formular für den Datenschutz. Schick deinen Antrag deshalb per Post. Den Text findest du unten. Nach der DSGVO hat die Firma dann einen Monat Zeit."
+  lead_credit: "Beginne mit einer kostenlosen Auskunft, bevor du etwas löschen lässt. Der Brief unten verlangt sie, widerspricht der Werbung und fordert die Löschung von allem, was nicht mehr gespeichert sein darf."
+  unknown: "Ob {short} Daten über dich hat, wissen wir nicht. Das erfährst du nur von der Firma selbst."
+  credit_h: Was bei Auskunfteien anders ist
+  credit:
+    - "<strong>Nicht alles muss gelöscht werden.</strong> Daten, die rechtmäßig gespeichert sind und noch gebraucht werden, darf die Firma behalten (Art. 17 Abs. 3 DSGVO). Falsche Angaben muss sie berichtigen (Art. 16 DSGVO)."
+    - "<strong>Löschen kann Folgen haben.</strong> Fehlen Angaben, kann das bei einem Kredit, einem Handyvertrag oder einer Wohnungssuche eine Rolle spielen. Sieh dir erst die Auskunft an."
+    - "<strong>Der Widerspruch gegen Werbung gilt immer.</strong> Für andere Zwecke musst du Gründe nennen, die sich aus deiner besonderen Situation ergeben (Art. 21 Abs. 1 DSGVO)."
+  noneu_h: Sitz außerhalb der EU
+  noneu: "{name} sitzt {in_country}, und im Katalog ist keine Niederlassung in der EU vermerkt. Ob die DSGVO dort gilt, hängt vom Einzelfall ab, und sie ist schwerer durchzusetzen."
+  noneu_form: "Praktisch führt oft das eigene <a href=\"{form}\" rel=\"nofollow noopener\">Formular der Firma</a> am schnellsten zum Ziel."
+  rep_none: "Einen Vertreter in der EU (Art. 27 DSGVO) haben wir bei der Prüfung in der Quelle nicht gefunden."
+  rep: "Als Vertreter in der EU (Art. 27 DSGVO) ist angegeben: {rep}."
+  what_h: Was für eine Firma ist das?
+  what: "{name} hat den Sitz {in_country}. Der Katalog ordnet die Firma hier ein: {cats}."
+  contact_h: Veröffentlichter Kontakt
+  c_company: Firma
+  c_privacy: E-Mail Datenschutz
+  c_dpo: Datenschutzbeauftragte Stelle
+  c_both: E-Mail Datenschutz und Datenschutzbeauftragte Stelle
+  c_form: Webformular
+  c_postal: Postanschrift
+  c_none: "nicht veröffentlicht"
+  c_source: Quelle
+  c_verified: Zuletzt geprüft
+  c_fields: Angaben zum Zuordnen
+  form_link: Formular öffnen
+  steps_h: Schritt für Schritt
+  s_prepare: Angaben bereitlegen
+  s_prepare_t: "Damit {short} dich zuordnen kann, sind laut Katalog diese Angaben sinnvoll: {fields}. Gib nur an, was nötig ist. Eine Ausweiskopie musst du nicht von dir aus mitschicken; verlangen darf die Firma weitere Nachweise nur bei begründeten Zweifeln (Art. 12 Abs. 6 DSGVO)."
+  s_id: "Im Katalog ist vermerkt, dass die Firma schon einmal einen Ausweis verlangt hat. Schwärze dann alles, was zur Zuordnung nicht nötig ist."
+  s_check: Eintrag suchen
+  s_check_t: "Such auf <a href=\"{site}\" rel=\"nofollow noopener\">{host}</a> nach deinem Namen. Notiere die Adresse der Seite und das Datum, falls du dich findest. Das hilft, wenn der Eintrag später wieder auftaucht."
+  s_write: Brief anpassen
+  s_write_t: "Übernimm den <a href=\"#brief\">Text unten</a> und ersetze die Angaben in eckigen Klammern. Er enthält den Widerspruch gegen Direktwerbung (Art. 21 DSGVO), die Löschung (Art. 17 DSGVO) und die Frage nach den Empfängern (Art. 19 DSGVO)."
+  s_write_credit: "Übernimm den <a href=\"#brief\">Text unten</a> und ersetze die Angaben in eckigen Klammern. Er verlangt Auskunft (Art. 15 DSGVO), widerspricht der Direktwerbung (Art. 21 Abs. 2 DSGVO) und fordert die Löschung von Daten ohne Rechtsgrundlage (Art. 17 DSGVO)."
+  s_send: Absenden
+  s_send_email: "Schick den Text an <a href=\"mailto:{email}\">{email}</a>, am besten von einer Adresse, die die Firma kennen könnte. Heb die gesendete E-Mail auf, sie belegt das Datum."
+  s_send_form: "Öffne das <a href=\"{form}\" rel=\"nofollow noopener\">Webformular</a> und füge den Text ein. Mach vor und nach dem Absenden ein Bildschirmfoto, denn eine Kopie bekommst du oft nicht."
+  s_send_letter: "Schick den Brief an die Postanschrift oben. Mit einem Einschreiben kannst du den Eingang belegen."
+  s_alt_form: "Alternativ gibt es ein <a href=\"{form}\" rel=\"nofollow noopener\">Webformular</a>."
+  s_alt_postal: "Kommt die E-Mail zurück, geht es auch per Post an die Anschrift oben."
+  s_wait: Frist notieren
+  s_wait_t: "Die Firma muss innerhalb eines Monats nach Eingang antworten (Art. 12 Abs. 3 DSGVO). Sie darf um zwei Monate verlängern, muss dir das aber im ersten Monat mit Begründung mitteilen."
+  s_escalate: Wenn nichts passiert
+  s_escalate_t: "Frag einmal nach. Kommt weiter keine Antwort oder eine Ablehnung, die du nicht nachvollziehen kannst, darfst du dich kostenlos bei der <a href=\"{authorities}\">Aufsichtsbehörde an deinem Wohnort</a> beschweren (Art. 77 DSGVO)."
+  s_after: Suchmaschinen prüfen
+  s_after_t: "Nach einer Löschung zeigen Suchmaschinen den alten Eintrag manchmal noch eine Weile. Such nach einigen Wochen noch einmal nach deinem Namen."
+  letter_h: "Brief an {short}"
+  letter_note: "Diese Vorlage verwendet auch 404ME. Sie beruht auf veröffentlichten Mustern, ist aber <strong>nicht anwaltlich geprüft</strong>. Lies sie durch und passe sie an deinen Fall an."
+  letter_lang: "Der Brief ist auf {language}, passend zum Sitz der Firma."
+  letter_own: "Deutsche Fassung zum Mitlesen"
+  subject: Betreff
+  copy_text: Text kopieren
+  copied: Kopiert
+  app_h: So hilft dir 404ME dabei
+  app_t: "Die App enthält diesen Eintrag mit denselben Kontaktdaten."
+  app_email: "Sie setzt deine Angaben in den Brief ein und sendet ihn aus deinem Postfach an {email}."
+  app_form: "Sie öffnet das Formular der Firma in einem eigenen Fenster und zeigt dir den Text zum Übernehmen. Ausfüllen und absenden musst du selbst."
+  app_letter: "Sie setzt deine Angaben in den Brief ein, damit du ihn ausdrucken und verschicken kannst."
+  app_track: "Danach merkt sie sich die Frist, erinnert dich und bereitet Nachfrage und Beschwerde vor."
+  app_search: "Auf Wunsch sucht sie auf {host} nach deinem Eintrag, aber nur, wenn du die Suche startest."
+  app_price: "Das kostet nichts, und deine Angaben gehen nur an die Firma, der du schreibst."
+  source_h: Quelle und Stand
+  source_t: "Die Kontaktdaten stehen auf <a href=\"{url}\" rel=\"nofollow noopener\">{host}</a>, abgerufen am {retrieved}. Zuletzt geprüft am {verified}."
+  stale: "Die letzte Prüfung liegt über ein Jahr zurück. Vergleiche den Kontakt vor dem Absenden mit der Quelle."
+  neutral: "Der Eintrag beschreibt die Firma neutral. Er ist kein Vorwurf und keine Rechtsberatung."
+  fix: "Stimmt etwas nicht? <a href=\"{url}\">Melde eine Korrektur auf GitHub.</a> Das können auch die Firmen selbst tun."
+  more_h: Ähnliche Firmen
+
+comparison:
+  title: "404ME im Vergleich: Incogni, DeleteMe, Datenputzer"
+  desc: "Was Löschdienste kosten, wer die Anträge sendet und wohin deine Daten gehen: 404ME neben Incogni, DeleteMe, Datenputzer, Optery und datenanfragen.de."
+  source: "Diese Seite entsteht aus <a href=\"{url}\">docs/COMPARISON.md</a> im Projekt. Der Vergleich stammt von den Machern von 404ME."
+
+authorities:
+  title: "Datenschutz-Beschwerde: Behörden mit Kontakt"
+  desc: "Welche Aufsichtsbehörde ist für deine Datenschutz-Beschwerde zuständig? {n} Behörden mit Beschwerdeformular, Anschrift und E-Mail."
+  h1: Bei welcher Behörde kannst du dich beschweren?
+  lead: "Antwortet eine Firma nicht oder lehnt sie ab, kannst du dich bei einer Datenschutzbehörde beschweren (Art. 77 DSGVO). Das ist kostenlos und braucht keinen Anwalt."
+  which_h: Die richtige Behörde finden
+  which:
+    - "Nimm die Behörde des Landes, in dem du wohnst. Sie leitet den Fall weiter, wenn eine andere zuständig ist."
+    - "In Deutschland hat jedes Bundesland eine eigene Behörde. In Bayern ist für Firmen das BayLDA da."
+    - "Warte erst die Frist von einem Monat ab und leg deinen Antrag und die Antworten bei."
+  complaint: Beschwerde einreichen
+  website: Website
+  scope: {private: "für Unternehmen", public: "für öffentliche Stellen", both: "für Unternehmen und öffentliche Stellen", telecom: "für Post und Telekommunikation sowie Bundesbehörden"}
+  source: "Quelle: Websites der Behörden, abgerufen am {date}."
+  app: "404ME füllt die Beschwerde mit den Daten aus deinem Fall aus. Einreichen musst du sie selbst."
+
+imprint_page:
+  title: Impressum
+  desc: "Anbieter der Website von 404ME."
+  h: "Angaben nach § 5 DDG"
+  contact: Kontakt
+  email: E-Mail
+  phone: Telefon
+  editor: "Verantwortlich nach § 18 Abs. 2 MStV"
+  issues: "Fehler im Katalog oder in der App kannst du auch auf <a href=\"{url}\">GitHub</a> melden."
+
+privacy_page:
+  title: Datenschutzerklärung
+  desc: "Welche Daten beim Besuch der Website von 404ME anfallen und wer sie verarbeitet."
+  short_h: Kurz gesagt
+  short: "Diese Website setzt keine Cookies, zählt keine Besuche und lädt nichts von anderen Anbietern nach. Der Hoster GitHub speichert beim Aufruf deine IP-Adresse."
+  who_h: Verantwortlich
+  host_h: Aufruf der Website
+  host:
+    - "Die Website liegt bei GitHub Pages, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA. Beim Aufruf überträgt dein Browser technisch nötige Daten, darunter deine IP-Adresse, die aufgerufene Seite, den Zeitpunkt und Angaben zum Browser."
+    - "GitHub gibt an, die IP-Adressen der Besucher aus Sicherheitsgründen zu speichern. Wir haben auf diese Protokolle keinen Zugriff. Wie lange und wozu GitHub Daten speichert, steht in der <a href=\"{github}\">Datenschutzerklärung von GitHub</a>."
+    - "Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist, die Website sicher und zuverlässig bereitzustellen."
+    - "Dabei können Daten in die USA gelangen. GitHub ist nach eigenen Angaben unter dem EU-US Data Privacy Framework zertifiziert und stützt Übermittlungen in Länder ohne Angemessenheitsbeschluss auf Standardvertragsklauseln."
+  filter_h: Suche und Kopieren
+  filter: "Die Suche in der Firmenliste und der Knopf zum Kopieren laufen nur in deinem Browser. Was du eintippst, wird nicht übertragen."
+  contact_h: Wenn du uns schreibst
+  contact: "Schreibst du uns eine E-Mail, verarbeiten wir deine Angaben, um dir zu antworten (Art. 6 Abs. 1 Buchst. f DSGVO). Wir löschen sie, sobald sie nicht mehr gebraucht werden und keine gesetzliche Pflicht zur Aufbewahrung besteht."
+  links_h: Links
+  links: "Links führen zu GitHub, zu den genannten Firmen und zu Behörden. Erst wenn du einen Link öffnest, erhält die andere Seite Daten von dir."
+  app_h: Die App
+  app: "Die App 404ME speichert ihre Daten auf deinem Gerät. Wir erhalten davon nichts."
+  rights_h: Deine Rechte
+  rights: "Du kannst Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragbarkeit verlangen (Art. 15 bis 18 und 20 DSGVO). Du kannst dich außerdem bei einer <a href=\"{authorities}\">Aufsichtsbehörde</a> beschweren."
+  object: "<strong>Widerspruch:</strong> Einer Verarbeitung nach Art. 6 Abs. 1 Buchst. f DSGVO kannst du jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben (Art. 21 DSGVO)."

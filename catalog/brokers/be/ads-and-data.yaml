@@ -1,0 +1,22 @@
+id: ads-and-data
+name: "Ads&Data NV"
+jurisdiction: BE
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@adsanddata.be"
+  dpo_email: "privacy@adsanddata.be"
+  postal: "Ads&Data NV, Harensesteenweg 226, 1800 Vilvoorde, België"
+  web_form: null
+source:
+  url: "https://www.adsanddata.be/privacy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Advertising network of Belgian publishers that builds personalised advertising profiles from browsing and partner data."
+last_verified: 2026-12-26

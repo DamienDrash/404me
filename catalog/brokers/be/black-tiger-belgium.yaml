@@ -1,0 +1,22 @@
+id: black-tiger-belgium
+name: "Black Tiger Belgium SA"
+jurisdiction: BE
+categories: [data-marketplace, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@blacktiger.tech"
+  dpo_email: "dpoaas@grcilaw.com"
+  postal: "Black Tiger Privacy Team, 198 Av. de France, 75013 Paris, France"
+  web_form: null
+source:
+  url: "https://www.blacktiger.tech/privacy-notice"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Obtains identity and contact data from third-party providers and uses them for data validation and identity reference services for clients."
+last_verified: 2026-12-26

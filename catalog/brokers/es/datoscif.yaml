@@ -1,0 +1,22 @@
+id: datoscif
+name: "Ayuware, S.L. (DatosCif)"
+jurisdiction: ES
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@datoscif.es"
+  dpo_email: null
+  postal: "Ayuware, S.L., Av Monasterio de Silos, 53, H, 4A - 28049 Madrid, España"
+  web_form: null
+source:
+  url: "https://www.datoscif.es/politica-de-privacidad.html"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Offers public financial and commercial information on companies and individuals in business. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

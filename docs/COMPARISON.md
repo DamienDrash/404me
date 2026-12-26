@@ -1,6 +1,6 @@
 # 404ME compared with data removal services
 
-All facts about other services were read on **3 December 2026** from the sources linked below each table, mostly the vendors' own pricing pages and help centres. Prices are shown in the currency the page used, for one person, without tax; promotions, regional prices and taxes differ. Where a vendor's page refused automated access, the fact comes from a search snippet or a review and is marked *(not verified at source)*. *unknown* means the sources did not say. If something here is out of date or wrong, please [open an issue](https://github.com/DamienDrash/404me/issues) with a source.
+Unless a section says otherwise, all facts about other services were read on **3 December 2026** from the sources linked below each table, mostly the vendors' own pricing pages and help centres. Prices are shown in the currency the page used, for one person, without tax; promotions, regional prices and taxes differ. Where a vendor's page refused automated access, the fact comes from a search snippet or a review and is marked *(not verified at source)*. *unknown* means the sources did not say. If something here is out of date or wrong, please [open an issue](https://github.com/DamienDrash/404me/issues) with a source.
 
 404ME's own column describes version 1.0.0-rc.1.
 
@@ -8,7 +8,7 @@ All facts about other services were read on **3 December 2026** from the sources
 
 | | Cheapest plan, 1 person | 5 years on that plan | Covers Germany / EU |
 |---|---|---|---|
-| **404ME** | **free** | **€0** | **yes** (GDPR, 48 brokers incl. German address traders and credit agencies) |
+| **404ME** | **free** | **€0** | **yes** (GDPR, 184 brokers incl. German address traders and credit agencies) |
 | Incogni | Standard €11.98/month or €71.88/year (shown as 50 % off €143.76); Unlimited €143.88/year | €359 at the discounted yearly price, €719 at the undiscounted one | yes, all EU countries *(help centre, not verified at source)* |
 | DeleteMe | Standard $129/year; Premium $180/year | $645 | selected countries incl. Germany, France, Italy, Spain, Netherlands; no euro price |
 | Datenputzer | Basis-Schutz €5/month; Tiefenreinigung €7/month (yearly billing −35 %/−30 %, total not shown) | about €195–300 | yes, German-speaking market |
@@ -31,9 +31,32 @@ Mozilla Monitor Plus, a paid removal service, shut down on 17 December 2025; the
 | **Power of attorney** | none needed | signed authorisation form | unknown | none (it says it does not represent you) | limited power of attorney, optional but "highly recommended" | none needed |
 | **Account** | none | yes | yes | yes | yes | none |
 | **Open source** | **yes, MIT or Apache-2.0** | not stated | not stated | not stated | not stated | yes, MIT (database CC0) |
-| **Brokers / sites** | 48 verified brokers, 28 data protection authorities | 420+ | not stated | over 100 *(PC-Welt)* | 375+ (Core) to 620+ (Ultimate) | company database, count not stated |
+| **Brokers / sites** | 184 verified brokers, 28 data protection authorities | 420+ | not stated | over 100 *(PC-Welt)* | 375+ (Core) to 620+ (Ultimate) | company database, count not stated |
 | **Deadlines, reminders, complaint to the authority** | yes, tracked; complaint (Art. 77) pre-filled | repeat requests | continuous rescans | unknown | continuous rescans | no tracking |
 | **Keeps working when you stop paying** | yes, nothing to pay | unknown | no (subscription) | no (subscription) | free tier: self-service only | yes |
+
+## Other free, open-source tools
+
+These send requests from your own mailbox, like 404ME. Read on **26 December 2026** from each project's own repository; "not stated" means its README and linked documentation did not say.
+
+| | 404ME | Delistd | Eraser |
+|---|---|---|---|
+| **Companies** | 184, each checked on the company's own website | about 1,100 by email, 1,400+ listed | 750+ |
+| **Approach** | you choose the brokers | emails every broker in the scope you choose, repeats on a schedule | emails every broker, scheduled if you set it up |
+| **Interface** | desktop app, command line | web interface on your computer, command line | web interface on your computer, command line |
+| **Languages** | 8 (interface and letters) | interface 35; letters in the broker's language where a translation exists | not stated |
+| **Laws** | GDPR | GDPR, UK GDPR, CCPA and others | GDPR, CCPA |
+| **Replies** | read via IMAP, you confirm the status | read via IMAP and classified | tracked |
+| **Complaint to the authority** | pre-filled letter, evidence as ZIP | complaint letters in 24 languages, evidence report | not stated |
+| **Local data** | whole database encrypted, key in the OS keychain | mail passwords encrypted; for the rest, encryption is not stated | not stated |
+| **macOS download** | signed and notarised | unsigned | build from source |
+| **Sign in with Microsoft** | no, app password | yes | not stated |
+| **Fills in web forms** | no, shows the text to copy | yes, with Chrome | no, listed as pending tasks |
+| **Data leaks** | yes | not stated | not stated |
+| **Licence** | MIT or Apache-2.0 | MIT | MIT |
+| **Last change** | December 2026 | December 2026 | January 2026 |
+
+Delistd reaches far more companies, and that is the main reason to choose it. The other side: every company you write to receives your details, including those that held nothing about you. 404ME therefore keeps a smaller list, each entry checked at its source.
 
 ## What paid services have and 404ME does not
 
@@ -41,7 +64,7 @@ To be fair about the gaps:
 
 | Feature | Who has it |
 |---|---|
-| Far more brokers and people-search sites | Incogni (420+), Optery (up to 620+), Privacy Bee (up to 1,386). 404ME has 48, checked by hand with source and date; [add a broker](../CONTRIBUTING.md) |
+| Far more brokers and people-search sites | Incogni (420+), Optery (up to 620+), Privacy Bee (up to 1,386). 404ME has 184, each with source and date; [add a broker](../CONTRIBUTING.md) |
 | Someone else sends and follows up for you | Incogni, DeleteMe, Datenputzer, Optery, Kanary. With 404ME you send from your own mailbox – which is also why your data never leaves your device and no power of attorney is needed |
 | Web forms filled in for you, CAPTCHAs handled | the paid services do this with staff or automation. 404ME's form assistant opens the form in a separate window and shows the text to copy; you fill it in, and 404ME never solves CAPTCHAs ([why](../README.md#what-404me-deliberately-does-not-do)) |
 | Scans of people-search sites for your name | Optery, Kanary, Privacy Bee, DeleteMe. 404ME searches only approved sites and only when you start it |
@@ -61,5 +84,7 @@ To be fair about the gaps:
 - **Mozilla Monitor Plus:** [shutting down](https://support.mozilla.org/en-US/kb/monitor-plus-shutting-down)
 - **Bitdefender:** [Digital Identity Protection (DE)](https://www.bitdefender.com/de-de/consumer/digital-identity-protection)
 - **datenanfragen.de:** [home](https://www.datenanfragen.de/) · [open source](https://www.datenanfragen.de/open-source/)
+- **Delistd:** [repository](https://github.com/drumandbytes/delistd) · [security model](https://github.com/drumandbytes/delistd/blob/main/docs/security.md)
+- **Eraser:** [repository](https://github.com/digisamroc/eraser)
 
 Also free: the [Verbraucherzentrale model letters](https://www.verbraucherzentrale.de/node/35853) for access and erasure, which 404ME's letters draw on ([sources](legal/TEMPLATE-SOURCES.md)).

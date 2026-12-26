@@ -1,0 +1,22 @@
+id: uc
+name: "UC AB"
+jurisdiction: SE
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@uc.se"
+  dpo_email: "dpo@enento.com"
+  postal: "UC AB, Box 353, 101 27 Stockholm, Sweden"
+  web_form: null
+source:
+  url: "https://www.uc.se/globalassets/pdfer/integritetspolicys/swedish/intergritetspolicy-for-samtliga-folkbokforda-privatpersoner-i-sverige-over-15-ar-samt-registrerade-som-har-emigrerat.pdf"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Swedish credit agency in the Enento group whose policy covers all people over 15 in the Swedish population register."
+last_verified: 2026-12-26

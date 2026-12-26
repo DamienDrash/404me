@@ -1,0 +1,22 @@
+id: data-hq
+name: "Data HQ Limited"
+jurisdiction: GB
+categories: [address-broker]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "compliance@datahq.co.uk"
+  dpo_email: "info@datahq.co.uk"
+  postal: "Data Protection Officer, Data HQ Limited, 46–54 High Street, Ingatestone, Essex, CM4 9DW, United Kingdom"
+  web_form: null
+source:
+  url: "https://datahq.co.uk/legal/privacy-notice-for-business-database"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Maintains the business-to-business database Vista with information about UK organisations and people working in them. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

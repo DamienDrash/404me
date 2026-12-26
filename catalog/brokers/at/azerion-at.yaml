@@ -1,0 +1,22 @@
+id: azerion-at
+name: "Azerion Austria GmbH"
+jurisdiction: AT
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy-austria@azerion.com"
+  dpo_email: "privacy-austria@azerion.com"
+  postal: "Azerion Austria GmbH, Laimgrubengasse 14, 1060 Wien, Österreich"
+  web_form: null
+source:
+  url: "https://azerion.at/datenschutz/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Markets digital advertising and builds audience products from usage data collected with cookies on the media it serves."
+last_verified: 2026-12-26

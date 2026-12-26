@@ -1,0 +1,22 @@
+id: intescia
+name: "Intescia (Corporama, SocieteInfo)"
+jurisdiction: FR
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "rgpd@intescia.com"
+  dpo_email: null
+  postal: "Délégué à la Protection des Données – Intescia, Axe Seine, Immeuble A, 8 rue Rouget de Lisle, 92130 Issy-les-Moulineaux, France"
+  web_form: null
+source:
+  url: "https://info.corporama.fr/hubfs/CORPORAMA/Conformite/rgpd.pdf"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Makes databases with professional contacts and company officers available to business customers, including for B2B prospecting. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: bkr
+name: "Stichting BKR"
+jurisdiction: NL
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@bkr.nl"
+  dpo_email: "fg@bkr.nl"
+  postal: "Stichting BKR, t.a.v. Customer Service / Functionaris Gegevensbescherming, Postbus 6080, 4000 HB Tiel, Nederland"
+  web_form: null
+source:
+  url: "https://www.bkr.nl/media/4y3pm2dh/privacyverklaring-stichting-bkr-maart-2026.pdf"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Maintains several registers with personal data in the Netherlands, including the credit register and the debt assistance register."
+last_verified: 2026-12-26

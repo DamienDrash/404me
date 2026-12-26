@@ -1,0 +1,22 @@
+id: oesterreichische-post
+name: "Österreichische Post AG"
+jurisdiction: AT
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "team-datenschutz@post.at"
+  dpo_email: null
+  postal: "Österreichische Post AG, zH Datenschutzbeauftragte, Bahnsteggasse 17-23, 1210 Wien, Österreich"
+  web_form: null
+source:
+  url: "https://www.post.at/i/c/datenschutz"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Postal operator whose privacy notice states that data may be passed to advertisers as part of its address publishing activity."
+last_verified: 2026-12-26

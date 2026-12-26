@@ -1,0 +1,22 @@
+id: dnb-nl
+name: "Dun & Bradstreet B.V."
+jurisdiction: NL
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dpo@altares.com"
+  dpo_email: "dpo@altares.com"
+  postal: "Dun & Bradstreet B.V., Otto Reuchlinweg 1094, 3072 MD Rotterdam, Nederland"
+  web_form: null
+source:
+  url: "https://www.altares.nl/legal/privacy-policy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Dutch company of the Altares - Dun & Bradstreet group, which publishes business databases including data on company representatives. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

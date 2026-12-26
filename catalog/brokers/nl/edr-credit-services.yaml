@@ -1,0 +1,22 @@
+id: edr-credit-services
+name: "Economic Data Resources B.V. (EDR Credit Services)"
+jurisdiction: NL
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "helpdesk@edrcs.nl"
+  dpo_email: "fg@edrcs.nl"
+  postal: "EDR Credit Services, T.a.v. Consumentenhelpdesk, Postbus 97, 2260 AB Leidschendam, Nederland"
+  web_form: null
+source:
+  url: "https://www.edrcreditservices.nl/privacy-statement/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Credit information agency advising clients on the payment behaviour and creditworthiness of companies and consumers."
+last_verified: 2026-12-26

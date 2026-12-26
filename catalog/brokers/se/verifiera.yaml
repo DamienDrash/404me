@@ -1,0 +1,22 @@
+id: verifiera
+name: "Verifiera AB"
+jurisdiction: SE
+categories: [people-search]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "kundtjanst@verifiera.se"
+  dpo_email: null
+  postal: "Verifiera AB, Banérgatan 3, 114 56 Stockholm, Sweden"
+  web_form: null
+source:
+  url: "https://www.verifiera.se/integritetspolicy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Offers a court record archive used for background checks and states that its website has constitutional protection through a publishing certificate (utgivningsbevis)."
+last_verified: 2026-12-26

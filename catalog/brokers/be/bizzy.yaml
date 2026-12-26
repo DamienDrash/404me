@@ -1,0 +1,22 @@
+id: bizzy
+name: "Bizzy AI BV"
+jurisdiction: BE
+categories: [data-marketplace, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "legal@bizzy.org"
+  dpo_email: null
+  postal: "Bizzy AI BV, Dok-Noord 5A, 9000 Gent, België"
+  web_form: null
+source:
+  url: "https://bizzy.ai/de/legal/privacy-statement"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: true
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates a B2B data platform used to find companies and contact persons for sales. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

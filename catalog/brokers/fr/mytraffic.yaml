@@ -1,0 +1,22 @@
+id: mytraffic
+name: "Mytraffic"
+jurisdiction: FR
+categories: [adtech, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "support@mytraffic.fr"
+  dpo_email: null
+  postal: "Mytraffic, Lot 3 – 12, rue Vivienne 75002 Paris, France"
+  web_form: null
+source:
+  url: "https://www.mytraffic.io/en/privacy-policy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Acquires smartphone geolocation data with advertising identifiers from data partners to analyse pedestrian flows."
+last_verified: 2026-12-26

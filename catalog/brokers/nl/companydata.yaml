@@ -1,0 +1,22 @@
+id: companydata
+name: "CompanyData.com B.V."
+jurisdiction: NL
+categories: [address-broker, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@companydata.com"
+  dpo_email: null
+  postal: "CompanyData.com B.V., Vijzelgracht 53D, 1017 HP Amsterdam, Nederland"
+  web_form: null
+source:
+  url: "https://companydata.com/privacy-statement/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Sells business data and offers address files of private households in the Netherlands and Belgium."
+last_verified: 2026-12-26

@@ -1,6 +1,6 @@
 <!-- mcp-name: io.github.DamienDrash/404me -->
 <p align="center">
-  <img src="assets/banner.svg" width="100%" alt="404ME – Person not found. Get your data deleted by data brokers – for free. 48 brokers, 28 authorities, 8 languages, your own mailbox, no subscription.">
+  <img src="assets/banner.svg" width="100%" alt="404ME – Person not found. Get your data deleted by data brokers – for free. 184 brokers, 28 authorities, 8 languages, your own mailbox, no subscription.">
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@
 | Power of attorney / account | **none** | authorisation form, account | account | account | optional power of attorney, account | none |
 | Open source | **MIT or Apache-2.0** | not stated | not stated | not stated | not stated | MIT |
 | Deadlines, reminders, complaint to the authority | **yes** | repeat requests | rescans | unknown | rescans | no |
-| Brokers | 48, verified by hand | 420+ | not stated | over 100 | 375–620+ | company database |
+| Brokers | 184, each checked on its own website | 420+ | not stated | over 100 | 375–620+ | company database |
 
 Cheapest plans for one person, as the vendors published them on 3 December 2026; Incogni's yearly price is shown as a 50 % discount. The paid services cover far more brokers and send and follow up for you; 404ME keeps everything on your device and costs nothing. More services (Kanary, Onerep, Privacy Bee, Aura, Norton), what each one does and does not do, and every source: **[docs/COMPARISON.md](docs/COMPARISON.md)**.
 
@@ -68,7 +68,7 @@ Cheapest plans for one person, as the vendors published them on 3 December 2026;
 
 404ME is available in **eight languages**: English, German, French, Spanish, Italian, Russian, Bulgarian and Turkish – for the app interface, the command line and the request letters. By default, letters are written in the language of the country where the broker is based; you can choose another language.
 
-1. **Catalog:** 48 verified data brokers (address trading, credit agencies, directories, ad tech, US people-search sites) and 28 data protection authorities – open, with source and verification date.
+1. **Catalog:** 184 verified data brokers in 16 countries (address trading, credit agencies, directories, ad tech, people-search sites) and 28 data protection authorities – open, with source and verification date.
 2. **Requests:** one bundled GDPR request per broker – objection (Art. 21), erasure (Art. 17), suppression list, notification of recipients (Art. 19), optionally access (Art. 15). Credit agencies receive an adapted version.
 3. **Sending through your own mailbox** (SMTP) – or as an `.eml` draft, a printed letter, or with the web-form assistant.
 4. **Deadlines:** one month from sending (Art. 12(3)), extensions capped at three months, automatic reminder, then a pre-filled **complaint to your data protection authority** (Art. 77).
@@ -190,6 +190,7 @@ app/          Desktop app (Tauri 2 + Svelte)
 catalog/      Brokers and authorities as YAML (CC0-1.0)
 templates/    Request letter templates (8 languages)
 docs/         Concept, legal framework, catalog guide, MCP, versioning, release process
+site/         Website generator (German and English pages from the catalog)
 ```
 
 ## Support 404ME
@@ -206,7 +207,7 @@ docs/         Concept, legal framework, catalog guide, MCP, versioning, release 
 
 | | |
 |---|---|
-| **Catalog maintenance** | Checking all 48 brokers and 28 authorities regularly, adding new brokers, fixing contacts that changed |
+| **Catalog maintenance** | Checking all 184 brokers and 28 authorities regularly, adding new brokers, fixing contacts that changed |
 | **Legal review** | A paid review of the letter templates by a data protection lawyer, so the unreviewed-template notice in the app can go |
 | **Signed installers** | Apple Developer Program for the signed and notarized macOS app; a code-signing certificate for Windows (still missing) |
 | **Test devices** | Macs, Windows and Linux machines for testing installers and mail providers on real systems |

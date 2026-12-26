@@ -1,0 +1,22 @@
+id: dbs-data
+name: "DBS Datamarketing Ltd"
+jurisdiction: GB
+categories: [address-broker]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "complianceteam@dbsdata.co.uk"
+  dpo_email: null
+  postal: "The Compliance Officer, DBS Datamarketing, 1 Buckingham Court, Dairy Road, Chelmsford CM2 6XW, United Kingdom"
+  web_form: "https://dbsdata.co.uk/remove-my-details/"
+source:
+  url: "https://dbsdata.co.uk/privacy-policy-commercial-relationships/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Supplies business and consumer marketing data and provides an opt-out page for its consumer lists."
+last_verified: 2026-12-26

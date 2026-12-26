@@ -1,0 +1,22 @@
+id: trends-business-information
+name: "Roularta Media Group (Trends Business Information)"
+jurisdiction: BE
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@roularta.be"
+  dpo_email: "privacy@roularta.be"
+  postal: "Roularta Media Group (Privacy Office), Meiboomlaan 33, 8800 Roeselare, België"
+  web_form: null
+source:
+  url: "https://www.roularta.com/privacybeleid/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Media group whose Trends Business Information service supplies business information used for credit assessment, data quality and market research. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

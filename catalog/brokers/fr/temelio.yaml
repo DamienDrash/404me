@@ -1,0 +1,22 @@
+id: temelio
+name: "TEMELIO"
+jurisdiction: FR
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo@temelio.com"
+  postal: "TEMELIO - Délégué à la protection des données - 1 rue de Stockholm - 75008 Paris, France"
+  web_form: "https://www.temelio.com/opt-out"
+source:
+  url: "https://cdn.prod.website-files.com/6273edeee204e00de9592474/69eb3debf6cab3677b2d6489_202604_TEM_PolitiqueConfidentialite.pdf"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Data onboarding company of the Ermes group that matches offline customer data with online profiles for advertising."
+last_verified: 2026-12-26

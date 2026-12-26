@@ -1,0 +1,22 @@
+id: abbrevia
+name: "ABBREVIA S.p.A."
+jurisdiction: IT
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "abbrevia@abbrevia.it"
+  dpo_email: "dpo@abbrevia.it"
+  postal: "ABBREVIA S.p.A., Via Innsbruck 23, 38121 Trento, Italy"
+  web_form: null
+source:
+  url: "https://www.abbrevia.it/informativa-informazioni-commerciali/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides commercial information services, including reports on natural persons."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: openapi
+name: "Openapi S.p.A."
+jurisdiction: IT
+categories: [credit-agency, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@openapi.com"
+  dpo_email: "privacy@openapi.com"
+  postal: "Openapi SpA, Viale F.T. Marinetti 221, I-00144 Roma, Italy"
+  web_form: null
+source:
+  url: "https://openapi.it/documenti/PRIVACY-INFO-COMMERCIALI-en.pdf"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Collects commercial information on market operators and natural persons and passes it on to clients."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: first-id
+name: "First-id"
+jurisdiction: FR
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo@first-id.fr"
+  postal: "First-id, 5, avenue Jean Monnet, 92130 Issy les Moulineaux, France"
+  web_form: null
+source:
+  url: "https://www.first-id.fr/legale/politique-de-confidentialite/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Assigns internet users a unique identifier that is passed to website and app publishers and also operates an advertising buying platform."
+last_verified: 2026-12-26

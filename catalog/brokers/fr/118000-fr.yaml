@@ -1,0 +1,22 @@
+id: 118000-fr
+name: "Pratique Media & Services (118000.fr)"
+jurisdiction: FR
+categories: [directory, people-search]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@groupe-pratique.com"
+  dpo_email: null
+  postal: "Pratique Media & Services, 16 rue Auber, 75009 Paris, France"
+  web_form: null
+source:
+  url: "https://www.118000.fr/cgu.html"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the 118000.fr telephone directory and enquiry service."
+last_verified: 2026-12-26

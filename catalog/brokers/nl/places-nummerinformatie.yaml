@@ -1,0 +1,22 @@
+id: places-nummerinformatie
+name: "Places Nummerinformatie B.V."
+jurisdiction: NL
+categories: [directory, people-search]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: null
+  postal: "Places Nummerinformatie B.V., Groenestraat 294, 6531 JC Nijmegen, Nederland"
+  web_form: null
+source:
+  url: "https://www.telefoonboek.nl/privacy-statement/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates Telefoonboek.nl, an online directory with search by person, address and telephone number."
+last_verified: 2026-12-26

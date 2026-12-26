@@ -1,0 +1,22 @@
+id: sls-data
+name: "SLS Data"
+jurisdiction: FR
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo2@sls-data.com"
+  postal: "SLS Data – DPO – 12 rue Vivienne, 75002 Paris, France"
+  web_form: null
+source:
+  url: "https://sls-data.io/politique-de-confidentialite"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates a marketing database and passes consumer and business data to partners for prospecting."
+last_verified: 2026-12-26

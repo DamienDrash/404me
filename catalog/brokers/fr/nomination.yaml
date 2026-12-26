@@ -1,0 +1,22 @@
+id: nomination
+name: "Nomination"
+jurisdiction: FR
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "privacy@nomination.fr"
+  postal: "Nomination, 111 rue du Château des Rentiers, 75013 Paris, France"
+  web_form: null
+source:
+  url: "https://www.nomination.fr/protection-des-donnees-personnelles/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Produces a database of business decision-makers for sales prospecting. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

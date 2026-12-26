@@ -1,0 +1,22 @@
+id: iberinform
+name: "Iberinform Internacional, S.A.U."
+jurisdiction: ES
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "infoprotecciondatosiber@iberinform.es"
+  dpo_email: "dpo@atradius.com"
+  postal: "Iberinform Internacional, S.A.U., Calle de Méndez Álvaro, 31, 28045 - Madrid, España"
+  web_form: null
+source:
+  url: "https://www.iberinform.es/gdpr"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides business information on companies, sole traders and self-employed people for risk assessment. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

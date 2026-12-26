@@ -1,0 +1,22 @@
+id: nextbi
+name: "NextBI B.V."
+jurisdiction: NL
+categories: [address-broker, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "gegevensbescherming@nextbi.nl"
+  dpo_email: "gegevensbescherming@nextbi.nl"
+  postal: "NextBI B.V., Startbaan 6, 1185 XR Amstelveen, Nederland"
+  web_form: null
+source:
+  url: "https://nextbi.nl/privacy-statement/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Supplies business address files and enriched register data, which can include personal data of entrepreneurs, to business customers. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

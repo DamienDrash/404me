@@ -1,0 +1,22 @@
+id: preventel
+name: "GIE PREVENTEL"
+jurisdiction: FR
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: null
+  postal: "GIE PREVENTEL – Service des consultations – TSA 56934 – 95905 Cergy Pontoise Cedex 9, France"
+  web_form: null
+source:
+  url: "https://www.preventel.fr/politique-protection-donnees-personnelles/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: true
+search: null
+behaviour:
+  known_tactics: []
+notes: "Runs a shared register of unpaid telecom bills; it handles access requests itself and refers other rights requests to the member operators."
+last_verified: 2026-12-26

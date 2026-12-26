@@ -5,7 +5,9 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 ## [Unreleased]
 
 ### Added
+- **Catalog: 184 brokers instead of 48.** 136 new entries, mainly from Austria, Belgium, France, Great Britain, Italy, the Netherlands, Poland, Scandinavia and Spain, each with contacts read on the company's own website. Notes say which companies mainly hold business data, and which state that they ask for ID.
 - Container image on GitHub's registry for every release: `ghcr.io/damiendrash/404me` (docs/PACKAGING.md).
+- Website generator (`site/`): German and English pages for every broker, with contact, letter and steps, built from the catalog. Not published yet.
 
 ### Fixed
 - Container: the image no longer carries a demo key and a database made with it. A new `/data` volume used to receive that database, and your own key could not open it; now the database is created with your key on the first start.

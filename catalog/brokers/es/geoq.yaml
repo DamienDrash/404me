@@ -1,0 +1,22 @@
+id: geoq
+name: "GEO-Q TARGETING, S.L. (GeoQ)"
+jurisdiction: ES
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@geoq.es"
+  dpo_email: null
+  postal: "GEO-Q TARGETING, S.L., calle Misterios 65, 28027 Madrid, España"
+  web_form: null
+source:
+  url: "https://geoq.es/privacidad-audiencias/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Creates advertising audiences from the approximate location of mobile devices obtained through third-party apps."
+last_verified: 2026-12-26

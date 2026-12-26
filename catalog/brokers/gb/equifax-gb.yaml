@@ -1,0 +1,22 @@
+id: equifax-gb
+name: "Equifax Limited"
+jurisdiction: GB
+categories: [credit-agency]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "UKDPO@equifax.com"
+  dpo_email: "UKDPO@equifax.com"
+  postal: "Equifax Limited, Data Protection Officer, PO Box 10036, Leicester, LE3 4FS, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.equifax.co.uk/privacy-hub/ein"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "UK credit reference agency that holds credit data on consumers."
+last_verified: 2026-12-26

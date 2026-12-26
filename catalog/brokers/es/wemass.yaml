@@ -1,0 +1,22 @@
+id: wemass
+name: "WEMASS AUDIENCE SAFE SOLUTION, S.L."
+jurisdiction: ES
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@wemass.com"
+  dpo_email: "DPO@WEMASS.COM"
+  postal: "WEMASS AUDIENCE SAFE SOLUTION, S.L., Doctor Fleming, 51, planta 1 oficina 2, 28036 Madrid, España"
+  web_form: null
+source:
+  url: "https://wemass.com/privacidad/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: true
+search: null
+behaviour:
+  known_tactics: []
+notes: "Digital advertising marketplace that builds audiences from browsing behaviour on third-party media."
+last_verified: 2026-12-26

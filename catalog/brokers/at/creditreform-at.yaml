@@ -1,0 +1,22 @@
+id: creditreform-at
+name: "Creditreform Wirtschaftsauskunftei Kubicki KG"
+jurisdiction: AT
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@wien.creditreform.at"
+  dpo_email: "creditreform@dataprotect.at"
+  postal: "Creditreform Wirtschaftsauskunftei Kubicki KG, Muthgasse 36-40 (Bauteil 4), 1190 Wien, Österreich"
+  web_form: null
+source:
+  url: "https://www.creditreform.at/wien/eu-dsgvo"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Austrian Creditreform company providing business and credit information. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

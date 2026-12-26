@@ -1,0 +1,22 @@
+id: beintoo
+name: "Beintoo S.p.A."
+jurisdiction: IT
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "infoprivacy@mediaset.it"
+  dpo_email: "infoprivacy.dpo@mediaset.it"
+  postal: "Beintoo S.p.A., Via Paleocapa n.3, 20123 Milano, Italy"
+  web_form: null
+source:
+  url: "https://beintoo.com/privacy-cookie-policy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Describes itself as a mobile data company that collects and uses personal data, including location data."
+last_verified: 2026-12-26

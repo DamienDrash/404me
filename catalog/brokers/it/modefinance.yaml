@@ -1,0 +1,22 @@
+id: modefinance
+name: "modefinance S.r.l."
+jurisdiction: IT
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dpo@teamsystem.com"
+  dpo_email: "dpo@teamsystem.com"
+  postal: "ModeFinance S.r.l., Building H, AREA Science Park, Padriciano 99, 34149 Trieste (TS), Italy"
+  web_form: null
+source:
+  url: "https://www.modefinance.com/en/business-information-privacy-policy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides business information and creditworthiness assessments, including data on sole traders and company officers. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

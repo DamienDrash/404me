@@ -1,0 +1,22 @@
+id: risika
+name: "Risika A/S"
+jurisdiction: DK
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "contact@risika.com"
+  dpo_email: "dpo@risika.com"
+  postal: "Risika A/S, Danneskiold-Samsøes Allé 41, 1434 Copenhagen K, Denmark"
+  web_form: null
+source:
+  url: "https://risika.com/privacy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Credit information agency authorised in Denmark and Sweden."
+last_verified: 2026-12-26

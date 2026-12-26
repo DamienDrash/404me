@@ -1,0 +1,22 @@
+id: crif-visionnet
+name: "CRIF VisionNet Limited"
+jurisdiction: IE
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@vision-net.ie"
+  dpo_email: "privacy@vision-net.ie"
+  postal: "Data Protection Officer, CRIF VisionNet Limited, 3rd Floor, Adelphi Plaza, George's Street Upper, Dun Laoghaire, County Dublin, A96 T927, Ireland"
+  web_form: null
+source:
+  url: "https://www.vision-net.ie/privacy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides information on companies and directors in Ireland and the United Kingdom. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

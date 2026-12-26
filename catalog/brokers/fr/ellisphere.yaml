@@ -1,0 +1,22 @@
+id: ellisphere
+name: "Ellisphere"
+jurisdiction: FR
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "hotline@ellisphere.com"
+  dpo_email: "dpo@ellisphere.com"
+  postal: "ELLISPHERE – Relation Client - Immeuble Alpierre – 74 rue Gorge de Loup - 69009 Lyon, France"
+  web_form: null
+source:
+  url: "https://www.ellisphere.com/uploads/documents/rgpd/Politique_RGPD_Ellisphere.pdf"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Business information provider whose company database includes identities, functions and contact data of company officers. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

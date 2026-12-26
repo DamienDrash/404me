@@ -1,0 +1,22 @@
+id: creditsafe-it
+name: "Creditsafe Italia S.r.l."
+jurisdiction: IT
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "italiainfo@creditsafe.it"
+  dpo_email: "dpocsgroup@creditsafe.com"
+  postal: "Creditsafe Italia S.r.l., Via Pantano, 2, 20122, Milano, Italy"
+  web_form: null
+source:
+  url: "https://www.creditsafe.com/it/it/legal/informativa-privacy.html"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Italian company of the Creditsafe group, which provides business credit reports. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

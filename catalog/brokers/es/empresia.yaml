@@ -1,0 +1,22 @@
+id: empresia
+name: "VERTIS TECNOLOGIA, S.L. (Empresia)"
+jurisdiction: ES
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@empresia.es"
+  dpo_email: null
+  postal: "VERTIS TECNOLOGIA, S.L., Mestre Joan Corrales, 107 08950 Esplugues de Llobregat, España"
+  web_form: null
+source:
+  url: "https://www.empresia.es/politica-privacidad/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Publishes board members and other company officers taken from the BORME and other official gazettes. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: experian-gb
+name: "Experian Limited"
+jurisdiction: GB
+categories: [credit-agency, address-broker]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "uk.dpo@experian.com"
+  dpo_email: "uk.dpo@experian.com"
+  postal: "Customer Support Centre, Experian Ltd, PO BOX 8000, Nottingham, NG80 7WF, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.experian.co.uk/legal/crain/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "UK credit reference agency that also runs a marketing database."
+last_verified: 2026-12-26

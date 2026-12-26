@@ -1,0 +1,22 @@
+id: cognism
+name: "Cognism Limited"
+jurisdiction: GB
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@cognism.com"
+  dpo_email: null
+  postal: "Cognism Limited, C/O Worldwide Corporate Advisors, 30–34 New Bridge Street, London EC4V 6BJ, United Kingdom"
+  web_form: "https://cognism.privacy.saymine.io/cognism"
+source:
+  url: "https://www.cognism.com/en/privacy-policy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Offers a business contact database and names Cognism d.o.o. in Zadar, Croatia, as joint controller. Mainly relevant for business owners, directors and business contacts."
+last_verified: 2026-12-26
