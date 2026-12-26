@@ -347,7 +347,7 @@ impl Store {
             sent_at: opt_ts(row.get("sent_at")?)?,
             message_id: row.get("message_id")?,
             deadline_at: opt_ts(row.get("deadline_at")?)?,
-            extended_until: opt_ts(row.get("extended_until")?)?,
+            extended_until: opt_ts(row.get("extended_until")?)?.map(crate::model::deadlines::stored_extension),
             parent_id: row.get("parent_id")?,
             status_changed_at: parse_ts(&row.get::<_, String>("status_changed_at")?)?,
         })

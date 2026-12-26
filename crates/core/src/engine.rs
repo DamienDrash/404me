@@ -2746,7 +2746,9 @@ fn describe_event(e: &crate::store::Event, lang: &str) -> Option<String> {
                 .get("until")
                 .and_then(|v| v.as_str())
                 .and_then(|v| DateTime::parse_from_rfc3339(v).ok());
-            let d = until.map(|d| fmt_date(d.with_timezone(&Utc), lang)).unwrap_or_default();
+            let d = until
+                .map(|d| fmt_date(deadlines::stored_extension(d.with_timezone(&Utc)), lang))
+                .unwrap_or_default();
             tf(lang, "event.extension", &[("date", &d)])
         }
         "found" => tf(lang, "event.found", &[("url", &crate::mail::one_line(&s("url")))]),
@@ -2807,8 +2809,9 @@ impl BrokerFacts {
             ev.iter()
                 .filter(|e| e.kind == "status")
                 .map(|e| (event_date(e, c), e))
-                .filter(|(t, _)| *t <= at)
-                .max_by_key(|(t, _)| *t)
+                // The last one recorded counts: a missed deadline is dated before the day it
+                // was noticed, and so perhaps before the previous change (RC/4).
+                .rfind(|(t, _)| *t <= at)
                 .and_then(|(t, e)| {
                     let to = e.payload.get("to").and_then(|v| v.as_str())?;
                     Some((t, Status::parse(to).ok()?))

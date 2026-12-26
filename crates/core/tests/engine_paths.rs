@@ -1161,3 +1161,37 @@ fn the_authority_watch_runs_per_complaint() {
     e.mark_complaint_filed(&c.id, None).unwrap();
     assert_eq!(e.tick(later).unwrap().authority_silent.len(), 1);
 }
+
+// ------------------------------------------------ internal round RC/4
+
+/// R4-1: an extension stored by 1.0.0-alpha.1 (23:59 UTC) means the day that was entered.
+#[test]
+fn an_alpha_extension_keeps_the_day_that_was_entered() {
+    use chrono::TimeZone;
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 5);
+    let mut c = e.store.request(&r.id).unwrap();
+    c.extended_until = Some(Utc.with_ymd_and_hms(2027, 1, 6, 23, 59, 0).unwrap());
+    e.store.update_request(&c).unwrap();
+    let read = e.store.request(&r.id).unwrap().extended_until.unwrap();
+    let day = read.with_timezone(&chrono::Local).date_naive();
+    assert_eq!(day.to_string(), "2027-01-06");
+}
+
+/// R4-2: a case that is overdue again after an extension into the past is shown as stuck,
+/// not as unknown.
+#[test]
+fn an_overdue_case_after_a_past_extension_is_stuck_in_the_dashboard() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 70);
+    e.tick(Utc::now()).unwrap();
+    let before = e.dashboard(Some(&p.id), "de").unwrap();
+    e.record_extension(&r.id, Utc::now() - Duration::days(15)).unwrap();
+    e.tick(Utc::now()).unwrap();
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Overdue);
+    let after = e.dashboard(Some(&p.id), "de").unwrap();
+    let state = |d: &four04me_core::dashboard::Dashboard| format!("{:?}", d.brokers[0].state);
+    assert_eq!(state(&after), state(&before));
+}

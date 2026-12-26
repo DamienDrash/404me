@@ -375,6 +375,15 @@ pub mod deadlines {
         crate::i18n::local_day(end, 12, 0).unwrap_or(deadline)
     }
 
+    /// 1.0.0-alpha.1 stored the end of an extension as 23:59 UTC, which east of Greenwich
+    /// is already the next day. Reads such a value as the day that was entered.
+    pub fn stored_extension(until: DateTime<Utc>) -> DateTime<Utc> {
+        if until.time() != chrono::NaiveTime::from_hms_opt(23, 59, 0).unwrap_or_default() {
+            return until;
+        }
+        crate::i18n::local_day(until.date_naive(), 23, 59).unwrap_or(until)
+    }
+
     /// Whether a deadline has passed: only once its last day is over. Also moves
     /// deadlines stored by earlier versions, or set by the broker, off a day of rest.
     pub fn passed(deadline: DateTime<Utc>, now: DateTime<Utc>) -> bool {
