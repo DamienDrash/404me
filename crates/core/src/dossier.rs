@@ -58,7 +58,7 @@ pub fn timeline_markdown(d: &DossierInput<'_>) -> String {
         let details = cell(&e.payload.to_string());
         s.push_str(&format!(
             "| {} | {} | {} |\n",
-            e.at.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M"),
+            e.at.format("%Y-%m-%d %H:%M"),
             e.kind,
             details
         ));

@@ -4,6 +4,21 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+## [1.0.0-rc.2] – 2026-12-26
+
+Second release candidate. Internal test round RC/1 on rc.1 found five high-severity errors in deadlines and follow-up letters; they are fixed here. The seven days without a critical bug count again from this release.
+
+### Fixed (test round RC/1)
+- **Deadlines follow EU rules:** a deadline includes its last day. If it ends on a Saturday, Sunday or a public holiday kept in most EU countries, it runs until the next working day (EDPB Guidelines 01/2022, paras 160–161). Purely national holidays are not covered. Until now a reminder or complaint could say too early that the deadline had passed.
+- **Deadline one to three days off** for requests sent shortly after midnight around the turn of a month: counted in local calendar days.
+- **Extensions:** recording one discards the unsent reminder that says no extension was announced, and the case waits for an answer again.
+- **`tick` no longer stops** at a case without a known supervisory authority; it names that case and processes all others.
+- **Complaints:** written in the language of the person's country, as documented; no stray "None" under the authority's name; a reply from an unconfirmed sender is marked neutrally instead of with a note addressed to you; "after confirmed erasure" is no longer claimed when the broker said it held no data (all eight languages, not legally reviewed). Marking a complaint as sent starts the three-month watch on the authority.
+- **Mandates** are written in the language of the person's country and always cover access for credit agencies, whose letter asks for it.
+- **Reminders:** asking for one again, also over MCP, returns the open draft instead of a second one.
+- **Letter on record:** showing a draft after its .eml was exported no longer changes the stored text; without an export, the text states the deadline of the date you enter. A send date of tomorrow is refused.
+- **`send`** ends with an error when something was not sent, and gives the reason in your language. The dossier's "Time (UTC)" column shows UTC.
+
 ### Added
 - Container image on GitHub's registry for every release: `ghcr.io/damiendrash/404me` (docs/PACKAGING.md).
 

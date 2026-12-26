@@ -84,8 +84,9 @@ export function addMonths(iso: string, months: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+/** Whether the day of `iso` is over (a deadline includes its last day). */
 export function isPast(iso: string | null | undefined): boolean {
-  return !!iso && new Date(iso).getTime() < Date.now();
+  return !!iso && addMonths(iso, 0) < today();
 }
 
 /** Compare strings for sorting in the current UI language. */
