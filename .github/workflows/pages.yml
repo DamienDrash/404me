@@ -1,0 +1,73 @@
+# Website (site/): built and checked on every pull request, deployed to GitHub Pages from main only.
+# The deployment build fails while the legal notice (Impressum) is empty; see site/README.md.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Website bauen und prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: "pip install --require-hashes --only-binary=:all: -r site/requirements.txt"
+      - run: python3 -m unittest discover -s site
+      - run: python3 site/build.py
+      - run: python3 site/check.py dist/site
+
+  build:
+    name: Website für die Veröffentlichung bauen
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: "pip install --require-hashes --only-binary=:all: -r site/requirements.txt"
+      # Values from site/config.json, unless a repository variable (Settings → Actions → Variables) is set.
+      - name: Build (fails while the legal notice is empty)
+        env:
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL }}
+          SITE_IMPRINT_NAME: ${{ vars.SITE_IMPRINT_NAME }}
+          SITE_IMPRINT_ADDRESS: ${{ vars.SITE_IMPRINT_ADDRESS }}
+          SITE_IMPRINT_EMAIL: ${{ vars.SITE_IMPRINT_EMAIL }}
+          SITE_IMPRINT_PHONE: ${{ vars.SITE_IMPRINT_PHONE }}
+          SITE_IMPRINT_EDITOR: ${{ vars.SITE_IMPRINT_EDITOR }}
+        run: python3 site/build.py --production
+      - run: python3 site/check.py dist/site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist/site
+
+  deploy:
+    name: Website veröffentlichen
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # publish the uploaded build
+      id-token: write # prove to GitHub Pages that it comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
