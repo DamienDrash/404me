@@ -415,13 +415,13 @@ fn show_draft_send_without_account() {
     // Sending: nothing selected; confirmation needs a terminal; no mail account.
     h.run(&["send"]).fails_with("Nothing to send");
     assert_eq!(h.run(&["send", &r]).code, Some(1));
-    h.run(&["send", &r, "--yes"])
-        .ok()
-        .has(&format!("not sent {r}"))
-        .has("mail setup");
-    h.run(&["send", "--all-drafts", "--yes"])
-        .ok()
-        .has(&format!("not sent {r}"));
+    // The exit code says that nothing went out (RC/1, M12).
+    let out = h.run(&["send", &r, "--yes"]);
+    assert_eq!(out.code, Some(1));
+    out.has(&format!("not sent {r}")).has("mail setup");
+    let out = h.run(&["send", "--all-drafts", "--yes"]);
+    assert_eq!(out.code, Some(1));
+    out.has(&format!("not sent {r}"));
     // Still a draft.
     h.run(&["show", &r]).ok().has("Draft");
 

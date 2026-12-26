@@ -44,7 +44,7 @@
 > [!TIP]
 > **404ME is free and stays free – no subscription, no ads, no tracking.** Commercial removal services that cover Germany cost about €60–180 a year ([comparison](docs/COMPARISON.md)) and need your personal data, an account and often a power of attorney. If 404ME saves you that, consider [sponsoring the project](https://github.com/sponsors/DamienDrash): it pays for keeping the broker catalog correct, for signed installers and for a legal review of the letters. [What your support pays for ↓](#support-404me)
 
-> Status: **release candidate** · version 1.0.0-rc.1. Candidate for stable 1.0.0: from here on, only critical bugs are fixed before 1.0.0. Meant for real cases; tell us about every bug. The letter templates have not been legally reviewed and are marked as such – nothing in 404ME is legal advice. What is needed for stable (1.0.0) is listed in [docs/VERSIONING.md](docs/VERSIONING.md), progress with evidence in [ROADMAP.md](ROADMAP.md).
+> Status: **release candidate** · version 1.0.0-rc.2. Candidate for stable 1.0.0: from here on, only critical bugs are fixed before 1.0.0. Meant for real cases; tell us about every bug. The letter templates have not been legally reviewed and are marked as such – nothing in 404ME is legal advice. What is needed for stable (1.0.0) is listed in [docs/VERSIONING.md](docs/VERSIONING.md), progress with evidence in [ROADMAP.md](ROADMAP.md).
 
 ---
 

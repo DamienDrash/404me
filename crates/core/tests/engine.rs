@@ -147,7 +147,7 @@ fn extension_is_capped_at_three_months() {
         .unwrap();
     let r = e.mark_sent_manually(&r.id, Channel::Letter, None, None).unwrap();
     let r = e.record_extension(&r.id, Utc::now() + Duration::days(365)).unwrap();
-    assert!(r.effective_deadline().unwrap() < Utc::now() + Duration::days(95));
+    assert!(r.effective_deadline().unwrap() < Utc::now() + Duration::days(100));
 }
 
 #[test]

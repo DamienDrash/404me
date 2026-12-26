@@ -119,6 +119,20 @@ pub struct TickReport {
     /// Removed / not-listed cases whose re-check is due (search again).
     #[serde(default)]
     pub recheck_due: Vec<String>,
+    /// Cases whose next step could not be prepared; all other cases were processed.
+    #[serde(default)]
+    pub failed: Vec<TickFailure>,
+}
+
+/// Why one case was skipped (`code` and `args` as in [`Msg`], `text` in English).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TickFailure {
+    pub reference: String,
+    /// Kind of error (`Error::kind`).
+    pub kind: String,
+    pub code: Option<String>,
+    pub args: Vec<String>,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -402,7 +416,8 @@ impl Engine {
     pub fn language_of(&self, r: &Request) -> Result<String> {
         let p = self.store.profile(&r.profile_id)?;
         Ok(match (r.kind, self.broker(&r.broker_id).ok()) {
-            (RequestKind::Complaint | RequestKind::Mandate, _) | (_, None) => p.letter_language_for(&p.country),
+            (RequestKind::Complaint, _) => crate::i18n::letter_language_for(&p.country).to_string(),
+            (RequestKind::Mandate, _) | (_, None) => p.letter_language_for(&p.country),
             (_, Some(b)) => self.letter_language(&p, &b),
         })
     }
@@ -519,7 +534,10 @@ impl Engine {
         }
         let b = self.broker(broker_id)?;
         let b: &Broker = &b;
-        let lang = self.letter_language(&p, b);
+        // Signed by the person: in the language of their country, not the broker's.
+        let lang = p.letter_language_for(&p.country);
+        // The letter to a credit agency always asks for access, so its mandate covers it.
+        let with_access = with_access || b.is_credit_agency();
         self.render(
             &p,
             b,
@@ -570,10 +588,15 @@ impl Engine {
         let earliest = r.created_at.min(at) - Duration::days(1);
         let mut day = at.max(Utc::now());
         while day >= earliest {
-            let old = fmt_date(deadlines::response_deadline(day), &lang);
-            if r.body.contains(&old) {
-                r.body = r.body.replace(&old, &new);
-                return Ok(true);
+            for old in [
+                deadlines::response_deadline(day),
+                deadlines::response_deadline_before_1_0(day),
+            ] {
+                let old = fmt_date(old, &lang);
+                if r.body.contains(&old) {
+                    r.body = r.body.replace(&old, &new);
+                    return Ok(true);
+                }
             }
             day -= Duration::days(1);
         }
@@ -583,10 +606,19 @@ impl Engine {
     /// Bring a draft's deadline text up to today before it is shown, printed or copied.
     pub fn refresh_draft(&self, request_id: &str) -> Result<Request> {
         let mut r = self.store.request(request_id)?;
+        // An exported .eml may already be on its way: the record keeps the text that was
+        // exported. Exporting or sending again restates the deadline.
+        if r.channel == Channel::Draft && self.exported_eml(&r).exists() {
+            return Ok(r);
+        }
         if self.refresh_deadline_text(&mut r, Utc::now())? {
             self.store.update_request(&r)?;
         }
         Ok(r)
+    }
+
+    fn exported_eml(&self, r: &Request) -> PathBuf {
+        self.paths.outbox_dir().join(format!("{}.eml", r.reference))
     }
 
     /// Record sending. The letter text stays exactly as it was sent or handed out.
@@ -798,8 +830,8 @@ impl Engine {
         }
         let at = at.unwrap_or_else(Utc::now);
         // A send date in the future would set a wrong deadline that cannot be corrected
-        // afterwards (B2 round 1, P3). A day of slack covers time zones.
-        if at > Utc::now() + chrono::Days::new(1) {
+        // afterwards (B2 round 1, P3).
+        if deadlines::later_day(at, Utc::now()) {
             return Err(Error::Invalid(Msg::code(
                 "sentInFuture",
                 "the send date lies in the future",
@@ -808,7 +840,7 @@ impl Engine {
         // A letter or form text handed out on `at` states the deadline from that day,
         // as the stored deadline does, so letter and reminder agree (#34). An exported
         // .eml (channel "draft") went out exactly as exported and is kept as it is.
-        if channel != Channel::Draft {
+        if channel != Channel::Draft || !self.exported_eml(&r).exists() {
             self.refresh_deadline_text(&mut r, at)?;
         }
         self.mark_sent(&mut r, channel, at)?;
@@ -926,7 +958,7 @@ impl Engine {
         // history and a "no response" complaint would claim a missed deadline.
         if to == Status::Overdue
             && let Some(d) = r.effective_deadline()
-            && Utc::now() <= d
+            && !deadlines::passed(d, Utc::now())
         {
             return Err(Error::Policy(Msg::new(
                 "notOverdueYet",
@@ -973,7 +1005,7 @@ impl Engine {
         let max = deadlines::max_extension(sent);
         // An extension extends: a date before the normal deadline is a typo (P8).
         if let Some(d) = r.deadline_at
-            && until <= d
+            && !deadlines::later_day(until, d)
         {
             return Err(Error::Invalid(Msg::new(
                 "extensionTooEarly",
@@ -991,7 +1023,35 @@ impl Engine {
             "extension",
             json!({"until": r.extended_until, "capped": until > max}),
         )?;
+        // A reminder drafted before says that no extension was announced.
+        self.discard_draft_reminders(&r)?;
+        if r.status == Status::Overdue
+            && let Some(d) = r.extended_until
+            && !deadlines::passed(d, Utc::now())
+        {
+            // The case waits for an answer again.
+            r.status = Status::Sent;
+            r.status_changed_at = Utc::now();
+            self.store.update_request(&r)?;
+            self.store.log(
+                &r.id,
+                "status",
+                json!({"from": Status::Overdue.as_str(), "to": Status::Sent.as_str()}),
+            )?;
+        }
         Ok(r)
+    }
+
+    /// Remove unsent reminders of a case, with their exported files.
+    fn discard_draft_reminders(&self, case: &Request) -> Result<()> {
+        for c in self.store.children(&case.id)? {
+            if c.kind == RequestKind::Reminder && c.status == Status::Draft {
+                let _ = std::fs::remove_file(self.exported_eml(&c));
+                let _ = std::fs::remove_file(self.exported_eml(&c).with_extension("txt"));
+                self.store.delete_request(&c.id)?;
+            }
+        }
+        Ok(())
     }
 
     fn child_letter(
@@ -1063,7 +1123,7 @@ impl Engine {
     fn require_deadline_passed(parent: &Request) -> Result<()> {
         Self::require_sent(parent)?;
         match parent.effective_deadline() {
-            Some(d) if Utc::now() > d => Ok(()),
+            Some(d) if deadlines::passed(d, Utc::now()) => Ok(()),
             d => {
                 let d = d
                     .map(|d| d.with_timezone(&chrono::Local).format("%Y-%m-%d").to_string())
@@ -1078,7 +1138,8 @@ impl Engine {
     }
 
     /// A reminder states that the request was sent and that the deadline expired
-    /// without a final answer: only for a sent case whose deadline has passed.
+    /// without a final answer: only for a sent case whose deadline has passed. An
+    /// unsent reminder that is still correct is returned instead of a second one.
     pub fn draft_reminder(&self, case_id: &str) -> Result<Request> {
         let parent = self.store.request(case_id)?;
         Self::require_deadline_passed(&parent)?;
@@ -1086,6 +1147,22 @@ impl Engine {
         let b = self.broker(&parent.broker_id)?;
         let b: &Broker = &b;
         let lang = self.letter_language(&p, b);
+        let deadline = parent
+            .effective_deadline()
+            .map(|d| fmt_date(d, &lang))
+            .unwrap_or_default();
+        let open = self
+            .store
+            .children(&parent.id)?
+            .into_iter()
+            .rfind(|c| c.kind == RequestKind::Reminder && c.status == Status::Draft);
+        if let Some(c) = open {
+            // Up to 1.0.0-rc.1 an extension left the outdated reminder in place.
+            if c.body.contains(&deadline) {
+                return Ok(c);
+            }
+            self.discard_draft_reminders(&parent)?;
+        }
         let letter = self.render(&p, b, "reminder", &lang, self.parent_ctx(&parent, &lang))?;
         self.child_letter(
             &parent,
@@ -1132,7 +1209,7 @@ impl Engine {
             }
         }
         for e in self.store.events(&parent.id)? {
-            if let Some(text) = describe_event(&e, lang) {
+            if let Some(text) = describe_timeline_event(&e, lang) {
                 entries.push((event_date(&e, parent), text));
             }
         }
@@ -1222,8 +1299,7 @@ impl Engine {
             })?
             .clone();
         // The complaint goes to the authority of the person's own country.
-        let lang_owned = p.letter_language_for(&p.country);
-        let lang = lang_owned.as_str();
+        let lang = crate::i18n::letter_language_for(&p.country);
         let entries = self.case_timeline(&parent, lang)?;
         let timeline: Vec<_> = entries
             .into_iter()
@@ -1249,6 +1325,19 @@ impl Engine {
         } else {
             serde_json::Value::Null
         };
+        // "After confirmed erasure" only if the broker did not say it held no data.
+        let no_data = self
+            .store
+            .events(&parent.id)?
+            .iter()
+            .rfind(|e| e.kind == "outcome")
+            .and_then(|e| {
+                e.payload
+                    .get("outcome")
+                    .and_then(|v| v.as_str())
+                    .and_then(Outcome::parse)
+            })
+            == Some(Outcome::NoData);
         // "despite a reminder" only when one was actually sent.
         let reminded = self
             .store
@@ -1261,7 +1350,10 @@ impl Engine {
             "complaint",
             lang,
             json!({
-                "authority": authority,
+                "authority": {
+                    "name": authority.name,
+                    "postal": authority.postal.clone().unwrap_or_default(),
+                },
                 "broker": {
                     "name": b.name,
                     "postal": b.contacts.postal.clone().unwrap_or_default(),
@@ -1271,7 +1363,7 @@ impl Engine {
                 "reason": reason,
                 "attachments": attachments,
                 "finding": finding.map(|f| json!({"date": fmt_date(f.at, lang), "url": f.url})),
-                "parent": {"ref": parent.reference, "kind": parent.kind.as_str(), "reminded": reminded},
+                "parent": {"ref": parent.reference, "kind": parent.kind.as_str(), "reminded": reminded, "no_data": no_data},
                 "leak": leak,
             }),
         )?;
@@ -1463,73 +1555,21 @@ impl Engine {
     /// Advance deadlines: mark overdue cases, draft reminders and complaints.
     pub fn tick(&self, now: DateTime<Utc>) -> Result<TickReport> {
         let mut rep = TickReport::default();
-        for mut r in self.store.requests()? {
+        for r in self.store.requests()? {
             if !r.kind.is_primary() {
                 continue;
             }
-            match r.status {
-                Status::Sent | Status::Query => {
-                    if let Some(d) = r.effective_deadline()
-                        && now > d
-                    {
-                        self.set_status_inner(&mut r, Status::Overdue)?;
-                        self.store.update_request(&r)?;
-                        rep.overdue.push(r.reference.clone());
-                    }
-                }
-                _ => {}
-            }
-            match r.status {
-                Status::Overdue => {
-                    let d = r.effective_deadline().unwrap_or(now);
-                    let has_reminder = self
-                        .store
-                        .children(&r.id)?
-                        .iter()
-                        .any(|c| c.kind == RequestKind::Reminder);
-                    if now >= deadlines::reminder_due(d) && !has_reminder {
-                        let rem = self.draft_reminder(&r.id)?;
-                        rep.reminders_drafted.push(rem.reference);
-                    }
-                }
-                Status::Reminded => {
-                    let children = self.store.children(&r.id)?;
-                    let reminded_at = children
-                        .iter()
-                        .filter(|c| c.kind == RequestKind::Reminder)
-                        .filter_map(|c| c.sent_at)
-                        .max();
-                    let has_complaint = children.iter().any(|c| c.kind == RequestKind::Complaint);
-                    if let Some(t) = reminded_at
-                        && now >= deadlines::complaint_due(t)
-                        && !has_complaint
-                    {
-                        let c = self.draft_complaint(&r.id, "no_response")?;
-                        rep.complaints_drafted.push(c.reference);
-                    }
-                }
-                Status::ComplaintFiled => {
-                    let filed = self
-                        .store
-                        .children(&r.id)?
-                        .iter()
-                        .filter(|c| c.kind == RequestKind::Complaint)
-                        .filter_map(|c| c.sent_at)
-                        .max();
-                    let flagged = self.store.events(&r.id)?.iter().any(|e| e.kind == "authority_silent");
-                    if let Some(t) = filed
-                        && now >= deadlines::authority_silence(t)
-                        && !flagged
-                    {
-                        self.store.log(
-                            &r.id,
-                            "authority_silent",
-                            json!({"since": t, "hint": "Art. 78(2) GDPR"}),
-                        )?;
-                        rep.authority_silent.push(r.reference.clone());
-                    }
-                }
-                _ => {}
+            // One case that cannot go on (no authority in the catalog, no region in the
+            // profile) must not stop the deadlines of all others.
+            let reference = r.reference.clone();
+            if let Err(e) = self.tick_case(r, now, &mut rep) {
+                rep.failed.push(TickFailure {
+                    reference,
+                    code: e.code().map(str::to_string),
+                    args: e.args().to_vec(),
+                    kind: e.kind().to_string(),
+                    text: e.detail(),
+                });
             }
         }
         // Re-check reminders after a deletion or "no data" answer.
@@ -1554,6 +1594,76 @@ impl Engine {
         Ok(rep)
     }
 
+    /// Deadlines of one case (see [`tick`](Self::tick)).
+    fn tick_case(&self, mut r: Request, now: DateTime<Utc>, rep: &mut TickReport) -> Result<()> {
+        match r.status {
+            Status::Sent | Status::Query => {
+                if let Some(d) = r.effective_deadline()
+                    && deadlines::passed(d, now)
+                {
+                    self.set_status_inner(&mut r, Status::Overdue)?;
+                    self.store.update_request(&r)?;
+                    rep.overdue.push(r.reference.clone());
+                }
+            }
+            _ => {}
+        }
+        match r.status {
+            Status::Overdue => {
+                let d = r.effective_deadline().unwrap_or(now);
+                let has_reminder = self
+                    .store
+                    .children(&r.id)?
+                    .iter()
+                    .any(|c| c.kind == RequestKind::Reminder);
+                if now >= deadlines::reminder_due(d) && !has_reminder {
+                    let rem = self.draft_reminder(&r.id)?;
+                    rep.reminders_drafted.push(rem.reference);
+                }
+            }
+            Status::Reminded => {
+                let children = self.store.children(&r.id)?;
+                let reminded_at = children
+                    .iter()
+                    .filter(|c| c.kind == RequestKind::Reminder)
+                    .filter_map(|c| c.sent_at)
+                    .max();
+                let has_complaint = children.iter().any(|c| c.kind == RequestKind::Complaint);
+                if let Some(t) = reminded_at
+                    && now >= deadlines::complaint_due(t)
+                    && r.effective_deadline().is_none_or(|d| deadlines::passed(d, now))
+                    && !has_complaint
+                {
+                    let c = self.draft_complaint(&r.id, "no_response")?;
+                    rep.complaints_drafted.push(c.reference);
+                }
+            }
+            Status::ComplaintFiled => {
+                let filed = self
+                    .store
+                    .children(&r.id)?
+                    .iter()
+                    .filter(|c| c.kind == RequestKind::Complaint)
+                    .filter_map(|c| c.sent_at)
+                    .max();
+                let flagged = self.store.events(&r.id)?.iter().any(|e| e.kind == "authority_silent");
+                if let Some(t) = filed
+                    && now >= deadlines::authority_silence(t)
+                    && !flagged
+                {
+                    self.store.log(
+                        &r.id,
+                        "authority_silent",
+                        json!({"since": t, "hint": "Art. 78(2) GDPR"}),
+                    )?;
+                    rep.authority_silent.push(r.reference.clone());
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     /// Sending a reminder moves the case to "reminded".
     pub fn after_child_sent(&self, child_id: &str) -> Result<()> {
         let c = self.store.request(child_id)?;
@@ -1562,6 +1672,7 @@ impl Engine {
             let target = match c.kind {
                 RequestKind::Reminder => Some(Status::Reminded),
                 RequestKind::IdentityReply => Some(Status::Sent),
+                RequestKind::Complaint => Some(Status::ComplaintFiled),
                 _ => None,
             };
             if let Some(t) = target
@@ -2442,6 +2553,20 @@ fn event_date(e: &crate::store::Event, case: &Request) -> DateTime<Utc> {
         }
         _ => e.at,
     }
+}
+
+/// [`describe_event`] for letters and dossiers: a doubtful sender stays marked, but
+/// without the advice addressed to the user.
+fn describe_timeline_event(e: &crate::store::Event, lang: &str) -> Option<String> {
+    let doubtful = |v: &serde_json::Value| matches!(v.as_str(), Some("senderUnknown" | "senderUnverified"));
+    if e.kind != "reply" || !e.payload.get("sender_warning").is_some_and(doubtful) {
+        return describe_event(e, lang);
+    }
+    let mut plain = e.clone();
+    if let Some(o) = plain.payload.as_object_mut() {
+        o.remove("sender_warning");
+    }
+    describe_event(&plain, lang).map(|text| format!("{text} – {}", t(lang, "timeline.sender_unconfirmed")))
 }
 
 fn describe_event(e: &crate::store::Event, lang: &str) -> Option<String> {

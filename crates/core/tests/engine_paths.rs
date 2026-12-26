@@ -494,7 +494,7 @@ fn hourly_limit_counts_sent_mails() {
         .update_request(&{
             let mut x = e.store.request(&a.id).unwrap();
             x.status = Status::Overdue;
-            x.deadline_at = Some(Utc::now() - Duration::days(1));
+            x.deadline_at = Some(Utc::now() - Duration::days(10));
             x
         })
         .unwrap();
@@ -669,7 +669,8 @@ fn feed_and_dashboard_cover_every_kind_of_event() {
     let p = profile(&e);
     // Overdue case with a recorded extension: due a week after the extended deadline.
     let r = sent_case(&e, &p, "beispiel-adress", 60);
-    let until = Utc::now() - Duration::days(2);
+    // Six days: past even if the extended deadline fell on a row of days of rest.
+    let until = Utc::now() - Duration::days(6);
     e.record_extension(&r.id, until).unwrap();
     e.tick(Utc::now()).unwrap();
     let sum = e.summaries(None, "de").unwrap();
@@ -833,9 +834,9 @@ fn fetched_replies_are_matched_to_their_cases() {
     let seen: HashSet<u32> = serde_json::from_str(&e.store.setting("imap-seen").unwrap().unwrap()).unwrap();
     assert_eq!(seen, HashSet::from([1]));
     assert_eq!(e.store.setting("imap-uidvalidity").unwrap().as_deref(), Some("8"));
-    // The timeline names the stranger's reply with its warning.
+    // The timeline (used in letters) marks the stranger's reply neutrally.
     let tl = e.case_timeline(&e.store.request(&b.id).unwrap(), "en").unwrap();
-    let warn = four04me_core::i18n::t("en", "sender.senderUnknown");
+    let warn = four04me_core::i18n::t("en", "timeline.sender_unconfirmed");
     assert!(tl.iter().any(|(_, t)| t.contains(&warn)), "{tl:?}");
 }
 
@@ -864,4 +865,85 @@ fn completion_outcome_follows_the_latest_reply() {
     assert_eq!(outcome.payload["source"], "reply");
     e.set_outcome(&r.id, Outcome::NoData).unwrap();
     assert!(e.add_reply_manually("missing", reply.as_bytes()).is_err());
+}
+
+// ------------------------------------------------ internal round RC/1
+
+/// H2: a recorded extension discards the reminder that denies it and lets the case wait.
+#[test]
+fn an_extension_discards_the_outdated_reminder() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    assert_eq!(e.tick(Utc::now()).unwrap().reminders_drafted.len(), 1);
+    let r = e.record_extension(&r.id, Utc::now() + Duration::days(20)).unwrap();
+    assert_eq!(r.status, Status::Sent);
+    assert!(e.store.children(&r.id).unwrap().is_empty());
+    assert_eq!(e.draft_reminder(&r.id).unwrap_err().code(), Some("notOverdueYet"));
+    let rep = e.tick(Utc::now()).unwrap();
+    assert!(rep.overdue.is_empty() && rep.reminders_drafted.is_empty(), "{rep:?}");
+}
+
+/// M8: a second call returns the open draft.
+#[test]
+fn a_reminder_is_drafted_once() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    let a = e.draft_reminder(&r.id).unwrap();
+    assert_eq!(e.draft_reminder(&r.id).unwrap().id, a.id);
+}
+
+/// H3: a case without a known authority is reported, all others are processed.
+/// M1: an authority without a postal address leaves no "None" in the complaint.
+#[test]
+fn one_blocked_case_does_not_stop_the_deadlines_of_others() {
+    let (e, _d) = engine();
+    let mut abroad = person();
+    abroad.full_name = "Person In Bulgaria".into();
+    abroad.country = "BG".into();
+    abroad.region = None;
+    let abroad = e.add_profile(abroad).unwrap();
+    let blocked = sent_case(&e, &abroad, "beispiel-adress", 90);
+    let rem = e.draft_reminder(&blocked.id).unwrap();
+    e.tick(Utc::now()).unwrap();
+    e.mark_sent_manually(&rem.id, Channel::Letter, Some(Utc::now() - Duration::days(20)), None)
+        .unwrap();
+    e.after_child_sent(&rem.id).unwrap();
+    let p = profile(&e);
+    let other = sent_case(&e, &p, "beispiel-adress", 60);
+    let rep = e.tick(Utc::now()).unwrap();
+    assert_eq!(rep.failed.len(), 1, "{rep:?}");
+    assert_eq!(rep.failed[0].reference, blocked.reference);
+    assert_eq!(rep.failed[0].code.as_deref(), Some("noAuthority"));
+    assert_eq!(e.store.request(&other.id).unwrap().status, Status::Overdue);
+    let c = e.draft_complaint(&other.id, "no_response").unwrap();
+    assert!(!c.body.lines().any(|l| l.trim() == "None"), "{}", c.body);
+}
+
+/// M2: "after confirmed erasure" is not claimed when the broker said it held no data.
+#[test]
+fn refound_complaint_states_the_recorded_outcome() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 20);
+    e.set_status(&r.id, Status::Completed, None).unwrap();
+    e.set_outcome(&r.id, Outcome::NoData).unwrap();
+    e.record_finding(&p.id, "beispiel-adress", "https://example.org/x", "manual")
+        .unwrap();
+    let c = e.draft_complaint(&r.id, "refound").unwrap();
+    assert!(c.body.contains("es seien keine Daten gespeichert"), "{}", c.body);
+    assert!(!c.body.contains("bestätigter Löschung"), "{}", c.body);
+}
+
+/// M10: tomorrow is not a date on which something was sent.
+#[test]
+fn a_send_date_tomorrow_is_refused() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = e
+        .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+        .unwrap();
+    let res = e.mark_sent_manually(&r.id, Channel::Letter, Some(Utc::now() + Duration::days(1)), None);
+    assert_eq!(res.unwrap_err().code(), Some("sentInFuture"));
 }
