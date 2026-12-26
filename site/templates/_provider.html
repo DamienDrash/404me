@@ -1,0 +1,10 @@
+{% macro field(imprint, key) %}
+{% if imprint[key] %}{{ imprint[key] }}{% else %}<mark>[FEHLT / MISSING: imprint.{{ key }} – site/config.json]</mark>{% endif %}
+{% endmacro %}
+{% macro provider(imprint) %}
+<address>{{ field(imprint, 'name') }}<br>
+{% if imprint.address %}{% for l in imprint.address.split(',') %}{{ l|trim }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% else %}{{ field(imprint, 'address') }}{% endif %}</address>
+{% endmacro %}
+{% macro email(imprint) %}
+{% if imprint.email %}<a href="mailto:{{ imprint.email }}">{{ imprint.email }}</a>{% else %}{{ field(imprint, 'email') }}{% endif %}
+{% endmacro %}
