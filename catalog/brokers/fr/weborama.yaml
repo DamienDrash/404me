@@ -1,0 +1,22 @@
+id: weborama
+name: "Weborama"
+jurisdiction: FR
+categories: [adtech, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "privacy@weborama.com"
+  postal: "Weborama, 36 rue Raspail, 92300 Levallois-Perret, France"
+  web_form: null
+source:
+  url: "https://www.weborama.com/privacy-fr"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Builds a behavioural database of interest profiles from visits to partner websites for advertising."
+last_verified: 2026-12-26

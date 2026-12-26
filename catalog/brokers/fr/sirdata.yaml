@@ -1,0 +1,22 @@
+id: sirdata
+name: "Sirdata"
+jurisdiction: FR
+categories: [adtech, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo@sirdata.fr"
+  postal: "Sirdata, 20 rue Saint-Fiacre, 75002 Paris, France"
+  web_form: null
+source:
+  url: "https://www.sirdata.io/en/vie-privee/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Builds audience segments from browsing data and makes them available to customers and partners for advertising."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: kairos-fire
+name: "Kairos"
+jurisdiction: FR
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo@kairosfire.com"
+  postal: "Kairos – Data Protection – 128 rue La Boétie, 75008 Paris, France"
+  web_form: null
+source:
+  url: "https://kairosfire.com/privacy-policy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Measures store visits of users of partner mobile apps with location and beacon data and builds audience statistics."
+last_verified: 2026-12-26

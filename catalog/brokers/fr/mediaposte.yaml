@@ -1,0 +1,22 @@
+id: mediaposte
+name: "MEDIAPOSTE"
+jurisdiction: FR
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "exercicedesdroits@mediaposte.fr"
+  dpo_email: null
+  postal: "MEDIAPOSTE Monsieur le DPO Délégué 111, Boulevard Brune Case postale D432 75618 Paris Cedex 14, France"
+  web_form: null
+source:
+  url: "https://www.mediaposte.fr/charte-dinformation/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "La Poste subsidiary that rents out data for postal, telephone and electronic marketing campaigns of advertisers."
+last_verified: 2026-12-26

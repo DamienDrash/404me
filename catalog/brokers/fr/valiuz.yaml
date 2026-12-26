@@ -1,0 +1,22 @@
+id: valiuz
+name: "VALIUZ"
+jurisdiction: FR
+categories: [adtech, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "mesdroits@valiuz.com"
+  dpo_email: null
+  postal: "VALIUZ, 67 rue du Luxembourg, 59777 Lille, France"
+  web_form: null
+source:
+  url: "https://www.valiuz.com/politique-de-confidentialite-2"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Combines customer profiles from several partner retailers for customer insight and personalised advertising."
+last_verified: 2026-12-26

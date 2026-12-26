@@ -1,0 +1,22 @@
+id: ispd-antevenio
+name: "ISPD Network, S.A. (Antevenio)"
+jurisdiction: ES
+categories: [address-broker, adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@antevenio.com"
+  dpo_email: "dpo@letsrebold.com"
+  postal: "ISPD Network, S.A., Calle de Apolonio Morales 13C, 28036 Madrid, España"
+  web_form: null
+source:
+  url: "https://www.antevenio.com/politica-de-privacidad/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Digital marketing company that offers e-mail, SMS and telephone databases for advertising campaigns."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: asnef-equifax
+name: "ASNEF-Equifax Servicios de Información sobre Solvencia y Crédito, S.L."
+jurisdiction: ES
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: null
+  postal: "ASNEF-Equifax Servicios de Información sobre Solvencia y Crédito, S.L., Apdo. de Correos 10546, 28080 de Madrid, España"
+  web_form: "https://www2.equifax.es/consumidores/"
+source:
+  url: "https://www2.equifax.es/consumidores/salesforce/privacyPolicy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the ASNEF credit information file on unpaid debts; rights requests are accepted through its consumer portal or by post."
+last_verified: 2026-12-26

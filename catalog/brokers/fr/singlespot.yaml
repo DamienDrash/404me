@@ -1,0 +1,22 @@
+id: singlespot
+name: "Singlespot SAS"
+jurisdiction: FR
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@singlespot.com"
+  dpo_email: "dpo@singlespot.com"
+  postal: "Singlespot SAS, 4 rue Jules Lefebvre, 75009 Paris, France"
+  web_form: null
+source:
+  url: "https://www.singlespot.com/privacy_policy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Collects phone location data through an SDK in partner apps to help advertisers measure their campaigns."
+last_verified: 2026-12-26
