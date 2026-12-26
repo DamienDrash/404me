@@ -1,0 +1,22 @@
+id: accumin-intelligence
+name: "ACCUMIN INTELLIGENCE, S.L.U. (DataCentric)"
+jurisdiction: ES
+categories: [address-broker, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacidad.datacentric@accumin.com"
+  dpo_email: "dpd.datacentric@accumin.com"
+  postal: "ACCUMIN INTELLIGENCE, S.L.U., José Echegaray, 9 28232 Las Rozas de Madrid, Madrid, España"
+  web_form: null
+source:
+  url: "https://www.accumin.com/es/intelligence/proteccion-de-datos"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Sells consumer and business contact databases for direct marketing under the DataCentric brand."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: altares
+name: "Altares – D&B"
+jurisdiction: FR
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo@altares.com"
+  postal: "Altares – D&B, Tour Landscape, 6, Place des Degrés CS 40344, 92045 LA DEFENSE CEDEX, France"
+  web_form: null
+source:
+  url: "https://www.altares.com/fr/mentions-legales-cgu-altares/donnees-personnelles/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Business information company and Dun & Bradstreet network partner whose B2B databases include personal data such as names and e-mail addresses of company officers."
+last_verified: 2026-12-26

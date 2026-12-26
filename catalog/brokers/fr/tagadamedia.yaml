@@ -1,0 +1,22 @@
+id: tagadamedia
+name: "TAGADAMEDIA"
+jurisdiction: FR
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "contact@tagadamedia.com"
+  dpo_email: "dpo@tagadamedia.com"
+  postal: "DPO Tagadamedia, Société Tagadamedia, 55 rue Legendre, 75017 Paris, France"
+  web_form: null
+source:
+  url: "https://www.tagadamedia.com/fr/politique-de-protection-des-donnees-et-cookies/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Lead generation company that collects consumer data online for marketing campaigns."
+last_verified: 2026-12-26

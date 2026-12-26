@@ -1,0 +1,22 @@
+id: beedigital
+name: "Beedigital AI, SAU (Páginas Amarillas)"
+jurisdiction: ES
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "protecciondatos@beedigital.es"
+  dpo_email: "dpd@beedigital.es"
+  postal: "Beedigital AI, SAU, Apartado Postal nº 9, 28700 San Sebastián de los Reyes, España"
+  web_form: null
+source:
+  url: "https://www.beedigital.es/legal-condiciones/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the PaginasAmarillas.es directory and publishes data of businesses and self-employed professionals in it."
+last_verified: 2026-12-26

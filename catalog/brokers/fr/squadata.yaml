@@ -1,0 +1,22 @@
+id: squadata
+name: "Digital Squad (Squadata)"
+jurisdiction: FR
+categories: [adtech, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo@squadata.net"
+  postal: "Digital Squad — DPO, 5, impasse Morel, 69003 Lyon, France"
+  web_form: null
+source:
+  url: "https://www.squadata.net/fr/politique-confidentialite"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Data marketing company that sends advertising by e-mail and SMS based on browsing behaviour and enriches data from partner publishers."
+last_verified: 2026-12-26

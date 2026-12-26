@@ -1,0 +1,22 @@
+id: creditsafe-fr
+name: "Creditsafe France"
+jurisdiction: FR
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "contact@creditsafe.fr"
+  dpo_email: null
+  postal: "Creditsafe France, 122, rue de Tourcoing, 59100 Roubaix, France"
+  web_form: null
+source:
+  url: "https://www.creditsafe.com/fr/fr/Legal/politique-confidentialite-donnees/politique-confidentialite-donnees-site-web.html"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Financial information agency that collects and distributes data used to assess credit risk."
+last_verified: 2026-12-26

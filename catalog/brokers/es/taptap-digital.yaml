@@ -1,0 +1,22 @@
+id: taptap-digital
+name: "TAPTAP DIGITAL, S.L."
+jurisdiction: ES
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@taptapnetworks.com"
+  dpo_email: "DPO.privacy@taptapdigital.com"
+  postal: "TAPTAP DIGITAL, S.L., Edificio Eurocentro, calle del Poeta Joan Maragall 1, planta 14 – 28020 Madrid, España"
+  web_form: null
+source:
+  url: "https://www.taptapdigital.com/legal/sonata-privacy-policy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Location-based advertising platform that processes device identifiers from third-party websites and apps."
+last_verified: 2026-12-26

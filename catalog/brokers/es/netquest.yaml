@@ -1,0 +1,22 @@
+id: netquest
+name: "SOLUCIONES NETQUEST DE INVESTIGACIÓN S.L.U. (Nicequest)"
+jurisdiction: ES
+categories: [market-research]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "legal@netquest.com"
+  dpo_email: null
+  postal: "SOLUCIONES NETQUEST DE INVESTIGACIÓN S.L.U., Edificio Nexus, c/ Gran Capitán 2-4, 08034 Barcelona, España"
+  web_form: null
+source:
+  url: "https://www.nicequest.com/es/privacy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Runs the Nicequest survey panel and may, with consent, share profile data with companies to enrich their databases."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: societe-com
+name: "SOCIETE SAS (Societe.com)"
+jurisdiction: FR
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo@societe.com"
+  postal: null
+  web_form: null
+source:
+  url: "https://www.societe.com/pages/politique-de-protection-des-donnees-personnelles.html"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Publishes information on French companies and their officers taken from public registers."
+last_verified: 2026-12-26

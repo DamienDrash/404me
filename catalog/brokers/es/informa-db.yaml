@@ -1,0 +1,22 @@
+id: informa-db
+name: "INFORMA D&B S.A.U. (S.M.E.)"
+jurisdiction: ES
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "clientes@informa.es"
+  dpo_email: "dpo@informa.es"
+  postal: "INFORMA D&B S.A.U. (S.M.E.), Avenida de Europa 19, 28108, Alcobendas, Madrid, España. Att. “Protección de Datos”"
+  web_form: null
+source:
+  url: "https://www.informa.es/textos-legales"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Business information company (eInforma, Dun & Bradstreet) whose database includes sole traders and self-employed people."
+last_verified: 2026-12-26

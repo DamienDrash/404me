@@ -1,0 +1,22 @@
+id: coregistros
+name: "COREGISTROS, S.L.U."
+jurisdiction: ES
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: "dpo@coregistros.com"
+  postal: "COREGISTROS, S.L.U., Calle París, 186, Sobreático, 08036 – Barcelona, España"
+  web_form: null
+source:
+  url: "https://www.coregistros.com/politica-de-privacidad/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Lead generation company that offers rental of consumer databases for marketing campaigns."
+last_verified: 2026-12-26

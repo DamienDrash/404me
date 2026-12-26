@@ -1,0 +1,22 @@
+id: isoskele
+name: "ISOSKELE"
+jurisdiction: FR
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "droits@isoskele.fr"
+  dpo_email: null
+  postal: "ISOSKELE – Service juridique RGPD 111 Boulevard Brune, 75014 Paris, France"
+  web_form: "https://isoskele.fr/exercice-des-droits/"
+source:
+  url: "https://isoskele.fr/politique-de-confidentialite/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Marketing company that uses its own customer and prospect database, partly fed by data suppliers, for prospecting."
+last_verified: 2026-12-26

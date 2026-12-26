@@ -1,0 +1,22 @@
+id: azira
+name: "Azira SAS (Azira France)"
+jurisdiction: FR
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@azira.com"
+  dpo_email: null
+  postal: "Azira SAS, 4 RUE AUBER 75009 PARIS, France"
+  web_form: null
+source:
+  url: "https://www.azira.com/fr/privacy-policy-eu/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Uses mobile advertising identifiers and location data obtained from publishers and data partners for advertising and data intelligence services."
+last_verified: 2026-12-26

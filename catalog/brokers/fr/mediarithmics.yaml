@@ -1,0 +1,22 @@
+id: mediarithmics
+name: "mediarithmics"
+jurisdiction: FR
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@mediarithmics.com"
+  dpo_email: null
+  postal: "mediarithmics – 3 rue d’Édimbourg, 75008 Paris, France"
+  web_form: null
+source:
+  url: "https://www.mediarithmics.io/legal/data-policy-connect-id"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Acts as controller for the Connect ID service, which lets advertisers enrich the identifiers available for their campaigns."
+last_verified: 2026-12-26
