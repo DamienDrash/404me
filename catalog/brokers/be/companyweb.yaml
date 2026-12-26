@@ -1,0 +1,22 @@
+id: companyweb
+name: "Companyweb BV"
+jurisdiction: BE
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dpo@companyweb.be"
+  dpo_email: "dpo@companyweb.be"
+  postal: "Companyweb, Leuvensesteenweg 248D, 1800 Vilvoorde, België"
+  web_form: null
+source:
+  url: "https://www.companyweb.be/nl/privacybeleid"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Business information provider that automatically collects data on self-employed persons, companies and directors."
+last_verified: 2026-12-26

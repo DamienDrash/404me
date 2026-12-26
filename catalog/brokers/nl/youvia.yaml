@@ -1,0 +1,22 @@
+id: youvia
+name: "Youvia B.V."
+jurisdiction: NL
+categories: [directory, people-search]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@youvia.nl"
+  dpo_email: "privacy@youvia.nl"
+  postal: "Youvia B.V., John M. Keynesplein 12-46, 1066 EP Amsterdam, Nederland"
+  web_form: null
+source:
+  url: "https://www.detelefoongids.nl/privacy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Publishes the online telephone directory De Telefoongids and uses the subscriber data for its directory enquiry service."
+last_verified: 2026-12-26

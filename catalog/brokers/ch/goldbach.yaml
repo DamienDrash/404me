@@ -1,0 +1,22 @@
+id: goldbach
+name: "Goldbach Group AG"
+jurisdiction: CH
+categories: [adtech]
+eu_establishment: false
+art27_representative: "ePrivacy GmbH, Burchardstrasse 14, 20095 Hamburg, Deutschland"
+contacts:
+  privacy_email: "oba@ch.goldbach.com"
+  dpo_email: "oba@ch.goldbach.com"
+  postal: "Goldbach Group AG, Seestrasse 39, 8700 Küsnacht ZH, Schweiz"
+  web_form: null
+source:
+  url: "https://goldbach.com/de/datenschutz/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Advertising marketer that builds audience products and interest segments from usage data on the online platforms it markets."
+last_verified: 2026-12-26

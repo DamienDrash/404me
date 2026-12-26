@@ -1,0 +1,22 @@
+id: creditdevice
+name: "CreditDevice"
+jurisdiction: NL
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@creditdevice.nl"
+  dpo_email: "privacy@creditdevice.nl"
+  postal: "CreditDevice, Rudolf Tappenbeckweg 4, 2202 CD Noordwijk, Nederland"
+  web_form: null
+source:
+  url: "https://creditdevice.com/privacy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides credit information on registered entrepreneurs and on persons in managing positions, along with credit management software."
+last_verified: 2026-12-26

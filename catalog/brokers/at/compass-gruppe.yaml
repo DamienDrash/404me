@@ -1,0 +1,22 @@
+id: compass-gruppe
+name: "Compass-Gruppe GmbH"
+jurisdiction: AT
+categories: [directory, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@compass.at"
+  dpo_email: null
+  postal: "Compass-Gruppe GmbH, Schönbrunner Straße 231, 1120 Wien, Österreich"
+  web_form: null
+source:
+  url: "https://compass.at/de/datenschutzerklaerung"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides company and register data, including data on persons from public registers, to paying users."
+last_verified: 2026-12-26

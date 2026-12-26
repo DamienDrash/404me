@@ -1,0 +1,22 @@
+id: dataprovider
+name: "Dataprovider B.V."
+jurisdiction: NL
+categories: [data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy.officer@dataprovider.com"
+  dpo_email: null
+  postal: "Data Protection Officer Dataprovider, Van Elmptstraat 10, 9723 ZL Groningen, Nederland"
+  web_form: null
+source:
+  url: "https://www.dataprovider.com/privacy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Indexes the public web and provides customers with business contact data and domain ownership data, which can include names and email addresses."
+last_verified: 2026-12-26

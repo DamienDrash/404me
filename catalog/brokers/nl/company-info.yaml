@@ -1,0 +1,22 @@
+id: company-info
+name: "Company.info B.V."
+jurisdiction: NL
+categories: [credit-agency, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "service@company.info"
+  dpo_email: null
+  postal: "Company.info B.V., Abram Dudok van Heelstraat 2, 1096 BE Amsterdam, Nederland"
+  web_form: null
+source:
+  url: "https://companyinfo.nl/privacy-english/privacy-statement/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Supplies company data from public registers and data partners, including data on directors and sole proprietors."
+last_verified: 2026-12-26

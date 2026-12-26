@@ -1,0 +1,22 @@
+id: inoopa
+name: "Inoopa N.V."
+jurisdiction: BE
+categories: [data-marketplace, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dpo@inoopa.com"
+  dpo_email: "dpo@inoopa.com"
+  postal: "Inoopa N.V., Arnaud Fraiteurlaan 15, 1050 Brussel, België"
+  web_form: null
+source:
+  url: "https://inoopa.com/nl/privacy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Maintains a business database with professional contact persons in Belgium and the Netherlands that clients use for B2B prospecting."
+last_verified: 2026-12-26

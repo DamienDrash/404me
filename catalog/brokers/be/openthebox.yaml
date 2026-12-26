@@ -1,0 +1,22 @@
+id: openthebox
+name: "Pulsar-IT BV (openthebox)"
+jurisdiction: BE
+categories: [data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@openthebox.com"
+  dpo_email: null
+  postal: "Pulsar-IT BV, Havenlaan 86C 309, 1000 Brussel, België"
+  web_form: null
+source:
+  url: "https://openthebox.com/nl/privacy-statement/09-2026"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates openthebox, a platform presenting data from public Belgian sources such as the company register and the official gazette."
+last_verified: 2026-12-26

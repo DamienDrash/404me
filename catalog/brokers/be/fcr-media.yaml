@@ -1,0 +1,22 @@
+id: fcr-media
+name: "FCR Media Belgium NV"
+jurisdiction: BE
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@fcrmedia.be"
+  dpo_email: null
+  postal: "FCR Media Belgium NV, Uitbreidingstraat 82, 2600 Berchem, België"
+  web_form: null
+source:
+  url: "https://fcrmedia.be/privacyverklaring-fcr-media/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the Belgian business directory goudengids.be and the directory wittegids.be."
+last_verified: 2026-12-26

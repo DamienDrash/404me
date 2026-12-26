@@ -1,0 +1,22 @@
+id: azerion
+name: "Azerion Technology B.V."
+jurisdiction: NL
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dpo@azerion.com"
+  dpo_email: "dpo@azerion.com"
+  postal: "Azerion Technology B.V., Boeing Avenue 30, 1119 PE Schiphol-Rijk, Nederland"
+  web_form: null
+source:
+  url: "https://www.azerion.com/azerion-fms-platform-privacy-notice/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates an advertising platform that processes personal data of visitors to publishers’ digital properties to show ads."
+last_verified: 2026-12-26

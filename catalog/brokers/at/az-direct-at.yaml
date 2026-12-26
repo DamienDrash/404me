@@ -1,0 +1,22 @@
+id: az-direct-at
+name: "AZ Direct Österreich GmbH"
+jurisdiction: AT
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@bertelsmann.at"
+  dpo_email: "datenschutz@bertelsmann.at"
+  postal: "AZ Direct Österreich GmbH, Datenschutzbeauftragter, Donau-City-Straße 6, 1220 Wien, Österreich"
+  web_form: null
+source:
+  url: "https://at.az-direct.com/links/datenschutz-adressverlag"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Licensed address publisher and direct marketing company (section 151 GewO) providing address and marketing selection data."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: focum
+name: "Focum Groep B.V."
+jurisdiction: NL
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@focum.nl"
+  dpo_email: "dpo@focum.nl"
+  postal: "Focum Groep B.V., Postbus 2178, 3800 CD Amersfoort, Nederland"
+  web_form: null
+source:
+  url: "https://www.focum.nl/privacyverklaring-focum-uitgebreid/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Credit information agency providing creditworthiness checks and contact data verification to its clients."
+last_verified: 2026-12-26

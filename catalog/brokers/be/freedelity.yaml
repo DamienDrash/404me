@@ -1,0 +1,22 @@
+id: freedelity
+name: "Freedelity S.A."
+jurisdiction: BE
+categories: [data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dpo@freedelity.be"
+  dpo_email: "dpo@freedelity.be"
+  postal: "Freedelity S.A., Rue Altiero Spinelli 7, 1401 Nivelles, Belgique"
+  web_form: null
+source:
+  url: "https://www.myfreedelity.com/vie-privee"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Maintains a reference file of consumer identification and contact data that is shared with and updated by its retail clients."
+last_verified: 2026-12-26

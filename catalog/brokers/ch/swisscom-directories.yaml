@@ -1,0 +1,22 @@
+id: swisscom-directories
+name: "Swisscom Directories AG"
+jurisdiction: CH
+categories: [directory, people-search]
+eu_establishment: false
+art27_representative: "VGS Datenschutzpartner UG, Am Kaiserkai 69, 20457 Hamburg, Deutschland"
+contacts:
+  privacy_email: "dataprivacy@localsearch.ch"
+  dpo_email: null
+  postal: "Swisscom Directories AG, Förrlibuckstrasse 62, 8005 Zürich, Schweiz"
+  web_form: null
+source:
+  url: "https://www.localsearch.ch/de/datenschutz/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the localsearch directory services local.ch and search.ch and maintains address and contact databases."
+last_verified: 2026-12-26

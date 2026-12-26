@@ -1,0 +1,22 @@
+id: creditsafe-nl
+name: "Creditsafe Nederland B.V."
+jurisdiction: NL
+categories: [credit-agency, address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "avg@graydoncreditsafe.nl"
+  dpo_email: "dpocsgroup@creditsafe.com"
+  postal: "Creditsafe Nederland B.V., Jan Pietersz. Coenstraat 10, 2595 WP Den Haag, Nederland"
+  web_form: null
+source:
+  url: "https://www.creditsafe.com/nl/nl/meer/support/uw-onderneming-uw-privacy.html"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Business credit information provider (GraydonCreditsafe) whose database includes personal data of business owners and directors."
+last_verified: 2026-12-26

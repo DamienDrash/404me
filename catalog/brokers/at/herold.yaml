@@ -1,0 +1,22 @@
+id: herold
+name: "HEROLD Business Data GmbH"
+jurisdiction: AT
+categories: [directory, people-search]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "datenschutz@herold.at"
+  dpo_email: null
+  postal: "HEROLD Business Data GmbH, Canettistraße 5, 1100 Wien, Österreich"
+  web_form: null
+source:
+  url: "https://www.herold.at/datenschutzerklaerung/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates herold.at, an Austrian telephone and business directory with search for persons by name and place."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: dpit
+name: "DPIT GmbH"
+jurisdiction: AT
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "auskunft@dp-it.at"
+  dpo_email: null
+  postal: "DPIT GmbH, Mariahilfer Straße 117 Top 19, 1060 Wien, Österreich"
+  web_form: null
+source:
+  url: "https://dp-it.at/datenschutz/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Address publisher and direct marketing company (section 151 GewO) passing address and marketing data to advertisers."
+last_verified: 2026-12-26
