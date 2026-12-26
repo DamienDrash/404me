@@ -5,6 +5,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 ## [Unreleased]
 
 ### Added
+- **Catalog: 184 brokers instead of 48.** 136 new entries, mainly from Austria, Belgium, France, Great Britain, Italy, the Netherlands, Poland, Scandinavia and Spain, each with contacts read on the company's own website. Notes say which companies mainly hold business data, and which state that they ask for ID.
 - Container image on GitHub's registry for every release: `ghcr.io/damiendrash/404me` (docs/PACKAGING.md).
 
 ### Fixed

@@ -8,7 +8,7 @@ Unless a section says otherwise, all facts about other services were read on **3
 
 | | Cheapest plan, 1 person | 5 years on that plan | Covers Germany / EU |
 |---|---|---|---|
-| **404ME** | **free** | **€0** | **yes** (GDPR, 48 brokers incl. German address traders and credit agencies) |
+| **404ME** | **free** | **€0** | **yes** (GDPR, 184 brokers, mostly European address traders, credit agencies, directories and ad tech) |
 | Incogni | Standard €11.98/month or €71.88/year (shown as 50 % off €143.76); Unlimited €143.88/year | €359 at the discounted yearly price, €719 at the undiscounted one | yes, all EU countries *(help centre, not verified at source)* |
 | DeleteMe | Standard $129/year; Premium $180/year | $645 | selected countries incl. Germany, France, Italy, Spain, Netherlands; no euro price |
 | Datenputzer | Basis-Schutz €5/month; Tiefenreinigung €7/month (yearly billing −35 %/−30 %, total not shown) | about €195–300 | yes, German-speaking market |
@@ -31,7 +31,7 @@ Mozilla Monitor Plus, a paid removal service, shut down on 17 December 2025; the
 | **Power of attorney** | none needed | signed authorisation form | unknown | none (it says it does not represent you) | limited power of attorney, optional but "highly recommended" | none needed |
 | **Account** | none | yes | yes | yes | yes | none |
 | **Open source** | **yes, MIT or Apache-2.0** | not stated | not stated | not stated | not stated | yes, MIT (database CC0) |
-| **Brokers / sites** | 48 verified brokers, 28 data protection authorities | 420+ | not stated | over 100 *(PC-Welt)* | 375+ (Core) to 620+ (Ultimate) | company database, count not stated |
+| **Brokers / sites** | 184 verified brokers, 28 data protection authorities | 420+ | not stated | over 100 *(PC-Welt)* | 375+ (Core) to 620+ (Ultimate) | company database, count not stated |
 | **Deadlines, reminders, complaint to the authority** | yes, tracked; complaint (Art. 77) pre-filled | repeat requests | continuous rescans | unknown | continuous rescans | no tracking |
 | **Keeps working when you stop paying** | yes, nothing to pay | unknown | no (subscription) | no (subscription) | free tier: self-service only | yes |
 
@@ -41,7 +41,7 @@ These send requests from your own mailbox, like 404ME. Read on **26 December 202
 
 | | 404ME | Delistd | Eraser |
 |---|---|---|---|
-| **Companies** | 48, each checked by hand on the company's own website | about 1,100 by email, 1,400+ listed | 750+ |
+| **Companies** | 184, each checked on the company's own website | about 1,100 by email, 1,400+ listed | 750+ |
 | **Approach** | you choose the brokers | emails every broker in the scope you choose, repeats on a schedule | emails every broker, scheduled if you set it up |
 | **Interface** | desktop app, command line | web interface on your computer, command line | web interface on your computer, command line |
 | **Languages** | 8 (interface and letters) | interface 35; letters in the broker's language where a translation exists | not stated |
@@ -56,7 +56,7 @@ These send requests from your own mailbox, like 404ME. Read on **26 December 202
 | **Licence** | MIT or Apache-2.0 | MIT | MIT |
 | **Last change** | December 2026 | December 2026 | January 2026 |
 
-Delistd reaches far more companies, and that is the main reason to choose it. The other side: every company you write to receives your details, including those that held nothing about you. 404ME therefore keeps a smaller, hand-checked list.
+Delistd reaches far more companies, and that is the main reason to choose it. The other side: every company you write to receives your details, including those that held nothing about you. 404ME therefore keeps a smaller list, each entry checked at its source.
 
 ## What paid services have and 404ME does not
 
@@ -64,7 +64,7 @@ To be fair about the gaps:
 
 | Feature | Who has it |
 |---|---|
-| Far more brokers and people-search sites | Incogni (420+), Optery (up to 620+), Privacy Bee (up to 1,386). 404ME has 48, checked by hand with source and date; [add a broker](../CONTRIBUTING.md) |
+| Far more brokers and people-search sites | Incogni (420+), Optery (up to 620+), Privacy Bee (up to 1,386). 404ME has 184, each with source and date; [add a broker](../CONTRIBUTING.md) |
 | Someone else sends and follows up for you | Incogni, DeleteMe, Datenputzer, Optery, Kanary. With 404ME you send from your own mailbox – which is also why your data never leaves your device and no power of attorney is needed |
 | Web forms filled in for you, CAPTCHAs handled | the paid services do this with staff or automation. 404ME's form assistant opens the form in a separate window and shows the text to copy; you fill it in, and 404ME never solves CAPTCHAs ([why](../README.md#what-404me-deliberately-does-not-do)) |
 | Scans of people-search sites for your name | Optery, Kanary, Privacy Bee, DeleteMe. 404ME searches only approved sites and only when you start it |
