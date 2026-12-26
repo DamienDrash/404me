@@ -55,7 +55,10 @@ A stage change is only allowed when **all** criteria of the target stage are met
 
 1. All beta criteria.
 2. ~~Templates legally reviewed in all offered letter languages~~ — dropped on 2026-12-02 (maintainer decision): all letter languages stay, each marked as not legally reviewed.
-3. At least 7 days of release candidate without a critical bug, with the nightly CI green on Linux, macOS and Windows every day and at least 3 documented internal test rounds (shortened from 4 weeks, 2026-11-30).
+3. At least 7 days of release candidate without a critical bug, with the nightly CI green on Linux, macOS and Windows on at least 7 nights in a row and at least 3 documented internal test rounds (shortened from 4 weeks, 2026-11-30). How nights count (maintainer decision, 2026-12-26):
+   - A night counts when the tests ran and passed on all three systems and the app built. A red *Security audit* job caused only by a newly published advisory for a dependency does not undo that; the advisory must be fixed or documented as an exception before the release.
+   - A night in which tests did not run for a reason outside 404ME (GitHub assigned no runner, a new lint in a new Rust version stopped the job) neither counts nor breaks the row.
+   - A failing test or build breaks the row and the count starts again.
 4. ~~Trademark check for "404ME"~~ — dropped on 2026-11-30 (maintainer decision).
 5. Release built reproducibly, signed, checksums published.
 6. User documentation complete.
