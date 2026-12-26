@@ -1,0 +1,288 @@
+# English site texts. Values are trusted HTML; everything filled in is escaped.
+# de.yaml must have the same keys (checked by the build).
+code: en
+locale: en_GB
+months: [January, February, March, April, May, June, July, August, September, October, November, December]
+date: "{d} {m} {y}"
+and: and
+or: or
+skip: Skip to content
+other_lang: Deutsch
+other_lang_label: "Diese Seite auf Deutsch"
+tagline: Person not found
+nav_label: Main navigation
+crumb_label: Breadcrumb
+nav: {home: Home, brokers: Data brokers, comparison: Comparison, authorities: Authorities}
+download: Download 404ME
+source_code: Source code on GitHub
+footer_about: "404ME is free software (MIT or Apache-2.0). The entries come from the open catalog, version {version}."
+footer_legal: "Not legal advice. This website sets no cookies, does not count visits and loads nothing from other providers."
+footer_label: Footer
+imprint: Legal notice
+privacy: Privacy
+sponsor: Support the project
+paths:
+  brokers: data-brokers
+  category: category
+  comparison: comparison
+  authorities: authorities
+  imprint: legal-notice
+  privacy: privacy
+fields: {name: name, address: postal address, birthdate: date of birth, email: email address, phone: phone number}
+channels: {email: email, form: web form, letter: letter}
+letter_languages: {de: German, en: English, fr: French, es: Spanish, it: Italian, ru: Russian, bg: Bulgarian, tr: Turkish}
+categories:
+  address-broker:
+    slug: address-brokers
+    one: address broker
+    many: Address brokers
+    text: "Address brokers provide postal addresses for advertising and address maintenance, often with added details about target groups. Against direct marketing you can object under Art. 21(2) GDPR: you need no reason, and the objection must be honoured."
+  credit-agency:
+    slug: credit-agencies
+    one: credit agency
+    many: Credit agencies
+    text: "Credit agencies give other companies information used to judge a risk, for example before a contract with payment on invoice. Some of that data may lawfully stay on file even if you disagree. A free access request shows you what is there."
+  lettershop:
+    slug: lettershops
+    one: lettershop
+    many: Lettershops
+    text: "Lettershops print and send advertising mail, mostly on behalf of other companies. Often the client decides about the data, so also ask where your address came from."
+  market-research:
+    slug: market-research
+    one: market research company
+    many: Market research
+    text: "Market research companies analyse surveys, panels and media use. If you take part in a panel yourself, erasure usually ends your participation too."
+  people-search:
+    slug: people-search
+    one: people-search service
+    many: People search
+    text: "A people-search service lets others look up names, addresses or phone numbers. Because entries can be public, the request should also ask the company to inform search engines about the erasure (Art. 17(2) GDPR)."
+  directory:
+    slug: directories
+    one: directory
+    many: Directories
+    text: "Directories publish entries with name, address and phone number, for example as a phone book. An entry may also have come from your phone provider. Object there as well, or it can come back."
+  data-marketplace:
+    slug: data-marketplaces
+    one: data marketplace
+    many: Data marketplaces
+    text: "Data marketplaces bring sellers and buyers of datasets together or sell data products themselves. Ask about recipients: under Art. 19 GDPR they must be named if you request it."
+  adtech:
+    slug: ad-tech
+    one: ad-tech company
+    many: Ad tech
+    text: "Ad-tech companies assign devices and browsers to audiences for online advertising. Often they know no name, only an identifier or a hashed email address. Without that detail they may not be able to find you."
+
+root:
+  title: "404ME – Person not found"
+  desc: "Free app to have your data deleted by data brokers. Kostenlose App, mit der du deine Daten bei Datenhändlern löschen lässt."
+  text: "Have your data deleted by data brokers: free, and on your own device."
+  go: Continue in English
+
+notfound:
+  title: "404 – Page not found"
+  text: "This address does not exist here (any more). An entry may have been renamed or removed."
+  link: See all data brokers
+
+home:
+  title: "404ME: delete your data from data brokers, free"
+  desc: "The free app 404ME asks {n} data brokers to delete your data. Your details stay on your device. For macOS, Windows and Linux."
+  h1: "Have your data deleted by data brokers"
+  lead: "404ME writes the requests under the GDPR, and you send them from your own mailbox. The app is free, needs no account and keeps your details on your device."
+  browse: See the data brokers
+  facts:
+    - ["{brokers}", "data brokers in the catalog, with source and check date"]
+    - ["{authorities}", "supervisory authorities for complaints"]
+    - ["{languages}", "languages for the app and the letters"]
+    - ["€0", "no subscription, ads or paid version"]
+  how_h: How it works
+  how:
+    - ["Choose data brokers", "You create your profile and pick companies from the catalog. Each entry says where the contact details come from and when they were checked."]
+    - ["Send the request", "404ME writes one letter per company: objection, erasure and notice to the recipients. You read it and send it by email, by post or through the company's form."]
+    - ["Keep track of the deadline", "The company has one month. 404ME reminds you, prepares the follow-up and, if needed, fills in the complaint to your supervisory authority."]
+  shots_h: A look at the app
+  shots_note: "The pictures use invented sample data."
+  shots:
+    dashboard: ["Dashboard: what is done and what needs you", "The app's dashboard with progress in per cent, a list of states and the “Needs you” column with the next steps."]
+    case: ["A case with its letter, deadline and history", "A case in the app: on the left the letter to the sample company Datenhaus Muster AG, on the right status, deadline and next steps."]
+    catalog: ["The catalog, with brokers selected for new requests", "The app's catalog with search, categories and a table in which several data brokers are selected."]
+  animation: "Watch the full animation (WebP, {mb} MB, loops)"
+  cli_h: Also on the command line
+  cli: "If you prefer the terminal, the <code>404me</code> command does the same. For AI assistants there is a local MCP server that can prepare drafts but cannot send anything."
+  cli_alt: "Terminal session: the 404me command creates a profile, drafts requests to several data brokers and shows their status with deadlines."
+  data_h: What happens to your data
+  data:
+    - "Your profile, the letters and the replies are stored encrypted on your device. There is no server that collects them."
+    - "Requests go from your mailbox straight to the company. It receives the details that are in the letter."
+    - "You need no account and give nobody a power of attorney."
+    - "The source code is open. Anyone can check what the app does."
+  limits_h: What 404ME cannot do
+  limits:
+    - "404ME cannot guarantee deletion. Companies may keep some data, for example because the law requires it."
+    - "With credit agencies, erasure is possible only to a limited extent. There, 404ME starts with an access request."
+    - "GDPR rights are often hard to enforce against companies outside the EU."
+    - "Paid services cover more companies and do the sending for you. The <a href=\"{comparison}\">comparison</a> shows the differences."
+    - "404ME does not solve CAPTCHAs. You fill in forms yourself, and the app shows you the text to use."
+    - "The letter templates are based on published models but have not been reviewed by a lawyer. 404ME is not legal advice."
+  dl_h: Download
+  dl_pre: "The current version is {version}, a pre-release before the first stable one."
+  dl_stable: "The current version is {version}."
+  dl:
+    - ["macOS", "The file <code>macOS-signed.dmg</code> is notarized by Apple and opens without a warning."]
+    - ["Windows", "The file <code>x64-setup.exe</code> is not signed yet, so Windows may show a warning on first start."]
+    - ["Linux", "There is an AppImage and a <code>.deb</code> package."]
+  dl_button: Go to the downloads on GitHub
+  dl_guide: User guide
+  popular_h: Data brokers by type
+
+index:
+  title: "Data brokers: list with contacts for deletion"
+  desc: "{n} data brokers, address traders and credit agencies with privacy contact, source and check date. Pick a company and have your data deleted."
+  h1: Which company should delete your data?
+  lead: "Here are {n} companies that work with personal data. Each page gives the published contact, a ready-made letter and the deadline."
+  neutral: "An entry only describes what a company does. It does not mean that the company does anything wrong or holds data about you."
+  cat_title: "{many}: delete your data, list with contacts"
+  cat_desc: "{many} in the 404ME catalog ({n}): privacy contact, ready-made GDPR letter and deadline for each company."
+  cat_h1: "{many}: have your data deleted"
+  search: Search for a company
+  search_ph: "Name, brand or country"
+  found: "Matches: {n}"
+  none: "No company found. Check the spelling."
+  missing: "Is a company missing? <a href=\"{url}\">Suggest it on GitHub.</a>"
+  by_type: By type of company
+  by_country: By country
+  all: All
+
+broker:
+  title: "Delete my data from {short}: contact and letter"
+  title_credit: "{short}: delete data, access, objection"
+  desc: "How to ask {name} to delete your data: {channel}, ready-made GDPR letter and deadline. Contact checked on {date}."
+  desc_credit: "What you can and cannot have deleted at {name}: access, objection, ready-made letter. Contact checked on {date}."
+  h1: "Delete your data from {short}"
+  h1_credit: "Your data at {short}: access, objection, erasure"
+  lead_email: "Write to <a href=\"mailto:{email}\">{email}</a>, object to marketing and ask for erasure. The text is below. Under the GDPR the company then has one month."
+  lead_form: "{name} publishes no privacy email address but offers a <a href=\"{form}\" rel=\"nofollow noopener\">web form</a>. The text to use is below. Under the GDPR the company then has one month."
+  lead_letter: "{name} publishes neither a privacy email address nor a form, so send your request by post. The text is below. Under the GDPR the company then has one month."
+  lead_credit: "Start with a free access request before you have anything deleted. The letter below asks for it, objects to marketing and requests erasure of everything that may no longer be stored."
+  unknown: "We do not know whether {short} has data about you. Only the company itself can tell you."
+  credit_h: What is different with credit agencies
+  credit:
+    - "<strong>Not everything has to be deleted.</strong> The company may keep data that is lawfully stored and still needed (Art. 17(3) GDPR). It must correct wrong data (Art. 16 GDPR)."
+    - "<strong>Deleting can have consequences.</strong> Missing information can matter when you apply for a loan, a phone contract or a flat. Look at the access reply first."
+    - "<strong>The objection to marketing always applies.</strong> For other purposes you must give reasons that arise from your particular situation (Art. 21(1) GDPR)."
+  noneu_h: Based outside the EU
+  noneu: "{name} is based {in_country}, and the catalog lists no establishment in the EU. Whether the GDPR applies there depends on the case, and it is harder to enforce."
+  noneu_form: "In practice, the company's own <a href=\"{form}\" rel=\"nofollow noopener\">form</a> is often the quickest way."
+  rep_none: "When we checked the source, we found no EU representative (Art. 27 GDPR)."
+  rep: "The EU representative (Art. 27 GDPR) is given as: {rep}."
+  what_h: What kind of company is this?
+  what: "{name} is based {in_country}. The catalog lists it as: {cats}."
+  contact_h: Published contact
+  c_company: Company
+  c_privacy: Privacy email
+  c_dpo: Data protection officer
+  c_both: Privacy email and data protection officer
+  c_form: Web form
+  c_postal: Postal address
+  c_none: "not published"
+  c_source: Source
+  c_verified: Last verified
+  c_fields: Details for matching
+  form_link: Open the form
+  steps_h: Step by step
+  s_prepare: Gather your details
+  s_prepare_t: "So that {short} can match you, the catalog suggests these details: {fields}. Give only what is needed. You do not have to send a copy of your ID up front; the company may ask for further proof only if it has reasonable doubts (Art. 12(6) GDPR)."
+  s_id: "The catalog notes that the company has asked for an ID before. If so, black out everything that is not needed to match you."
+  s_check: Look for your entry
+  s_check_t: "Search for your name on <a href=\"{site}\" rel=\"nofollow noopener\">{host}</a>. If you find yourself, note the page address and the date. That helps if the entry turns up again later."
+  s_write: Adapt the letter
+  s_write_t: "Take the <a href=\"#letter\">text below</a> and replace the parts in square brackets. It contains the objection to direct marketing (Art. 21 GDPR), the erasure request (Art. 17 GDPR) and the question about recipients (Art. 19 GDPR)."
+  s_write_credit: "Take the <a href=\"#letter\">text below</a> and replace the parts in square brackets. It asks for access (Art. 15 GDPR), objects to direct marketing (Art. 21(2) GDPR) and requests erasure of data without a legal basis (Art. 17 GDPR)."
+  s_send: Send it
+  s_send_email: "Send the text to <a href=\"mailto:{email}\">{email}</a>, ideally from an address the company might know. Keep the sent email, it proves the date."
+  s_send_form: "Open the <a href=\"{form}\" rel=\"nofollow noopener\">web form</a> and paste the text. Take a screenshot before and after sending, because you often get no copy."
+  s_send_letter: "Send the letter to the postal address above. Registered post lets you prove that it arrived."
+  s_alt_form: "There is also a <a href=\"{form}\" rel=\"nofollow noopener\">web form</a>."
+  s_alt_postal: "If the email bounces, you can write to the postal address above."
+  s_wait: Note the deadline
+  s_wait_t: "The company must reply within one month of receipt (Art. 12(3) GDPR). It may extend this by two months, but must tell you so within the first month and give reasons."
+  s_escalate: If nothing happens
+  s_escalate_t: "Follow up once. If there is still no reply, or a refusal you cannot follow, you can complain free of charge to the <a href=\"{authorities}\">supervisory authority where you live</a> (Art. 77 GDPR)."
+  s_after: Check search engines
+  s_after_t: "After an erasure, search engines sometimes show the old entry for a while. Search for your name again after a few weeks."
+  letter_h: "Letter to {short}"
+  letter_note: "404ME uses this template too. It is based on published models but has <strong>not been reviewed by a lawyer</strong>. Read it and adapt it to your case."
+  letter_lang: "The letter is in {language}, to match where the company is based."
+  letter_own: "English version for reference"
+  subject: Subject
+  copy_text: Copy text
+  copied: Copied
+  app_h: How 404ME helps
+  app_t: "The app contains this entry with the same contact details."
+  app_email: "It puts your details into the letter and sends it from your mailbox to {email}."
+  app_form: "It opens the company's form in a separate window and shows you the text to use. You fill it in and send it yourself."
+  app_letter: "It puts your details into the letter so that you can print and post it."
+  app_track: "It then tracks the deadline, reminds you and prepares the follow-up and the complaint."
+  app_search: "If you want, it looks for your entry on {host}, but only when you start the search."
+  app_price: "It costs nothing, and your details go only to the company you write to."
+  source_h: Source and date
+  source_t: "The contact details are published on <a href=\"{url}\" rel=\"nofollow noopener\">{host}</a>, retrieved on {retrieved}. Last verified on {verified}."
+  stale: "The last check was more than a year ago. Compare the contact with the source before you send."
+  neutral: "The entry is a neutral description of the company. It is neither an accusation nor legal advice."
+  fix: "Is something wrong? <a href=\"{url}\">Report a correction on GitHub.</a> Companies can do this too."
+  more_h: Similar companies
+
+comparison:
+  title: "404ME compared: Incogni, DeleteMe, Datenputzer"
+  desc: "What removal services cost, who sends the requests and where your data goes: 404ME next to Incogni, DeleteMe, Datenputzer, Optery and datenanfragen.de."
+  source: "This page is generated from <a href=\"{url}\">docs/COMPARISON.md</a> in the project. The comparison was written by the makers of 404ME."
+
+authorities:
+  title: "Data protection complaint: authorities and contacts"
+  desc: "Which supervisory authority handles your data protection complaint? {n} authorities with complaint form, address and email."
+  h1: Which authority can you complain to?
+  lead: "If a company does not reply or refuses, you can complain to a data protection authority (Art. 77 GDPR). It is free and you need no lawyer."
+  which_h: Find the right authority
+  which:
+    - "Use the authority of the country you live in. It passes the case on if another one is responsible."
+    - "In Germany every federal state has its own authority. In Bavaria, the BayLDA deals with companies."
+    - "Wait for the one-month deadline first, and enclose your request and any replies."
+  complaint: File a complaint
+  website: Website
+  scope: {private: "for companies", public: "for public bodies", both: "for companies and public bodies", telecom: "for post, telecommunications and federal bodies"}
+  source: "Source: the authorities' own websites, retrieved on {date}."
+  app: "404ME fills in the complaint with the details of your case. You file it yourself."
+
+imprint_page:
+  title: Legal notice
+  desc: "Who provides the 404ME website."
+  h: "Information under section 5 of the German Digital Services Act (DDG)"
+  contact: Contact
+  email: Email
+  phone: Phone
+  editor: "Responsible under section 18(2) of the German State Media Treaty (MStV)"
+  issues: "You can also report errors in the catalog or the app on <a href=\"{url}\">GitHub</a>."
+
+privacy_page:
+  title: Privacy policy
+  desc: "Which data is processed when you visit the 404ME website, and by whom."
+  short_h: In short
+  short: "This website sets no cookies, does not count visits and loads nothing from other providers. The host, GitHub, stores your IP address when you open a page."
+  who_h: Controller
+  host_h: Visiting the website
+  host:
+    - "The website is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA. When you open a page, your browser sends technically necessary data, including your IP address, the page, the time and details about the browser."
+    - "GitHub states that it stores visitors' IP addresses for security purposes. We have no access to these logs. How long and why GitHub stores data is described in <a href=\"{github}\">GitHub's privacy statement</a>."
+    - "The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest is to provide the website securely and reliably."
+    - "Data may reach the USA in the process. GitHub states that it is certified under the EU-US Data Privacy Framework and relies on standard contractual clauses for transfers to countries without an adequacy decision."
+  filter_h: Search and copy
+  filter: "The search in the company list and the copy button run only in your browser. What you type is not sent anywhere."
+  contact_h: If you write to us
+  contact: "If you send us an email, we process your details to answer you (Art. 6(1)(f) GDPR). We delete them once they are no longer needed and no legal duty requires us to keep them."
+  links_h: Links
+  links: "Links lead to GitHub, to the companies named here and to authorities. The other site receives data from you only when you open a link."
+  app_h: The app
+  app: "The 404ME app stores its data on your device. We receive none of it."
+  rights_h: Your rights
+  rights: "You can request access, rectification, erasure, restriction and data portability (Art. 15 to 18 and 20 GDPR). You can also complain to a <a href=\"{authorities}\">supervisory authority</a>."
+  object: "<strong>Objection:</strong> you can object at any time to processing under Art. 6(1)(f) GDPR on grounds relating to your particular situation (Art. 21 GDPR)."

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{{ title }}</title>
+<meta name="description" content="{{ desc }}">
+{% if not production %}
+<meta name="robots" content="noindex">
+{% endif %}
+<link rel="canonical" href="{{ canonical }}">
+{% for h, href in alternates %}
+<link rel="alternate" hreflang="{{ h }}" href="{{ href }}">
+{% endfor %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="404ME">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:locale" content="{{ t.locale }}">
+<meta property="og:image" content="{{ og }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="404ME – Person not found">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="{{ static }}icon-96.png">
+<link rel="stylesheet" href="{{ static }}style.css">
+<script src="{{ static }}site.js" defer></script>
+{% for x in ld %}
+<script type="application/ld+json">{{ x }}</script>
+{% endfor %}
+</head>
+<body>
+<a class="skip" href="#main">{{ t.skip }}</a>
+<header class="shell">
+  <a class="brand" href="{{ u('home') }}"><img src="{{ static }}icon-96.png" width="40" height="40" alt=""><span><strong>404ME</strong> <span class="mono">{{ t.tagline }}</span></span></a>
+  <nav aria-label="{{ t.nav_label }}">
+    <ul>
+    {% for k, target in (('brokers', 'index'), ('comparison', 'comparison'), ('authorities', 'authorities')) %}
+      <li><a href="{{ u(target) }}"{% if key == target %} aria-current="page"{% elif target == 'index' and key.split(':')[0] in ('broker', 'category') %} aria-current="true"{% endif %}>{{ t.nav[k] }}</a></li>
+    {% endfor %}
+      <li><a href="{{ other_url }}" lang="{{ 'en' if lang == 'de' else 'de' }}" hreflang="{{ 'en' if lang == 'de' else 'de' }}">{{ t.other_lang }}</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+{% if crumbs %}
+<nav class="crumbs mono" aria-label="{{ t.crumb_label }}"><ol>
+{% for name, k in crumbs %}
+  <li>{% if loop.last %}<span aria-current="page">{{ name }}</span>{% else %}<a href="{{ u(k) }}">{{ name }}</a>{% endif %}</li>
+{% endfor %}
+</ol></nav>
+{% endif %}
+{% block main %}{% endblock %}
+</main>
+<footer>
+  <nav aria-label="{{ t.footer_label }}"><ul>
+    <li><a href="{{ u('imprint') }}">{{ t.imprint }}</a></li>
+    <li><a href="{{ u('privacy') }}">{{ t.privacy }}</a></li>
+    <li><a href="{{ repo }}">{{ t.source_code }}</a></li>
+    <li><a href="https://github.com/sponsors/DamienDrash">{{ t.sponsor }}</a></li>
+  </ul></nav>
+  <p>{{ fmt(t.footer_about, version=catalog_version) }}</p>
+  <p>{{ t.footer_legal }}</p>
+</footer>
+</body>
+</html>

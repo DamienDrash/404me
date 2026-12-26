@@ -190,6 +190,7 @@ app/          Desktop app (Tauri 2 + Svelte)
 catalog/      Brokers and authorities as YAML (CC0-1.0)
 templates/    Request letter templates (8 languages)
 docs/         Concept, legal framework, catalog guide, MCP, versioning, release process
+site/         Website generator (German and English pages from the catalog)
 ```
 
 ## Support 404ME

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set s = t.index %}
+{% block main %}
+{% if category %}
+<h1>{{ fmt(s.cat_h1, many=t.categories[category].many) }}</h1>
+<p class="lead">{{ t.categories[category].text }}</p>
+{% if category == 'credit-agency' %}
+<div class="note"><h2>{{ t.broker.credit_h }}</h2><ul>{% for x in t.broker.credit %}<li>{{ x|safe }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% else %}
+<h1>{{ s.h1 }}</h1>
+<p class="lead">{{ fmt(s.lead, n=n) }}</p>
+{% endif %}
+<p>{{ s.neutral }}</p>
+<nav aria-labelledby="by-type">
+  <h2 id="by-type" class="label mono">{{ s.by_type }}</h2>
+  <ul class="chips">
+    <li><a href="{{ u('index') }}"{% if not category %} aria-current="page"{% endif %}>{{ s.all }} <span class="mono">{{ counts.brokers }}</span></a></li>
+  {% for c, many, k in cats %}
+    <li><a href="{{ u('category:' ~ c) }}"{% if c == category %} aria-current="page"{% endif %}>{{ many }} <span class="mono">{{ k }}</span></a></li>
+  {% endfor %}
+  </ul>
+</nav>
+{% if groups|length > 1 %}
+<nav aria-labelledby="by-country">
+  <h2 id="by-country" class="label mono">{{ s.by_country }}</h2>
+  <ul class="chips">
+  {% for c, list in groups %}
+    <li><a href="#{{ c|lower }}">{{ country(c) }} <span class="mono">{{ list|length }}</span></a></li>
+  {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+<div class="search" id="search" hidden>
+  <label for="q">{{ s.search }}</label>
+  <input id="q" type="search" autocomplete="off" placeholder="{{ s.search_ph }}">
+  <p role="status" id="found" data-found="{{ s.found }}" data-none="{{ s.none }}"></p>
+</div>
+{% for c, list in groups %}
+<section class="group" id="{{ c|lower }}">
+  <h2>{{ country(c) }}</h2>
+  <ul class="rows card">
+  {% for b in list %}
+    <li data-q="{{ b.name }} {{ country(c) }}{% for x in b.categories %} {{ t.categories[x].one }}{% endfor %}"><a href="{{ u('broker:' ~ b.id) }}">{{ b.name }}</a> <span class="meta">{% for x in b.categories %}{{ t.categories[x].one }}{% if not loop.last %} · {% endif %}{% endfor %}</span> <span class="tag mono">{{ t.channels[b.channel] }}</span></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+<p>{{ fmt(s.missing, url=issue_url) }}</p>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set h = t.home %}
+{% block main %}
+<section class="hero">
+  <h1>{{ h.h1 }}</h1>
+  <p class="lead">{{ h.lead }}</p>
+  <p class="actions"><a class="btn primary" href="{{ repo }}/releases">{{ t.download }}</a> <a class="btn" href="{{ u('index') }}">{{ h.browse }}</a></p>
+</section>
+<ul class="facts">
+{% for num, label in h.facts %}
+  <li><strong>{{ fmt(num, **counts) }}</strong> <span>{{ label }}</span></li>
+{% endfor %}
+</ul>
+<section>
+  <h2>{{ h.how_h }}</h2>
+  <ol class="steps">
+  {% for head, text in h.how %}
+    <li><h3>{{ head }}</h3><p>{{ text }}</p></li>
+  {% endfor %}
+  </ol>
+</section>
+<section>
+  <h2>{{ h.shots_h }}</h2>
+  <p>{{ h.shots_note }}</p>
+  <div class="shots">
+  {% for id, s in h.shots.items() %}
+    <figure><img src="{{ static }}app-{{ id }}.webp" width="1280" height="713" alt="{{ s[1] }}"{% if not loop.first %} loading="lazy"{% endif %}><figcaption>{{ s[0] }}</figcaption></figure>
+  {% endfor %}
+  </div>
+  <p><a href="{{ static }}desktop.webp">{{ fmt(h.animation, mb=(mb|string).replace('.', ',') if lang == 'de' else mb) }}</a></p>
+</section>
+<section>
+  <h2>{{ h.popular_h }}</h2>
+  <ul class="chips">
+  {% for c, many, n in cats %}
+    <li><a href="{{ u('category:' ~ c) }}">{{ many }} <span class="mono">{{ n }}</span></a></li>
+  {% endfor %}
+  </ul>
+</section>
+<div class="two">
+<section class="card">
+  <h2>{{ h.data_h }}</h2>
+  <ul>{% for x in h.data %}<li>{{ x }}</li>{% endfor %}</ul>
+</section>
+<section class="card">
+  <h2>{{ h.limits_h }}</h2>
+  <ul>{% for x in h.limits %}<li>{{ fmt(x, comparison=u('comparison')) }}</li>{% endfor %}</ul>
+</section>
+</div>
+<section id="download">
+  <h2>{{ h.dl_h }}</h2>
+  <p>{{ fmt(h.dl_pre if '-' in version else h.dl_stable, version=version) }}</p>
+  <dl class="facts-list card">
+  {% for os, text in h.dl %}
+    <div><dt>{{ os }}</dt><dd>{{ text|safe }}</dd></div>
+  {% endfor %}
+  </dl>
+  <p class="actions"><a class="btn primary" href="{{ repo }}/releases">{{ h.dl_button }}</a> <a class="btn" href="{{ repo }}/blob/main/docs/USER-GUIDE.md">{{ h.dl_guide }}</a></p>
+</section>
+<section>
+  <h2>{{ h.cli_h }}</h2>
+  <p>{{ h.cli|safe }}</p>
+  <img class="cli" src="{{ static }}cli.svg" alt="{{ h.cli_alt }}" loading="lazy">
+</section>
+{% endblock %}
