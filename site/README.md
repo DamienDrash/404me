@@ -28,6 +28,9 @@ python3 -m http.server 8404 --bind 127.0.0.1 --directory /tmp/www   # http://127
 | `imprint.phone` | `SITE_IMPRINT_PHONE` | optional |
 | `imprint.editor` | `SITE_IMPRINT_EDITOR` | optional: person responsible under § 18 Abs. 2 MStV |
 
+To go live: set the values above, enable Pages (Settings → Pages → Source: GitHub Actions) and set the
+repository variable `SITE_DEPLOY` to `true`. Until then the workflow only builds and checks.
+
 `site/build.py --production` (used for the deployment) stops with a clear message while a required value is empty.
 
 ## What needs a hand

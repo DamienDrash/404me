@@ -1,5 +1,6 @@
 # Website (site/): built and checked on every pull request, deployed to GitHub Pages from main only.
-# The deployment build fails while the legal notice (Impressum) is empty; see site/README.md.
+# Nothing is deployed until the repository variable SITE_DEPLOY is "true"; the deployment build
+# then still fails while the legal notice (Impressum) is incomplete. See site/README.md.
 name: Website
 
 on:
@@ -29,7 +30,7 @@ jobs:
 
   build:
     name: Website für die Veröffentlichung bauen
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.SITE_DEPLOY == 'true'
     needs: check
     runs-on: ubuntu-latest
     steps:
