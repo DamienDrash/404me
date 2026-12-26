@@ -1,0 +1,22 @@
+id: wenet
+name: "WeNet Group S.A. (pkt.pl)"
+jurisdiction: PL
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "iod@wenet.pl"
+  dpo_email: "iod@wenet.pl"
+  postal: "WeNet Group S.A., ul. Postępu 14, 02-676 Warszawa, Poland"
+  web_form: null
+source:
+  url: "https://www.pkt.pl/klauzula-informacyjna"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the business directory pkt.pl."
+last_verified: 2026-12-26

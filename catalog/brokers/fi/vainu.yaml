@@ -1,0 +1,22 @@
+id: vainu
+name: "Vainu.io Software Oy"
+jurisdiction: FI
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@vainu.io"
+  dpo_email: "dpo@vainu.io"
+  postal: "Vainu.io Software Oy, Siltasaarenkatu 8-10, 00530 Helsinki, Finland"
+  web_form: null
+source:
+  url: "https://www.vainu.com/legal-stuff/database-privacy-statement/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Offers a company database that includes data on decision-makers and other business contacts."
+last_verified: 2026-12-26

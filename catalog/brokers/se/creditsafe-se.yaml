@@ -1,0 +1,22 @@
+id: creditsafe-se
+name: "Creditsafe i Sverige AB"
+jurisdiction: SE
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@creditsafe.se"
+  dpo_email: "dataskyddsombud@creditsafe.se"
+  postal: "Creditsafe i Sverige AB, Box 320, 401 25 Göteborg, Sweden"
+  web_form: null
+source:
+  url: "https://www.creditsafe.com/se/sv/product/privacy-policy.html"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides credit reports on companies and private individuals in Sweden."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: epsilon-gb
+name: "Epsilon International UK Ltd"
+jurisdiction: GB
+categories: [adtech]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "DPOfficer@epsilon.com"
+  dpo_email: "DPOfficer@epsilon.com"
+  postal: "Epsilon International UK Ltd, 1st Floor 2 Television Centre, 101 Wood Lane, London, England, W12 7FR, United Kingdom"
+  web_form: null
+source:
+  url: "https://legal.epsilon.com/eu/privacy-policy-services"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Processes device, cookie and other personal data for interest-based advertising."
+last_verified: 2026-12-26

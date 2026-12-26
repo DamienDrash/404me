@@ -1,0 +1,22 @@
+id: bik
+name: "Biuro Informacji Kredytowej S.A."
+jurisdiction: PL
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "kontakt@bik.pl"
+  dpo_email: "iod@bik.pl"
+  postal: "Biuro Informacji Kredytowej S.A., ul. Zygmunta Modzelewskiego 77A, 02-679 Warszawa, Poland"
+  web_form: null
+source:
+  url: "https://www.bik.pl/rodo"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Polish credit bureau that processes data on credit obligations."
+last_verified: 2026-12-26

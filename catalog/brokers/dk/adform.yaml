@@ -1,0 +1,22 @@
+id: adform
+name: "Adform A/S"
+jurisdiction: DK
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dpo@adform.com"
+  dpo_email: "dpo@adform.com"
+  postal: "Data Protection Officer, Adform A/S, Rosenborggade 15, 2nd floor, 1113 Copenhagen, Denmark"
+  web_form: null
+source:
+  url: "https://site.adform.com/privacy-center/platform-privacy/product-and-services-privacy-policy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Processes personal data to provide online advertising services for websites and advertisers."
+last_verified: 2026-12-26

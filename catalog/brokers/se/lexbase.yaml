@@ -1,0 +1,22 @@
+id: lexbase
+name: "Legal Newsdesk Sweden AB (Lexbase)"
+jurisdiction: SE
+categories: [people-search]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@lexbase.se"
+  dpo_email: null
+  postal: "Legal Newsdesk Sweden AB, Box 24247, 104 51 Stockholm, Sweden"
+  web_form: null
+source:
+  url: "https://www.lexbase.se/integrity"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the legal news service Lexbase and states that a publishing certificate (utgivningsbevis) places its publications under constitutional protection, which takes precedence over the GDPR."
+last_verified: 2026-12-26

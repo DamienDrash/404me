@@ -1,0 +1,22 @@
+id: krd
+name: "Krajowy Rejestr Długów Biuro Informacji Gospodarczej S.A."
+jurisdiction: PL
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "iod@krd.pl"
+  dpo_email: "iod@krd.pl"
+  postal: "Krajowy Rejestr Długów Biuro Informacji Gospodarczej S.A., ul. Danuty Siedzikówny 12, 51-214 Wrocław, Poland"
+  web_form: null
+source:
+  url: "https://krd.pl/o-nas?menu-target=kontakt"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Polish economic information bureau that keeps a register of debts."
+last_verified: 2026-12-26

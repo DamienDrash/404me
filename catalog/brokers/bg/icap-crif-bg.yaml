@@ -1,0 +1,22 @@
+id: icap-crif-bg
+name: "ICAP CRIF EAD"
+jurisdiction: BG
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacybulgaria@icapcrif.com"
+  dpo_email: null
+  postal: "Data Protection Office of ICAP CRIF EAD, 51B Bulgaria Blvd. fl.5, office 14, 1404 Sofia, Bulgaria"
+  web_form: null
+source:
+  url: "https://www.icap-crif.bg/privacy-policy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides business information, including data on company managers and sole proprietorships."
+last_verified: 2026-12-26

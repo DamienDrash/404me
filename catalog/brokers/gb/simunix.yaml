@@ -1,0 +1,22 @@
+id: simunix
+name: "Simunix Limited (ukphonebook.com)"
+jurisdiction: GB
+categories: [people-search, directory]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "dpo@simunix.com"
+  dpo_email: "dpo@simunix.com"
+  postal: "Simunix Ltd, Middleham House 2-3, St. Marys Court, YORK, YO24 1AH, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.ukphonebook.com/privacy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates ukphonebook.com with person searches based on directory enquiries data, the open electoral register and Companies House."
+last_verified: 2026-12-26

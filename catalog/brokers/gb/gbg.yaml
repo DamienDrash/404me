@@ -1,0 +1,22 @@
+id: gbg
+name: "GB Group plc"
+jurisdiction: GB
+categories: [people-search]
+eu_establishment: false
+art27_representative: "BHC Consulting, The Linc Centre, Blanchardstown Rd N, Blanchardstown, Dublin 15, Ireland (GBGEURep@BHConsulting.ie)"
+contacts:
+  privacy_email: "privacy.rights@gbg.com"
+  dpo_email: null
+  postal: "Privacy & Data Compliance Team, GBG, The Foundation, Herons Way, Chester Business Park, Chester, CH4 9GB, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.gbgplc.com/legal-and-regulatory/products-services-privacy-policy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides identity verification, address data and services to trace individuals in the United Kingdom."
+last_verified: 2026-12-26

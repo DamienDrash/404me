@@ -1,0 +1,22 @@
+id: creditreform-pl
+name: "Creditreform Polska Sp. z o.o."
+jurisdiction: PL
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "RODO@creditreform-polska.com.pl"
+  dpo_email: "IOD@creditreform.pl"
+  postal: "Creditreform Polska Sp. z o.o., ul. Juliusza Kossaka 17, 01-576 Warszawa, Poland"
+  web_form: null
+source:
+  url: "https://www.creditreform.pl/rodo"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Polish company of the Creditreform network that maintains a database of entrepreneurs."
+last_verified: 2026-12-26

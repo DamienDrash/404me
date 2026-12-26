@@ -1,0 +1,22 @@
+id: consodata
+name: "Consodata s.r.l."
+jurisdiction: IT
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "contatti@consodata.it"
+  dpo_email: null
+  postal: "Consodata s.r.l., Via Ugo Foscolo, 4, 20121 Milano (MI), Italy"
+  web_form: null
+source:
+  url: "https://www.consodata.it/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Italian direct marketing company that offers contact data for marketing campaigns."
+last_verified: 2026-12-26
