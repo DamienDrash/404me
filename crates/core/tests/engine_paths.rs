@@ -1058,3 +1058,106 @@ fn restating_the_deadline_leaves_the_users_own_dates_alone() {
     assert!(r.body.contains(&own), "{}", r.body);
     assert!(r.body.contains(&format!("also bis zum {then}")), "{}", r.body);
 }
+
+// ------------------------------------------------ internal round RC/3
+
+/// R3-1: unsent drafts of 1.0.0-alpha.1 (other wording) get the current deadline too.
+#[test]
+fn drafts_with_the_alpha_wording_are_restated() {
+    use four04me_core::i18n::fmt_date;
+    use four04me_core::model::deadlines::response_deadline;
+    let cases = [
+        ("de", "Bitte antworten Sie bis spätestens {} (Art. 12 Abs. 3 DSGVO)."),
+        ("en", "Please reply by {} (Art. 12(3) GDPR)."),
+        ("fr", "Je vous prie de répondre au plus tard le {} (article 12)."),
+        ("es", "Les ruego que respondan a más tardar el {} (artículo 12)."),
+        ("it", "Vi prego di rispondere entro il {} (articolo 12)."),
+        ("ru", "Прошу ответить не позднее {} (ст. 12 п. 3)."),
+        ("bg", "Моля, отговорете не по-късно от {} (член 12)."),
+        ("tr", "Lütfen en geç {} tarihine kadar yanıt veriniz."),
+    ];
+    for (lang, text) in cases {
+        let (e, _d) = engine();
+        let mut p = profile(&e);
+        p.letter_language = Some(lang.into());
+        e.store.save_profile(&p).unwrap();
+        let mut r = e
+            .create_request(&p.id, "beispiel-adress", &CreateOptions::default())
+            .unwrap();
+        let old = fmt_date(Utc::now() - Duration::days(400), lang);
+        r.body = text.replace("{}", &old);
+        e.store.delete_request(&r.id).unwrap();
+        e.store.insert_request(&r).unwrap();
+        let body = e.refresh_draft(&r.id).unwrap().body;
+        let new = fmt_date(response_deadline(Utc::now()), lang);
+        assert_eq!(body, text.replace("{}", &new), "{lang}");
+    }
+}
+
+/// R3-2: the history names the deadline that was missed, also after an extension.
+#[test]
+fn the_history_keeps_the_missed_deadline_after_an_extension() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    let missed = r.effective_deadline().unwrap();
+    e.tick(Utc::now()).unwrap();
+    let text = four04me_core::i18n::t("de", "event.overdue");
+    let day = |r: &four04me_core::model::Request| {
+        let tl = e.case_timeline(r, "de").unwrap();
+        tl.iter().find(|(_, t)| *t == text).unwrap().0
+    };
+    assert_eq!(day(&e.store.request(&r.id).unwrap()), missed);
+    let r = e.record_extension(&r.id, Utc::now() + Duration::days(20)).unwrap();
+    assert_eq!(day(&r), missed);
+}
+
+/// R3-3, R3-4: after any extension the case waits, gets its own reminder and only then a
+/// complaint – also if the extended deadline has passed already. No flip-flop.
+#[test]
+fn an_extension_starts_the_follow_up_again() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 70);
+    e.tick(Utc::now()).unwrap();
+    let send_reminder = |days: i64| {
+        let rem = e.draft_reminder(&r.id).unwrap();
+        e.mark_sent_manually(&rem.id, Channel::Letter, Some(Utc::now() - Duration::days(days)), None)
+            .unwrap();
+        e.after_child_sent(&rem.id).unwrap();
+    };
+    send_reminder(30);
+    assert_eq!(e.tick(Utc::now()).unwrap().complaints_drafted.len(), 1);
+    let c = e.record_extension(&r.id, Utc::now() - Duration::days(15)).unwrap();
+    assert_eq!(c.status, Status::Sent);
+    let rep = e.tick(Utc::now()).unwrap();
+    assert_eq!((rep.overdue.len(), rep.reminders_drafted.len()), (1, 1), "{rep:?}");
+    assert!(rep.complaints_drafted.is_empty(), "{rep:?}");
+    let again = e.tick(Utc::now()).unwrap();
+    assert!(
+        again.overdue.is_empty() && again.reminders_drafted.is_empty(),
+        "{again:?}"
+    );
+    send_reminder(14);
+    assert_eq!(e.tick(Utc::now()).unwrap().complaints_drafted.len(), 1);
+}
+
+/// R3-5: the watch on the authority runs per complaint, not for the closed one.
+#[test]
+fn the_authority_watch_runs_per_complaint() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 200);
+    let first = e.draft_complaint(&r.id, "obstruction").unwrap();
+    e.mark_complaint_filed(&first.id, Some(Utc::now() - Duration::days(120)))
+        .unwrap();
+    assert_eq!(e.tick(Utc::now()).unwrap().authority_silent.len(), 1);
+    e.set_status(&r.id, Status::Completed, None).unwrap();
+    e.record_finding(&p.id, "beispiel-adress", "https://example.org/x", "manual")
+        .unwrap();
+    let later = Utc::now() + Duration::days(100);
+    assert!(e.tick(later).unwrap().authority_silent.is_empty());
+    let c = e.draft_complaint(&r.id, "refound").unwrap();
+    e.mark_complaint_filed(&c.id, None).unwrap();
+    assert_eq!(e.tick(later).unwrap().authority_silent.len(), 1);
+}

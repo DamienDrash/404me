@@ -582,22 +582,23 @@ impl Engine {
         let new = fmt_date(deadlines::response_deadline(at), &lang);
         // Only the date in the deadline sentence: the same date may also stand in the
         // user's own words (RC/2). The sentence follows after them, so the last match counts.
-        let phrase = deadline_phrase(&lang);
-        let Some(start) = r.body.rfind(phrase).map(|i| i + phrase.len()) else {
+        let is_date = |old: &str| {
+            old.bytes()
+                .zip(new.bytes())
+                .all(|(o, n)| if n.is_ascii_digit() { o.is_ascii_digit() } else { o == n })
+        };
+        let place = deadline_phrases(&lang).iter().find_map(|phrase| {
+            let start = r.body.rfind(phrase)? + phrase.len();
+            let range = start..start + new.len();
+            r.body.get(range.clone()).filter(|old| is_date(old)).map(|_| range)
+        });
+        let Some(range) = place else {
             return Ok(false);
         };
-        let end = start + new.len();
-        let Some(old) = r.body.get(start..end) else {
-            return Ok(false);
-        };
-        let is_date = old
-            .bytes()
-            .zip(new.bytes())
-            .all(|(o, n)| if n.is_ascii_digit() { o.is_ascii_digit() } else { o == n });
-        if !is_date || old == new {
+        if r.body[range.clone()] == new {
             return Ok(false);
         }
-        r.body.replace_range(start..end, &new);
+        r.body.replace_range(range, &new);
         Ok(true)
     }
 
@@ -884,8 +885,12 @@ impl Engine {
         let from = r.status;
         r.status = to;
         r.status_changed_at = Utc::now();
-        self.store
-            .log(&r.id, "status", json!({"from": from.as_str(), "to": to.as_str()}))?;
+        let mut change = json!({"from": from.as_str(), "to": to.as_str()});
+        if to == Status::Overdue {
+            // The deadline that was missed; an extension may set another one later.
+            change["deadline"] = json!(r.effective_deadline());
+        }
+        self.store.log(&r.id, "status", change)?;
         if to == Status::Completed {
             // How did it end? Taken from the latest classified reply; the user can change it.
             let last = self
@@ -1037,9 +1042,9 @@ impl Engine {
     /// be on its way; it is kept, so that its sending can still be recorded, but cannot be
     /// sent or exported again (`require_current`). Also cleans up after 1.0.0-rc.1.
     fn settle_extension(&self, case: &mut Request) -> Result<()> {
-        let Some(until) = case.extended_until else {
+        if case.extended_until.is_none() {
             return Ok(());
-        };
+        }
         let mut current_complaint = false;
         for c in self.store.children(&case.id)? {
             if c.status != Status::Draft {
@@ -1051,12 +1056,16 @@ impl Engine {
                 self.store.delete_request(&c.id)?;
             }
         }
-        let waits_again = match case.status {
-            Status::Overdue => true,
-            Status::ComplaintDrafted => !current_complaint,
-            _ => false,
-        };
-        if waits_again && !deadlines::passed(until, Utc::now()) {
+        // Whatever step the old deadline had led to, the case waits for the new one, once
+        // per extension. If that has passed as well, `tick` goes on from there.
+        let extended = self.extension_recorded_at(case)?;
+        let waits_again = extended.is_some_and(|at| case.status_changed_at <= at)
+            && match case.status {
+                Status::Overdue | Status::Reminded => true,
+                Status::ComplaintDrafted => !current_complaint,
+                _ => false,
+            };
+        if waits_again {
             let from = case.status;
             case.status = Status::Sent;
             case.status_changed_at = Utc::now();
@@ -1105,13 +1114,20 @@ impl Engine {
                         .and_then(|v| v.as_str())
                         .map(|r| r == "no_response")
                 })
-                .unwrap_or(true),
+                // Before 1.0.0-rc.2 without a reason: after a rejection, it is about that.
+                .unwrap_or(!self.was_rejected(case)?),
             _ => false,
         };
         Ok(about_deadline
             && self
                 .extension_recorded_at(case)?
                 .is_some_and(|at| letter.created_at < at))
+    }
+
+    fn was_rejected(&self, case: &Request) -> Result<bool> {
+        Ok(self.store.events(&case.id)?.iter().any(|e| {
+            e.kind == "status" && e.payload.get("to").and_then(|v| v.as_str()) == Some(Status::Rejected.as_str())
+        }))
     }
 
     /// No letter leaves 404ME that a recorded extension has made wrong.
@@ -1409,11 +1425,11 @@ impl Engine {
             })
             == Some(Outcome::NoData);
         // "despite a reminder" only when one was actually sent.
-        let reminded = self
-            .store
-            .children(&parent.id)?
-            .iter()
-            .any(|c| c.kind == RequestKind::Reminder && c.sent_at.is_some());
+        // One from before an extension does not count for the new deadline.
+        let extended = self.extension_recorded_at(&parent)?;
+        let reminded = self.store.children(&parent.id)?.iter().any(|c| {
+            c.kind == RequestKind::Reminder && c.sent_at.is_some() && extended.is_none_or(|at| c.created_at >= at)
+        });
         let letter = self.render(
             &p,
             b,
@@ -1728,9 +1744,16 @@ impl Engine {
                     .children(&r.id)?
                     .iter()
                     .filter(|c| c.kind == RequestKind::Complaint)
+                    // Found again: complaints from before that are closed with the old case.
+                    .filter(|c| r.status != Status::Refound || c.created_at >= r.status_changed_at)
                     .filter_map(|c| c.sent_at)
                     .max();
-                let flagged = self.store.events(&r.id)?.iter().any(|e| e.kind == "authority_silent");
+                // Once per complaint.
+                let flagged = self
+                    .store
+                    .events(&r.id)?
+                    .iter()
+                    .any(|e| e.kind == "authority_silent" && filed.is_some_and(|t| e.at >= t));
                 if let Some(t) = filed
                     && now >= deadlines::authority_silence(t)
                     && !flagged
@@ -1753,6 +1776,10 @@ impl Engine {
         let c = self.store.request(child_id)?;
         if let Some(pid) = &c.parent_id {
             let mut p = self.store.request(pid)?;
+            // Recorded late, after an extension: no reminder of the new deadline.
+            if c.kind == RequestKind::Reminder && self.is_outdated(&p, &c)? {
+                return Ok(());
+            }
             // The reminder may go out before `tick` has noticed the missed deadline (RC/2).
             if c.kind == RequestKind::Reminder
                 && matches!(p.status, Status::Sent | Status::Query)
@@ -2636,10 +2663,29 @@ fn event_date(e: &crate::store::Event, case: &Request) -> DateTime<Utc> {
             .filter(|d| *d <= e.at)
             .unwrap_or(e.at),
         "status" if p.get("to").and_then(|v| v.as_str()) == Some(Status::Overdue.as_str()) => {
-            case.effective_deadline().filter(|d| *d <= e.at).unwrap_or(e.at)
+            let recorded = p
+                .get("deadline")
+                .and_then(|v| v.as_str())
+                .and_then(|v| DateTime::parse_from_rfc3339(v).ok())
+                .map(|d| d.with_timezone(&Utc));
+            // Recorded before 1.0.0-rc.2 without the deadline: the latest one that had passed.
+            recorded
+                .or_else(|| {
+                    [case.extended_until, case.deadline_at]
+                        .into_iter()
+                        .flatten()
+                        .map(deadlines::last_day)
+                        .filter(|d| *d <= e.at)
+                        .max()
+                })
+                .unwrap_or(e.at)
         }
-        // A letter marked as sent later counts from its real send date.
-        "status" if p.get("to").and_then(|v| v.as_str()) == Some(Status::Sent.as_str()) => {
+        // A letter marked as sent later counts from its real send date (not a case that
+        // goes back to waiting after an extension or an identity reply).
+        "status"
+            if p.get("to").and_then(|v| v.as_str()) == Some(Status::Sent.as_str())
+                && p.get("from").and_then(|v| v.as_str()) == Some(Status::Draft.as_str()) =>
+        {
             case.sent_at.filter(|d| *d <= e.at).unwrap_or(e.at)
         }
         _ => e.at,
@@ -2647,17 +2693,18 @@ fn event_date(e: &crate::store::Event, case: &Request) -> DateTime<Utc> {
 }
 
 /// The words before the deadline in the request letters (`templates/<lang>/bundle.j2`,
-/// `access.j2`, `leak_access.j2`; checked by a test).
-fn deadline_phrase(lang: &str) -> &'static str {
+/// `access.j2`, `leak_access.j2`; checked by a test). First today's wording, then the one
+/// of 1.0.0-alpha.1, whose unsent drafts may still exist.
+fn deadline_phrases(lang: &str) -> &'static [&'static str] {
     match crate::i18n::normalize(lang) {
-        "de" => "also bis zum ",
-        "fr" => "soit au plus tard le ",
-        "es" => "es decir, a más tardar el ",
-        "it" => "ossia entro il ",
-        "ru" => "то есть не позднее ",
-        "bg" => "т.е. до ",
-        "tr" => "yani en geç ",
-        _ => "i.e. by ",
+        "de" => &["also bis zum ", "bis spätestens "],
+        "fr" => &["au plus tard le "],
+        "es" => &["a más tardar el "],
+        "it" => &["ossia entro il ", "rispondere entro il "],
+        "ru" => &["не позднее "],
+        "bg" => &["т.е. до ", "не по-късно от "],
+        "tr" => &["en geç "],
+        _ => &["i.e. by ", "reply by "],
     }
 }
 
@@ -3026,7 +3073,7 @@ mod postal_tests {
             for kind in ["bundle", "access", "leak_access"] {
                 let path = format!("{}/../../templates/{lang}/{kind}.j2", env!("CARGO_MANIFEST_DIR"));
                 let text = std::fs::read_to_string(&path).unwrap();
-                let want = format!("{}{{{{ request.deadline }}}}", super::deadline_phrase(lang));
+                let want = format!("{}{{{{ request.deadline }}}}", super::deadline_phrases(lang)[0]);
                 assert_eq!(text.matches(&want).count(), 1, "{path}");
             }
         }
