@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release tag to publish to ghcr.io (e.g. v1.0.0-rc.1); empty = build and test only"
+        description: "Release tag to publish to ghcr.io (e.g. v1.0.0-rc.2); empty = build and test only"
         required: false
 
 permissions:
@@ -62,7 +62,7 @@ jobs:
           r = {m["id"]: m for m in map(json.loads, open("out.jsonl")) if "id" in m}
           assert r[1]["result"]["serverInfo"]["name"] == "404me", r[1]
           tools = [t["name"] for t in r[2]["result"]["tools"]]
-          # v1.0.0-rc.1 has 20 tools (data leak tools and leak_check_results);
+          # v1.0.0-rc.2 has 20 tools (data leak tools and leak_check_results);
           # later releases may add tools.
           assert len(tools) >= 20, tools
           assert not r[3]["result"].get("isError"), r[3]
