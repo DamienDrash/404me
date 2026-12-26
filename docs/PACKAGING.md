@@ -52,14 +52,14 @@ Per release, after `generate.py` and a green `Packages` run:
 
 ## Container
 
-Every published release is also a container image, `ghcr.io/damiendrash/404me`, with the released command line program (checked against `SHA256SUMS`) that starts `404me mcp`. Tags: the version without `v` (for example `1.0.0-rc.1`); `latest` only for stable releases.
+Every published release is also a container image, `ghcr.io/damiendrash/404me`, with the released command line program (checked against `SHA256SUMS`) that starts `404me mcp`. Tags: the version without `v` (for example `1.0.0-rc.2`); `latest` only for stable releases.
 
 A container has no keychain, so the database key comes from `FOUR04ME_DB_KEY` (64 hex characters, for example from `openssl rand -hex 32`). Keep the key safe: it is the only way to open the data. The image holds no key and no database; on the first start it creates the encrypted database in `/data` with your key. Keep `/data` in a volume:
 
 ```bash
-docker run -i --rm -v 404me-data:/data -e FOUR04ME_DB_KEY=<64 hex characters> ghcr.io/damiendrash/404me:1.0.0-rc.1
+docker run -i --rm -v 404me-data:/data -e FOUR04ME_DB_KEY=<64 hex characters> ghcr.io/damiendrash/404me:1.0.0-rc.2
 ```
 
-Other commands work the same way, for example `… ghcr.io/damiendrash/404me:1.0.0-rc.1 status`.
+Other commands work the same way, for example `… ghcr.io/damiendrash/404me:1.0.0-rc.2 status`.
 
 The image is built from `packaging/docker/Dockerfile`. The `Container` workflow builds it on every change, checks the MCP handshake and that the data in the volume opens only with the right key, and on a published release pushes it to ghcr.io (manually: run the workflow with the release tag). Registries that test MCP servers automatically, such as Glama, build their own image with the same steps. When the release changes, update `VERSION` in the Dockerfile; it is the default for local builds (`docker build -t 404me packaging/docker`).
