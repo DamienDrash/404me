@@ -1,0 +1,22 @@
+id: fonecta
+name: "Fonecta Oy"
+jurisdiction: FI
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "tietosuoja@fonecta.com"
+  dpo_email: "tietosuoja@fonecta.com"
+  postal: "Fonecta Oy, PL 6, 00521 Helsinki, Finland"
+  web_form: null
+source:
+  url: "https://tuki.fonecta.com/tietosuojaseloste"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Publishes subscriber data such as name, address and phone number in its Finnish directory services."
+last_verified: 2026-12-26

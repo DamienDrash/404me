@@ -1,0 +1,22 @@
+id: rtb-house
+name: "RTB House S.A."
+jurisdiction: PL
+categories: [adtech]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dpo@rtbhouse.com"
+  dpo_email: "dpo@rtbhouse.com"
+  postal: "RTB HOUSE S.A., ul. Złota 61/101, 00-819 Warszawa, Poland"
+  web_form: null
+source:
+  url: "https://www.rtbhouse.com/privacy-center"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides personalised online advertising and acts as controller for part of the data used for it."
+last_verified: 2026-12-26

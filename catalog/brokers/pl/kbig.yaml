@@ -1,0 +1,22 @@
+id: kbig
+name: "Krajowe Biuro Informacji Gospodarczej S.A."
+jurisdiction: PL
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "bok@kbig.pl"
+  dpo_email: "dpo@kbig.pl"
+  postal: "KBIG S.A., ul. Lublańska 34, 31-476 Kraków, Poland"
+  web_form: null
+source:
+  url: "https://kbig.pl/polityka-prywatnosci/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Polish economic information bureau."
+last_verified: 2026-12-26

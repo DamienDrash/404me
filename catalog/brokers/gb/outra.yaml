@@ -1,0 +1,22 @@
+id: outra
+name: "Outra Limited"
+jurisdiction: GB
+categories: [address-broker]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "info@outra.co.uk"
+  dpo_email: null
+  postal: "Outra Limited, One Sovereign Quay, Leeds, United Kingdom, LS1 4AG"
+  web_form: null
+source:
+  url: "https://outra.co.uk/privacy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Offers household data on UK homes for audiences and customer data enrichment."
+last_verified: 2026-12-26

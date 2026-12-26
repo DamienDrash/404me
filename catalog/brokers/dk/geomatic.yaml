@@ -1,0 +1,22 @@
+id: geomatic
+name: "Geomatic A/S"
+jurisdiction: DK
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "legal@geomatic.dk"
+  dpo_email: "legal@geomatic.dk"
+  postal: "Geomatic A/S, Regnbuepladsen 7, 2., 1550 København V, Denmark"
+  web_form: null
+source:
+  url: "https://www.geomatic.dk/cookie-og-persondatapolitik"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Uses publicly available data about citizens, such as directory enquiries data, to develop its data products."
+last_verified: 2026-12-26

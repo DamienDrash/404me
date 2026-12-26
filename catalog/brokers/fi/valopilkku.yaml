@@ -1,0 +1,22 @@
+id: valopilkku
+name: "Valopilkku Oy (020202)"
+jurisdiction: FI
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "tietosuoja@fonecta.com"
+  dpo_email: "tietosuoja@fonecta.com"
+  postal: "Valopilkku Oy, Tietosuojavastaava, Firdonkatu 2 T 151, 00520 Helsinki, Finland"
+  web_form: null
+source:
+  url: "https://www.020202.fi/tietosuojaseloste/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the 020202 directory enquiries service with data from the national subscriber database."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: twentyci
+name: "TwentyCi Ltd"
+jurisdiction: GB
+categories: [address-broker]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "dataprotection@twentyci.co.uk"
+  dpo_email: "dataprotection@twentyci.co.uk"
+  postal: "TwentyCi Ltd, 8 Whittle Court, Knowlhill, Milton Keynes, MK5 8FT, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.twentyci.co.uk/privacy-policy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides homemover data and marketing campaigns to businesses."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: italiaonline
+name: "Italiaonline S.p.A."
+jurisdiction: IT
+categories: [directory, people-search]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@italiaonline.it"
+  dpo_email: null
+  postal: "Italiaonline S.p.A., Via del Bosco Rinnovato 8/Palazzo U4, 20057 Assago (MI), Italy"
+  web_form: "https://privacy.italiaonline.it/dpo/form-contatto-dpo"
+source:
+  url: "https://www.paginebianche.it/termini-condizioni"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Publishes the telephone directories PagineBianche and PagineGialle, using subscriber data from the Italian shared subscriber database (DBU)."
+last_verified: 2026-12-26

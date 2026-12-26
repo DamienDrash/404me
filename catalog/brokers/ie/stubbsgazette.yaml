@@ -1,0 +1,22 @@
+id: stubbsgazette
+name: "StubbsGazette"
+jurisdiction: IE
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "gdpr@stubbsgazette.ie"
+  dpo_email: null
+  postal: "StubbsGazette, The Priory, Stillorgan Road, Blackrock, Dublin, Ireland"
+  web_form: null
+source:
+  url: "https://www.stubbsgazette.ie/privacy-policy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Publishes information on judgments, bankruptcies and company directors in Ireland."
+last_verified: 2026-12-26

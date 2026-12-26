@@ -1,0 +1,22 @@
+id: ediscom
+name: "Ediscom S.p.A."
+jurisdiction: IT
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "responsabileprivacy@ediscom.com"
+  dpo_email: "dpo@ediscom.com"
+  postal: "Ediscom S.p.A., Via Confienza 10, 10121 Torino, Italy"
+  web_form: null
+source:
+  url: "https://www.ediscom.it/privacy.htm"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Digital marketing company that runs campaigns using its own marketing database."
+last_verified: 2026-12-26

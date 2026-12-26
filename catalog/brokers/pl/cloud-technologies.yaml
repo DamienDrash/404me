@@ -1,0 +1,22 @@
+id: cloud-technologies
+name: "Cloud Technologies S.A."
+jurisdiction: PL
+categories: [adtech, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@cloudtechnologies.pl"
+  dpo_email: "privacy@cloudtechnologies.pl"
+  postal: "Cloud Technologies S.A., ul. Żeromskiego 7, 05-075 Warszawa, Poland"
+  web_form: null
+source:
+  url: "https://cloudtechnologies.pl/pl/polityka-prywatnosci"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Collects and shares online user data for advertising purposes."
+last_verified: 2026-12-26

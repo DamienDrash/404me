@@ -1,0 +1,22 @@
+id: spaziodati
+name: "SpazioDati S.r.l."
+jurisdiction: IT
+categories: [credit-agency, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@atoka.io"
+  dpo_email: null
+  postal: "SpazioDati S.r.l., Via Adriano Olivetti 13, 38122 Trento, Italy"
+  web_form: null
+source:
+  url: "https://atoka.io/pages/en/data-privacy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates the company information platform Atoka, which also covers people linked to companies."
+last_verified: 2026-12-26

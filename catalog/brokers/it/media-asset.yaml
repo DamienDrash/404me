@@ -1,0 +1,22 @@
+id: media-asset
+name: "Media Asset S.p.A."
+jurisdiction: IT
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "privacy@mediaasset.it"
+  dpo_email: "dpo@mediaasset.it"
+  postal: "Media Asset S.p.A., via Dottesio, 8, 22100 Como, Italy"
+  web_form: null
+source:
+  url: "https://www.reportaziende.it/privacy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates ReportAziende.it, a portal with information on Italian companies."
+last_verified: 2026-12-26

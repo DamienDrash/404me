@@ -1,0 +1,22 @@
+id: cribis
+name: "CRIBIS S.r.l."
+jurisdiction: IT
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "direzionegenerale@cribis.com"
+  dpo_email: "dirprivacy@cribis.com"
+  postal: "CRIBIS Srl, via dei Valtorta 48, 20127 Milano, Italy"
+  web_form: null
+source:
+  url: "https://www.cribis.com/it/informativa-privacy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "CRIF group company that provides commercial information, including data on sole traders, professionals and company officers."
+last_verified: 2026-12-26

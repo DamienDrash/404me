@@ -1,0 +1,22 @@
+id: aletheia-it
+name: "Aletheia S.r.l."
+jurisdiction: IT
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@aletheiagroup.it"
+  dpo_email: "privacy@aletheiagroup.it"
+  postal: "Aletheia, Via Pietro Giardini, 466, 41124 Modena, Italy"
+  web_form: null
+source:
+  url: "https://aletheiagroup.eu/contatti/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Provides commercial information on companies and people."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: choose-leads
+name: "Choose Leads Limited"
+jurisdiction: GB
+categories: [address-broker]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "compliance@chooseleads.co.uk"
+  dpo_email: null
+  postal: "Choose Leads Ltd, 7 Bell Yard, London, WC2A 2JR, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.chooseleads.co.uk/img/2025/03/privacy_policy.pdf"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, email, phone]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Offers consumer and business leads and marketing data in the United Kingdom."
+last_verified: 2026-12-26

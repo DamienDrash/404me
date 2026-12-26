@@ -1,0 +1,22 @@
+id: captify
+name: "Captify Technologies Ltd"
+jurisdiction: GB
+categories: [adtech]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "dpo@captify.co.uk"
+  dpo_email: "dpo@captify.co.uk"
+  postal: "Captify Technologies Ltd., 5 Langley Street, London, WC2H 9JA, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.captifytechnologies.com/privacy-notice/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Processes search data collected from partner sites for programmatic advertising."
+last_verified: 2026-12-26

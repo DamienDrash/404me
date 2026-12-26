@@ -1,0 +1,22 @@
+id: id5
+name: "ID5 Technology Ltd"
+jurisdiction: GB
+categories: [adtech]
+eu_establishment: false
+art27_representative: "ID5 Technology SAS, 14 Rue du Vieux Faubourg, 59800 Lille, France"
+contacts:
+  privacy_email: "privacy@id5.io"
+  dpo_email: "privacy@id5.io"
+  postal: "ID5 Technology Ltd, 8 Devonshire Square, 6th Floor, London EC2M 4YJ, United Kingdom"
+  web_form: "https://id5-sync.com/privacy"
+source:
+  url: "https://id5.io/trust/privacy-policy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates an identifier service for digital advertising."
+last_verified: 2026-12-26

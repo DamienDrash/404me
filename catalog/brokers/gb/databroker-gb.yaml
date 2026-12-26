@@ -1,0 +1,22 @@
+id: databroker-gb
+name: "Databroker Ltd"
+jurisdiction: GB
+categories: [address-broker]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "compliance@data-broker.co.uk"
+  dpo_email: null
+  postal: "Databroker Ltd, Suite 281, Peel House, 30 The Downs, Altrincham, Cheshire, WA14 2PX, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.data-broker.co.uk/privacy-policy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Supplies marketing lists for direct mail, telemarketing and email campaigns."
+last_verified: 2026-12-26

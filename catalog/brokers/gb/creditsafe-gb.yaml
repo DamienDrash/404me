@@ -1,0 +1,22 @@
+id: creditsafe-gb
+name: "Creditsafe Business Solutions Limited"
+jurisdiction: GB
+categories: [credit-agency]
+eu_establishment: false
+art27_representative: "Creditsafe Ireland Limited, Blood Stoney Rd, Grand Canal Dock, Dublin 1, Ireland (eudpo@creditsafe.com)"
+contacts:
+  privacy_email: "help@creditsafeuk.com"
+  dpo_email: null
+  postal: "Creditsafe Business Solutions Limited, Ty Meridian, Cardiff Gate Business Park, Malthouse Avenue, Pontprennau, Cardiff, CF23 8BA, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.creditsafe.com/gb/en/legal/privacy-policy.html"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "UK company of the Creditsafe group, which provides business credit reports."
+last_verified: 2026-12-26

@@ -1,0 +1,22 @@
+id: acxiom-gb
+name: "Acxiom Limited"
+jurisdiction: GB
+categories: [address-broker]
+eu_establishment: false
+art27_representative: "missing"
+contacts:
+  privacy_email: "ukconsumerservices@acxiom.com"
+  dpo_email: null
+  postal: "Consumer Services Department, Acxiom Limited, Bankside 3, 90-100 Southwark St, London, England, SE1 0SW, United Kingdom"
+  web_form: null
+source:
+  url: "https://www.acxiom.co.uk/privacy/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, email]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Obtains address, lifestyle and demographic data from partner companies and public sources and states that it keeps this data in aggregated form."
+last_verified: 2026-12-26

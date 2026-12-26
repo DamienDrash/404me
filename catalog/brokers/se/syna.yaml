@@ -1,0 +1,22 @@
+id: syna
+name: "AB Syna"
+jurisdiction: SE
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "support@syna.se"
+  dpo_email: "dso@syna.se"
+  postal: "Syna Dataskyddsombud, Box 244, 201 22 Malmö, Sweden"
+  web_form: null
+source:
+  url: "https://upplysningar.syna.se/publicarticle/integritetspolicy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Swedish credit agency that states it holds a publishing certificate (utgivningsbevis) for www.syna.se."
+last_verified: 2026-12-26

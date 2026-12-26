@@ -1,0 +1,22 @@
+id: creditreform-bg
+name: "Кредитреформ България ЕООД"
+jurisdiction: BG
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "office@creditreform.bg"
+  dpo_email: "dpo@creditreform.bg"
+  postal: "Кредитреформ България ЕООД, гр. София, 1606, ул. Шандор Петьофи № 10, Bulgaria"
+  web_form: null
+source:
+  url: "https://www.creditreform.bg/creditreform/personal-data-and-policies"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Bulgarian company of the Creditreform network, which provides business credit information."
+last_verified: 2026-12-26

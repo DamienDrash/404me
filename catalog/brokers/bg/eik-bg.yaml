@@ -1,0 +1,22 @@
+id: eik-bg
+name: "СТАТИК.БГ ЕООД (EIK.bg)"
+jurisdiction: BG
+categories: [directory]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "info@eik.bg"
+  dpo_email: null
+  postal: null
+  web_form: null
+source:
+  url: "https://eik.bg/politika-za-poveritelnost"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Operates EIK.bg, a company information service with a search for people linked to companies; the policy states no postal address."
+last_verified: 2026-12-26

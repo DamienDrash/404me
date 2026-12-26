@@ -1,0 +1,22 @@
+id: marknadsinformation
+name: "Marknadsinformation i Sverige AB"
+jurisdiction: SE
+categories: [address-broker]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "dataskyddsombud@marknadsinformation.se"
+  dpo_email: "dataskyddsombud@marknadsinformation.se"
+  postal: "Marknadsinformation i Sverige AB, Sundbybergs torg 1 H, 172 67 Sundbyberg, Sweden"
+  web_form: null
+source:
+  url: "https://www.marknadsinformation.se/lagar-policy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Sells addresses of private individuals and companies and states that it holds a publishing certificate (utgivningsbevis) for the contact data it collects itself."
+last_verified: 2026-12-26

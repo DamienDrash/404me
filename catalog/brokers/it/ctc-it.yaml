@@ -1,0 +1,22 @@
+id: ctc-it
+name: "CTC – Consorzio per la Tutela del Credito S.c.a r.l."
+jurisdiction: IT
+categories: [credit-agency]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: "ctc@pec.ctcmail.it"
+  dpo_email: "rpd.pk@legalmail.it"
+  postal: "CTC – Consorzio per la Tutela del Credito S.c.a r.l., Corso Italia 17, 20122 Milano MI, Italy"
+  web_form: null
+source:
+  url: "https://www.ctconline.it/informativa-privacy-e-faq/"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name, address, birthdate]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Runs an Italian credit information system; the addresses published for data subject requests are certified mailboxes (PEC)."
+last_verified: 2026-12-26

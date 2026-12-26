@@ -1,0 +1,22 @@
+id: companybook
+name: "„Дъ Дейта Къмпъни“ ООД (CompanyBook.bg)"
+jurisdiction: BG
+categories: [directory, data-marketplace]
+eu_establishment: true
+art27_representative: null
+contacts:
+  privacy_email: null
+  dpo_email: null
+  postal: "„Дъ Дейта Къмпъни“ ООД, ул. „Панорама София“ № 11, вх. А, ет. 5, ап. 506, р-н Витоша, гр. София 1000, Bulgaria"
+  web_form: null
+source:
+  url: "https://companybook.bg/privacy"
+  retrieved: 2026-12-26
+identity:
+  matching_fields: [name]
+  known_id_demand: false
+search: null
+behaviour:
+  known_tactics: []
+notes: "Publishes business register data on CompanyBook.bg, including managers and partners, and offers it through an API and data sets."
+last_verified: 2026-12-26
