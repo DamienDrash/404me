@@ -14,9 +14,9 @@ source:
   retrieved: 2026-12-26
 identity:
   matching_fields: [name, address]
-  known_id_demand: false
+  known_id_demand: true
 search: null
 behaviour:
   known_tactics: []
-notes: "Business information provider that automatically collects data on self-employed persons, companies and directors."
+notes: "Business information provider that automatically collects data on self-employed persons, companies and directors. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

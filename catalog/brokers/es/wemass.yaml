@@ -14,7 +14,7 @@ source:
   retrieved: 2026-12-26
 identity:
   matching_fields: [email]
-  known_id_demand: false
+  known_id_demand: true
 search: null
 behaviour:
   known_tactics: []

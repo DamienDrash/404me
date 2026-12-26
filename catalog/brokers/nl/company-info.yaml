@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Supplies company data from public registers and data partners, including data on directors and sole proprietors."
+notes: "Supplies company data from public registers and data partners, including data on directors and sole proprietors. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

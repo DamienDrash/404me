@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Operates openthebox, a platform presenting data from public Belgian sources such as the company register and the official gazette."
+notes: "Operates openthebox, a platform presenting data from public Belgian sources such as the company register and the official gazette. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

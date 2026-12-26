@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Maintains the business-to-business database Vista with information about UK organisations and people working in them."
+notes: "Maintains the business-to-business database Vista with information about UK organisations and people working in them. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Indexes the public web and provides customers with business contact data and domain ownership data, which can include names and email addresses."
+notes: "Indexes the public web and provides customers with business contact data and domain ownership data, which can include names and email addresses. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

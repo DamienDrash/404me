@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Supplies business address files and enriched register data, which can include personal data of entrepreneurs, to business customers."
+notes: "Supplies business address files and enriched register data, which can include personal data of entrepreneurs, to business customers. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

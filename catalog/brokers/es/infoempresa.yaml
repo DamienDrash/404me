@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Provides company information including data on business people and directors taken from publicly accessible sources."
+notes: "Provides company information including data on business people and directors taken from publicly accessible sources. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

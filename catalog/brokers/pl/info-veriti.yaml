@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Provides reports on companies and people based on the Polish court register (KRS)."
+notes: "Provides reports on companies and people based on the Polish court register (KRS). Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Provides company and register data, including data on persons from public registers, to paying users."
+notes: "Provides company and register data, including data on persons from public registers, to paying users. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

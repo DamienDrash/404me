@@ -14,9 +14,9 @@ source:
   retrieved: 2026-12-26
 identity:
   matching_fields: [name, email, phone]
-  known_id_demand: false
+  known_id_demand: true
 search: null
 behaviour:
   known_tactics: []
-notes: "Operates a B2B data platform used to find companies and contact persons for sales."
+notes: "Operates a B2B data platform used to find companies and contact persons for sales. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

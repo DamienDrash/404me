@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Provides business information, including data on company managers and sole proprietorships."
+notes: "Provides business information, including data on company managers and sole proprietorships. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

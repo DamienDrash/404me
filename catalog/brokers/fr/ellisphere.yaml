@@ -18,5 +18,5 @@ identity:
 search: null
 behaviour:
   known_tactics: []
-notes: "Business information provider whose company database includes identities, functions and contact data of company officers."
+notes: "Business information provider whose company database includes identities, functions and contact data of company officers. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26

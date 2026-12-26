@@ -14,9 +14,9 @@ source:
   retrieved: 2026-12-26
 identity:
   matching_fields: [name, address, email]
-  known_id_demand: false
+  known_id_demand: true
 search: null
 behaviour:
   known_tactics: []
-notes: "Business information company and Dun & Bradstreet network partner whose B2B databases include personal data such as names and e-mail addresses of company officers."
+notes: "Business information company and Dun & Bradstreet network partner whose B2B databases include personal data such as names and e-mail addresses of company officers. Mainly relevant for business owners, directors and business contacts."
 last_verified: 2026-12-26
