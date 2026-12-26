@@ -675,7 +675,8 @@ fn feed_and_dashboard_cover_every_kind_of_event() {
     e.tick(Utc::now()).unwrap();
     let sum = e.summaries(None, "de").unwrap();
     assert_eq!(sum[0].case.status, Status::Overdue);
-    assert_eq!(sum[0].due, Some(four04me_core::model::deadlines::reminder_due(until)));
+    use four04me_core::model::deadlines::{last_day, reminder_due};
+    assert_eq!(sum[0].due, Some(reminder_due(last_day(until))));
     e.escalate(&r.id, "Anwalt").unwrap();
 
     // Confirmed by the broker's reply, no own finding: listed, source "reply".
@@ -946,4 +947,114 @@ fn a_send_date_tomorrow_is_refused() {
         .unwrap();
     let res = e.mark_sent_manually(&r.id, Channel::Letter, Some(Utc::now() + Duration::days(1)), None);
     assert_eq!(res.unwrap_err().code(), Some("sentInFuture"));
+}
+
+// ------------------------------------------------ internal round RC/2
+
+/// R2-1: an extension also discards a complaint that says nobody answered in time.
+#[test]
+fn an_extension_discards_the_no_response_complaint() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    e.tick(Utc::now()).unwrap();
+    e.draft_complaint(&r.id, "no_response").unwrap();
+    let r = e.record_extension(&r.id, Utc::now() + Duration::days(20)).unwrap();
+    assert_eq!(r.status, Status::Sent);
+    assert!(e.store.children(&r.id).unwrap().is_empty());
+}
+
+/// R2-2: a reminder that an earlier version left in place after an extension can
+/// neither be sent nor exported, and the next `tick` removes it.
+#[test]
+fn a_stale_reminder_from_an_earlier_version_is_blocked_and_removed() {
+    let (e, _d) = engine();
+    e.set_mail_config(&mail_cfg(5), None).unwrap();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    e.tick(Utc::now()).unwrap();
+    let rem = e.draft_reminder(&r.id).unwrap();
+    // What 1.0.0-rc.1 did: it only stored the date.
+    let mut c = e.store.request(&r.id).unwrap();
+    c.extended_until = Some(Utc::now() + Duration::days(20));
+    e.store.update_request(&c).unwrap();
+    e.store.log(&r.id, "extension", serde_json::json!({})).unwrap();
+    assert_eq!(e.prepare_send(&rem.id).err().unwrap().code(), Some("draftOutdated"));
+    assert_eq!(e.export_eml(&rem.id).unwrap_err().code(), Some("draftOutdated"));
+    assert_eq!(e.export_text(&rem.id).unwrap_err().code(), Some("draftOutdated"));
+    e.tick(Utc::now()).unwrap();
+    assert!(e.store.children(&r.id).unwrap().is_empty());
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Sent);
+}
+
+/// R2-4: an exported reminder may have been sent before the extension arrived: it stays
+/// and its sending can be recorded. The new deadline gets its own reminder.
+#[test]
+fn an_exported_reminder_survives_an_extension() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    let rem = e.draft_reminder(&r.id).unwrap();
+    e.export_text(&rem.id).unwrap();
+    // Extended deadline already over, so that `tick` goes on at once.
+    e.record_extension(&r.id, Utc::now() - Duration::days(15)).unwrap();
+    assert_eq!(e.export_text(&rem.id).unwrap_err().code(), Some("draftOutdated"));
+    let rep = e.tick(Utc::now()).unwrap();
+    assert_eq!(rep.reminders_drafted.len(), 1, "{rep:?}");
+    let at = Utc::now() - Duration::days(16);
+    let sent = e.mark_sent_manually(&rem.id, Channel::Letter, Some(at), None).unwrap();
+    assert_eq!(sent.sent_at, Some(at));
+}
+
+/// R2-6: a complaint about data found again can be filed.
+#[test]
+fn a_refound_complaint_can_be_filed() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 20);
+    e.set_status(&r.id, Status::Completed, None).unwrap();
+    e.record_finding(&p.id, "beispiel-adress", "https://example.org/x", "manual")
+        .unwrap();
+    let c = e.draft_complaint(&r.id, "refound").unwrap();
+    let case = e.mark_complaint_filed(&c.id, None).unwrap();
+    assert_eq!(case.status, Status::Refound);
+    let rep = e.tick(Utc::now() + Duration::days(100)).unwrap();
+    assert_eq!(rep.authority_silent, vec![r.reference]);
+}
+
+/// R2-7: a reminder sent before `tick` noticed the missed deadline moves the case on.
+#[test]
+fn a_reminder_sent_before_tick_moves_the_case_on() {
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let r = sent_case(&e, &p, "beispiel-adress", 60);
+    let rem = e.draft_reminder(&r.id).unwrap();
+    e.mark_sent_manually(&rem.id, Channel::Letter, Some(Utc::now() - Duration::days(20)), None)
+        .unwrap();
+    e.after_child_sent(&rem.id).unwrap();
+    assert_eq!(e.store.request(&r.id).unwrap().status, Status::Reminded);
+    assert_eq!(e.tick(Utc::now()).unwrap().complaints_drafted.len(), 1);
+}
+
+/// R2-3, R2-8: only the deadline sentence is restated, whatever date it had.
+#[test]
+fn restating_the_deadline_leaves_the_users_own_dates_alone() {
+    use four04me_core::i18n::fmt_date;
+    use four04me_core::model::deadlines::response_deadline;
+    let (e, _d) = engine();
+    let p = profile(&e);
+    let sent = Utc::now() - Duration::days(5);
+    let (today, then) = (
+        fmt_date(response_deadline(Utc::now()), "de"),
+        fmt_date(response_deadline(sent), "de"),
+    );
+    let own = format!("Ich ziehe am {then} um, danach am {today}.");
+    let opts = CreateOptions {
+        objection_reasons: Some(own.clone()),
+        ..Default::default()
+    };
+    let r = e.create_request(&p.id, "beispiel-adress", &opts).unwrap();
+    let r = e.mark_sent_manually(&r.id, Channel::Letter, Some(sent), None).unwrap();
+    assert!(r.body.contains(&own), "{}", r.body);
+    assert!(r.body.contains(&format!("also bis zum {then}")), "{}", r.body);
 }

@@ -11,7 +11,9 @@ Second release candidate. Internal test round RC/1 on rc.1 found five high-sever
 ### Fixed (test round RC/1)
 - **Deadlines follow EU rules:** a deadline includes its last day. If it ends on a Saturday, Sunday or a public holiday kept in most EU countries, it runs until the next working day (EDPB Guidelines 01/2022, paras 160–161). Purely national holidays are not covered. Until now a reminder or complaint could say too early that the deadline had passed.
 - **Deadline one to three days off** for requests sent shortly after midnight around the turn of a month: counted in local calendar days.
-- **Extensions:** recording one discards the unsent reminder that says no extension was announced, and the case waits for an answer again.
+- **Extensions:** recording one discards unsent reminders and "no answer" complaints that state the old deadline, also those left by rc.1, and the case waits for an answer again. An exported letter stays on record but cannot be sent or exported again.
+- **Deadline text in drafts:** only the deadline sentence is brought up to date; dates in your own words stay as you wrote them.
+- **Found again:** a complaint about it can be recorded as filed. A reminder sent before `tick` noticed the missed deadline now moves the case on.
 - **`tick` no longer stops** at a case without a known supervisory authority; it names that case and processes all others.
 - **Complaints:** written in the language of the person's country, as documented; no stray "None" under the authority's name; a reply from an unconfirmed sender is marked neutrally instead of with a note addressed to you; "after confirmed erasure" is no longer claimed when the broker said it held no data (all eight languages, not legally reviewed). Marking a complaint as sent starts the three-month watch on the authority.
 - **Mandates** are written in the language of the person's country and always cover access for credit agencies, whose letter asks for it.

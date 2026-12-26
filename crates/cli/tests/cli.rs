@@ -476,7 +476,7 @@ fn case_lifecycle_after_manual_sending() {
     h.run(&["show", &r]).ok().has("Deadline: 2026-02-02").has("sent");
 
     // The broker announces an extension.
-    h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-01");
+    h.run(&["extend", &r, "2026-03-02"]).ok().has("2026-03-02"); // 1 March is a Sunday
 
     // Follow-up letters are children of the case.
     let rem = h.run(&["remind", &r]);
@@ -1107,7 +1107,7 @@ fn test_round_findings_stay_fixed() {
 
     // P8: an extension must end after the deadline.
     h.run(&["extend", &r, "2026-01-15"]).fails_with("after the deadline");
-    h.run(&["extend", &r, "2026-03-01"]).ok().has("2026-03-01");
+    h.run(&["extend", &r, "2026-03-02"]).ok().has("2026-03-02"); // 1 March is a Sunday
 }
 
 #[test]

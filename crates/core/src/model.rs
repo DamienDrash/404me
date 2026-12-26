@@ -307,8 +307,9 @@ pub struct Request {
 }
 
 impl Request {
+    /// Last day of the current deadline (extended, if an extension is on record).
     pub fn effective_deadline(&self) -> Option<DateTime<Utc>> {
-        self.extended_until.or(self.deadline_at)
+        self.extended_until.or(self.deadline_at).map(deadlines::last_day)
     }
 }
 
@@ -363,6 +364,17 @@ pub mod deadlines {
             .unwrap_or(from)
     }
 
+    /// The day a deadline really ends. Only differs for deadlines stored by earlier
+    /// versions or named by the broker that fall on a day of rest.
+    pub fn last_day(deadline: DateTime<Utc>) -> DateTime<Utc> {
+        let d = local_date(deadline);
+        let end = next_working_day(d);
+        if end == d {
+            return deadline;
+        }
+        crate::i18n::local_day(end, 12, 0).unwrap_or(deadline)
+    }
+
     /// Whether a deadline has passed: only once its last day is over. Also moves
     /// deadlines stored by earlier versions, or set by the broker, off a day of rest.
     pub fn passed(deadline: DateTime<Utc>, now: DateTime<Utc>) -> bool {
@@ -377,11 +389,6 @@ pub mod deadlines {
     /// One month after receipt (Art. 12(3) sentence 1).
     pub fn response_deadline(sent: DateTime<Utc>) -> DateTime<Utc> {
         period_end(sent, 1)
-    }
-    /// The date versions up to 1.0.0-rc.1 wrote into drafts (counted in UTC, days of
-    /// rest not moved); only to find and replace it.
-    pub fn response_deadline_before_1_0(sent: DateTime<Utc>) -> DateTime<Utc> {
-        sent.checked_add_months(Months::new(1)).unwrap_or(sent)
     }
     /// Maximum extension: two further months (Art. 12(3) sentence 2).
     pub fn max_extension(sent: DateTime<Utc>) -> DateTime<Utc> {
