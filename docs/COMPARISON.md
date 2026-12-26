@@ -8,7 +8,7 @@ Unless a section says otherwise, all facts about other services were read on **3
 
 | | Cheapest plan, 1 person | 5 years on that plan | Covers Germany / EU |
 |---|---|---|---|
-| **404ME** | **free** | **€0** | **yes** (GDPR, 184 brokers, mostly European address traders, credit agencies, directories and ad tech) |
+| **404ME** | **free** | **€0** | **yes** (GDPR, 184 brokers incl. German address traders and credit agencies) |
 | Incogni | Standard €11.98/month or €71.88/year (shown as 50 % off €143.76); Unlimited €143.88/year | €359 at the discounted yearly price, €719 at the undiscounted one | yes, all EU countries *(help centre, not verified at source)* |
 | DeleteMe | Standard $129/year; Premium $180/year | $645 | selected countries incl. Germany, France, Italy, Spain, Netherlands; no euro price |
 | Datenputzer | Basis-Schutz €5/month; Tiefenreinigung €7/month (yearly billing −35 %/−30 %, total not shown) | about €195–300 | yes, German-speaking market |
