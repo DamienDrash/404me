@@ -1,0 +1,45 @@
+{% set section = 'notfound' if notfound else 'root' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{{ en[section].title }}</title>
+<meta name="color-scheme" content="light dark">
+{% if notfound or not production %}
+<meta name="robots" content="noindex">
+{% endif %}
+{% if not notfound %}
+<meta name="description" content="{{ en.root.desc }}">
+<link rel="canonical" href="{{ base_url }}">
+{% for l, href in home_abs.items() %}
+<link rel="alternate" hreflang="{{ l }}" href="{{ href }}">
+{% endfor %}
+<link rel="alternate" hreflang="x-default" href="{{ base_url }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="404ME">
+<meta property="og:title" content="{{ en.root.title }}">
+<meta property="og:description" content="{{ en.root.desc }}">
+<meta property="og:url" content="{{ base_url }}">
+<meta property="og:image" content="{{ og }}">
+{% endif %}
+<link rel="icon" type="image/png" href="{{ static }}icon-96.png">
+<link rel="stylesheet" href="{{ static }}style.css">
+</head>
+<body class="choose">
+<main id="main">
+  <h1><img src="{{ static }}icon-512.png" width="120" height="120" alt=""> {{ '404' if notfound else '404ME' }} <span class="mono">{{ en.tagline }}</span></h1>
+  <div class="two">
+  {% for l, x in (('de', de), ('en', en)) %}
+    <section class="card" lang="{{ l }}">
+      <h2>{{ x.notfound.title if notfound else ('Deutsch' if l == 'de' else 'English') }}</h2>
+      <p>{{ x[section].text }}</p>
+      <p><a class="btn primary" href="{{ home[l] }}" hreflang="{{ l }}">{{ x.notfound.link if notfound else x.root.go }}</a></p>
+    </section>
+  {% endfor %}
+  </div>
+</main>
+</body>
+</html>

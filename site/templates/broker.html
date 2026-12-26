@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% set s = t.broker %}
+{% set c = b.contacts %}
+{% set searchable = b.search and b.search.robots_ok %}
+{% set anchor = 'brief' if lang == 'de' else 'letter' %}
+{% block main %}
+<h1>{{ fmt(s.h1_credit if b.credit else s.h1, short=b.short) }}</h1>
+<p class="lead">
+{%- if b.credit %}{{ s.lead_credit }}
+{%- else %}{{ fmt(s['lead_' ~ b.channel], name=b.name, email=b.email, form=c.web_form) }}
+{%- endif %}</p>
+<p>{{ fmt(s.unknown, short=b.short) }}</p>
+{% if stale %}
+<p class="note">{{ s.stale }}</p>
+{% endif %}
+
+<section>
+  <h2>{{ s.contact_h }}</h2>
+  <dl class="facts-list card">
+    <div><dt>{{ s.c_company }}</dt><dd>{{ b.name }}, {{ country(b.jurisdiction) }}</dd></div>
+  {% if c.privacy_email and c.privacy_email == c.dpo_email %}
+    <div><dt>{{ s.c_both }}</dt><dd><a href="mailto:{{ c.privacy_email }}">{{ c.privacy_email }}</a></dd></div>
+  {% else %}
+    <div><dt>{{ s.c_privacy }}</dt><dd>{% if c.privacy_email %}<a href="mailto:{{ c.privacy_email }}">{{ c.privacy_email }}</a>{% else %}{{ s.c_none }}{% endif %}</dd></div>
+    {% if c.dpo_email %}
+    <div><dt>{{ s.c_dpo }}</dt><dd><a href="mailto:{{ c.dpo_email }}">{{ c.dpo_email }}</a></dd></div>
+    {% endif %}
+  {% endif %}
+    <div><dt>{{ s.c_form }}</dt><dd>{% if c.web_form %}<a href="{{ c.web_form }}" rel="nofollow noopener">{{ s.form_link }}</a> <span class="meta">{{ host(c.web_form) }}</span>{% else %}{{ s.c_none }}{% endif %}</dd></div>
+    <div><dt>{{ s.c_postal }}</dt><dd>{{ c.postal or s.c_none }}</dd></div>
+    <div><dt>{{ s.c_source }}</dt><dd><a href="{{ b.source.url }}" rel="nofollow noopener">{{ host(b.source.url) }}</a></dd></div>
+    <div><dt>{{ s.c_verified }}</dt><dd><time datetime="{{ b.last_verified }}">{{ date(b.last_verified) }}</time></dd></div>
+  </dl>
+</section>
+
+{% if b.credit %}
+<section class="note">
+  <h2>{{ s.credit_h }}</h2>
+  <ul>{% for x in s.credit %}<li>{{ x|safe }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if not b.eu_establishment %}
+<section class="note">
+  <h2>{{ s.noneu_h }}</h2>
+  <p>{{ fmt(s.noneu, name=b.name, in_country=in_country(b.jurisdiction)) }}
+  {% if b.art27_representative == 'missing' %}{{ s.rep_none }}{% elif b.art27_representative %}{{ fmt(s.rep, rep=b.art27_representative) }}{% endif %}
+  {% if c.web_form and b.channel != 'form' %}{{ fmt(s.noneu_form, form=c.web_form) }}{% endif %}</p>
+</section>
+{% endif %}
+
+<section>
+  <h2>{{ s.what_h }}</h2>
+  <p>{{ fmt(s.what, name=b.name, in_country=in_country(b.jurisdiction), cats=join(cat_names)) }}{% if note %} {{ note }}{% endif %}</p>
+  {% for x in b.categories %}
+  <p>{{ t.categories[x].text }}</p>
+  {% endfor %}
+</section>
+
+<section>
+  <h2>{{ s.steps_h }}</h2>
+  <ol class="steps">
+    {% if searchable %}
+    <li><h3>{{ s.s_check }}</h3><p>{{ fmt(s.s_check_t, site=origin(b.search.url_template), host=host(b.search.url_template)) }}</p></li>
+    {% endif %}
+    <li><h3>{{ s.s_prepare }}</h3><p>{{ fmt(s.s_prepare_t, short=b.short, fields=join(field_names)) }}{% if b.identity and b.identity.known_id_demand %} {{ s.s_id }}{% endif %}</p></li>
+    <li><h3>{{ s.s_write }}</h3><p>{{ (s.s_write_credit if b.credit else s.s_write_t)|safe }}</p></li>
+    <li><h3>{{ s.s_send }}</h3><p>{{ fmt(s['s_send_' ~ b.channel], email=b.email, form=c.web_form) }}
+      {% if b.channel == 'email' and c.web_form %}{{ fmt(s.s_alt_form, form=c.web_form) }}{% endif %}
+      {% if b.channel == 'email' and c.postal %}{{ s.s_alt_postal }}{% endif %}</p></li>
+    <li><h3>{{ s.s_wait }}</h3><p>{{ s.s_wait_t }}</p></li>
+    <li><h3>{{ s.s_escalate }}</h3><p>{{ fmt(s.s_escalate_t, authorities=u('authorities')) }}</p></li>
+    {% if b.publishes %}
+    <li><h3>{{ s.s_after }}</h3><p>{{ s.s_after_t }}</p></li>
+    {% endif %}
+  </ol>
+</section>
+
+<section id="{{ anchor }}">
+  <h2>{{ fmt(s.letter_h, short=b.short) }}</h2>
+  <p>{{ s.letter_note|safe }}{% if letters[0].lang != lang %} {{ fmt(s.letter_lang, language=t.letter_languages[letters[0].lang]) }}{% endif %}</p>
+  {% for l in letters %}
+  {% if not loop.first %}<details class="letter-alt"><summary>{{ s.letter_own }}</summary>{% endif %}
+  <div class="letter card">
+    <p class="subject"><span class="label mono">{{ s.subject }}</span> <span lang="{{ l.lang }}">{{ l.subject }}</span></p>
+    <div class="body" lang="{{ l.lang }}"{% if loop.first %} id="letter-text"{% endif %}>{{ l.body }}</div>
+  </div>
+  {% if loop.first %}
+  <p class="actions"><button class="btn" type="button" id="copy" data-done="{{ s.copied }}" hidden>{{ s.copy_text }}</button></p>
+  {% endif %}
+  {% if not loop.first %}</details>{% endif %}
+  {% endfor %}
+</section>
+
+<section class="card app">
+  <h2>{{ s.app_h }}</h2>
+  <p>{{ s.app_t }} {{ fmt(s['app_' ~ b.channel], email=b.email) }} {{ s.app_track }}{% if searchable %} {{ fmt(s.app_search, host=host(b.search.url_template)) }}{% endif %}</p>
+  <p>{{ s.app_price }}</p>
+  <p class="actions"><a class="btn primary" href="{{ repo }}/releases">{{ t.download }}</a></p>
+</section>
+
+<section>
+  <h2>{{ s.source_h }}</h2>
+  <p>{{ fmt(s.source_t, url=b.source.url, host=host(b.source.url), retrieved=date(b.source.retrieved), verified=date(b.last_verified)) }}</p>
+  <p>{{ s.neutral }} {{ fmt(s.fix, url=issue_url) }}</p>
+</section>
+{% if related %}
+<nav aria-labelledby="more">
+  <h2 id="more">{{ s.more_h }}</h2>
+  <ul class="chips">{% for r in related %}<li><a href="{{ u('broker:' ~ r.id) }}">{{ r.short }}</a></li>{% endfor %}</ul>
+</nav>
+{% endif %}
+{% endblock %}
