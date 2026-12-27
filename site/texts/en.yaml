@@ -12,7 +12,7 @@ other_lang_label: "Diese Seite auf Deutsch"
 tagline: Person not found
 nav_label: Main navigation
 crumb_label: Breadcrumb
-nav: {home: Home, brokers: Data brokers, comparison: Comparison, authorities: Authorities}
+nav: {home: Home, brokers: Data brokers, comparison: Comparison, authorities: Authorities, deepdive: How it works, contribute: Contribute}
 download: Download 404ME
 source_code: Source code on GitHub
 footer_about: "404ME is free software (MIT or Apache-2.0). The entries come from the open catalog, version {version}."
@@ -26,6 +26,8 @@ paths:
   category: category
   comparison: comparison
   authorities: authorities
+  deepdive: how-404me-works
+  contribute: contribute
   imprint: legal-notice
   privacy: privacy
 fields: {name: name, address: postal address, birthdate: date of birth, email: email address, phone: phone number}
@@ -125,7 +127,7 @@ home:
     - "404ME does not solve CAPTCHAs. You fill in forms yourself, and the app shows you the text to use."
     - "The letter templates are based on published models but have not been reviewed by a lawyer. 404ME is not legal advice."
   dl_h: Download
-  dl_pre: "The current version is {version}, a pre-release before the first stable one."
+  dl_pre: "404ME is still a pre-release ahead of the first stable version. You find the latest one on GitHub."
   dl_stable: "The current version is {version}."
   dl:
     - ["macOS", "The file <code>macOS-signed.dmg</code> is notarized by Apple and opens without a warning."]
@@ -134,6 +136,10 @@ home:
   dl_button: Go to the downloads on GitHub
   dl_guide: User guide
   popular_h: Data brokers by type
+  join_h: Join in
+  join: "I am building 404ME so that everyone can have their data deleted without paying for it. I can't keep that up alone. I would be glad if you worked on it with me: check data brokers, translate, proofread letters, test or write code. Much of it needs no programming."
+  join_go: How you can help
+  deepdive: "A closer look: how 404ME works"
 
 index:
   title: "Data brokers: list with contacts for deletion"
@@ -286,3 +292,140 @@ privacy_page:
   rights_h: Your rights
   rights: "You can request access, rectification, erasure, restriction and data portability (Art. 15 to 18 and 20 GDPR). You can also complain to a <a href=\"{authorities}\">supervisory authority</a>."
   object: "<strong>Objection:</strong> you can object at any time to processing under Art. 6(1)(f) GDPR on grounds relating to your particular situation (Art. 21 GDPR)."
+
+deepdive:
+  title: "How 404ME works: erasure requests, deadlines, security"
+  desc: "What happens inside 404ME, from the first letter to the complaint: the steps, the architecture, the encryption, every outside connection and the limits."
+  h1: "How 404ME works"
+  lead: "If you trust an app with your name, address and mailbox, you should know what it does with them. This page shows the path of a request, how the app is built and every connection it opens."
+  toc: On this page
+  toc_items:
+    - [case, "A case from start to finish"]
+    - [architecture, Architecture]
+    - [connections, Connections]
+    - [security, Security]
+    - [evidence, Evidence]
+    - [leaks, Data leaks]
+    - [assistant, AI assistant]
+    - [limits, Limits]
+    - [code, Source code]
+  case_h: A case from start to finish
+  case_t: "404ME keeps one case per company. It has a reference such as 404ME-7KQ2MX, which goes into the subject line. That is how the app recognises the reply later."
+  case:
+    - ["Draft", "You pick companies from the {brokers} entries in the catalog. 404ME writes one letter per company: objection to advertising (Art. 21 GDPR), erasure (Art. 17), suppression list and notification of recipients (Art. 19). If you like, it also asks which data is stored (Art. 15)."]
+    - ["Sending", "You read the letter and send it from your own mailbox, as a draft file, by post or through the company's form. The default limit is 20 emails per hour, so that your provider does not block the account."]
+    - ["One month", "The one-month deadline (Art. 12(3) GDPR) runs from the day you send. If the company announces an extension, you record it. The app allows no more than three months in total."]
+    - ["Reply", "If you like, 404ME fetches replies from your mailbox, read-only. The app suggests what a reply means, for example deleted, no data, identity query or rejected. The decision is yours."]
+    - ["Reminder", "One week after the deadline has passed, 404ME drafts a reminder with a new, short deadline."]
+    - ["Complaint", "If the company stays silent for another two weeks, 404ME fills in the complaint to your data protection authority (Art. 77 GDPR) and attaches the timeline. It knows {authorities} authorities. You file the complaint yourself."]
+    - ["Checking again", "Six months after a deletion, the app reminds you to search once more. If your entry is back, a new request becomes possible."]
+  sample: "The picture shows invented sample data."
+  arch_h: "Architecture: three ways in, one core"
+  arch_t: "The desktop app, the command line and the server for AI assistants use the same Rust library. Rules such as “only one open case per company” live there. They therefore apply everywhere, however you use 404ME."
+  device: Your device
+  surfaces:
+    - ["Desktop app", "Tauri 2 and Svelte, for macOS, Windows and Linux"]
+    - ["Command line", "the 404me command"]
+    - ["MCP server", "for AI assistants, opens no network connection"]
+  core: ["Core in Rust", "catalog, letters, deadlines, mail and the legal rules"]
+  stores:
+    - ["Encrypted database", "SQLCipher: profile, cases, replies, evidence"]
+    - ["System keychain", "database key and mail password"]
+  arch_cap: "Everything in this box stays on your device. There is no 404ME server."
+  net_h: Which connections the app opens
+  net_t: "404ME sends no usage data. The list names the other side and what it learns."
+  net_head: [Other side, When, What it learns]
+  net:
+    - ["Your mail server", "when you send or fetch replies", "the letters, as with any email"]
+    - ["GitHub", "when you update the catalog", "your IP address, nothing from your profile"]
+    - ["A company's web form", "when you open the form window", "what you enter there yourself"]
+    - ["People-search site", "when you start a search, and only on cleared sites", "the name searched and your IP address"]
+    - ["Have I Been Pwned: list of leaks", "when you update the list", "your IP address, nothing from your profile"]
+    - ["Have I Been Pwned: addresses", "only with your consent and your own key", "your email addresses"]
+    - ["Pwned Passwords", "when you check a password", "five characters of a hash, never the password"]
+    - ["Leak checkers of HPI and Uni Bonn", "when you submit their form yourself", "the email address you enter there"]
+    - ["XposedOrNot", "only with your consent, which you can withdraw", "your email address in plain text"]
+  sec_h: How your data is protected
+  sec:
+    - "<strong>Encrypted storage.</strong> The whole database is encrypted with SQLCipher. The random key is in your system's keychain, and so is the mail password."
+    - "<strong>Encrypted transport only.</strong> There is no unencrypted connection to the mail server, and its certificate is checked."
+    - "<strong>Signed catalog.</strong> An update is accepted only if its signature is valid. Nobody can slip in a wrong address on the way."
+    - "<strong>Replies are untrusted.</strong> 404ME shows them as text only, runs nothing from them and warns you if the sender does not match the company."
+    - "<strong>Forms kept apart.</strong> A company's page runs in its own private window without access to the app."
+    - "<strong>Downloads you can verify.</strong> Every version comes with checksums and a proof of origin from GitHub."
+  risk_h: What remains
+  risk:
+    - "Malware running under your account can read 404ME as well."
+    - "Exported files, such as the case file as a ZIP, are no longer encrypted."
+    - "So far there have only been internal security reviews. An independent review is still to come."
+  risk_more: "All known risks and findings are in the <a href=\"{url}\">threat model</a>."
+  proof_h: "The dashboard only shows what is evidenced"
+  proof_t: "A request you sent does not prove that a company has data about you. Silence does not prove a deletion. Every state therefore needs evidence, and the app names it."
+  proof:
+    - ["Unknown", "There is no reply and no finding yet."]
+    - ["Listed", "You found your entry, or the company confirms that it holds data."]
+    - ["Removed", "The company confirmed the deletion."]
+    - ["Not listed", "The company says it holds no data about you."]
+    - ["Listed again", "Your entry turned up again after a closed case."]
+    - ["Stuck", "Rejected, overdue or with the authority."]
+  leak_h: Spotting data leaks and responding
+  leak:
+    - "404ME compares the public list of Have I Been Pwned with services you name, or with the senders in your mailbox. The comparison runs on your device, and for it the app reads only the header data of the emails, not their text."
+    - "For a match it shows what leaked and which steps make sense. It also prepares letters to the company, for example an access request about the incident. More in the <a href=\"{url}\">description of the leak search</a>."
+  mcp_h: Working with an AI assistant
+  mcp_t: "<code>404me mcp</code> starts a local server for the Model Context Protocol (MCP). Claude Desktop, Claude Code and other MCP programs can then read your cases and prepare drafts."
+  can_h: The assistant can
+  can: ["show cases, deadlines and progress", "draft requests, reminders and complaints", "check deadlines", "list data leaks"]
+  cannot_h: The assistant cannot
+  cannot: ["send anything", "delete anything", "assess a rejection legally", "get around the app's rules"]
+  mcp_note: "Keep in mind: what the assistant reads goes to its provider, including your name and address from the letters. With <code>--read-only</code> it cannot change anything, but it can still read everything. Details are in the <a href=\"{url}\">MCP guide</a>."
+  no_h: What 404ME deliberately does not do
+  no_t: "These limits are built into the core of the app. The reasons and sources are in the <a href=\"{url}\">legal framework</a>."
+  wont:
+    - ["Solve CAPTCHAs", "Legally unclear and unnecessary: a request can also be made informally by email."]
+    - ["Collect data on a server", "A central collection would be the very thing 404ME helps against."]
+    - ["Assess rejections", "In Germany that is a regulated legal service. Consumer advice centres and lawyers are there for it."]
+    - ["Store ID copies", "They are usually disproportionate (Art. 12(6) GDPR)."]
+    - ["Repeat requests en masse", "There is one request per company. A new one is only possible when your entry turns up again."]
+  code_h: Where to look in the source code
+  code_t: "Everything on this page can be checked in the public source code. The code is licensed under MIT or Apache-2.0, the catalog is in the public domain (CC0)."
+  code_items:
+    - ["crates/core", "core: catalog, letters, database, mail, deadlines, rules (Rust)"]
+    - ["crates/cli", "command line and MCP server (Rust)"]
+    - ["app", "desktop app (Tauri 2, Svelte)"]
+    - ["catalog", "data brokers and authorities as YAML files, every entry with source and date checked"]
+    - ["templates", "letter templates in eight languages"]
+    - ["docs", "concept, threat model, legal framework, guides"]
+
+contribute:
+  title: "Contribute to 404ME: open source for privacy"
+  desc: "404ME is looking for people to work on it: check data brokers, translate, review the letters, test or write code. Much of it needs no programming."
+  h1: Work on 404ME with me
+  lead: "My goal: everyone should be able to have their data deleted by data brokers, without paying for it and without handing it to the next company. I would be glad if we got there together."
+  why:
+    - "So far I have been building 404ME alone, with the help of AI agents. The catalog has {brokers} data brokers, and there are many more. Companies change their addresses, new ones appear, and no lawyer has reviewed the letters yet."
+    - "Nobody can keep that up alone. Every checked entry and every correction helps everyone who uses 404ME."
+  role: developer of 404ME
+  go_issue: Suggest something or report a bug
+  go_guide: Read the contribution guide
+  ways_h: How you can help
+  ways:
+    - {h: "Report or check a data broker", t: "Is a company missing, or is an address out of date? A form on GitHub is enough. All you need is the company's privacy page as the source.", go: "Report a data broker", url: "issues/new?template=broker.yml"}
+    - {h: "Review the letters", t: "Are you a lawyer, or do you work in data protection? The templates cite their sources, but no lawyer has reviewed them. This is where your experience helps most.", go: "See the call for review", url: "issues/7"}
+    - {h: "Improve translations", t: "The app and the letters come in {languages} languages. The letters are machine-translated. If you speak one of the languages well, please proofread.", go: "See the language files", url: "tree/main/app/src/locales"}
+    - {h: "Review the security", t: "Before the stable version I am looking for an independent security review. The threat model and the internal reviews are public.", go: "See the scope of the review", url: "issues/1"}
+    - {h: "Write code", t: "The core is written in Rust, the interface in Svelte. You can run the interface with sample data without Rust.", go: "Read the guide for code", url: "blob/main/CONTRIBUTING.md#code"}
+    - {h: "Test", t: "Try 404ME on your system and with your mail provider. Tell me where you get stuck, even if it is only an unclear label.", go: "Report a bug", url: "issues/new?template=bug.yml"}
+  start_h: Your first contribution
+  start:
+    - ["Pick something small", "A single catalog entry or a typo is a good start."]
+    - ["Say hello", "Open an issue on GitHub, in English or German. For bigger ideas we talk first, so that you don't work for nothing."]
+    - ["Send your change", "With Git, as a pull request. Without Git the issue is enough, and I will make the change."]
+  rules_h: What matters to me
+  rules:
+    - "Contact details always come from the company's own website, with a link. We don't guess, and we don't name individual employees."
+    - "The <a href=\"{deepdive}#limits\">limits of the app</a> stay: no server, no solved CAPTCHAs, no automatic legal advice."
+    - "Don't put personal data into issues, not even in screenshots. They are public."
+    - "We treat each other kindly. The <a href=\"{conduct}\">code of conduct</a> applies."
+  small_h: Short on time?
+  small: "A star on <a href=\"{repo}\">GitHub</a> helps others find 404ME. Tell people about it who could use it. If you like, you can also <a href=\"https://github.com/sponsors/DamienDrash\">support the project financially</a>. That unlocks no extra features, because 404ME is the same for everyone."

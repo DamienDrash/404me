@@ -7,5 +7,9 @@
     "email": "",
     "phone": "",
     "editor": ""
+  },
+  "verification": {
+    "google": "2ECpJujWOnPQMiJ5hYfD0oTC7qByS4a-7PT4LCJXKa8",
+    "bing": "E25F98B75408FB595A8781E6AA0617C4"
   }
 }

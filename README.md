@@ -30,6 +30,7 @@
 </p>
 
 <p align="center">
+  <a href="https://damiendrash.github.io/404me/">Website</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#desktop-app">Desktop app</a> ·
   <a href="#command-line">Command line</a> ·

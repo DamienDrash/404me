@@ -50,6 +50,8 @@ jobs:
           SITE_IMPRINT_EMAIL: ${{ vars.SITE_IMPRINT_EMAIL }}
           SITE_IMPRINT_PHONE: ${{ vars.SITE_IMPRINT_PHONE }}
           SITE_IMPRINT_EDITOR: ${{ vars.SITE_IMPRINT_EDITOR }}
+          SITE_VERIFY_GOOGLE: ${{ vars.SITE_VERIFY_GOOGLE }}
+          SITE_VERIFY_BING: ${{ vars.SITE_VERIFY_BING }}
         run: python3 site/build.py --production
       - run: python3 site/check.py dist/site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

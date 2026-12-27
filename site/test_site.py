@@ -67,6 +67,12 @@ class Website(unittest.TestCase):
             self.assertIn("Erika Beispiel", self.read(f"{page}/index.html"))
             self.assertNotIn("<mark>", self.read(f"{page}/index.html"))
 
+    def test_verification_codes_are_on_every_start_page(self):
+        run("--out", self.out, env={"SITE_VERIFY_GOOGLE": "g-code", "SITE_VERIFY_BING": "b-code"})
+        for page in ("index.html", "de/index.html", "en/index.html"):
+            self.assertIn('<meta name="google-site-verification" content="g-code">', self.read(page))
+            self.assertIn('<meta name="msvalidate.01" content="b-code">', self.read(page))
+
     def test_broker_pages_carry_the_catalog_facts(self):
         run("--out", self.out)
         site = build.Site(build.load_config(), False)

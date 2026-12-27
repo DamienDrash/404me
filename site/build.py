@@ -7,7 +7,7 @@
 
 Settings: site/config.json; every value can be overridden by an environment variable
 (SITE_BASE_URL, SITE_IMPRINT_NAME, SITE_IMPRINT_ADDRESS, SITE_IMPRINT_EMAIL,
-SITE_IMPRINT_PHONE, SITE_IMPRINT_EDITOR). See site/README.md.
+SITE_IMPRINT_PHONE, SITE_IMPRINT_EDITOR, SITE_VERIFY_GOOGLE, SITE_VERIFY_BING). See site/README.md.
 """
 import argparse
 import datetime as dt
@@ -81,6 +81,8 @@ def load_config(base_url=None):
     cfg["base_url"] = cfg["base_url"].rstrip("/") + "/"
     for key in cfg["imprint"]:
         cfg["imprint"][key] = (os.environ.get(f"SITE_IMPRINT_{key.upper()}") or cfg["imprint"][key]).strip()
+    for key in cfg["verification"]:
+        cfg["verification"][key] = (os.environ.get(f"SITE_VERIFY_{key.upper()}") or cfg["verification"][key]).strip()
     return cfg
 
 
@@ -292,6 +294,7 @@ class Site:
         tail = {
             "home": "", "index": f"{p['brokers']}/", "broker": f"{p['brokers']}/{arg}/",
             "comparison": f"{p['comparison']}/", "authorities": f"{p['authorities']}/",
+            "deepdive": f"{p['deepdive']}/", "contribute": f"{p['contribute']}/",
             "imprint": f"{p['imprint']}/", "privacy": f"{p['privacy']}/",
         }.get(kind)
         if kind == "category":
@@ -345,7 +348,7 @@ class Site:
             country=lambda c: self.countries[c][col], in_country=lambda c: self.countries[c][col + 1],
             host=lambda url: urlsplit(url).hostname.removeprefix("www."), origin=lambda url: "https://" + urlsplit(url).netloc + "/",
             counts=self.counts, version=self.version, catalog_version=self.catalog_version,
-            production=self.production, issue_url=f"{repo}/issues/new?template=broker.yml", og=self.cfg["base_url"] + "static/og.png")
+            production=self.production, verification=self.cfg["verification"], issue_url=f"{repo}/issues/new?template=broker.yml", og=self.cfg["base_url"] + "static/og.png")
 
     def build(self, out):
         self.out = out
@@ -376,7 +379,7 @@ class Site:
                   ld=[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "404ME",
                        "description": fmt(t["home"]["desc"], n=n), "url": self.cfg["base_url"] + self.path("home", lang),
                        "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS, Windows, Linux",
-                       "softwareVersion": self.version, "isAccessibleForFree": True,
+                       "isAccessibleForFree": True,
                        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
                        "downloadUrl": f"{self.cfg['repo_url']}/releases",
                        "license": f"{self.cfg['repo_url']}/blob/main/LICENSE-MIT"}])
@@ -416,6 +419,17 @@ class Site:
         self.page("authorities.html", "authorities", lang, t["authorities"]["title"],
                   fmt(t["authorities"]["desc"], n=len(self.authorities)), [(t["nav"]["authorities"], "authorities")],
                   self.auth_date, groups=groups, regions=REGIONS, retrieved=self.auth_date)
+        self.page("deepdive.html", "deepdive", lang, t["deepdive"]["title"], t["deepdive"]["desc"],
+                  [(t["nav"]["deepdive"], "deepdive")],
+                  ld=[{"@context": "https://schema.org", "@type": "TechArticle", "headline": t["deepdive"]["h1"],
+                       "description": t["deepdive"]["desc"], "inLanguage": lang,
+                       "url": self.cfg["base_url"] + self.path("deepdive", lang),
+                       "image": self.cfg["base_url"] + "static/og.png",
+                       "author": {"@type": "Person", "name": "Damien Frigewski", "url": "https://github.com/DamienDrash"},
+                       "about": {"@type": "SoftwareApplication", "name": "404ME", "operatingSystem": "macOS, Windows, Linux",
+                                 "applicationCategory": "UtilitiesApplication"}}])
+        self.page("contribute.html", "contribute", lang, t["contribute"]["title"], t["contribute"]["desc"],
+                  [(t["nav"]["contribute"], "contribute")])
         for kind in ("imprint", "privacy"):
             texts = t[f"{kind}_page"]
             self.page(f"{kind}.html", kind, lang, f"{texts['title']} – 404ME", texts["desc"],

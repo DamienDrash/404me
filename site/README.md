@@ -27,13 +27,21 @@ python3 -m http.server 8404 --bind 127.0.0.1 --directory /tmp/www   # http://127
 | `imprint.email` | `SITE_IMPRINT_EMAIL` | **required for deployment** |
 | `imprint.phone` | `SITE_IMPRINT_PHONE` | optional |
 | `imprint.editor` | `SITE_IMPRINT_EDITOR` | optional: person responsible under § 18 Abs. 2 MStV |
+| `verification.google` | `SITE_VERIFY_GOOGLE` | optional: code from Google Search Console (HTML tag) |
+| `verification.bing` | `SITE_VERIFY_BING` | optional: code from Bing Webmaster Tools (meta tag) |
 
 To go live: set the values above, enable Pages (Settings → Pages → Source: GitHub Actions) and set the
 repository variable `SITE_DEPLOY` to `true`. Until then the workflow only builds and checks.
 
 `site/build.py --production` (used for the deployment) stops with a clear message while a required value is empty.
 
+## Search engines
+
+After the first deployment, add `https://damiendrash.github.io/404me/` in Google Search Console (type "URL prefix", method "HTML tag") and in Bing Webmaster Tools, then submit `https://damiendrash.github.io/404me/sitemap.xml` in both. Submitting it matters: crawlers read `robots.txt` only at the root of a host, so they do not see the one under `/404me/` that names the sitemap.
+
 ## What needs a hand
+
+- **Changed behaviour of the app:** the pages "How it works" and "Contribute" are written by hand (`deepdive` and `contribute` in `texts/*.yaml`). Connections, limits and deadlines there must match the code.
 
 - **New broker or authority:** nothing, the pages follow the catalog.
 - **New country or category:** a line in `texts/countries.yaml`, or a text in `texts/de.yaml` and `texts/en.yaml`. The build says what is missing.

@@ -27,6 +27,7 @@
     <figure><img src="{{ static }}app-{{ id }}.webp" width="1280" height="713" alt="{{ s[1] }}"{% if not loop.first %} loading="lazy"{% endif %}><figcaption>{{ s[0] }}</figcaption></figure>
   {% endfor %}
   </div>
+  <p><a href="{{ u('deepdive') }}">{{ h.deepdive }}</a></p>
   <p><a href="{{ static }}desktop.webp">{{ fmt(h.animation, mb=(mb|string).replace('.', ',') if lang == 'de' else mb) }}</a></p>
 </section>
 <section>
@@ -47,6 +48,11 @@
   <ul>{% for x in h.limits %}<li>{{ fmt(x, comparison=u('comparison')) }}</li>{% endfor %}</ul>
 </section>
 </div>
+<section class="card invite">
+  <h2>{{ h.join_h }}</h2>
+  <p>{{ h.join }}</p>
+  <p class="actions"><a class="btn primary" href="{{ u('contribute') }}">{{ h.join_go }}</a> <a class="btn" href="{{ repo }}">{{ t.source_code }}</a></p>
+</section>
 <section id="download">
   <h2>{{ h.dl_h }}</h2>
   <p>{{ fmt(h.dl_pre if '-' in version else h.dl_stable, version=version) }}</p>

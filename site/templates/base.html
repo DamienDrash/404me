@@ -10,6 +10,7 @@
 {% if not production %}
 <meta name="robots" content="noindex">
 {% endif %}
+{% include "_verification.html" %}
 <link rel="canonical" href="{{ canonical }}">
 {% for h, href in alternates %}
 <link rel="alternate" hreflang="{{ h }}" href="{{ href }}">
@@ -39,7 +40,7 @@
   <a class="brand" href="{{ u('home') }}"><img src="{{ static }}icon-96.png" width="40" height="40" alt=""><span><strong>404ME</strong> <span class="mono">{{ t.tagline }}</span></span></a>
   <nav aria-label="{{ t.nav_label }}">
     <ul>
-    {% for k, target in (('brokers', 'index'), ('comparison', 'comparison'), ('authorities', 'authorities')) %}
+    {% for k, target in (('brokers', 'index'), ('comparison', 'comparison'), ('authorities', 'authorities'), ('deepdive', 'deepdive'), ('contribute', 'contribute')) %}
       <li><a href="{{ u(target) }}"{% if key == target %} aria-current="page"{% elif target == 'index' and key.split(':')[0] in ('broker', 'category') %} aria-current="true"{% endif %}>{{ t.nav[k] }}</a></li>
     {% endfor %}
       <li><a href="{{ other_url }}" lang="{{ 'en' if lang == 'de' else 'de' }}" hreflang="{{ 'en' if lang == 'de' else 'de' }}">{{ t.other_lang }}</a></li>

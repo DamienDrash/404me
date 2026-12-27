@@ -18,7 +18,7 @@ Second release candidate. Internal test rounds found high-severity errors in dea
 
 ### Added
 - Container image on GitHub's registry for every release: `ghcr.io/damiendrash/404me` (docs/PACKAGING.md).
-- Website generator (`site/`): German and English pages for every broker, with contact, letter and steps, built from the catalog. Not published yet.
+- Website generator (`site/`): German and English pages for every broker, with contact, letter and steps, built from the catalog, plus "How it works" (a close look at the app) and "Contribute". Published at <https://damiendrash.github.io/404me/>.
 
 ### Fixed
 - **Deadlines follow EU rules:** a deadline includes its last day. If it ends on a Saturday, Sunday or a public holiday kept in most EU countries, it runs until the next working day (EDPB Guidelines 01/2022, paras 160–161). Purely national holidays are not covered. Until now a reminder or complaint could say too early that the deadline had passed.

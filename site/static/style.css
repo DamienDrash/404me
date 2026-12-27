@@ -105,6 +105,21 @@ figure img { display: block; border-radius: 12px; }
 figcaption { margin-top: 8px; }
 .cli { width: 100%; border-radius: 12px; }
 
+.toc { margin-block: 24px; }
+.arch { max-width: 860px; }
+.device { padding: 4px 20px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+.device .label { margin: 16px 0 12px; }
+.parts { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.parts li { margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); font-size: 0.95rem; }
+.parts strong { display: block; }
+.parts.core li { color: var(--glass-text); background: linear-gradient(160deg, var(--glass-top), var(--glass-mid) 60%); border-color: transparent; }
+.joint { margin: 4px auto; text-align: center; color: var(--muted); max-width: none; }
+@media (min-width: 640px) { .parts.three { grid-template-columns: repeat(3, 1fr); } .parts.two-up { grid-template-columns: 1fr 1fr; } }
+.spaced { margin-top: 24px; }
+.ways { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.ways p { margin: 8px 0 0; }
+.invite { margin-top: 40px; }
+
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
 .chips li { margin: 0; }
 .chips a { display: block; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); text-decoration: none; }
@@ -159,5 +174,5 @@ footer li { margin: 0; }
 .choose h1 img { display: block; margin-bottom: 16px; border-radius: 26px; }
 .choose h1 .mono { display: block; margin-top: 8px; font-size: 1rem; letter-spacing: 0; }
 
-@media (forced-colors: active) { .shell, .card, .btn, .note { border: 1px solid CanvasText; } }
+@media (forced-colors: active) { .shell, .card, .btn, .note, .device, .parts li { border: 1px solid CanvasText; } }
 @media print { .shell, footer, .crumbs, .actions, .chips { display: none; } body { background: none; } .card { box-shadow: none; } }
