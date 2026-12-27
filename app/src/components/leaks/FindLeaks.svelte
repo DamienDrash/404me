@@ -352,7 +352,7 @@
         {#if profile.emails.length}
           <p class="small step"><span class="num mono" aria-hidden="true">1</span> {t("leaks.find.services.copyHint")}</p>
           <div class="addresses">
-            {#each profile.emails as email (email)}
+            {#each [...new Set(profile.emails)] as email (email)}
               <CopyField label={t("leaks.find.services.address")} value={email} />
             {/each}
           </div>
@@ -440,7 +440,7 @@
                 {#if profile.emails.length}
                   <label for="hibp-import-email">{t("leaks.find.hibp.forAddress")}</label>
                   <select id="hibp-import-email" bind:value={importEmail}>
-                    {#each profile.emails as email (email)}<option value={email}>{email}</option>{/each}
+                    {#each [...new Set(profile.emails)] as email (email)}<option value={email}>{email}</option>{/each}
                   </select>
                 {:else}
                   <p class="hint">{t("leaks.find.hibp.noEmails")}</p>

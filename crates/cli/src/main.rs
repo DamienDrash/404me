@@ -91,25 +91,29 @@ fn app_error_text(lang: &str, path: &[&str]) -> Option<String> {
 /// messages, the translated text with `{a}`, `{b}`, `{c}` filled in. `None` when the
 /// error has no known kind text (then the English text stays).
 fn localized_core_error(e: &four04me_core::Error, lang: &str) -> Option<String> {
-    let prefix = app_error_text(lang, &["prefix", e.kind()])?;
-    let text = match e.msg().filter(|m| !m.code.is_empty()) {
-        Some(m) => {
-            let template = if CLI_ERROR_OVERRIDES.contains(&m.code) {
-                Some(i18n::t(lang, &format!("cli.err.{}", m.code)))
+    localized_error(e.kind(), e.code(), e.args(), &e.detail(), lang)
+}
+
+fn localized_error(kind: &str, code: Option<&str>, args: &[String], detail: &str, lang: &str) -> Option<String> {
+    let prefix = app_error_text(lang, &["prefix", kind])?;
+    let text = match code {
+        Some(code) => {
+            let template = if CLI_ERROR_OVERRIDES.contains(&code) {
+                Some(i18n::t(lang, &format!("cli.err.{code}")))
             } else {
-                app_error_text(lang, &[m.code])
+                app_error_text(lang, &[code])
             };
             match template {
                 Some(mut s) => {
-                    for (name, value) in ["a", "b", "c"].iter().zip(&m.args) {
+                    for (name, value) in ["a", "b", "c"].iter().zip(args) {
                         s = s.replace(&format!("{{{name}}}"), value);
                     }
                     s
                 }
-                None => m.text.clone(),
+                None => detail.to_string(),
             }
         }
-        None => e.detail(),
+        None => detail.to_string(),
     };
     Some(format!("{prefix}: {text}"))
 }
@@ -1288,6 +1292,7 @@ fn run() -> Result<()> {
             {
                 return Ok(());
             }
+            let mut failed = 0usize;
             for t in targets {
                 match e.send(&t) {
                     Ok(r) => {
@@ -1300,8 +1305,16 @@ fn run() -> Result<()> {
                             )
                         );
                     }
-                    Err(err) => println!("{}", tf("cli.not_sent", &[("ref", &t), ("error", &err.to_string())])),
+                    Err(err) => {
+                        failed += 1;
+                        let why = localized_core_error(&err, lang()).unwrap_or_else(|| err.to_string());
+                        println!("{}", tf("cli.not_sent", &[("ref", &t), ("error", &why)]));
+                    }
                 }
+            }
+            // Scripts must be able to tell that something did not go out.
+            if failed > 0 {
+                bail!(tf("cli.send_failed", &[("count", &failed.to_string())]));
             }
         }
         Cmd::Draft { reference } => {
@@ -1320,6 +1333,12 @@ fn run() -> Result<()> {
                 );
             } else {
                 let path = e.export_text(&reference)?;
+                if r.kind == RequestKind::Complaint {
+                    let saved = tf("cli.text_saved", &[("path", &path.display().to_string())]);
+                    println!("{}", saved.lines().next().unwrap_or_default());
+                    println!("{}", tf("cli.complaint_after", &[("ref", &reference)]));
+                    return Ok(());
+                }
                 let channel = if r.channel == Channel::WebForm {
                     "web-form"
                 } else {
@@ -1586,18 +1605,15 @@ fn run() -> Result<()> {
         Cmd::Remind { reference } => {
             let e = engine()?;
             let r = e.store.request(&reference)?;
-            // `tick` may have drafted one already: show it instead of a second (B2 round 1).
-            let open = e
-                .store
-                .children(&r.id)?
-                .into_iter()
-                .rfind(|c| c.kind == RequestKind::Reminder && c.status == Status::Draft);
-            if let Some(c) = open {
-                println!("{}", tf("cli.reminder_exists", &[("ref", &c.reference)]));
+            // `tick` may have drafted one already: the engine returns it (B2 round 1).
+            let before: Vec<String> = e.store.children(&r.id)?.into_iter().map(|c| c.id).collect();
+            let c = e.draft_reminder(&r.id)?;
+            let key = if before.contains(&c.id) {
+                "cli.reminder_exists"
             } else {
-                let c = e.draft_reminder(&r.id)?;
-                println!("{}", tf("cli.reminder_created", &[("ref", &c.reference)]));
-            }
+                "cli.reminder_created"
+            };
+            println!("{}", tf(key, &[("ref", &c.reference)]));
         }
         Cmd::IdentityReply { reference } => {
             let e = engine()?;
@@ -1740,6 +1756,11 @@ fn run() -> Result<()> {
                     ]
                 )
             );
+            for f in &r.failed {
+                let why = localized_error(&f.kind, f.code.as_deref(), &f.args, &f.text, lang())
+                    .unwrap_or_else(|| f.text.clone());
+                println!("{}", tf("cli.tick_failed", &[("ref", &f.reference), ("error", &why)]));
+            }
             if !r.recheck_due.is_empty() {
                 println!("{}", tf("cli.tick_recheck", &[("list", &r.recheck_due.join(", "))]));
             }

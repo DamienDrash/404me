@@ -53,6 +53,25 @@ macOS 27, VoiceOver (German), the app built from `main` (WKWebView), a fresh tes
 
 Low, left open: empty required fields are announced as "invalid data" before anything is typed (WebKit marks them `:invalid`); date fields announce their parts ("day stepper") without the label (WebKit); the native validation message is in the system language ("Fill out this field"); the bullet of each promise is read as its own item; after the "Requests created" dialog closes, focus goes to the web area, because its button is disabled again. None of them is severity "high".
 
+### VoiceOver run (2026-12-27, 1.0.0-rc.2)
+
+macOS 27, VoiceOver (German), the published, signed `404ME_1.0.0-rc.2_macOS-signed.dmg`, a fresh test database with invented data. Speech muted, announcements read as in the run of 2026-12-02. Nothing was sent.
+
+| Step | Result |
+|---|---|
+| 1 Start | Pass: the web content is announced; `Tab` reaches the language list, the checkbox and "Set up". |
+| 2 Skip link | Pass: focus moves to the main area, the next `Tab` lands in the content. |
+| 3 Navigation | Pass: seven entries, the current one as "current page"; `⌘1` to `⌘7` announce each screen's heading. |
+| 4 Onboarding | Pass: labels, the error "Fill out this field", and each step change (fix of 2026-12-02 confirmed). |
+| 5 Catalog | Pass: categories with counts, filters, profile, broker checkboxes, "Requests created" dialog. |
+| 6 Case | Pass: opening a case announces it (fix confirmed); notice before the letter; the complete letter is available to VoiceOver; the dialog keeps focus, `Esc` returns it to its button. |
+| 7 Dashboard | **Problem (high), fixed after rc.2:** with one case sent on an earlier week the dashboard stayed on "loading", for every user, not only with a screen reader. With two cases: pass, the chart announces each week with its numbers, "Show as table" and the broker table work. |
+| 8 Settings | Pass: language change announces the new label; re-check interval saved; people-search switches carry the site's name. |
+| 9 Toasts | Pass: success and error announced without moving focus. |
+| 10 Zoom | Pass at about 200 % on dashboard and catalog. High contrast (Windows) not run. |
+
+Low, left open: every "Details" button in the catalog has the same name, without the broker; the "Requests created" dialog announces its title but not the number of drafts, which is the next item; a second toast repeats the first one while both are visible. The low findings of 2026-12-02 remain (for example "invalid data" on empty required fields).
+
 ### NVDA run (2026-12-02)
 
 Windows 11 on ARM (UTM VM), NVDA 2026.3.2 portable, the installed 1.0.0-alpha.1 (WebView2), English UI, a fresh test database. Speech read from NVDA's log (level "input/output"), keys sent by a small script in the user session.

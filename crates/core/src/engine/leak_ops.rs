@@ -747,6 +747,7 @@ impl Engine {
             letter,
             parent.recipient.clone(),
             parent.channel,
+            None,
         )
     }
 }

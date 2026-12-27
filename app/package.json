@@ -1,17 +1,18 @@
 {
   "name": "404me-app",
   "private": true,
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.3",
   "description": "404ME – Person not found. Desktop app (Tauri 2 + Svelte 5).",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run check:i18n && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && vite build",
+    "build": "npm run check:i18n && npm run check:phases && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "preview": "vite preview",
     "tauri": "tauri",
     "check:i18n": "node scripts/check-locales.mjs",
+    "check:phases": "node scripts/check-phases.mjs",
     "preview:mock": "vite --mode mock --port 1430"
   },
   "dependencies": {

@@ -201,6 +201,7 @@
     "alreadySentStays": "{a} a déjà été envoyé et reste dans le dossier.",
     "beingSent": "{a} est en cours d’envoi.",
     "draftNotSent": "{a} est un brouillon – envoie-le ou indique que tu l’as envoyé toi-même.",
+    "draftOutdated": "{a} a été rédigé avant la prolongation et indique l’ancien délai. Attendez le nouveau délai, puis faites rédiger une nouvelle lettre.",
     "notOverdueYet": "Le délai de {a} court jusqu’au {b} – le dossier n’est en retard qu’après cette date.",
     "refoundNeedsFinding": "Indique d’abord où tes données ont été retrouvées pour {a}.",
     "caseNotSent": "{a} n’a pas encore été envoyée – un courrier de suivi ferait référence à une demande jamais partie.",

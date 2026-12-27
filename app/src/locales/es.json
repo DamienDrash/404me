@@ -201,6 +201,7 @@
     "alreadySentStays": "{a} ya se ha enviado y se queda en el expediente.",
     "beingSent": "{a} se está enviando en este momento.",
     "draftNotSent": "{a} es un borrador: envíalo o indica que lo enviaste tú mismo.",
+    "draftOutdated": "{a} se redactó antes de la prórroga e indica el plazo antiguo. Espere al nuevo plazo y genere después una carta nueva.",
     "notOverdueYet": "El plazo de {a} vence el {b}; solo después el caso está vencido.",
     "refoundNeedsFinding": "Indica primero dónde volvieron a aparecer tus datos para {a}.",
     "caseNotSent": "{a} aún no se ha enviado; una carta de seguimiento se referiría a una solicitud que nunca salió.",
