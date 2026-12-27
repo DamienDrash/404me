@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% set s = t.deepdive %}
+{% block main %}
+<h1>{{ s.h1 }}</h1>
+<p class="lead">{{ fmt(s.lead, **counts) }}</p>
+<nav class="toc" aria-label="{{ s.toc }}"><ul class="chips">
+{% for id, name in s.toc_items %}
+  <li><a href="#{{ id }}">{{ name }}</a></li>
+{% endfor %}
+</ul></nav>
+
+<section id="case">
+  <h2>{{ s.case_h }}</h2>
+  <p>{{ s.case_t }}</p>
+  <ol class="steps">
+  {% for head, text in s.case %}
+    <li><h3>{{ head }}</h3><p>{{ fmt(text, **counts) }}</p></li>
+  {% endfor %}
+  </ol>
+  <figure><img src="{{ static }}app-case.webp" width="1280" height="713" alt="{{ t.home.shots.case[1] }}" loading="lazy"><figcaption>{{ t.home.shots.case[0] }}. {{ s.sample }}</figcaption></figure>
+</section>
+
+<section id="architecture">
+  <h2>{{ s.arch_h }}</h2>
+  <p>{{ s.arch_t }}</p>
+  <figure class="arch">
+    <div class="device">
+      <p class="label">{{ s.device }}</p>
+      <ul class="parts three">
+      {% for name, text in s.surfaces %}
+        <li><strong>{{ name }}</strong> {{ text }}</li>
+      {% endfor %}
+      </ul>
+      <p class="joint" aria-hidden="true">↓</p>
+      <ul class="parts core"><li><strong>{{ s.core[0] }}</strong> {{ s.core[1] }}</li></ul>
+      <p class="joint" aria-hidden="true">↓</p>
+      <ul class="parts two-up">
+      {% for name, text in s.stores %}
+        <li><strong>{{ name }}</strong> {{ text }}</li>
+      {% endfor %}
+      </ul>
+    </div>
+    <figcaption>{{ s.arch_cap }}</figcaption>
+  </figure>
+</section>
+
+<section id="connections">
+  <h2>{{ s.net_h }}</h2>
+  <p>{{ s.net_t }}</p>
+  <div class="table card" role="region" aria-label="{{ s.net_h }}" tabindex="0">
+  <table>
+    <thead><tr>{% for x in s.net_head %}<th scope="col">{{ x }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for who, when, what in s.net %}
+      <tr><th scope="row">{{ who }}</th><td>{{ when }}</td><td>{{ what }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="security">
+  <h2>{{ s.sec_h }}</h2>
+  <ul>{% for x in s.sec %}<li>{{ x|safe }}</li>{% endfor %}</ul>
+  <div class="note">
+    <p><strong>{{ s.risk_h }}</strong></p>
+    <ul>{% for x in s.risk %}<li>{{ x }}</li>{% endfor %}</ul>
+    <p>{{ fmt(s.risk_more, url=repo ~ '/blob/main/docs/THREAT-MODEL.md') }}</p>
+  </div>
+</section>
+
+<section id="evidence">
+  <h2>{{ s.proof_h }}</h2>
+  <p>{{ s.proof_t }}</p>
+  <dl class="facts-list card">
+  {% for state, why in s.proof %}
+    <div><dt>{{ state }}</dt><dd>{{ why }}</dd></div>
+  {% endfor %}
+  </dl>
+  <figure class="spaced"><img src="{{ static }}app-dashboard.webp" width="1280" height="713" alt="{{ t.home.shots.dashboard[1] }}" loading="lazy"><figcaption>{{ t.home.shots.dashboard[0] }}. {{ s.sample }}</figcaption></figure>
+</section>
+
+<section id="leaks">
+  <h2>{{ s.leak_h }}</h2>
+  {% for x in s.leak %}
+  <p>{{ fmt(x, url=repo ~ '/blob/main/docs/LEAKS.md') }}</p>
+  {% endfor %}
+</section>
+
+<section id="assistant">
+  <h2>{{ s.mcp_h }}</h2>
+  <p>{{ s.mcp_t|safe }}</p>
+  <div class="two">
+    <div class="card"><h3>{{ s.can_h }}</h3><ul>{% for x in s.can %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    <div class="card"><h3>{{ s.cannot_h }}</h3><ul>{% for x in s.cannot %}<li>{{ x }}</li>{% endfor %}</ul></div>
+  </div>
+  <p>{{ fmt(s.mcp_note, url=repo ~ '/blob/main/docs/MCP.md') }}</p>
+</section>
+
+<section id="limits">
+  <h2>{{ s.no_h }}</h2>
+  <p>{{ fmt(s.no_t, url=repo ~ '/blob/main/docs/legal/LEGAL-FRAMEWORK.md') }}</p>
+  <dl class="facts-list card">
+  {% for what, why in s.wont %}
+    <div><dt>{{ what }}</dt><dd>{{ why }}</dd></div>
+  {% endfor %}
+  </dl>
+</section>
+
+<section id="code">
+  <h2>{{ s.code_h }}</h2>
+  <p>{{ s.code_t }}</p>
+  <dl class="facts-list card">
+  {% for path, text in s.code_items %}
+    <div><dt><a class="mono" href="{{ repo }}/tree/main/{{ path }}">{{ path }}</a></dt><dd>{{ text }}</dd></div>
+  {% endfor %}
+  </dl>
+</section>
+
+<section class="card invite">
+  <h2>{{ t.home.join_h }}</h2>
+  <p>{{ t.home.join }}</p>
+  <p class="actions"><a class="btn primary" href="{{ u('contribute') }}">{{ t.home.join_go }}</a> <a class="btn" href="{{ repo }}/releases">{{ t.download }}</a></p>
+</section>
+{% endblock %}

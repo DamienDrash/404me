@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block main %}
+{% for b in blocks %}
+{% if b.type == 'table' %}
+<div class="table card" tabindex="0" role="region" aria-label="{{ loop.previtem.text|striptags if loop.previtem.type != 'table' else title }}">
+<table>
+<thead><tr>{% for c in b.head %}{% if c %}<th scope="col">{{ c }}</th>{% else %}<td></td>{% endif %}{% endfor %}</tr></thead>
+<tbody>
+{% for r in b.rows %}
+<tr>{% for c in r %}{% if loop.first %}<th scope="row">{{ c }}</th>{% else %}<td>{{ c }}</td>{% endif %}{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% elif b.type == 'ul' %}
+<ul>{% for x in b['items'] %}<li>{{ x }}</li>{% endfor %}</ul>
+{% else %}
+<{{ b.type }}>{{ b.text }}</{{ b.type }}>
+{% endif %}
+{% endfor %}
+<p>{{ fmt(t.comparison.source, url=repo ~ '/blob/main/docs/COMPARISON.md') }}</p>
+{% endblock %}

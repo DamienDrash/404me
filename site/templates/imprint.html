@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_provider.html" as p %}
+{% set s = t.imprint_page %}
+{% block main %}
+<h1>{{ s.title }}</h1>
+<h2>{{ s.h }}</h2>
+{{ p.provider(imprint) }}
+<h2>{{ s.contact }}</h2>
+<p>{{ s.email }}: {{ p.email(imprint) }}{% if imprint.phone %}<br>{{ s.phone }}: {{ imprint.phone }}{% endif %}</p>
+{% if imprint.editor %}
+<h2>{{ s.editor }}</h2>
+<p>{{ imprint.editor }}</p>
+{% endif %}
+<p>{{ fmt(s.issues, url=repo ~ '/issues') }}</p>
+{% endblock %}

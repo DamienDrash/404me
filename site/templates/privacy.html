@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_provider.html" as p %}
+{% set s = t.privacy_page %}
+{% block main %}
+<h1>{{ s.title }}</h1>
+<h2>{{ s.short_h }}</h2>
+<p>{{ s.short }}</p>
+<h2>{{ s.who_h }}</h2>
+{{ p.provider(imprint) }}
+<p>{{ p.email(imprint) }}</p>
+<h2>{{ s.host_h }}</h2>
+{% for x in s.host %}
+<p>{{ fmt(x, github=github) }}</p>
+{% endfor %}
+<h2>{{ s.filter_h }}</h2>
+<p>{{ s.filter }}</p>
+<h2>{{ s.links_h }}</h2>
+<p>{{ s.links }}</p>
+<h2>{{ s.contact_h }}</h2>
+<p>{{ s.contact }}</p>
+<h2>{{ s.app_h }}</h2>
+<p>{{ s.app }}</p>
+<h2>{{ s.rights_h }}</h2>
+<p>{{ fmt(s.rights, authorities=u('authorities')) }}</p>
+<p>{{ s.object|safe }}</p>
+{% endblock %}

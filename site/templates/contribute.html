@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set s = t.contribute %}
+{% block main %}
+<h1>{{ s.h1 }}</h1>
+<p class="lead">{{ s.lead }}</p>
+{% for x in s.why %}
+<p>{{ fmt(x, **counts) }}</p>
+{% endfor %}
+<p class="meta">Damien Frigewski, {{ s.role }}</p>
+<p class="actions"><a class="btn primary" href="{{ repo }}/issues/new/choose">{{ s.go_issue }}</a> <a class="btn" href="{{ repo }}/blob/main/CONTRIBUTING.md">{{ s.go_guide }}</a></p>
+
+<h2>{{ s.ways_h }}</h2>
+<div class="ways">
+{% for w in s.ways %}
+  <section class="card">
+    <h3>{{ w.h }}</h3>
+    <p>{{ fmt(w.t, **counts) }}</p>
+    <p><a href="{{ repo }}/{{ w.url }}">{{ w.go }}</a></p>
+  </section>
+{% endfor %}
+</div>
+
+<h2>{{ s.start_h }}</h2>
+<ol class="steps">
+{% for head, text in s.start %}
+  <li><h3>{{ head }}</h3><p>{{ text }}</p></li>
+{% endfor %}
+</ol>
+
+<h2>{{ s.rules_h }}</h2>
+<ul>{% for x in s.rules %}<li>{{ fmt(x, conduct=repo ~ '/blob/main/CODE_OF_CONDUCT.md', deepdive=u('deepdive')) }}</li>{% endfor %}</ul>
+
+<h2>{{ s.small_h }}</h2>
+<p>{{ fmt(s.small, repo=repo) }}</p>
+{% endblock %}
