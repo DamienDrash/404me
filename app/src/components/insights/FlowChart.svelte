@@ -4,7 +4,7 @@
   // announced to screen readers (B6).
   import { fmtDate } from "../../lib/format";
   import { t } from "../../lib/i18n.svelte";
-  import { FLOW_ORDER, PHASES, phaseCounts, phaseVar, smoothPath } from "../../lib/phases";
+  import { FLOW_ORDER, PHASES, axisTicks, phaseCounts, phaseVar, smoothPath } from "../../lib/phases";
   import type { BrokerTrack, Phase } from "../../lib/types";
 
   let { tracks, weeks, from }: { tracks: BrokerTrack[]; weeks: string[]; from: number } = $props();
@@ -38,7 +38,7 @@
       return { p, area: `${top} ${bottom} Z`, edge: top };
     });
   });
-  const ticks = $derived([0, Math.round(yMax / 2), yMax]);
+  const ticks = $derived(axisTicks(yMax));
 
   function onMove(e: PointerEvent) {
     const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect();

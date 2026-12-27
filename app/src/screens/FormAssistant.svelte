@@ -128,16 +128,16 @@
         <CopyField label={t("form.field.street")} value={addr.street} />
         <CopyField label={t("form.field.zip")} value={addr.zip} />
         <CopyField label={t("form.field.city")} value={addr.city} />
-        {#each p.emails as e, i (e)}
+        {#each p.emails as e, i (i)}
           <CopyField label={i === 0 ? t("form.field.email") : t("form.field.otherEmail", { n: i })} value={e} />
         {/each}
-        {#each p.phones as tel, i (tel)}
+        {#each p.phones as tel, i (i)}
           <CopyField label={i === 0 ? t("form.field.phone") : t("form.field.otherPhone", { n: i })} value={tel} />
         {/each}
         {#if wantsBirthdate && p.birthdate}
           <CopyField label={t("form.field.birthdate")} value={fmtDate(p.birthdate)} />
         {/if}
-        {#each p.previous_addresses as a, i (a)}
+        {#each p.previous_addresses as a, i (i)}
           <CopyField label={t("form.field.previousAddress", { n: i + 1 })} value={a} />
         {/each}
         <CopyField label={t("form.field.reference")} value={d.case.reference} />

@@ -4,6 +4,14 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+## [1.0.0-rc.3] – 2026-12-27
+
+Third release candidate. It fixes a high-severity error of rc.2 in the desktop app, found in the screen reader round (docs/TEST-ROUNDS.md, RC/6). The command line program has no functional change. The seven days without a critical bug count again from this release.
+
+### Fixed
+- **Dashboard stayed on "loading"** when exactly one broker was in the chart and the history covered at least two calendar weeks, for example one request sent last week. The app opens on the dashboard, so it looked stuck; cases, catalog and settings kept working and no data was affected.
+- **Data leaks and the form assistant** no longer fail to show when the same email address, phone number or earlier address is entered twice in a profile.
+
 ## [1.0.0-rc.2] – 2026-12-26
 
 Second release candidate. Internal test rounds found high-severity errors in deadlines, extensions and follow-up letters of rc.1; they are fixed here (docs/TEST-ROUNDS.md, RC/1 to RC/4). Please update before you send a reminder or a complaint. The seven days without a critical bug count again from this release.

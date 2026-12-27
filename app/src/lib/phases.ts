@@ -35,6 +35,10 @@ export function phaseCounts(tracks: BrokerTrack[], week: number): Record<Phase, 
   return c;
 }
 
+/** Axis labels 0, middle, top. Each value once: with one broker (top 1) the
+ * middle rounds to 1 too, and a keyed {#each} throws on duplicates. */
+export const axisTicks = (yMax: number) => [...new Set([0, Math.round(yMax / 2), yMax])];
+
 export interface ResponseStats {
   /** Median days from sending to the first reply, over answered requests. */
   median: number | null;
