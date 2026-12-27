@@ -3,7 +3,7 @@
 **Phase:** 2 (Umsetzung)
 **Fortschritt:** 97,5 % (belegt, siehe ROADMAP.md)
 **Roadmap-Status:** Erstfassung (2026-11-30) — Übernahme durch Damien steht aus
-**Version:** 1.0.0-rc.3 (2026-12-27, Vorabversion; davor 1.0.0-rc.2, veröffentlicht 2026-12-26, 1.0.0-rc.1 und 1.0.0-beta.1, veröffentlicht 2026-12-03 als Vorabversion)
+**Version:** 1.0.0-rc.3 (veröffentlicht 2026-12-27 als Vorabversion; davor 1.0.0-rc.2, veröffentlicht 2026-12-26, 1.0.0-rc.1 und 1.0.0-beta.1, veröffentlicht 2026-12-03 als Vorabversion)
 **Reifegrad:** release candidate — Ziel: stable ≥ 1.0.0; Kriterien und Belege siehe ROADMAP „Reifegrad“, Schema in docs/VERSIONING.md
 **Vertrieb:** in Entwicklung
 **Plattformen:** macOS, Windows, Linux (Desktop + CLI)
