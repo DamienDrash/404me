@@ -9,7 +9,7 @@
 # The image holds no key and no database; entrypoint.sh creates the database with your
 # key on the first start. Keep /data in a volume, and keep the key: it unlocks the data.
 # Debian 13 (glibc 2.41); the Linux program needs glibc 2.35 or newer.
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 ARG VERSION=v1.0.0-rc.3
 ARG TARGET=x86_64-unknown-linux-gnu
